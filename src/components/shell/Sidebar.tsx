@@ -30,10 +30,10 @@ export function Sidebar() {
       className="app-sidebar card fixed top-[var(--gutter)] bottom-[var(--gutter)] left-[var(--gutter)] z-30 flex w-[var(--sidebar-w)] flex-col !rounded-[18px] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]"
     >
       <Link href="/police/dashboard" className="flex shrink-0 items-center gap-3 px-4 pt-4 pb-3">
-        <Logo />
+        <Logo size={44} />
         <span className="leading-tight">
-          <span className="block text-[14px] font-semibold">MDT Pixelar</span>
-          <span className="block text-[12px] text-text-3">LSPD · BCSO</span>
+          <span className="block text-[16px] font-bold tracking-[0.18em]">LSPD</span>
+          <span className="block text-[10px] font-medium tracking-[0.18em] text-text-3">MOBILE DATA TERMINAL</span>
         </span>
       </Link>
 
