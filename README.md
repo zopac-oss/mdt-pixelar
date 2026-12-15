@@ -18,7 +18,7 @@ Puis ouvrir http://localhost:3000 et se connecter avec l'identifiant `28` (Elija
 
 - Pas d'inscription libre : seuls les **Lieutenants et plus** créent les comptes, dans **Unité → Comptes**.
 - Un compte est créé **sans mot de passe**. À sa première connexion, l'agent tape son identifiant, laisse le mot de passe vide, puis choisit le sien.
-- Premier compte, créé tout seul : identifiant `28`, Elijah Miller, Capitaine LSPD.
+- Premier compte, créé tout seul : identifiant `28`, Elijah Miller, Captain LSPD.
 - Un gradé peut **réinitialiser** un mot de passe (l'agent en choisit un nouveau) ou **supprimer** un compte.
 - Les comptes sont dans la base **Neon** (PostgreSQL). En local, sans `DATABASE_URL`, ils sont gardés en mémoire et disparaissent au redémarrage.
 - La session dure 12 heures.

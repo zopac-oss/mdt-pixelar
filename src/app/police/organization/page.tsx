@@ -7,7 +7,7 @@ import { Tabs } from "@/components/Tabs";
 
 export const metadata: Metadata = { title: "Effectifs" };
 
-const RANKS = ["Capitaine", "Lieutenant", "Sergent", "Officier III", "Officier II", "Officier I", "Deputy", "Rookie"];
+const RANKS = ["Captain", "Lieutenant", "Sergeant II", "Sergeant I", "SLO - Officier III + I", "Officer III", "Officer II", "Officer I", "Deputy", "Rookie"];
 
 function AgentChip({ a }: { a: Agent }) {
   return (

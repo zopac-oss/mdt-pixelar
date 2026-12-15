@@ -20,8 +20,8 @@ export default function AgentPage({ params }: PageProps<"/police/organization/ag
 }
 
 const ACCRED: Record<string, string[]> = {
-  "Command staff": ["Command staff", "Validation des rapports", "Négociateur"],
-  Supervisor: ["Supervisor", "Validation des rapports", "Lead terrain"],
+  "Command Staff": ["Command Staff", "Validation des rapports", "Négociateur"],
+  "Supervisor LSPD": ["Supervisor LSPD", "Validation des rapports", "Lead terrain"],
   "Vérification procédure": ["Vérification procédure", "Formateur PA"],
 };
 
@@ -31,7 +31,7 @@ async function AgentView({ params }: Pick<PageProps<"/police/organization/agents
   if (!a) notFound();
   const career = [
     { date: "01/12/2026", text: `Grade actuel : ${a.grade}` },
-    { date: "15/10/2026", text: "Passage Officier I" },
+    { date: "15/10/2026", text: "Passage Officer I" },
     { date: "20/09/2026", text: "Sortie de la Police Academy, Rookie" },
   ].slice(0, a.grade === "Rookie" ? 1 : 3);
   return (

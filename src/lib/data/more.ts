@@ -234,7 +234,7 @@ export const rules = [
 
 export const plans = [
   { id: "o1", title: "Braquage de banque", units: "6 à 10 unités", steps: ["Boucler le périmètre à 2 rues.", "Désigner un lead terrain et un négociateur.", "Établir le contact et noter les revendications.", "Préparer l'assaut ou la poursuite selon la décision du lead.", "Sécuriser les otages avant les suspects."] },
-  { id: "o2", title: "Prise d'otage", units: "4 à 8 unités", steps: ["Isoler la zone et évacuer les civils.", "Négociateur au contact, un seul interlocuteur.", "Recenser les otages et leur état.", "Tireur d'élite en couverture si autorisé par le Command staff."] },
+  { id: "o2", title: "Prise d'otage", units: "4 à 8 unités", steps: ["Isoler la zone et évacuer les civils.", "Négociateur au contact, un seul interlocuteur.", "Recenser les otages et leur état.", "Tireur d'élite en couverture si autorisé par le Command Staff."] },
   { id: "o3", title: "Course-poursuite", units: "2 à 4 unités + air", steps: ["Annoncer la direction toutes les 10 secondes.", "Une unité principale, les autres en soutien.", "PIT autorisé hors zone urbaine dense.", "Demander l'hélicoptère au-delà de 3 minutes."] },
 ];
 

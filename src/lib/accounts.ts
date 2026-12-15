@@ -23,23 +23,36 @@ export type AccountRow = {
   createdAt: string;
 };
 
+/** Grades LSPD (du plus bas au plus haut), puis BCSO. */
 export const GRADES = [
   "Rookie",
-  "Officier I",
-  "Officier II",
-  "Officier III",
-  "Sergent",
+  "Officer I",
+  "Officer II",
+  "Officer III",
+  "SLO - Officier III + I",
+  "Sergeant I",
+  "Sergeant II",
   "Lieutenant",
-  "Capitaine",
-  "Commandant",
+  "Captain",
   "Deputy",
   "Sheriff adjoint",
   "Sheriff",
 ];
 
+/** Anciens noms de grades, renommés dans la base au démarrage. */
+const RENAMED: Record<string, string> = {
+  Capitaine: "Captain",
+  Commandant: "Captain",
+  Sergent: "Sergeant I",
+  "Officier I": "Officer I",
+  "Officier II": "Officer II",
+  "Officier III": "Officer III",
+};
+
 /** Grades qui peuvent créer et gérer les comptes. */
-export const MANAGER_GRADES = ["Lieutenant", "Capitaine", "Commandant", "Sheriff adjoint", "Sheriff"];
-export const canManageAccounts = (grade: string | undefined) => !!grade && MANAGER_GRADES.includes(grade);
+export const MANAGER_GRADES = ["Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
+export const canManageAccounts = (grade: string | undefined) =>
+  !!grade && MANAGER_GRADES.includes(RENAMED[grade] ?? grade);
 
 /** Premier compte, créé tout seul quand la base est vide. */
 const FIRST_ACCOUNT: Omit<AccountRow, "createdAt"> = {
@@ -47,7 +60,7 @@ const FIRST_ACCOUNT: Omit<AccountRow, "createdAt"> = {
   firstName: "Elijah",
   lastName: "Miller",
   matricule: "28",
-  grade: "Capitaine",
+  grade: "Captain",
   service: "LSPD",
   passwordHash: null,
   createdBy: null,
@@ -104,6 +117,7 @@ function db() {
     await sql`INSERT INTO agents (username, first_name, last_name, matricule, grade, service)
       SELECT ${a.username}, ${a.firstName}, ${a.lastName}, ${a.matricule}, ${a.grade}, ${a.service}
       WHERE NOT EXISTS (SELECT 1 FROM agents)`;
+    for (const [from, to] of Object.entries(RENAMED)) await sql`UPDATE agents SET grade = ${to} WHERE grade = ${from}`;
   })().catch((e) => {
     ready = null;
     throw e;

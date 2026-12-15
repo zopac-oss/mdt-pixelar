@@ -19,14 +19,14 @@ import type {
 export const DEMO_NOW = "2026-12-15T21:30:00";
 
 export const agents: Agent[] = [
-  { id: "a1", matricule: "12", firstName: "Nora", lastName: "Valdez", grade: "Capitaine", service: "LSPD", division: "Command staff", status: "Actif" },
-  { id: "a2", matricule: "27", firstName: "Elias", lastName: "Mercer", grade: "Sergent", service: "LSPD", division: "Supervisor", status: "Actif" },
-  { id: "a3", matricule: "41", firstName: "Jade", lastName: "Holloway", grade: "Officier II", service: "LSPD", division: "Vérification procédure", status: "Actif" },
-  { id: "a4", matricule: "58", firstName: "Tomas", lastName: "Reyna", grade: "Officier I", service: "LSPD", status: "Actif" },
+  { id: "a1", matricule: "12", firstName: "Nora", lastName: "Valdez", grade: "Captain", service: "LSPD", division: "Command Staff", status: "Actif" },
+  { id: "a2", matricule: "27", firstName: "Elias", lastName: "Mercer", grade: "Sergeant II", service: "LSPD", division: "Supervisor LSPD", status: "Actif" },
+  { id: "a3", matricule: "41", firstName: "Jade", lastName: "Holloway", grade: "Officer II", service: "LSPD", division: "Vérification procédure", status: "Actif" },
+  { id: "a4", matricule: "58", firstName: "Tomas", lastName: "Reyna", grade: "Officer I", service: "LSPD", status: "Actif" },
   { id: "a5", matricule: "63", firstName: "Inès", lastName: "Carver", grade: "Rookie", service: "LSPD", status: "Actif" },
   { id: "a6", matricule: "B-08", firstName: "Owen", lastName: "Pratt", grade: "Deputy", service: "BCSO", status: "Actif" },
-  { id: "a7", matricule: "B-15", firstName: "Lena", lastName: "Sato", grade: "Sergent", service: "BCSO", division: "Supervisor", status: "Actif" },
-  { id: "a8", matricule: "72", firstName: "Hugo", lastName: "Blanchet", grade: "Officier I", service: "LSPD", status: "Suspendu" },
+  { id: "a7", matricule: "B-15", firstName: "Lena", lastName: "Sato", grade: "Sergeant I", service: "BCSO", division: "Supervisor", status: "Actif" },
+  { id: "a8", matricule: "72", firstName: "Hugo", lastName: "Blanchet", grade: "Officer I", service: "LSPD", status: "Suspendu" },
 ];
 
 /** L'agent connecté dans la démo. */
