@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BackLink } from "@/components/ui";
 import { notFound } from "next/navigation";
-import { directory, fullName, getIncident, getReport, nowIso } from "@/lib/data";
+import { directory, fullName, getIncident, getReport, listReportPhotos, nowIso } from "@/lib/data";
 import { Cover, coverClass, Sheet } from "@/components/print/Sheet";
 import { ReportDoc, reportService } from "@/components/print/ReportDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Imprimer le rapport" };
 
 export default async function PrintReportPage({ params }: PageProps<"/police/registry/arrest-reports/[id]/imprimer">) {
   const { id } = await params;
-  const [r, dir, now] = await Promise.all([getReport(id), directory(), nowIso()]);
+  const [r, dir, now, photos] = await Promise.all([getReport(id), directory(), nowIso(), listReportPhotos(id)]);
   if (!r) notFound();
   const incident = r.incidentId ? await getIncident(r.incidentId) : null;
   const service = reportService(r, dir);
@@ -20,11 +20,11 @@ export default async function PrintReportPage({ params }: PageProps<"/police/reg
   return (
     <>
       <BackLink href={`/police/registry/arrest-reports/${r.id}`} className="no-print">{r.number}</BackLink>
-      <PrintViewer title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
+      <PrintViewer title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel avec ses photos. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
         <Sheet label="la page de garde" className={coverClass}>
           <Cover service={service} number={r.number} kind="Rapport d'arrestation" subject={`Rapport d'arrestation de ${subject}`} form={`${service}-RA`} />
         </Sheet>
-        <ReportDoc r={r} dir={dir} incident={incident} now={now} />
+        <ReportDoc r={r} dir={dir} incident={incident} now={now} photos={photos} />
       </PrintViewer>
     </>
   );

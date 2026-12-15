@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BackLink } from "@/components/ui";
 import { notFound } from "next/navigation";
-import { directory, fullName, getCitizen, isOnRecord, listIncidents, listReports, listSimple, listWarrants, nowIso } from "@/lib/data";
+import { directory, fullName, getCitizen, isOnRecord, listIncidents, listReports, listReportPhotos, listSimple, listWarrants, nowIso } from "@/lib/data";
 import { getMe } from "@/lib/me";
 import { Cover, coverClass, Sheet } from "@/components/print/Sheet";
 import { RecordDoc } from "@/components/print/RecordDoc";
@@ -21,6 +21,7 @@ export default async function ArrestFilePage({ params }: PageProps<"/police/citi
   const sent = mine.filter((r) => r.status !== "Brouillon");
   const service = me?.service ?? "LSPD";
   const ref = `DA-${c.id.slice(0, 8).toUpperCase()}`;
+  const photos = await Promise.all(sent.map((r) => listReportPhotos(r.id)));
   const pages = ["la page de garde", "le casier", ...sent.map((r) => `le ${r.number}`)];
 
   return (
@@ -44,8 +45,8 @@ export default async function ArrestFilePage({ params }: PageProps<"/police/citi
           me={me}
           reference={ref}
         />
-        {sent.map((r) => (
-          <ReportDoc key={r.id} r={r} dir={dir} incident={incidents.find((i) => i.id === r.incidentId) ?? null} now={now} label={`le ${r.number}`} />
+        {sent.map((r, i) => (
+          <ReportDoc key={r.id} r={r} photos={photos[i]} dir={dir} incident={incidents.find((i) => i.id === r.incidentId) ?? null} now={now} label={`le ${r.number}`} />
         ))}
       </PrintViewer>
     </>

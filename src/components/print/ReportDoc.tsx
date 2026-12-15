@@ -1,6 +1,6 @@
 /* Le rapport d'arrestation au format officiel, réutilisé par le dossier d'arrestation. */
-import { formatDate, formatDateTime, fullName, getCharge, qualification, sentence, ageAt, type ArrestReport, type Directory, type Incident } from "@/lib/data";
-import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, Sheet } from "./Sheet";
+import { formatDate, formatDateTime, fullName, getCharge, qualification, sentence, ageAt, type ArrestReport, type Directory, type Incident, type ReportPhoto } from "@/lib/data";
+import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, NAVY, Sheet } from "./Sheet";
 
 const money = (n: number) => `${n.toLocaleString("fr-FR")} $`;
 
@@ -8,7 +8,20 @@ export function reportService(r: ArrestReport, dir: Directory) {
   return dir.agent(r.authorId)?.service ?? "LSPD";
 }
 
-export function ReportDoc({ r, dir, incident, now, label = "le rapport" }: { r: ArrestReport; dir: Directory; incident: Incident | null; now: string; label?: string }) {
+/** Ce que montre une photo : le rapport en général, ou l'arme ou l'objet saisi visé. */
+function photoTarget(r: ArrestReport, target: string) {
+  const [kind, i] = target.split(":");
+  const n = Number(i);
+  if (kind === "weapon" && r.weapons?.[n]) return `Arme ${n + 1} · ${r.weapons[n].type}`;
+  if (kind === "seized" && r.seized?.[n]) return `Objet saisi · ${r.seized[n].qty} ${r.seized[n].item}`;
+  return "Photo du rapport";
+}
+
+/** Ordre à l'impression : photos générales, puis armes, puis objets, chacun dans son ordre. */
+const ORDER = (t: string) => (t === "general" ? 0 : t.startsWith("weapon") ? 1 : 2);
+
+export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapport" }: { r: ArrestReport; dir: Directory; incident: Incident | null; now: string; photos?: ReportPhoto[]; label?: string }) {
+  const shots = [...photos].sort((a, b) => ORDER(a.target) - ORDER(b.target) || a.target.localeCompare(b.target, undefined, { numeric: true }) || a.at.localeCompare(b.at));
   const author = dir.agent(r.authorId);
   const service = reportService(r, dir);
   const people = r.citizenIds.map((cid) => dir.citizen(cid)).filter((c) => !!c);
@@ -109,6 +122,27 @@ export function ReportDoc({ r, dir, incident, now, label = "le rapport" }: { r: 
         <Block title="Corps du rapport">
           <p className="text-[10.5px] leading-[1.6] whitespace-pre-line">{r.facts?.trim() || "Non rédigé."}</p>
         </Block>
+
+        {!!shots.length && (
+          <section className="border-b border-[#eceef2] py-5 last:border-0">
+            <h3 className="mb-3 border-l-[3px] pl-2 text-[9px] font-semibold tracking-[0.16em]" style={{ borderColor: NAVY, color: NAVY }}>
+              {`PHOTOS DU RAPPORT (${shots.length})`}
+            </h3>
+            <div className="grid grid-cols-3 gap-3">
+              {shots.map((p) => (
+                <figure key={p.id} className="break-inside-avoid">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.src} alt={p.caption ?? photoTarget(r, p.target)} className="aspect-[4/3] w-full rounded border border-[#e3e5ea] bg-[#f4f5f7] object-cover" />
+                  <figcaption className="mt-1 text-[8.5px] leading-snug text-[#555]">
+                    <b className="block text-[#222]">{photoTarget(r, p.target)}</b>
+                    {p.caption && <span className="block">{p.caption}</span>}
+                    <span className="block text-[#999]">{dir.agentName(p.by)} · {formatDateTime(p.at)}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         <Block title="Historique du rapport">
           <ul className="space-y-1 text-[9.5px] text-[#555]">
