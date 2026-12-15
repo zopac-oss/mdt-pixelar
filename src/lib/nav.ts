@@ -20,6 +20,7 @@ import {
   Map,
   MapPin,
   Network,
+  KeyRound,
   GraduationCap,
   ShieldCheck,
   FileWarning,
@@ -78,6 +79,7 @@ export const NAV: NavGroup[] = [
     label: "Unité",
     items: [
       { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
+      { label: "Comptes", href: "/police/comptes", icon: KeyRound, ready: true },
       { label: "Police Academy", href: "/police/academy", icon: GraduationCap, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true },
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },

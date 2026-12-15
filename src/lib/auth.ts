@@ -1,29 +1,19 @@
 /*
-  Comptes de démonstration, sans base de données.
-
-  Le compte (identifiant, nom, mot de passe haché) est rangé dans un cookie
-  signé par le serveur : il fonctionne en local et sur Vercel, mais seulement
-  dans le navigateur où il a été créé. Les vrais comptes partagés arriveront
-  avec la base PostgreSQL.
+  Session des agents : un cookie signé (HMAC avec AUTH_SECRET) qui garde
+  l'identité de l'agent connecté pendant 12 heures. Les comptes eux-mêmes
+  sont dans la base (src/lib/accounts.ts).
 */
 import "server-only";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
-export const ACCOUNT_COOKIE = "mdt_account";
 export const SESSION_COOKIE = "mdt_session";
 
-export type Account = {
-  username: string;
-  firstName: string;
-  lastName: string;
-  matricule: string;
-  grade: string;
-  service: "LSPD" | "BCSO";
-  passwordHash: string; // sel:hash (scrypt)
-};
+import type { AccountRow } from "./accounts";
 
-export type Session = Omit<Account, "passwordHash">;
+export const SETUP_COOKIE = "mdt_setup";
+
+export type Session = Pick<AccountRow, "username" | "firstName" | "lastName" | "matricule" | "grade" | "service">;
 
 function secret() {
   const s = process.env.AUTH_SECRET;
@@ -75,7 +65,6 @@ export function checkPassword(password: string, stored: string) {
   return real.length === test.length && timingSafeEqual(real, test);
 }
 
-const YEAR = 60 * 60 * 24 * 365;
 const TWELVE_HOURS = 60 * 60 * 12;
 
 const cookieBase = {
@@ -85,17 +74,29 @@ const cookieBase = {
   path: "/",
 };
 
-export async function saveAccount(account: Account) {
-  (await cookies()).set(ACCOUNT_COOKIE, sign(account), { ...cookieBase, maxAge: YEAR });
+/** Après l'identifiant d'un compte sans mot de passe : 10 minutes pour en choisir un. */
+export async function startSetup(username: string) {
+  (await cookies()).set(SETUP_COOKIE, sign({ username, exp: Date.now() + 600_000 }), { ...cookieBase, maxAge: 600 });
 }
 
-export async function readAccount() {
-  return verify<Account>((await cookies()).get(ACCOUNT_COOKIE)?.value);
+/** Le cookie expire seul après 10 minutes (maxAge) ; l'action revérifie l'heure. */
+export async function readSetup(): Promise<{ username: string; exp: number } | null> {
+  return verify<{ username: string; exp: number }>((await cookies()).get(SETUP_COOKIE)?.value);
 }
 
-export async function startSession(account: Account) {
-  const { passwordHash: _omit, ...session } = account;
-  void _omit;
+export async function endSetup() {
+  (await cookies()).delete(SETUP_COOKIE);
+}
+
+export async function startSession(account: AccountRow) {
+  const session: Session = {
+    username: account.username,
+    firstName: account.firstName,
+    lastName: account.lastName,
+    matricule: account.matricule,
+    grade: account.grade,
+    service: account.service,
+  };
   (await cookies()).set(SESSION_COOKIE, sign({ ...session, exp: Date.now() + TWELVE_HOURS * 1000 }), {
     ...cookieBase,
     maxAge: TWELVE_HOURS,

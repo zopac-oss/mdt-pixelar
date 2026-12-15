@@ -12,22 +12,24 @@ npm install
 npm run dev
 ```
 
-Puis ouvrir http://localhost:3000, cliquer sur « Créer un compte », et se connecter.
+Puis ouvrir http://localhost:3000 et se connecter avec l'identifiant `28` (Elijah Miller), mot de passe vide : le MDT demande d'en choisir un.
 
 ## Les comptes
 
-- On crée son compte avec un identifiant et un mot de passe (page `/inscription`).
-- Sans base de données, le compte est gardé **dans le navigateur** (cookie signé, mot de passe chiffré).
-  Il faut donc recréer son compte sur un autre navigateur ou un autre PC.
+- Pas d'inscription libre : seuls les **Lieutenants et plus** créent les comptes, dans **Unité → Comptes**.
+- Un compte est créé **sans mot de passe**. À sa première connexion, l'agent tape son identifiant, laisse le mot de passe vide, puis choisit le sien.
+- Premier compte, créé tout seul : identifiant `28`, Elijah Miller, Capitaine LSPD.
+- Un gradé peut **réinitialiser** un mot de passe (l'agent en choisit un nouveau) ou **supprimer** un compte.
+- Les comptes sont dans la base **Neon** (PostgreSQL). En local, sans `DATABASE_URL`, ils sont gardés en mémoire et disparaissent au redémarrage.
 - La session dure 12 heures.
-- La connexion Discord avec les rôles viendra avec la base de données.
 
 ## Mettre en ligne sur Vercel
 
 1. Sur vercel.com : « Add New… » → « Project » → importer le dépôt GitHub `mdt-pixelar`.
 2. Dans « Environment Variables », ajouter `AUTH_SECRET` avec une longue phrase au hasard
    (au moins 16 caractères). Elle sert à signer les comptes : ne la partagez pas.
-3. Cliquer sur « Deploy ». Chaque `git push` met ensuite le site à jour tout seul.
+3. Onglet **Storage** → **Create Database** → **Neon** → **Connect** au projet. Vercel ajoute `DATABASE_URL` tout seul.
+4. Cliquer sur « Deploy » (ou « Redeploy »). Chaque `git push` met ensuite le site à jour tout seul.
 
 Pour créer une valeur au hasard :
 
