@@ -26,7 +26,7 @@ async function RightsNav() {
 
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar-w)] flex-col border-r border-line bg-panel">
+    <aside id="menu-lateral" className="app-sidebar fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar-w)] flex-col border-r border-line bg-panel">
       <Link href="/police/dashboard" className="flex h-[var(--topbar-h)] shrink-0 items-center gap-3 border-b border-line px-4">
         <Logo />
         <span className="leading-tight">

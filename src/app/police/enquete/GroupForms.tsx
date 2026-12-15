@@ -2,8 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
-import { FormMessage, Input, Select, SubmitButton } from "@/components/form";
-import type { GroupRecord } from "@/lib/data/types";
+import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
+import { GROUP_STATUS, GROUP_TYPES, type GroupRecord } from "@/lib/data/types";
 import { addMember, saveGroup, type GroupState } from "./actions";
 import { GROUP_COLORS } from "./colors";
 
@@ -34,21 +34,22 @@ export function GroupForm({ group, zones }: { group?: GroupRecord; zones: string
     ) : (
       <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
         <Plus aria-hidden className="size-4" />
-        Créer une fiche
+        Nouveau groupuscule
       </button>
     );
 
   return (
-    <form action={action} className={group ? "w-full space-y-4 border-b border-line p-5" : "mb-6 w-full space-y-4 rounded-[var(--radius-lg)] border border-line bg-panel p-5"}>
+    <form action={action} className={group ? "w-full space-y-4 border-t border-line p-5" : "mb-6 w-full space-y-4 rounded-[var(--radius-lg)] border border-line bg-panel p-5"}>
       {group && <input type="hidden" name="id" value={group.id} />}
       {!group && <h2 className="text-[14.5px] font-semibold">Nouveau groupuscule</h2>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Input label="Nom" name="name" required defaultValue={group?.name} autoFocus />
-        <Select label="Danger" name="danger" required defaultValue={group?.danger ?? ""} options={["Faible", "Moyen", "Élevé"]} />
+        <Select label="Type" name="type" required defaultValue={group?.type ?? ""} options={[...GROUP_TYPES]} />
+        <Select label="Statut" name="status" required defaultValue={group?.status ?? "Actif"} options={[...GROUP_STATUS]} />
+        <Input label="Alias (aka)" name="aka" defaultValue={group?.aka} placeholder="Ex. BBK" />
         <Select label="Quartier principal" name="zone" allowEmpty placeholder="Aucun" defaultValue={group?.zone ?? ""} options={zones} />
-        <Input label="Activité" name="activity" defaultValue={group?.activity} placeholder="Ex. Vols de véhicules, recel" />
-        <Input label="Drogues" name="drugs" defaultValue={group?.drugs.join(", ")} placeholder="Séparées par des virgules" />
       </div>
+      <Textarea label="Description" name="description" defaultValue={group?.description} placeholder="Ex. Cartel de type hispanique orienté mercenaire." />
       <fieldset>
         <legend className="mb-1.5 text-[13px] font-medium text-text-2">Couleur sur la carte</legend>
         <div className="flex flex-wrap gap-2">

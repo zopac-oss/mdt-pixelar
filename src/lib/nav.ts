@@ -18,7 +18,6 @@ import {
   BookOpen,
   ClipboardList,
   Map,
-  MapPin,
   Network,
   KeyRound,
   ShieldCheck,
@@ -125,9 +124,8 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Dossiers", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true },
       { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true },
-      { label: "Carte des groupuscules", href: "/police/enquete/positions", icon: MapPin, ready: true },
       { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true },
-      { label: "Carte de territoire", href: "/police/enquete/territoire", icon: Map, ready: true },
+      { label: "Carte de territoire", href: "/police/enquete/positions", icon: Map, ready: true },
     ],
   },
   {

@@ -28,6 +28,7 @@ export type Kind =
   | "agent-incident"
   | "drug"
   | "case"
+  | "metro-file"
   | "ems-message"
   | "sanction"
   | "pa-doc"

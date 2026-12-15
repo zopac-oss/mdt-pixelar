@@ -7,7 +7,7 @@ import "server-only";
 import { connection } from "next/server";
 import { currentGrade, listAccounts } from "@/lib/accounts";
 import { emptyProfile, normRoles, type AgentProfile } from "@/lib/unit";
-import { get, list } from "@/lib/store";
+import { get, list, put } from "@/lib/store";
 import { charges } from "./penal-code";
 import { formatDate } from "./format";
 import type {
@@ -21,6 +21,7 @@ import type {
   Citizen,
   Incident,
   Statement,
+  MetroFile,
   Vehicle,
   Warrant,
   Weapon,
@@ -224,6 +225,36 @@ export async function searchAll(query: string, limit = 10): Promise<SearchHit[]>
 }
 
 /* ---------- Metro ---------- */
+
+/** Dossiers d'enquête, du plus récent au plus ancien. */
+export async function listFiles() {
+  const files = await list<MetroFile>("metro-file");
+  // Les anciens dossiers (registre simple) deviennent des dossiers d'enquête complets.
+  const known = new Set(files.map((f) => f.id));
+  for (const c of await list<import("@/app/police/registry/simple").SimpleEntry>("case")) {
+    if (known.has(c.id)) continue;
+    const f: MetroFile = {
+      id: c.id,
+      name: c.title ?? "Dossier",
+      type: "Autre",
+      status: c.status === "Clos" ? "Clos" : "Ouvert",
+      confidential: false,
+      allowed: [],
+      summary: c.summary,
+      members: c.citizen ? [{ citizenId: c.citizen, by: c.createdBy, at: c.createdAt }] : [],
+      documents: [],
+      photos: [],
+      incidentIds: [],
+      statementIds: [],
+      createdAt: c.createdAt,
+      createdBy: c.createdBy,
+    };
+    await put("metro-file", f);
+    files.push(f);
+  }
+  return files.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+export const getFile = (id: string) => get<MetroFile>("metro-file", id);
 
 export const listGroups = async () => (await list<GroupRecord>("group")).sort((a, b) => a.name.localeCompare(b.name, "fr"));
 export const listGroupPlaces = async () => (await list<GroupPlace>("group-place")).sort((a, b) => b.at.localeCompare(a.at));

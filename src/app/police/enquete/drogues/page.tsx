@@ -2,57 +2,61 @@ import type { Metadata } from "next";
 import { directory, listGroups, listSimple } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { EntryForm, StatusSelect } from "../../registry/EntryForm";
+import { DISTRICTS } from "@/components/CityMap";
+import { EntryForm } from "../../registry/EntryForm";
 import { citizenOptions } from "../../registry/options";
-import { DRUG_FAMILIES, SIMPLE } from "../../registry/simple";
+import { DRUG_FAMILIES } from "../../registry/simple";
 
 export const metadata: Metadata = { title: "Drogues" };
-const STATUS = SIMPLE.drug.statuses;
-
 export default async function DrugsPage() {
   const [rows, groups, dir] = await Promise.all([listSimple("drug"), listGroups(), directory()]);
+  const zones = DISTRICTS.map((z) => z.name);
   return (
     <>
-      <PageHeader title="Drogues" description="Les produits qui circulent, leur prix de rue et le groupuscule qui les vend." />
-      <div className="mb-6 flex">
-        <EntryForm
-          kind="drug"
-          button="Ajouter une drogue"
-          title="Nouvelle drogue"
-          citizens={citizenOptions(dir)}
-          fields={[
-            { name: "name", label: "Nom", type: "text", required: true, placeholder: "Ex. Pochon de cocaïne pure" },
-            { name: "family", label: "Famille", type: "select", options: DRUG_FAMILIES, required: true },
-            { name: "price", label: "Prix de rue ($)", type: "number", placeholder: "Ex. 120" },
-            { name: "group", label: "Vendue par", type: "select", options: groups.map((g) => g.name) },
-            { name: "note", label: "Note", type: "textarea", placeholder: "Conditionnement, lieux de vente…" },
-          ]}
-        />
-      </div>
+      <PageHeader
+        title="Drogues"
+        description={`${rows.length} drogue${rows.length > 1 ? "s" : ""} référencée${rows.length > 1 ? "s" : ""}.`}
+        actions={
+          <EntryForm
+            kind="drug"
+            button="Nouvelle drogue"
+            title="Nouvelle drogue"
+            citizens={citizenOptions(dir)}
+            fields={[
+              { name: "name", label: "Nom", type: "text", required: true, placeholder: "Ex. Pure Coke" },
+              { name: "family", label: "Catégorie", type: "select", options: DRUG_FAMILIES, required: true },
+              { name: "group", label: "Groupuscule", type: "select", options: groups.map((g) => g.name) },
+              { name: "seller", label: "Groupe revendeur", type: "text", placeholder: "Qui la revend" },
+              { name: "territory", label: "Territoire", type: "select", options: zones },
+              { name: "price", label: "Prix de rue ($)", type: "number", placeholder: "Ex. 120" },
+              { name: "note", label: "Note", type: "textarea", placeholder: "Conditionnement, lieux de vente…" },
+            ]}
+          />
+        }
+      />
       <DataTable
-        searchPlaceholder="Nom, famille ou groupuscule"
-        filters={STATUS}
-        columns={[{ label: "Drogue" }, { label: "Famille" }, { label: "Prix de rue", align: "right" }, { label: "Vendue par" }, { label: "Note" }, { label: "Statut", align: "right" }]}
+        searchPlaceholder="Rechercher"
+        filters={[...new Set([...DRUG_FAMILIES, ...rows.map((r) => r.family ?? "")])].filter((f) => rows.some((r) => r.family === f))}
+        columns={[{ label: "Nom" }, { label: "Catégorie" }, { label: "Groupuscule" }, { label: "Groupe revendeur" }, { label: "Territoire" }]}
         rows={rows.map((d) => {
           const g = groups.find((x) => x.name === d.group);
           return {
             id: d.id,
-            filter: d.status,
-            search: `${d.name} ${d.family} ${d.group ?? ""}`,
+            filter: d.family,
+            search: `${d.name} ${d.family} ${d.group ?? ""} ${d.seller ?? ""} ${d.territory ?? ""}`,
             cells: [
-              <span key="n" className="font-medium">{d.name}</span>,
-              d.family,
-              <span key="p" className="ident">{d.price ? `${d.price} $` : "—"}</span>,
+              <span key="n" className="font-medium" title={d.note}>{d.name}</span>,
+              <span key="f" className="rounded-md bg-warn-soft px-2 py-0.5 text-[12px] text-warn">{d.family}</span>,
               g ? (
                 <span key="g" className="inline-flex items-center gap-2">
                   <span aria-hidden className="size-2 rounded-full" style={{ background: g.color }} />
                   {g.name}
                 </span>
               ) : (
-                <span key="g" className="text-text-3">{d.group ?? "—"}</span>
+                <span key="g" className="text-text-3">{d.group ?? "Inconnu"}</span>
               ),
-              <span key="o" className="line-clamp-2 max-w-[280px] text-[12.5px] text-text-2">{d.note ?? "—"}</span>,
-              <StatusSelect key="s" kind="drug" id={d.id} status={d.status} options={STATUS} />,
+              <span key="s" className="text-text-2">{d.seller ?? "—"}</span>,
+              <span key="t" className="text-text-2">{d.territory ?? "—"}</span>,
             ],
           };
         })}

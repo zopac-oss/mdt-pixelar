@@ -11,11 +11,9 @@ async function requireMe() {
   return me;
 }
 import { get, list, newId, put, remove } from "@/lib/store";
-import { PLACE_KINDS, type Citizen, type GroupDanger, type GroupPlace, type GroupRecord, type PlaceKind } from "@/lib/data/types";
+import { GROUP_STATUS, GROUP_TYPES, PLACE_KINDS, type Citizen, type GroupPlace, type GroupRecord, type PlaceKind } from "@/lib/data/types";
 
 export type GroupState = { error?: string; ok?: string };
-
-const DANGERS: GroupDanger[] = ["Faible", "Moyen", "Élevé"];
 
 const done = () => revalidatePath("/police", "layout");
 
@@ -24,8 +22,10 @@ export async function saveGroup(_: GroupState, form: FormData): Promise<GroupSta
   const id = text(form, "id");
   const name = text(form, "name");
   if (!name) return { error: "Donnez un nom au groupuscule." };
-  const danger = text(form, "danger") as GroupDanger;
-  if (!DANGERS.includes(danger)) return { error: "Choisissez le niveau de danger." };
+  const type = text(form, "type") as GroupRecord["type"] & string;
+  if (!GROUP_TYPES.includes(type as never)) return { error: "Choisissez le type." };
+  const status = text(form, "status") as GroupRecord["status"] & string;
+  if (!GROUP_STATUS.includes(status as never)) return { error: "Choisissez le statut." };
   const color = GROUP_COLORS.includes(text(form, "color")) ? text(form, "color") : GROUP_COLORS[0];
   const existing = id ? await get<GroupRecord>("group", id) : null;
   if (id && !existing) return { error: "Ce groupuscule n'existe plus." };
@@ -38,9 +38,12 @@ export async function saveGroup(_: GroupState, form: FormData): Promise<GroupSta
     name,
     color,
     zone: text(form, "zone") || undefined,
-    activity: text(form, "activity"),
-    danger,
-    drugs: text(form, "drugs").split(",").map((d) => d.trim()).filter(Boolean),
+    type,
+    status,
+    aka: text(form, "aka") || undefined,
+    description: text(form, "description") || undefined,
+    activity: existing?.activity ?? "",
+    drugs: existing?.drugs ?? [],
   };
   await put("group", group);
   done();

@@ -163,18 +163,49 @@ export type Statement = {
   agentId: string;
 };
 
+/* Metro : dossiers d'enquête */
+
+export const FILE_TYPES = ["Gang", "MC", "Cartel", "Organisation", "Individu", "Autre"] as const;
+
+export type MetroFile = {
+  id: string;
+  name: string;
+  type: (typeof FILE_TYPES)[number];
+  status: "Ouvert" | "Clos";
+  /** Confidentiel : seuls les agents autorisés (et le Command Staff) le voient. */
+  confidential: boolean;
+  allowed: string[];
+  summary?: string;
+  groupId?: string;
+  members: { citizenId: string; note?: string; by: string; at: string }[];
+  documents: { id: string; title: string; text: string; by: string; at: string }[];
+  photos: { id: string; data: string; caption?: string; by: string; at: string }[];
+  incidentIds: string[];
+  statementIds: string[];
+  createdAt: string;
+  createdBy: string;
+};
+
 /* Metro : groupuscules et carte */
 
 export type GroupDanger = "Faible" | "Moyen" | "Élevé";
+
+export const GROUP_TYPES = ["Gang", "MC", "Cartel", "Organisation", "Autre"] as const;
+export const GROUP_STATUS = ["Actif", "Démantelé"] as const;
 
 export type GroupRecord = {
   id: string;
   name: string;
   color: string;
+  type?: (typeof GROUP_TYPES)[number];
+  status?: (typeof GROUP_STATUS)[number];
+  /** Surnom (« aka »). */
+  aka?: string;
+  description?: string;
   /** Quartier principal (colore la carte de territoire). */
   zone?: string;
   activity: string;
-  danger: GroupDanger;
+  danger?: GroupDanger;
   members: { citizenId: string; rank: string }[];
   drugs: string[];
   createdAt: string;

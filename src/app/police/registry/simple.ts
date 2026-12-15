@@ -38,8 +38,8 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     statuses: ["Ouvert", "En traitement", "Clos"],
   },
   drug: {
-    required: { name: "Indiquez le nom de la drogue.", family: "Choisissez la famille." },
-    optional: ["price", "group", "note"],
+    required: { name: "Indiquez le nom de la drogue.", family: "Choisissez la catégorie." },
+    optional: ["price", "group", "seller", "territory", "note"],
     statuses: ["Repérée", "Saisie fréquente", "Rare"],
     formats: { price: { re: /^\d+$/, error: "Le prix est un nombre (en $)." } },
   },
@@ -68,6 +68,6 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
 
 export const SECTORS = ["Restauration", "Garage", "Commerce", "Divertissement", "Sécurité", "Transport", "Immobilier", "Autre"];
 export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés", "Insubordination", "Non-respect d'une procédure", "Comportement", "Autre"];
-export const DRUG_FAMILIES = ["Cannabis", "Cocaïne", "Héroïne", "Méthamphétamine", "Synthétique", "Autre"];
+export const DRUG_FAMILIES = ["Cannabis", "Synthétique", "Opioïde", "Stimulant", "Autre"];
 export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
 export const PA_DOC_CATEGORIES = ["Procédures", "Tenue", "Radio", "Code pénal", "Conduite", "Vidéos", "Autre"];

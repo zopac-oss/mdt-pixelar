@@ -1,66 +1,71 @@
 import type { Metadata } from "next";
-import { directory, formatDate, listGroups, listSimple } from "@/lib/data";
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import { listFiles, listGroups } from "@/lib/data";
+import { getMe } from "@/lib/me";
 import { Badge, Empty, PageHeader } from "@/components/ui";
-import { CitizenLink } from "../../registry/_cells";
-import { EntryForm, StatusSelect } from "../../registry/EntryForm";
-import { citizenOptions } from "../../registry/options";
-import { SIMPLE } from "../../registry/simple";
+import { cn } from "@/lib/cn";
+import { NewFileForm } from "./FileForms";
+import { canOpenFile } from "./model";
 
-export const metadata: Metadata = { title: "Dossiers Metro" };
-const STATUS = SIMPLE.case.statuses;
+export const metadata: Metadata = { title: "Dossiers d'enquête" };
 
-export default async function CasesPage() {
-  const [rows, groups, dir] = await Promise.all([listSimple("case"), listGroups(), directory()]);
-  const open = rows.filter((r) => r.status !== "Clos");
+const FILTERS = [
+  { key: "", label: "Tous" },
+  { key: "ouverts", label: "Ouverts" },
+  { key: "confidentiels", label: "Confidentiels" },
+  { key: "clos", label: "Clos" },
+];
+
+const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? "s" : ""}`;
+
+export default async function FilesPage({ searchParams }: PageProps<"/police/enquete/dossiers">) {
+  const f = String((await searchParams).f ?? "");
+  const [all, groups, me] = await Promise.all([listFiles(), listGroups(), getMe()]);
+  const mine = all.filter((x) => canOpenFile(me, x));
+  const shown = mine.filter((x) => (f === "ouverts" ? x.status === "Ouvert" : f === "confidentiels" ? x.confidential : f === "clos" ? x.status === "Clos" : true));
   return (
     <>
-      <PageHeader title="Dossiers d'enquête" description={`${open.length} dossier${open.length > 1 ? "s" : ""} en cours. Chaque dossier vise un groupuscule ou une personne.`} />
-      <div className="mb-6 flex">
-        <EntryForm
-          kind="case"
-          button="Ouvrir un dossier"
-          title="Nouveau dossier"
-          citizens={citizenOptions(dir)}
-          fields={[
-            { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Réseau de cocaïne de Grove Street" },
-            { name: "group", label: "Groupuscule visé", type: "select", options: groups.map((g) => g.name) },
-            { name: "citizen", label: "Personne visée", type: "citizen" },
-            { name: "lead", label: "Enquêteur principal", type: "select", options: dir.agents.map((a) => `${a.matricule} | ${a.firstName} ${a.lastName}`) },
-            { name: "summary", label: "Résumé", type: "textarea", required: true, placeholder: "Ce que l'on sait, ce que l'on cherche." },
-          ]}
-        />
+      <PageHeader title="Dossiers d'enquête" description="Affiche uniquement les dossiers auxquels vous avez accès." />
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <nav aria-label="Filtrer les dossiers" className="flex flex-wrap gap-1">
+          {FILTERS.map((x) => (
+            <Link
+              key={x.key}
+              href={x.key ? `?f=${x.key}` : "?"}
+              aria-current={f === x.key ? "page" : undefined}
+              className={cn("h-8 rounded-md px-3 text-[13px] leading-8 text-text-2 hover:bg-hover", f === x.key && "bg-raised font-medium text-text")}
+            >
+              {x.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto">
+          <NewFileForm groups={groups.map((g) => ({ id: g.id, name: g.name }))} />
+        </div>
       </div>
-      {rows.length ? (
-        <ul className="grid gap-4 lg:grid-cols-2">
-          {rows.map((c) => {
-            const g = groups.find((x) => x.name === c.group);
-            return (
-              <li key={c.id} className="flex flex-col rounded-[var(--radius-lg)] border border-line bg-panel">
-                <div className="flex items-start gap-3 border-b border-line px-5 py-4">
-                  <span className="min-w-0 flex-1">
-                    <span className="label-mono block">Ouvert le {formatDate(c.createdAt)}</span>
-                    <span className="mt-0.5 block font-semibold">{c.title}</span>
-                  </span>
-                  <StatusSelect kind="case" id={c.id} status={c.status} options={STATUS} />
+      {shown.length ? (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {shown.map((x) => (
+            <li key={x.id}>
+              <Link href={`/police/enquete/dossiers/${x.id}`} className="block rounded-[var(--radius-lg)] border border-line bg-panel px-5 py-4 transition-colors duration-150 hover:border-line-strong hover:bg-raised/40">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge>{x.type}</Badge>
+                  <Badge tone={x.status === "Ouvert" ? "ok" : "neutral"}>{x.status}</Badge>
+                  {x.confidential && <Badge tone="warn">Confidentiel</Badge>}
+                  {x.confidential && <Lock aria-label="Confidentiel" className="ml-auto size-4 text-text-3" />}
                 </div>
-                <p className="flex-1 px-5 py-4 text-[13.5px] whitespace-pre-line text-text-2">{c.summary}</p>
-                <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3 text-[12.5px] text-text-3">
-                  {g && (
-                    <Badge>
-                      <span aria-hidden className="size-2 rounded-full" style={{ background: g.color }} />
-                      {g.name}
-                    </Badge>
-                  )}
-                  {c.citizen && <CitizenLink id={c.citizen} name={dir.citizenName(c.citizen)} />}
-                  <span className="ml-auto">Enquêteur : {c.lead ?? c.createdBy}</span>
-                </div>
-              </li>
-            );
-          })}
+                <p className="mt-2 text-[15px] font-semibold">{x.name}</p>
+                <p className="mt-1 text-[12.5px] text-text-3">
+                  {plural(x.members.length, "membre")} · {plural(x.photos.length, "photo")} · {plural(x.incidentIds.length, "incident")}
+                </p>
+              </Link>
+            </li>
+          ))}
         </ul>
       ) : (
         <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
-          <Empty>Aucun dossier. Ouvrez le premier avec le bouton ci-dessus.</Empty>
+          <Empty>{mine.length ? "Aucun dossier pour ce filtre." : "Aucun dossier. Créez le premier avec « Nouveau dossier »."}</Empty>
         </div>
       )}
     </>
