@@ -47,6 +47,7 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
     <div className="space-y-0.5">
       {NAV.filter((g) => allowed(g.access)).map((group) => {
         const items = group.items.filter((i) => !i.access || allowed(i.access));
+        if (!items.length) return null;
         const here = items.some((i) => i.href === current);
         const expanded = here || open.includes(group.key);
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);

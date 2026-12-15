@@ -7,7 +7,7 @@ import type { Agent, Citizen } from "./types";
 
 export const agents: Agent[] = [
   { id: "a1", matricule: "12", firstName: "Nora", lastName: "Valdez", grade: "Captain", service: "LSPD", division: "Command Staff", status: "Actif" },
-  { id: "a2", matricule: "27", firstName: "Elias", lastName: "Mercer", grade: "Sergeant II", service: "LSPD", division: "Supervisor LSPD", status: "Actif" },
+  { id: "a2", matricule: "27", firstName: "Elias", lastName: "Mercer", grade: "Sergeant II", service: "LSPD", division: "Supervisor team", status: "Actif" },
   { id: "a3", matricule: "41", firstName: "Jade", lastName: "Holloway", grade: "Officer II", service: "LSPD", division: "Vérification procédure", status: "Actif" },
   { id: "a4", matricule: "58", firstName: "Tomas", lastName: "Reyna", grade: "Officer I", service: "LSPD", status: "Actif" },
   { id: "a5", matricule: "63", firstName: "Inès", lastName: "Carver", grade: "Rookie", service: "LSPD", status: "Actif" },

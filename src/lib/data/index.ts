@@ -6,7 +6,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { currentGrade, listAccounts } from "@/lib/accounts";
-import { emptyProfile, type AgentProfile } from "@/lib/unit";
+import { emptyProfile, normRoles, type AgentProfile } from "@/lib/unit";
 import { get, list } from "@/lib/store";
 import { charges } from "./penal-code";
 import { formatDate } from "./format";
@@ -52,7 +52,7 @@ export async function listAgents(): Promise<Agent[]> {
     service: a.service,
     status: byId.get(a.username)?.suspended ? "Suspendu" : "Actif",
     since: a.createdAt,
-    profile: byId.get(a.username) ?? emptyProfile(a.username),
+    profile: ((p) => ({ ...p, roles: normRoles(p.roles) }))(byId.get(a.username) ?? emptyProfile(a.username)),
   }));
 }
 
@@ -170,7 +170,8 @@ export async function directory() {
     agent: (id: string | undefined) => (id ? a.get(id) : undefined),
     citizen: (id: string | undefined) => (id ? c.get(id) : undefined),
     agentName: (id: string | undefined) => {
-      const x = id ? a.get(id) : undefined;
+      if (!id) return "Aucun";
+      const x = a.get(id);
       return x ? `${x.matricule} | ${fullName(x)}` : "Agent supprimé";
     },
     citizenName: (id: string | undefined) => {

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession, type Session } from "./auth";
 import { canManageAccounts, currentGrade, findAccount } from "./accounts";
 import { get } from "./store";
-import type { AgentProfile } from "./unit";
+import { normRoles, type AgentProfile } from "./unit";
 
 /** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
 export type Me = Session & { roles: string[]; divisions: string[]; commands: string[] };
@@ -20,7 +20,7 @@ export async function getMe(): Promise<Me | null> {
     matricule: acc.matricule,
     grade: currentGrade(acc.grade),
     service: acc.service,
-    roles: profile?.suspended ? [] : (profile?.roles ?? []),
+    roles: profile?.suspended ? [] : normRoles(profile?.roles),
     divisions: profile?.suspended ? [] : (profile?.divisions ?? []),
     commands: profile?.suspended ? [] : (profile?.commands ?? []),
   };
@@ -36,11 +36,15 @@ export async function requireMe(): Promise<Me> {
 /** Lieutenant et plus, ou Command Staff : gère les comptes, supprime, juge. */
 export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
 
-/** Sergeant I et plus, Supervisor ou Vérification procédure : valide ou refuse les rapports. */
+/** Sergeant I et plus, Supervisor team ou Vérification procédure : valide ou refuse les rapports. */
 const REVIEW_GRADES = ["Sergeant I", "Sergeant II", "Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
-const REVIEW_ROLES = ["Command Staff", "Supervisor LSPD", "Vérification procédure"];
+const REVIEW_ROLES = ["Command Staff", "Supervisor team", "Vérification procédure"];
 export const canReview = (me: Me | null) =>
   !!me && (REVIEW_GRADES.includes(currentGrade(me.grade)) || me.roles.some((r) => REVIEW_ROLES.includes(r)));
+
+/** Agents actifs qui ont ce rôle, pour les listes (Lead terrain, Juge…). */
+export const withRole = <T extends { status?: string; profile?: { roles: string[] } }>(agents: T[], role: string) =>
+  agents.filter((a) => a.status !== "Suspendu" && !!a.profile?.roles.includes(role));
 
 export const nowIso = () => new Date().toISOString();
 

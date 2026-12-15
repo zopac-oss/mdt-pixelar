@@ -77,7 +77,7 @@ export default async function Dashboard() {
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px] text-text-3">
                             <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{i.location}</span>
                             <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agents</span>
-                            <span>Lead : {dir.agentName(i.leadId)}</span>
+                            <span>Lead terrain : {dir.agentName(i.leadId)}</span>
                           </span>
                         </span>
                         <span className="flex shrink-0 gap-1.5">

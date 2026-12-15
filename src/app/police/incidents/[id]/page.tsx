@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilePen, MapPin, Pin } from "lucide-react";
 import { directory, formatDateTime, formatTime, fullName, getIncident, type IncidentRole } from "@/lib/data";
-import { getMe } from "@/lib/me";
+import { getMe, withRole } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
-import { closeIncident, deleteIncident, joinIncident, leadIncident, removePerson, setClaim, setGang, togglePin } from "../actions";
+import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, setClaim, setGang, togglePin } from "../actions";
 import { ClaimForm, InfoForm, PersonForm } from "../IncidentForms";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel } from "@/components/ui";
@@ -61,7 +61,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             <span className="inline-flex items-center gap-1.5"><MapPin aria-hidden className="size-4 text-text-3" />{inc.location}</span>
             <span>Ouvert le {formatDateTime(inc.openedAt)}</span>
             {inc.closedAt && <span>Clôturé le {formatDateTime(inc.closedAt)}</span>}
-            <span>Lead : {dir.agentName(inc.leadId)}</span>
+            <span>Lead terrain : {dir.agentName(inc.leadId)}</span>
+            <span>Lead négociateur : {dir.agentName(inc.negotiatorId)}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -69,12 +70,6 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             <form action={joinIncident}>
               <input type="hidden" name="incident" value={inc.id} />
               <button type="submit" className="btn btn-ghost">Je suis sur place</button>
-            </form>
-          )}
-          {open && me && inc.leadId !== me.username && (
-            <form action={leadIncident}>
-              <input type="hidden" name="incident" value={inc.id} />
-              <button type="submit" className="btn btn-ghost">Prendre le lead</button>
             </form>
           )}
           {open && (
@@ -214,6 +209,30 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             {open && <ClaimForm incident={inc.id} />}
           </Panel>
 
+          <Panel title="Leads">
+            <form action={setLeads} className="space-y-3 p-5">
+              <input type="hidden" name="incident" value={inc.id} />
+              {([
+                ["lead", "Lead terrain", "Lead terrain", inc.leadId],
+                ["negotiator", "Lead négociateur", "Lead négo", inc.negotiatorId],
+              ] as const).map(([name, label, role, value]) => {
+                const people = withRole(dir.agents, role);
+                return (
+                  <label key={name} className="block space-y-1.5">
+                    <span className="block text-[13px] font-medium text-text-2">{label}</span>
+                    <select name={name} defaultValue={value ?? ""} disabled={!open} className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent disabled:opacity-60">
+                      <option value="">{people.length ? "Non choisi" : "Aucun agent avec ce rôle"}</option>
+                      {people.map((a) => (
+                        <option key={a.id} value={a.id}>{a.matricule} | {fullName(a)}</option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+              {open && <button type="submit" className="btn btn-ghost h-10 w-full justify-center">Enregistrer</button>}
+            </form>
+          </Panel>
+
           <Panel title="Gang impliqué">
             <form action={setGang} className="flex items-end gap-2 p-5">
               <input type="hidden" name="incident" value={inc.id} />
@@ -233,7 +252,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 return (
                   <li key={aid} className="flex items-center justify-between px-5 py-3 text-[13.5px]">
                     <span>{a.matricule} | {fullName(a)}</span>
-                    <span className="text-[12.5px] text-text-3">{aid === inc.leadId ? "Lead terrain" : a.grade}</span>
+                    <span className="text-[12.5px] text-text-3">{aid === inc.leadId ? "Lead terrain" : aid === inc.negotiatorId ? "Lead négociateur" : a.grade}</span>
                   </li>
                 );
               })}

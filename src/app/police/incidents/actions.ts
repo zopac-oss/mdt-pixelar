@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
+import { listAgents } from "@/lib/data";
 import { get, newId, put, remove } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
 import type { Citizen, Incident, IncidentInfo, IncidentRole } from "@/lib/data/types";
@@ -35,7 +36,7 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
     title: `${formatDate(now)} · ${title}`,
     location,
     openedAt: now,
-    leadId: me.username,
+    leadId: me.roles.includes("Lead terrain") ? me.username : "",
     agentIds: [me.username],
     people: [],
     infos: [],
@@ -107,11 +108,18 @@ export async function joinIncident(form: FormData) {
   await save(inc);
 }
 
-export async function leadIncident(form: FormData) {
-  const { me, inc } = await load(form);
+/** Lead terrain et Lead négociateur : seulement des agents qui ont le rôle. */
+export async function setLeads(form: FormData) {
+  const { inc } = await load(form);
   if (!inc) return;
-  inc.leadId = me.username;
-  if (!inc.agentIds.includes(me.username)) inc.agentIds.push(me.username);
+  const agents = await listAgents();
+  const pick = (name: string, role: string) => {
+    const id = text(form, name);
+    return id && withRole(agents, role).some((a) => a.id === id) ? id : "";
+  };
+  inc.leadId = pick("lead", "Lead terrain");
+  inc.negotiatorId = pick("negotiator", "Lead négo") || undefined;
+  for (const id of [inc.leadId, inc.negotiatorId]) if (id && !inc.agentIds.includes(id)) inc.agentIds.push(id);
   await save(inc);
 }
 

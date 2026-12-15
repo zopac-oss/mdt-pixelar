@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { fullName, listAgents, type Agent } from "@/lib/data";
 import { RANK_ORDER } from "@/lib/accounts";
-import { DIVISIONS, MENTORING, ROLES, TRAININGS } from "@/lib/unit";
+import { DIVISIONS, MENTORING, ROLE_HINTS, ROLES, TRAININGS } from "@/lib/unit";
 import { Avatar, Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { Tabs } from "@/components/Tabs";
@@ -79,6 +79,7 @@ export default async function OrganizationPage() {
         const people = has("roles", r);
         return (
           <Panel key={r} title={r} action={<span className="tabular text-[12.5px] text-text-3">{people.length}</span>}>
+            {ROLE_HINTS[r] && <p className="border-b border-line px-5 py-2.5 text-[12.5px] text-text-3">{ROLE_HINTS[r]}</p>}
             <PeopleList people={people} />
           </Panel>
         );

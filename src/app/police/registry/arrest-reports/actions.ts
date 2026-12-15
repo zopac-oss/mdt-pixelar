@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { canReview, isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { canReview, isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
+import { listAgents } from "@/lib/data";
 import { get, newId, nextNumber, put, remove } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
 import type { ArrestReport, ChargeCategory } from "@/lib/data/types";
@@ -140,6 +141,21 @@ export async function judgeReport(_: ReportState, form: FormData): Promise<Repor
   await put("report", r);
   done(r.id);
   return {};
+}
+
+/** Affectation DOJ : un procureur, un juge, un avocat, choisis parmi ceux qui ont le rôle. */
+export async function assignDoj(form: FormData) {
+  const { me, r } = await load(form);
+  if (!r || !(canReview(me) || isHighRank(me))) return;
+  const agents = await listAgents();
+  const pick = (name: string, role: string) => {
+    const id = text(form, name);
+    return id && withRole(agents, role).some((a) => a.id === id) ? id : undefined;
+  };
+  r.doj = { prosecutor: pick("prosecutor", "Procureur"), judge: pick("judge", "Juge"), lawyer: pick("lawyer", "Avocat") };
+  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Affectation DOJ modifiée" }];
+  await put("report", r);
+  done(r.id);
 }
 
 export async function closeReport(form: FormData) {

@@ -39,7 +39,7 @@ export default async function IncidentsPage() {
                     <div className="mt-1.5 flex flex-wrap gap-x-4 pl-5 text-[12.5px] text-text-3">
                       <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{i.location}</span>
                       <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agent{i.agentIds.length > 1 ? "s" : ""}</span>
-                      <span>Lead : {dir.agentName(i.leadId)}</span>
+                      <span>Lead terrain : {dir.agentName(i.leadId)}</span>
                     </div>
                     {pinned.length > 0 && (
                       <ul className="mt-3 space-y-1 pl-5">

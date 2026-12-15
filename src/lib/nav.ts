@@ -118,9 +118,9 @@ export const NAV: NavGroup[] = [
   {
     key: "command-staff",
     label: "Command Staff",
-    access: "review",
+    access: "all",
     items: [
-      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
+      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review", access: "review" },
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
       { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },

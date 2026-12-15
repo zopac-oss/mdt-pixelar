@@ -80,6 +80,8 @@ export type ArrestReport = {
   history?: { at: string; by: string; action: string; note?: string }[];
   /** Peine fixée par le DOJ, si elle diffère du calcul. */
   judgement?: { fine: number; minutes: number; note?: string };
+  /** Affectation DOJ : identifiants des comptes Procureur, Juge, Avocat. */
+  doj?: { prosecutor?: string; judge?: string; lawyer?: string };
 };
 
 export type IncidentRole = "Suspect" | "Otage" | "Victime" | "Témoin" | "Complice";
@@ -90,7 +92,10 @@ export type Incident = {
   location: string;
   openedAt: string;
   closedAt?: string;
+  /** Lead terrain (rôle « Lead terrain »). Vide : pas encore choisi. */
   leadId: string;
+  /** Lead négociateur (rôle « Lead négo »). */
+  negotiatorId?: string;
   agentIds: string[];
   people: { citizenId: string; role: IncidentRole }[];
   infos?: IncidentInfo[];

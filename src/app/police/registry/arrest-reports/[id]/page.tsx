@@ -16,8 +16,8 @@ import {
   type ArrestReport,
 } from "@/lib/data";
 import { getMe } from "@/lib/me";
-import { canReview, isHighRank } from "@/lib/me";
-import { closeReport, deleteReport, validateReport } from "../actions";
+import { canReview, isHighRank, withRole } from "@/lib/me";
+import { assignDoj, closeReport, deleteReport, validateReport } from "../actions";
 import { JudgeForm, RefuseForm } from "./ReviewForms";
 import { Pencil, Trash2 } from "lucide-react";
 import { Avatar, Badge, CategoryBadge, Panel, StatusBadge } from "@/components/ui";
@@ -221,6 +221,38 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
                 <input type="hidden" name="id" value={r.id} />
                 <p className="mb-3 text-[13.5px] text-text-2">La peine a été effectuée ? Clôturez le rapport.</p>
                 <button type="submit" className="btn btn-primary h-10 w-full justify-center">Clôturer le rapport</button>
+              </form>
+            </Panel>
+          )}
+          {needsJudgement(r) && r.status !== "Brouillon" && (
+            <Panel title="Affectation DOJ">
+              <form action={assignDoj} className="space-y-3 p-5">
+                <input type="hidden" name="id" value={r.id} />
+                {([
+                  ["prosecutor", "Procureur", r.doj?.prosecutor],
+                  ["judge", "Juge", r.doj?.judge],
+                  ["lawyer", "Avocat", r.doj?.lawyer],
+                ] as const).map(([name, role, value]) => {
+                  const people = withRole(dir.agents, role);
+                  const edit = reviewer || isHighRank(me);
+                  return edit ? (
+                    <label key={name} className="block space-y-1.5">
+                      <span className="block text-[13px] font-medium text-text-2">{role}</span>
+                      <select name={name} defaultValue={value ?? ""} className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
+                        <option value="">{people.length ? "Non choisi" : "Aucun agent avec ce rôle"}</option>
+                        {people.map((a) => (
+                          <option key={a.id} value={a.id}>{fullName(a)}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <p key={name} className="flex justify-between text-[13.5px]">
+                      <span className="text-text-3">{role}</span>
+                      <span>{value ? fullName(dir.agent(value) ?? { firstName: "Agent", lastName: "supprimé" }) : "Non choisi"}</span>
+                    </p>
+                  );
+                })}
+                {(reviewer || isHighRank(me)) && <button type="submit" className="btn btn-ghost h-10 w-full justify-center">Enregistrer</button>}
               </form>
             </Panel>
           )}

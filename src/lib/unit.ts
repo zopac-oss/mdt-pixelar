@@ -3,8 +3,33 @@
   tels qu'ils existent sur le serveur. Modifiables depuis la page Command Staff.
 */
 
-/** Rôles hiérarchiques, en plus du grade. */
-export const ROLES = ["Command Staff", "Supervisor LSPD", "Vérification procédure"];
+/** Rôles du MDT, en plus du grade. Chacun ouvre une partie précise. */
+export const ROLES = [
+  "Command Staff",
+  "Supervisor team",
+  "Vérification procédure",
+  "Lead négo",
+  "Lead terrain",
+  "Procureur",
+  "Juge",
+  "Avocat",
+];
+
+/** Ce que donne chaque rôle (affiché dans la fiche agent et les effectifs). */
+export const ROLE_HINTS: Record<string, string> = {
+  "Command Staff": "Groupe Command Staff : gestion des agents, sanctions, rapports d'incident agents.",
+  "Supervisor team": "SLO et Sergeants : valide ou refuse les rapports.",
+  "Vérification procédure": "Page Vérification procédure et boutons Valider / Refuser.",
+  "Lead négo": "Apparaît dans la liste « Lead négociateur » des incidents.",
+  "Lead terrain": "Apparaît dans la liste « Lead terrain » des incidents.",
+  Procureur: "Apparaît dans la liste Procureurs des rapports d'arrestation.",
+  Juge: "Apparaît dans la liste Juges des rapports d'arrestation.",
+  Avocat: "Apparaît dans la liste Avocats des rapports d'arrestation.",
+};
+
+/** Anciens noms de rôles. */
+const RENAMED: Record<string, string> = { "Supervisor LSPD": "Supervisor team" };
+export const normRoles = (roles: string[] = []) => [...new Set(roles.map((r) => RENAMED[r] ?? r))];
 
 /** Divisions. Chacune peut avoir un ou plusieurs Commanding Officers. */
 export const DIVISIONS = [
