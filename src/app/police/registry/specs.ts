@@ -42,3 +42,10 @@ export const statementFields = (kind: "Plainte" | "Déposition" | "Interrogatoir
   ...(kind !== "Plainte" ? [{ name: "role", label: "Rôle", type: "select" as const, options: ["Victime", "Témoin", "Suspect"] }] : []),
   { name: "summary", label: "Résumé", type: "textarea", required: true },
 ];
+
+/** Mandat d'arrêt : un mandat actif place le citoyen dans les Most wanted du tableau de bord. */
+export const warrantFields = (citizenId?: string): FieldSpec[] => [
+  who("Citoyen visé", citizenId),
+  { name: "issuedBy", label: "Émis par", type: "text", placeholder: "Ex. Juge Carter", hint: "Vide : votre nom." },
+  { name: "reason", label: "Motif", type: "textarea", required: true },
+];

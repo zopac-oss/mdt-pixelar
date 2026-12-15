@@ -1,7 +1,7 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
 import { prisonEnd, type SimpleEntry } from "../../registry/simple";
-import { braceletFields, prisonFields, statementFields, summonsFields, ticketFields } from "../../registry/specs";
+import { braceletFields, warrantFields, prisonFields, statementFields, summonsFields, ticketFields } from "../../registry/specs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -188,6 +188,7 @@ async function CitizenView({
                 deposition: statementFields("Déposition", c.id),
                 bracelet: braceletFields(c.id),
                 prison: prisonFields(c.id),
+                wanted: warrantFields(c.id),
               }}
             />
             <Link href={`/police/citizens/${c.id}/modifier`} className="btn btn-ghost h-10">

@@ -5,6 +5,7 @@ import { DataTable } from "@/components/DataTable";
 import { CitizenLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
+import { warrantFields } from "../specs";
 
 export const metadata: Metadata = { title: "Mandats" };
 const STATUS = ["Actif", "Exécuté", "Annulé"];
@@ -20,11 +21,7 @@ export default async function WarrantsPage() {
           button="Enregistrer un mandat"
           title="Nouveau mandat"
           citizens={citizenOptions(dir)}
-          fields={[
-            { name: "citizen", label: "Citoyen visé", type: "citizen", required: true },
-            { name: "issuedBy", label: "Émis par", type: "text", placeholder: "Ex. Juge Carter", hint: "Vide : votre nom." },
-            { name: "reason", label: "Motif", type: "textarea", required: true },
-          ]}
+          fields={warrantFields()}
         />
       </div>
       <DataTable

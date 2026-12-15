@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { ArrowLeft, CalendarClock, FilePen, FolderArchive, Landmark, MessageSquareWarning, Plus, Receipt, ScrollText, Watch, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, CalendarClock, FilePen, FolderArchive, Landmark, MessageSquareWarning, Plus, Receipt, ScrollText, Siren, Watch, X, type LucideIcon } from "lucide-react";
 import { EntryFormBody, type FieldSpec } from "../../registry/EntryForm";
 import type { RegisterKind } from "../../registry/actions";
 
@@ -21,6 +21,7 @@ export function CitizenActions({ citizenId, name, forms }: { citizenId: string; 
   const items: Item[] = [
     { key: "ra", label: "Rédiger un RA", hint: "Rapport d'arrestation", icon: FilePen, href: `/police/registry/arrest-reports/nouveau?citizen=${citizenId}` },
     { key: "dossier", label: "Dossier d'arrestation", hint: "Casier et rapports, à imprimer", icon: FolderArchive, href: `/police/citizens/${citizenId}/dossier` },
+    { key: "wanted", label: "Mettre en Most wanted", hint: "Mandat d'arrêt, visible sur l'accueil", icon: Siren, kind: "warrant", title: `Mettre ${name} en Most wanted`, fields: forms.wanted },
     { key: "summons", label: "Convocation", hint: "Rendez-vous au poste", icon: CalendarClock, kind: "summons", title: `Convoquer ${name}`, fields: forms.summons },
     { key: "ticket", label: "Ticket routier", hint: "Contravention du Code pénal", icon: Receipt, kind: "ticket", title: `Ticket routier pour ${name}`, fields: forms.ticket },
     { key: "complaint", label: "Plainte", hint: "Déposée par ce citoyen", icon: MessageSquareWarning, kind: "statement", title: `Plainte déposée par ${name}`, fields: forms.complaint },
