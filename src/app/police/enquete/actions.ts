@@ -2,7 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { GROUP_COLORS } from "./colors";
-import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { inDivision, isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
+
+/** Réservé à la Metropolitan Division, vérifié ici et pas seulement dans le menu. */
+async function requireMe() {
+  const me = await requireAgent();
+  if (!inDivision(me, "Metropolitan Division")) throw new Error("Réservé à la Metropolitan Division.");
+  return me;
+}
 import { get, list, newId, put, remove } from "@/lib/store";
 import { PLACE_KINDS, type Citizen, type GroupDanger, type GroupPlace, type GroupRecord, type PlaceKind } from "@/lib/data/types";
 

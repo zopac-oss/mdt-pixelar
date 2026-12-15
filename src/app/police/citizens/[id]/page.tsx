@@ -1,3 +1,4 @@
+import { PhotoPaste } from "./PhotoPaste";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -34,7 +35,7 @@ import { getMe } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
 import { deleteCitizen } from "../actions";
 import { FilePen, Pencil, Trash2 } from "lucide-react";
-import { Avatar, Badge, CategoryBadge, Empty, Field, Panel, StatusBadge } from "@/components/ui";
+import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge } from "@/components/ui";
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
 
@@ -101,7 +102,7 @@ async function CitizenView({
       </Link>
 
       <header className="mb-5 flex flex-wrap items-center gap-5">
-        <Avatar name={fullName(c)} size={64} />
+        <PhotoPaste id={c.id} name={fullName(c)} photo={c.photo} />
         <div className="min-w-0 flex-1">
           <h1 className="text-[24px] font-semibold tracking-[-0.015em]">{fullName(c)}</h1>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-text-2">

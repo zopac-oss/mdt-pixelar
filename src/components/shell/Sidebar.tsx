@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { ActiveNav, NavList, type NavRights } from "./NavList";
 import { UserCard, UserCardSkeleton } from "./UserCard";
 import { Logo } from "./Logo";
-import { canReview, getMe, isHighRank } from "@/lib/me";
+import { canReview, commands, getMe, inDivision, isHighRank } from "@/lib/me";
+import { listCandidates } from "@/app/police/academy/data";
 import { activeIncidents, listReports } from "@/lib/data";
 import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
@@ -14,14 +15,22 @@ async function RightsNav() {
   const high = isHighRank(me);
   const review = canReview(me);
   const access: NavAccess[] = [];
-  if (high || me?.divisions.includes("Police Academy")) access.push("academy");
-  if (high || me?.divisions.includes("Metropolitan Division")) access.push("metro");
+  const pa = inDivision(me, "Police Academy");
+  if (pa) access.push("academy");
+  if (commands(me, "Police Academy")) access.push("pa-lead");
+  if (inDivision(me, "Metropolitan Division")) access.push("metro");
   if (review) access.push("review");
   if (high) access.push("high");
-  const [incidents, reports] = await Promise.all([activeIncidents(), review ? listReports() : Promise.resolve([])]);
+  const [incidents, reports, candidates] = await Promise.all([
+    activeIncidents(),
+    review ? listReports() : Promise.resolve([]),
+    pa ? listCandidates() : Promise.resolve([]),
+  ]);
   const rights: NavRights = {
     access,
-    badges: { incidents: incidents.length, review: reports.filter((r) => r.status === "Soumis").length },
+    badges: { incidents: incidents.length, review: reports.filter((r) => r.status === "Soumis").length,
+      candidates: candidates.filter((c) => !c.decision).length,
+    },
   };
   return <ActiveNav {...rights} />;
 }

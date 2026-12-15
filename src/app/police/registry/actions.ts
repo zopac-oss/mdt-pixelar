@@ -1,7 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { canReview, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+
+/** Qui peut écrire dans quel registre. */
+function allowed(me: Me, kind: RegisterKind, change: boolean) {
+  if (kind === "drug" || kind === "case") return inDivision(me, "Metropolitan Division");
+  if (kind === "pa-doc") return inDivision(me, "Police Academy");
+  if (kind === "sanction") return isHighRank(me);
+  if (kind === "agent-incident" && change) return canReview(me);
+  return true;
+}
 import { get, list, newId, put, remove } from "@/lib/store";
 import { SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
 import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
@@ -28,6 +37,8 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
   const now = nowIso();
   const owner = text(form, "citizen");
   if (owner && !(await citizenOk(owner))) return { error: "Ce citoyen n'existe pas." };
+
+  if (!allowed(me, kind, false)) return { error: "Vous n'avez pas accès à ce registre." };
 
   if (kind in SIMPLE) {
     const spec = SIMPLE[kind as SimpleKind];
@@ -90,8 +101,9 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
 }
 
 export async function setEntryStatus(form: FormData) {
-  await requireMe();
+  const me = await requireMe();
   const kind = text(form, "kind") as RegisterKind;
+  if (!allowed(me, kind, true)) return;
   const status = text(form, "status");
   if (!STATUSES[kind]?.includes(status)) return;
   const item = await get<{ id: string; status: string }>(kind, text(form, "id"));

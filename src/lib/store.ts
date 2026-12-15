@@ -28,7 +28,13 @@ export type Kind =
   | "agent-incident"
   | "drug"
   | "case"
-  | "ems-message";
+  | "ems-message"
+  | "sanction"
+  | "pa-doc"
+  | "pa-session"
+  | "pa-candidate"
+  | "pa-rookie"
+  | "pa-settings";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

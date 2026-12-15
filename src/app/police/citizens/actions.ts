@@ -48,6 +48,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     }),
     notes: text(form, "notes") || undefined,
     dangerous: form.get("dangerous") === "on",
+    photo: existing?.photo,
     createdAt: existing?.createdAt ?? nowIso(),
     createdBy: existing?.createdBy ?? me.username,
   };
@@ -63,4 +64,18 @@ export async function deleteCitizen(form: FormData) {
   if (id) await remove("citizen", id);
   revalidatePath("/police", "layout");
   redirect("/police/citizens");
+}
+
+/** Photo d'identité : une image JPEG déjà réduite par le navigateur, ou rien pour l'enlever. */
+export async function setCitizenPhoto(id: string, photo: string | null): Promise<{ error?: string }> {
+  await requireMe();
+  const c = await get<Citizen>("citizen", id);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  if (photo !== null) {
+    if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo)) return { error: "Image illisible." };
+    if (photo.length > 250_000) return { error: "Image trop lourde." };
+  }
+  await put<Citizen>("citizen", { ...c, photo: photo ?? undefined });
+  revalidatePath("/police", "layout");
+  return {};
 }

@@ -6,7 +6,7 @@ import { get } from "./store";
 import type { AgentProfile } from "./unit";
 
 /** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
-export type Me = Session & { roles: string[]; divisions: string[] };
+export type Me = Session & { roles: string[]; divisions: string[]; commands: string[] };
 
 export async function getMe(): Promise<Me | null> {
   const s = await getSession();
@@ -22,6 +22,7 @@ export async function getMe(): Promise<Me | null> {
     service: acc.service,
     roles: profile?.suspended ? [] : (profile?.roles ?? []),
     divisions: profile?.suspended ? [] : (profile?.divisions ?? []),
+    commands: profile?.suspended ? [] : (profile?.commands ?? []),
   };
 }
 
@@ -44,3 +45,9 @@ export const canReview = (me: Me | null) =>
 export const nowIso = () => new Date().toISOString();
 
 export const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
+
+/** Membre de la division (case cochée dans Command Staff). Le grade ne suffit pas. */
+export const inDivision = (me: Me | null, division: string) => !!me && me.divisions.includes(division);
+
+/** Commanding Officer de la division. */
+export const commands = (me: Me | null, division: string) => !!me && me.commands.includes(division);

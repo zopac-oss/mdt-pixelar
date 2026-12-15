@@ -38,12 +38,16 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
   const stored = useSyncExternalStore(subscribe, readOpen, () => DEFAULT);
   const open = stored ? stored.split(",") : [];
   const allowed = (a: NavAccess) => a === "all" || access.includes(a);
+  // Une seule page active : celle dont l’adresse colle le mieux
+  const current = NAV.flatMap((g) => g.items)
+    .filter((i) => isActive(pathname, i.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <div className="space-y-1">
       {NAV.filter((g) => allowed(g.access)).map((group) => {
         const items = group.items.filter((i) => !i.access || allowed(i.access));
-        const here = items.some((i) => isActive(pathname, i.href));
+        const here = items.some((i) => i.href === current);
         const expanded = here || open.includes(group.key);
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
         const id = `nav-${group.key}`;
@@ -72,7 +76,7 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
             <div id={id} className="fold" data-open={expanded}>
               <ul className="space-y-px pb-2" inert={!expanded}>
                 {items.map((item) => {
-                  const active = isActive(pathname, item.href);
+                  const active = item.href === current;
                   const Icon = item.icon;
                   const n = item.badge ? (badges[item.badge] ?? 0) : 0;
                   return (

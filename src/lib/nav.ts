@@ -21,17 +21,22 @@ import {
   MapPin,
   Network,
   KeyRound,
-  GraduationCap,
   ShieldCheck,
   FileWarning,
   FolderSearch,
   UsersRound,
   Pill,
   Megaphone,
+  CalendarRange,
+  UserCheck,
+  ListChecks,
+  FolderOpen,
+  Settings2,
+  Scale,
 } from "lucide-react";
 
-export type NavAccess = "all" | "academy" | "metro" | "review" | "high";
-export type NavBadge = "incidents" | "review";
+export type NavAccess = "all" | "academy" | "pa-lead" | "metro" | "review" | "high";
+export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
   label: string;
@@ -77,8 +82,8 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    key: "outils",
-    label: "Outils",
+    key: "ressources",
+    label: "Ressources",
     access: "all",
     items: [
       { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
@@ -91,7 +96,13 @@ export const NAV: NavGroup[] = [
     key: "academy",
     label: "Police Academy",
     access: "academy",
-    items: [{ label: "Candidatures et suivi", href: "/police/academy", icon: GraduationCap, ready: true }],
+    items: [
+      { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true },
+      { label: "Candidatures", href: "/police/academy/candidats", icon: UserCheck, ready: true, badge: "candidates" },
+      { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true },
+      { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
+      { label: "Paramètres", href: "/police/academy/parametres", icon: Settings2, ready: true, access: "pa-lead" },
+    ],
   },
   {
     key: "metro",
@@ -106,13 +117,14 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    key: "commandement",
-    label: "Commandement",
+    key: "command-staff",
+    label: "Command Staff",
     access: "review",
     items: [
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
-      { label: "Command Staff", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
+      { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
+      { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },
     ],
   },
 ];

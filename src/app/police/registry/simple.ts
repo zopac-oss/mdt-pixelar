@@ -1,5 +1,5 @@
 /** Registres simples : un formulaire, une liste, un statut. Lu par le serveur et les pages. */
-export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message";
+export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc";
 
 export type SimpleEntry = {
   id: string;
@@ -48,6 +48,17 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     optional: ["group", "citizen", "lead"],
     statuses: ["Ouvert", "En surveillance", "Transmis DOJ", "Clos"],
   },
+  sanction: {
+    required: { agent: "Choisissez l'agent.", type: "Choisissez le type.", reason: "Le motif est obligatoire." },
+    optional: ["date", "place"],
+    statuses: ["En cours", "Effectuée", "Annulée"],
+  },
+  "pa-doc": {
+    required: { title: "Donnez un titre au document.", category: "Choisissez la catégorie.", url: "Collez le lien du document." },
+    optional: ["note"],
+    statuses: ["Publié", "Archivé"],
+    formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
+  },
   "ems-message": {
     required: { message: "Écrivez votre message." },
     optional: ["citizen"],
@@ -58,3 +69,5 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
 export const SECTORS = ["Restauration", "Garage", "Commerce", "Divertissement", "Sécurité", "Transport", "Immobilier", "Autre"];
 export const AGENT_INCIDENT_TYPES = ["Agent à terre (PO)", "Blessure en service", "Véhicule de service endommagé", "Conflit entre agents", "Comportement", "Autre"];
 export const DRUG_FAMILIES = ["Cannabis", "Cocaïne", "Héroïne", "Méthamphétamine", "Synthétique", "Autre"];
+export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
+export const PA_DOC_CATEGORIES = ["Procédures", "Tenue", "Radio", "Code pénal", "Conduite", "Vidéos", "Autre"];

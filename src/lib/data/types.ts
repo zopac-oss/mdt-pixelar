@@ -41,6 +41,8 @@ export type Citizen = {
   address?: string;
   createdAt?: string;
   createdBy?: string; // identifiant de l'agent
+  /** Photo d'identité collée avec Ctrl+V (JPEG réduit, en data URL). */
+  photo?: string;
 };
 
 export const REPORT_STEPS = [
