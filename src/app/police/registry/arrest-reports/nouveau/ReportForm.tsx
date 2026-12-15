@@ -8,7 +8,7 @@ import { Badge, CategoryBadge } from "@/components/ui";
 import { FormMessage } from "@/components/form";
 import { saveReport, type ReportState } from "../actions";
 import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
-import { linkIncident, RA_TEMPLATE } from "./template";
+import { linkIncident, RA_TEMPLATE } from "./ra-template";
 import { cn } from "@/lib/cn";
 
 type Option = { id: string; name: string; detail?: string };
