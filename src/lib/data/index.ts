@@ -191,6 +191,8 @@ export type SearchHit = {
   title: string;
   detail: string;
   href: string;
+  /** Photo du citoyen (ou du propriétaire du véhicule), si elle existe. */
+  photo?: string;
 };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -203,7 +205,7 @@ export async function searchAll(query: string, limit = 10): Promise<SearchHit[]>
   const hits: SearchHit[] = [];
   for (const c of citizens) {
     if (norm(`${c.firstName} ${c.lastName} ${c.lastName} ${c.firstName} ${c.phone ?? ""}`).includes(q))
-      hits.push({ kind: "Citoyen", id: c.id, title: fullName(c), detail: [formatDate(c.birthDate), c.phone].filter(Boolean).join(" · "), href: `/police/citizens/${c.id}` });
+      hits.push({ kind: "Citoyen", id: c.id, title: fullName(c), detail: [formatDate(c.birthDate), c.phone].filter(Boolean).join(" · "), href: `/police/citizens/${c.id}`, photo: c.photo });
   }
   for (const v of vehicles) {
     if (norm(`${v.plate} ${v.model}`).includes(q)) {

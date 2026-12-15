@@ -170,9 +170,14 @@ export function GlobalSearch() {
                           active === i && "bg-hover",
                         )}
                       >
-                        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-raised text-text-2">
-                          <Icon aria-hidden className="size-[15px]" />
-                        </span>
+                        {h.photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={h.photo} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+                        ) : (
+                          <span className={cn("grid size-8 shrink-0 place-items-center bg-raised text-text-2", h.kind === "Citoyen" ? "rounded-full" : "rounded-md")}>
+                            <Icon aria-hidden className="size-[15px]" />
+                          </span>
+                        )}
                         <span className="min-w-0 flex-1">
                           <span className={cn("block truncate text-[13.5px] text-text-2", h.kind !== "Citoyen" && h.kind !== "Rapport" && "font-mono")}>
                             <Highlight text={h.title} query={query} />

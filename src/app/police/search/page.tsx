@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { searchAll, type SearchHit } from "@/lib/data";
@@ -37,7 +38,18 @@ async function Results({ searchParams }: Pick<PageProps<"/police/search">, "sear
                 {g.items.map((h) => (
                   <li key={h.kind + h.id}>
                     <Link href={h.href} className="row-link flex items-center justify-between gap-4 px-5 py-3">
-                      <span className={g.kind === "Citoyen" || g.kind === "Rapport" ? "font-medium" : "font-mono"}>{h.title}</span>
+                      <span className="flex min-w-0 items-center gap-3">
+                        {g.kind === "Citoyen" &&
+                          (h.photo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={h.photo} alt="" className="size-9 shrink-0 rounded-full object-cover" />
+                          ) : (
+                            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">
+                              {h.title.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                            </span>
+                          ))}
+                        <span className={cn("truncate", g.kind === "Citoyen" || g.kind === "Rapport" ? "font-medium" : "font-mono")}>{h.title}</span>
+                      </span>
                       <span className="truncate text-[13px] text-text-3">{h.detail}</span>
                     </Link>
                   </li>
