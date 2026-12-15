@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 
 const CATS: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const span = (m: number) => (!m ? "—" : m % 1440 === 0 ? `${m / 1440} j` : m >= 120 && m % 60 === 0 ? `${m / 60} h` : `${m} min`);
 const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0$`;
 
 export function PenalCode({ charges }: { charges: Charge[] }) {
@@ -48,10 +49,13 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
                           onChange={() => setSel((s) => { const n = new Set(s); if (n.has(c.code)) n.delete(c.code); else n.add(c.code); return n; })}
                           className="size-4 accent-[var(--accent)]"
                         />
-                        <span className="w-11 font-mono text-[12px] text-text-3">{c.code}</span>
-                        <span className="flex-1 text-[13.5px]">{c.label}</span>
-                        <span className="tabular w-20 text-right text-[13px] text-text-2">{money(c.fine)}</span>
-                        <span className="tabular w-16 text-right text-[13px] text-text-2">{c.minutes ? `${c.minutes} min` : "—"}</span>
+                        <span className="w-12 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13.5px]">{c.label}</span>
+                          {c.note && <span className="block text-[12.5px] text-text-3">{c.note}</span>}
+                        </span>
+                        <span className="tabular w-24 shrink-0 text-right text-[13px] text-text-2">{c.fine ? money(c.fine) : "—"}</span>
+                        <span className="tabular w-16 shrink-0 text-right text-[13px] text-text-2">{span(c.minutes)}</span>
                       </label>
                     </li>
                   );
@@ -71,7 +75,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
               </ul>
               <dl className="mt-4 divide-y divide-line border-t border-line text-[13.5px]">
                 <div className="flex justify-between py-2.5"><dt className="text-text-3">Amende</dt><dd className="tabular font-semibold">{money(fine)}</dd></div>
-                <div className="flex justify-between py-2.5"><dt className="text-text-3">Peine</dt><dd className="tabular font-semibold">{minutes} min</dd></div>
+                <div className="flex justify-between py-2.5"><dt className="text-text-3">Peine</dt><dd className="tabular font-semibold">{span(minutes)}</dd></div>
                 <div className="flex items-center justify-between py-2.5"><dt className="text-text-3">Qualification</dt><dd><CategoryBadge category={CATS[worst]} /></dd></div>
               </dl>
               <button type="button" onClick={() => setSel(new Set())} className="btn btn-ghost mt-3 h-9 w-full justify-center">Tout décocher</button>

@@ -23,6 +23,8 @@ export type Charge = {
   category: ChargeCategory;
   fine: number;
   minutes: number;
+  /** Sanction en plus (saisie, retrait de permis…) ou précision. */
+  note?: string;
 };
 
 export type Citizen = {

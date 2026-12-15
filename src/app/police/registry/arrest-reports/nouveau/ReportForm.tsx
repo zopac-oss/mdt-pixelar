@@ -215,8 +215,11 @@ export function ReportForm({
               const n = picked[c.code] ?? 0;
               return (
                 <li key={c.code} className={cn("flex items-center gap-3 px-3 py-2", n > 0 && "bg-accent-soft")}>
-                  <span className="w-11 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
-                  <span className="min-w-0 flex-1 text-[13.5px]">{c.label}</span>
+                  <span className="w-12 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13.5px]">{c.label}</span>
+                    {c.note && <span className="block text-[12px] text-text-3">{c.note}</span>}
+                  </span>
                   <CategoryBadge category={c.category} />
                   <span className="tabular hidden w-32 text-right text-[12.5px] whitespace-nowrap text-text-3 sm:block">{c.minutes} min · {money(c.fine)}</span>
                   <span className="flex items-center gap-1">
