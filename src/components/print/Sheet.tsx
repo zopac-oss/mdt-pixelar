@@ -4,6 +4,7 @@
   page blanche pour l'impression et le PDF, quel que soit le thème de l'écran.
 */
 import type { ReactNode } from "react";
+import { signatureFamily } from "@/lib/signature";
 
 export const NAVY = "#1b2a4e";
 export const GOLD = "#d4ad3a";
@@ -190,11 +191,12 @@ export function DocFooter({ service, reference }: { service: string; reference: 
   );
 }
 
-export function Signature({ label, name, date }: { label: string; name?: string; date?: string }) {
+/** Cadre de signature ; `font` : police choisie par l'agent dans son profil. */
+export function Signature({ label, name, date, font }: { label: string; name?: string; date?: string; font?: string }) {
   return (
     <div className="flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
       <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
-      <p className="mt-2 h-[28px] font-[cursive] text-[17px]" style={{ color: NAVY }}>
+      <p className="mt-2 h-[28px] overflow-hidden text-[19px] leading-[28px] whitespace-nowrap" style={{ color: NAVY, fontFamily: signatureFamily(font) }}>
         {name}
       </p>
       <div className="flex justify-between border-t border-[#e3e5ea] pt-1 text-[9px] text-[#555]">

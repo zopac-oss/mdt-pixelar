@@ -147,7 +147,7 @@ export function RecordDoc({
         )}
 
         <div className="mt-2 flex gap-3 pb-2">
-          <Signature label="Agent qui délivre l'extrait" name={me ? `${me.firstName} ${me.lastName}` : undefined} date={formatDate(now)} />
+          <Signature label="Agent qui délivre l'extrait" name={me ? `${me.firstName} ${me.lastName}` : undefined} date={formatDate(now)} font={me?.signatureFont} />
           <Signature label="Cachet du service" />
         </div>
       </DocBody>

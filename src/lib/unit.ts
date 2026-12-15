@@ -68,6 +68,8 @@ export type AgentProfile = {
   suspended?: boolean;
   /** Photo de profil (JPEG réduit, data URL). */
   photo?: string;
+  /** Police de la signature sur les documents imprimés (voir lib/signature.ts). */
+  signatureFont?: string;
   /** Changements faits par le Command Staff, du plus ancien au plus récent. */
   history?: { at: string; by: string; text: string }[];
 };

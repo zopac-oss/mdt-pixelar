@@ -6,7 +6,7 @@ import { get } from "./store";
 import { normRoles, type AgentProfile } from "./unit";
 
 /** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
-export type Me = Session & { roles: string[]; divisions: string[]; commands: string[]; photo?: string };
+export type Me = Session & { roles: string[]; divisions: string[]; commands: string[]; photo?: string; signatureFont?: string };
 
 export async function getMe(): Promise<Me | null> {
   const s = await getSession();
@@ -24,6 +24,7 @@ export async function getMe(): Promise<Me | null> {
     divisions: profile?.suspended ? [] : (profile?.divisions ?? []),
     commands: profile?.suspended ? [] : (profile?.commands ?? []),
     photo: profile?.photo,
+    signatureFont: profile?.signatureFont,
   };
 }
 

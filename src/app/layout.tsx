@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { signatureFontVars } from "@/lib/signature-fonts";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
+    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} ${signatureFontVars} h-full`}>
       <body className="h-full">{children}</body>
     </html>
   );

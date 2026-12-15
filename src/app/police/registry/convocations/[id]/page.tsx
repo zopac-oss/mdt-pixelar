@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/ui";
-import { formatDate, formatDateTime, fullName, getCitizen, nowIso } from "@/lib/data";
+import { formatDate, formatDateTime, fullName, getCitizen, listAgents, nowIso } from "@/lib/data";
 import { get } from "@/lib/store";
 import { getMe } from "@/lib/me";
 import type { SimpleEntry } from "../../simple";
@@ -18,7 +18,9 @@ export default async function SummonsPrintPage({ params }: PageProps<"/police/re
   const { id } = await params;
   const [e, now, me] = await Promise.all([get<SimpleEntry>("summons", id), nowIso(), getMe()]);
   if (!e) notFound();
-  const c = e.citizen ? await getCitizen(e.citizen) : null;
+  const [c, agents] = await Promise.all([e.citizen ? getCitizen(e.citizen) : null, listAgents()]);
+  // La signature de l'agent émetteur, dans la police qu'il a choisie
+  const issuer = agents.find((a) => a.matricule === e.createdBy?.split(" | ")[0]);
   const service = me?.service ?? "LSPD";
   const ref = `CV-${e.id.slice(0, 8).toUpperCase()}`;
   const when = e.at ? formatDateTime(new Date(e.at).toISOString()) : "—";
@@ -68,7 +70,7 @@ export default async function SummonsPrintPage({ params }: PageProps<"/police/re
             </Block>
 
             <div className="mt-2 flex gap-3 pb-2">
-              <Signature label="Agent émetteur" name={e.createdBy?.split(" | ")[1]} date={formatDate(e.createdAt)} />
+              <Signature label="Agent émetteur" name={e.createdBy?.split(" | ")[1]} date={formatDate(e.createdAt)} font={issuer?.profile?.signatureFont} />
               <Signature label="Cachet du service" />
             </div>
           </DocBody>
