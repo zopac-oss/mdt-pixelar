@@ -28,10 +28,9 @@ import {
   Pill,
   Megaphone,
   CalendarRange,
-  UserCheck,
+  MessageSquare,
   ListChecks,
   FolderOpen,
-  Settings2,
   Scale,
 } from "lucide-react";
 
@@ -97,11 +96,11 @@ export const NAV: NavGroup[] = [
     label: "Police Academy",
     access: "academy",
     items: [
-      { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true },
-      { label: "Candidatures", href: "/police/academy/candidats", icon: UserCheck, ready: true, badge: "candidates" },
       { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true },
+      { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true, badge: "candidates" },
+      { label: "Banque à questions", href: "/police/academy/questions", icon: MessageSquare, ready: true },
+      { label: "Template critères", href: "/police/academy/criteres", icon: ListChecks, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
-      { label: "Paramètres", href: "/police/academy/parametres", icon: Settings2, ready: true, access: "pa-lead" },
     ],
   },
   {

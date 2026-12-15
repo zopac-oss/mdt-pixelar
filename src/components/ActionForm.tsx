@@ -13,10 +13,13 @@ export function ActionForm({
   className,
   reset = false,
   danger = false,
+  footer,
 }: {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
   children: ReactNode;
-  submit: string;
+  submit?: string;
+  /** Boutons à la place du bouton d’envoi par défaut (ex. deux décisions). */
+  footer?: ReactNode;
   className?: string;
   reset?: boolean;
   danger?: boolean;
@@ -35,7 +38,7 @@ export function ActionForm({
         </div>
       )}
       <div className="mt-4">
-        <SubmitButton className={danger ? "btn-danger" : undefined}>{submit}</SubmitButton>
+        {footer ?? <SubmitButton className={danger ? "btn-danger" : undefined}>{submit}</SubmitButton>}
       </div>
     </form>
   );

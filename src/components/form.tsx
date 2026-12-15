@@ -46,7 +46,7 @@ export function Select({
   allowEmpty = false,
   className,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; options: string[]; placeholder?: string; allowEmpty?: boolean }) {
+}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; options: (string | { value: string; label: string })[]; placeholder?: string; allowEmpty?: boolean }) {
   const id = useId();
   return (
     <Label id={id} label={label} hint={hint} required={props.required}>
@@ -57,11 +57,14 @@ export function Select({
         <option value="" disabled={!allowEmpty}>
           {placeholder}
         </option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
+        {options.map((o) => {
+          const { value, label: text } = typeof o === "string" ? { value: o, label: o } : o;
+          return (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          );
+        })}
       </select>
     </Label>
   );

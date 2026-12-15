@@ -3,18 +3,28 @@
 import { revalidatePath } from "next/cache";
 import { findAccount, updateAccount } from "@/lib/accounts";
 import { commands, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
-import { get, newId, put } from "@/lib/store";
+import { get, list, newId, put, remove } from "@/lib/store";
+import { getCitizen } from "@/lib/data";
 import { emptyProfile, type AgentProfile } from "@/lib/unit";
 import type { ActionState } from "@/components/ActionForm";
-import { getCandidate, getRookieFile, paSettings } from "./data";
-import { SESSION_STEPS, scoreOf, type Criterion, type PaCandidate, type PaSession, type SessionStep } from "./model";
+import { getCandidate, getPaSession, getRookieFile, listCandidates, listQuestions, listTemplates, paSettings, templateOf } from "./data";
+import {
+  GROUPS,
+  SESSION_STEPS,
+  scoreOf,
+  type Criterion,
+  type PaCandidate,
+  type PaQuestion,
+  type PaSession,
+  type PaTemplate,
+  type SessionStep,
+} from "./model";
 
 const sign = (me: Me) => `${me.matricule} | ${me.firstName} ${me.lastName}`;
 const done = (ok: string): ActionState => {
   revalidatePath("/police", "layout");
   return { ok };
 };
-const capitalize = (s: string) => s.trim().toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
 
 /** Membre de la Police Academy (case cochée dans Command Staff). */
 async function paMember() {
@@ -27,6 +37,7 @@ async function paLead() {
   return commands(me, "Police Academy") ? me : null;
 }
 const DENIED = { error: "Réservé aux membres de la Police Academy." };
+const LEAD_ONLY = { error: "Réservé au Commanding Officer de la Police Academy." };
 
 /* ---------- Sessions ---------- */
 
@@ -36,9 +47,11 @@ export async function createSession(_: ActionState, form: FormData): Promise<Act
   const name = text(form, "name");
   const type = text(form, "type");
   const start = text(form, "start");
-  if (!name) return { error: "Donnez un nom à la session (ex. Session 12)." };
+  const templateId = text(form, "templateId");
+  if (!name) return { error: "Donnez un nom à la session (ex. Promotion Yuki)." };
   if (type !== "Nord" && type !== "Sud") return { error: "Choisissez le type : Nord ou Sud." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { error: "Indiquez la date de début." };
+  if (!(await listTemplates()).some((t) => t.id === templateId)) return { error: "Choisissez le template de critères." };
   await put<PaSession>("pa-session", {
     id: newId(),
     name,
@@ -47,6 +60,8 @@ export async function createSession(_: ActionState, form: FormData): Promise<Act
     end: text(form, "end") || undefined,
     trainers: form.getAll("trainers").map(String).filter(Boolean),
     status: "Candidatures ouvertes",
+    templateId,
+    testQuestions: [],
     createdAt: nowIso(),
     createdBy: sign(me),
   });
@@ -55,11 +70,34 @@ export async function createSession(_: ActionState, form: FormData): Promise<Act
 
 export async function setSessionStatus(form: FormData) {
   if (!(await paMember())) return;
-  const s = await get<PaSession>("pa-session", text(form, "id"));
+  const s = await getPaSession(text(form, "id"));
   const status = text(form, "status") as SessionStep;
   if (!s || !SESSION_STEPS.includes(status)) return;
   await put("pa-session", { ...s, status });
   revalidatePath("/police", "layout");
+}
+
+/** Change la grille d'une session tant qu'aucun candidat n'est noté. */
+export async function setSessionTemplate(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  if (!(await paMember())) return DENIED;
+  const s = await getPaSession(id);
+  if (!s) return { error: "Session introuvable." };
+  const templateId = text(form, "templateId");
+  if (!(await listTemplates()).some((t) => t.id === templateId)) return { error: "Choisissez un template." };
+  const scored = (await listCandidates()).some((c) => c.sessionId === id && Object.keys(c.scores).length);
+  if (scored && templateId !== s.templateId) return { error: "Des candidats sont déjà notés : la grille ne peut plus changer." };
+  await put("pa-session", { ...s, templateId });
+  return done("Grille enregistrée.");
+}
+
+export async function setSessionTest(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  if (!(await paMember())) return DENIED;
+  const s = await getPaSession(id);
+  if (!s) return { error: "Session introuvable." };
+  const bank = new Set((await listQuestions()).filter((q) => q.kind === "Test final").map((q) => q.id));
+  const testQuestions = form.getAll("q").map(String).filter((q) => bank.has(q));
+  await put("pa-session", { ...s, testQuestions });
+  return done(`Questionnaire final : ${testQuestions.length} question${testQuestions.length > 1 ? "s" : ""}.`);
 }
 
 /* ---------- Candidats ---------- */
@@ -67,27 +105,40 @@ export async function setSessionStatus(form: FormData) {
 export async function addCandidate(sessionId: string, _: ActionState, form: FormData): Promise<ActionState> {
   const me = await paMember();
   if (!me) return DENIED;
-  if (!(await get<PaSession>("pa-session", sessionId))) return { error: "Session introuvable." };
-  const firstName = capitalize(text(form, "firstName"));
-  const lastName = capitalize(text(form, "lastName"));
+  const session = await getPaSession(sessionId);
+  if (!session) return { error: "Session introuvable." };
+  const citizen = await getCitizen(text(form, "citizenId"));
+  if (!citizen) return { error: "Choisissez le candidat parmi les citoyens recensés." };
+  const already = (await listCandidates()).some((c) => c.sessionId === sessionId && c.citizenId === citizen.id);
+  if (already) return { error: `${citizen.firstName} ${citizen.lastName} est déjà dans cette session.` };
   const discord = text(form, "discord");
-  if (!firstName || !lastName) return { error: "Indiquez le prénom et le nom RP du candidat." };
   if (!discord) return { error: "Indiquez le pseudo Discord, pour le contacter." };
-  const settings = await paSettings();
-  const answers = settings.questions.map((q, i) => ({ q, a: text(form, `q${i}`) }));
+  const questions = (await listQuestions()).filter((q) => q.kind === "Formulaire");
   await put<PaCandidate>("pa-candidate", {
     id: newId(),
     sessionId,
-    firstName,
-    lastName,
+    citizenId: citizen.id,
+    firstName: citizen.firstName,
+    lastName: citizen.lastName,
     discord,
-    age: text(form, "age") || undefined,
-    answers,
+    group: GROUPS.includes(text(form, "group") as (typeof GROUPS)[number]) ? text(form, "group") : undefined,
+    answers: questions.map((q) => ({ q: q.text, a: text(form, `q-${q.id}`) })),
     scores: {},
     createdAt: nowIso(),
     createdBy: sign(me),
   });
-  return done(`${firstName} ${lastName} ajouté à la session.`);
+  return done(`${citizen.firstName} ${citizen.lastName} ajouté à la session.`);
+}
+
+export async function editAnswers(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const me = await paMember();
+  if (!me) return DENIED;
+  const c = await getCandidate(id);
+  if (!c) return { error: "Candidat introuvable." };
+  if (c.decision) return { error: "La décision est prise : les réponses sont verrouillées." };
+  const answers = c.answers.map((a, i) => ({ q: a.q, a: text(form, `a${i}`) }));
+  await put("pa-candidate", { ...c, answers, answersEdited: { at: nowIso(), by: sign(me) } });
+  return done("Réponses modifiées.");
 }
 
 export async function stampCandidate(form: FormData) {
@@ -96,8 +147,16 @@ export async function stampCandidate(form: FormData) {
   const c = await getCandidate(text(form, "id"));
   const which = text(form, "which");
   if (!c || c.decision || (which !== "contacted" && which !== "interview")) return;
-  const next = { ...c, [which]: c[which] ? undefined : { at: nowIso(), by: sign(me) } };
-  await put("pa-candidate", next);
+  await put("pa-candidate", { ...c, [which]: c[which] ? undefined : { at: nowIso(), by: sign(me) } });
+  revalidatePath("/police", "layout");
+}
+
+export async function setCandidateGroup(form: FormData) {
+  if (!(await paMember())) return;
+  const c = await getCandidate(text(form, "id"));
+  const group = text(form, "group");
+  if (!c) return;
+  await put("pa-candidate", { ...c, group: GROUPS.includes(group as (typeof GROUPS)[number]) ? group : undefined });
   revalidatePath("/police", "layout");
 }
 
@@ -118,37 +177,144 @@ export async function scoreCandidate(id: string, _: ActionState, form: FormData)
   const me = await paMember();
   if (!me) return DENIED;
   const c = await getCandidate(id);
-  if (!c) return { error: "Candidat introuvable." };
+  const session = c && (await getPaSession(c.sessionId));
+  if (!c || !session) return { error: "Candidat introuvable." };
   if (c.decision) return { error: "La décision est prise : la notation est verrouillée." };
-  const { criteria } = await paSettings();
+  const { criteria } = await templateOf(session);
   const scores = { ...c.scores };
   for (const [i, k] of criteria.entries()) {
     const raw = text(form, `s${i}`);
     if (!raw) continue;
     const score = Number(raw);
     if (!Number.isInteger(score) || score < 0 || score > k.max) return { error: `${k.name} : une note entière de 0 à ${k.max}.` };
-    scores[k.name] = { score, comment: text(form, `c${i}`) || undefined, at: nowIso(), by: sign(me) };
+    const comment = text(form, `c${i}`) || undefined;
+    const old = scores[k.name];
+    if (old && old.score === score && old.comment === comment) continue;
+    scores[k.name] = { score, comment, at: nowIso(), by: sign(me) };
   }
   await put("pa-candidate", { ...c, scores });
   return done("Notes enregistrées.");
+}
+
+export async function markTest(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const me = await paMember();
+  if (!me) return DENIED;
+  const c = await getCandidate(id);
+  const session = c && (await getPaSession(c.sessionId));
+  if (!c || !session) return { error: "Candidat introuvable." };
+  if (c.decision) return { error: "La décision est prise : le test est verrouillé." };
+  const test = { ...c.test };
+  for (const q of session.testQuestions ?? []) {
+    const v = text(form, `t-${q}`);
+    if (v !== "ok" && v !== "ko") continue;
+    if (test[q]?.ok === (v === "ok")) continue;
+    test[q] = { ok: v === "ok", at: nowIso(), by: sign(me) };
+  }
+  await put("pa-candidate", { ...c, test });
+  return done("Test final enregistré.");
+}
+
+export async function commentCandidate(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const me = await paMember();
+  if (!me) return DENIED;
+  const c = await getCandidate(id);
+  if (!c) return { error: "Candidat introuvable." };
+  const t = text(form, "comment");
+  await put("pa-candidate", { ...c, comment: t ? { text: t, at: nowIso(), by: sign(me) } : undefined });
+  return done("Commentaire enregistré.");
 }
 
 export async function decideCandidate(id: string, _: ActionState, form: FormData): Promise<ActionState> {
   const me = await paMember();
   if (!me) return DENIED;
   const c = await getCandidate(id);
-  if (!c) return { error: "Candidat introuvable." };
+  const session = c && (await getPaSession(c.sessionId));
+  if (!c || !session) return { error: "Candidat introuvable." };
   if (c.decision) return { error: "La décision est déjà prise." };
   const kind = text(form, "kind");
   const reason = text(form, "reason");
-  if (kind !== "Admis" && kind !== "Éliminé") return { error: "Choisissez Admis ou Éliminé." };
+  if (kind !== "Admis" && kind !== "Éliminé") return { error: "Choisissez P.A validé ou Éliminer." };
   if (!reason) return { error: "Le motif est obligatoire : il sera transmis au candidat." };
   if (kind === "Admis") {
-    const s = scoreOf(c, await paSettings());
-    if (s.verdict !== "Admissible") return { error: `Impossible d'admettre : ${s.verdict.toLowerCase()} (${s.pct} %).` };
+    const s = scoreOf(c, await templateOf(session), session.testQuestions);
+    if (s.verdict !== "Admissible") return { error: `Impossible de valider : ${s.verdict.toLowerCase()} (${s.pct} %).` };
   }
   await put("pa-candidate", { ...c, decision: { kind, reason, at: nowIso(), by: sign(me) } });
-  return done(kind === "Admis" ? "Candidat admis. Un gradé peut maintenant créer son compte Rookie." : "Candidat éliminé.");
+  return done(kind === "Admis" ? "P.A validée. Un gradé peut maintenant créer son compte Rookie." : "Candidat éliminé.");
+}
+
+/* ---------- Templates de critères ---------- */
+
+const lines = (v: string) => v.split("\n").map((l) => l.trim()).filter(Boolean);
+
+function readCriteria(raw: string): Criterion[] | string {
+  const out: Criterion[] = [];
+  for (const line of lines(raw)) {
+    const [name, max, flag] = line.split("|").map((x) => x.trim());
+    const m = Number(max || 10);
+    if (!name || !Number.isInteger(m) || m <= 0) return `Ligne illisible : « ${line} ». Format : Nom | note max | éliminatoire`;
+    out.push({ name, max: m, eliminatory: /^(oui|éliminatoire|x)$/i.test(flag ?? "") });
+  }
+  return out.length ? out : "La grille doit contenir au moins un critère.";
+}
+
+export async function saveTemplate(_: ActionState, form: FormData): Promise<ActionState> {
+  if (!(await paLead())) return LEAD_ONLY;
+  const name = text(form, "name");
+  if (!name) return { error: "Donnez un nom au template (ex. PA Nord)." };
+  const criteria = readCriteria(text(form, "criteria"));
+  if (typeof criteria === "string") return { error: criteria };
+  const threshold = Number(text(form, "threshold"));
+  if (!Number.isInteger(threshold) || threshold < 0 || threshold > 100) return { error: "Le seuil est un pourcentage de 0 à 100." };
+  const id = text(form, "id") || newId();
+  await put<PaTemplate>("pa-template", { id, name, criteria, threshold });
+  return done(`Template « ${name} » enregistré.`);
+}
+
+export async function deleteTemplate(form: FormData) {
+  if (!(await paLead())) return;
+  const id = text(form, "id");
+  const used = (await list<PaSession>("pa-session")).some((s) => s.templateId === id);
+  if (!used) await remove("pa-template", id);
+  revalidatePath("/police", "layout");
+}
+
+export async function saveRookieChecks(_: ActionState, form: FormData): Promise<ActionState> {
+  if (!(await paLead())) return LEAD_ONLY;
+  const rookieChecks = lines(text(form, "rookieChecks"));
+  if (!rookieChecks.length) return { error: "Le suivi rookie doit contenir au moins un critère." };
+  await put("pa-settings", { id: "main", rookieChecks });
+  return done("Critères du suivi rookie enregistrés.");
+}
+
+/* ---------- Banque à questions ---------- */
+
+export async function addQuestion(_: ActionState, form: FormData): Promise<ActionState> {
+  if (!(await paLead())) return LEAD_ONLY;
+  const kind = text(form, "kind");
+  const q = text(form, "text");
+  if (kind !== "Formulaire" && kind !== "Test final") return { error: "Choisissez le type de question." };
+  if (!q) return { error: "Écrivez la question." };
+  const all = await listQuestions();
+  // Les questions par défaut du formulaire deviennent de vraies questions dès la première modification
+  for (const d of all.filter((x) => x.id.startsWith("form-"))) await put<PaQuestion>("pa-question", { ...d, id: newId() });
+  await put<PaQuestion>("pa-question", {
+    id: newId(),
+    kind,
+    text: q,
+    answer: kind === "Test final" ? text(form, "answer") || undefined : undefined,
+    order: all.length,
+  });
+  return done("Question ajoutée.");
+}
+
+export async function deleteQuestion(form: FormData) {
+  if (!(await paLead())) return;
+  const id = text(form, "id");
+  const all = await listQuestions();
+  for (const d of all.filter((x) => x.id.startsWith("form-") && x.id !== id)) await put<PaQuestion>("pa-question", { ...d, id: newId() });
+  if (!id.startsWith("form-")) await remove("pa-question", id);
+  revalidatePath("/police", "layout");
 }
 
 /* ---------- Suivi rookie ---------- */
@@ -166,11 +332,13 @@ export async function toggleRookieCheck(form: FormData) {
   revalidatePath("/police", "layout");
 }
 
-export async function setReferent(id: string, _: ActionState, form: FormData): Promise<ActionState> {
+export async function setRookieFile(id: string, _: ActionState, form: FormData): Promise<ActionState> {
   if (!(await paMember())) return DENIED;
   const file = await getRookieFile(id);
-  await put("pa-rookie", { ...file, referent: text(form, "referent") || undefined });
-  return done("Référent enregistré.");
+  const sessionId = text(form, "sessionId");
+  if (sessionId && !(await get<PaSession>("pa-session", sessionId))) return { error: "Session introuvable." };
+  await put("pa-rookie", { ...file, referent: text(form, "referent") || undefined, sessionId: sessionId || undefined });
+  return done("Fiche rookie enregistrée.");
 }
 
 export async function addRookieNote(id: string, _: ActionState, form: FormData): Promise<ActionState> {
@@ -183,7 +351,7 @@ export async function addRookieNote(id: string, _: ActionState, form: FormData):
   return done("Retour ajouté.");
 }
 
-/** Passer Officer I : toutes les étapes validées, par le CO de la PA ou un haut gradé. */
+/** Passer Officer I : tous les critères validés, par le CO de la PA ou un haut gradé. */
 export async function promoteRookie(id: string): Promise<ActionState> {
   const me = await requireMe();
   if (!commands(me, "Police Academy") && !isHighRank(me)) return { error: "Réservé au Commanding Officer de la Police Academy et aux Lieutenants et plus." };
@@ -191,7 +359,7 @@ export async function promoteRookie(id: string): Promise<ActionState> {
   if (!acc) return { error: "Compte introuvable." };
   const [file, settings] = await Promise.all([getRookieFile(id), paSettings()]);
   const missing = settings.rookieChecks.filter((k) => !file.checks[k]);
-  if (missing.length) return { error: `Il reste ${missing.length} étape${missing.length > 1 ? "s" : ""} : ${missing.join(", ")}.` };
+  if (missing.length) return { error: `Il reste ${missing.length} critère${missing.length > 1 ? "s" : ""} : ${missing.join(", ")}.` };
   await updateAccount(id, { firstName: acc.firstName, lastName: acc.lastName, matricule: acc.matricule, grade: "Officer I", service: acc.service });
   const profile = (await get<AgentProfile>("agent", id)) ?? emptyProfile(id);
   await put<AgentProfile>("agent", {
@@ -199,27 +367,4 @@ export async function promoteRookie(id: string): Promise<ActionState> {
     history: [...(profile.history ?? []), { at: nowIso(), by: sign(me), text: "Grade : Rookie → Officer I (fin du suivi rookie)" }],
   });
   return done(`${acc.firstName} ${acc.lastName} passe Officer I.`);
-}
-
-/* ---------- Paramètres ---------- */
-
-const lines = (v: string) => v.split("\n").map((l) => l.trim()).filter(Boolean);
-
-export async function saveSettings(_: ActionState, form: FormData): Promise<ActionState> {
-  if (!(await paLead())) return { error: "Réservé au Commanding Officer de la Police Academy." };
-  const criteria: Criterion[] = [];
-  for (const line of lines(text(form, "criteria"))) {
-    const [name, max, flag] = line.split("|").map((x) => x.trim());
-    const m = Number(max || 10);
-    if (!name || !Number.isInteger(m) || m <= 0) return { error: `Ligne de grille illisible : « ${line} ». Format : Nom | note max | éliminatoire` };
-    criteria.push({ name, max: m, eliminatory: /^(oui|éliminatoire|x)$/i.test(flag ?? "") });
-  }
-  const threshold = Number(text(form, "threshold"));
-  if (!criteria.length) return { error: "La grille doit contenir au moins un critère." };
-  if (!Number.isInteger(threshold) || threshold < 0 || threshold > 100) return { error: "Le seuil est un pourcentage de 0 à 100." };
-  const questions = lines(text(form, "questions"));
-  const rookieChecks = lines(text(form, "rookieChecks"));
-  if (!rookieChecks.length) return { error: "Le suivi rookie doit contenir au moins une étape." };
-  await put("pa-settings", { id: "main", criteria, threshold, questions, rookieChecks });
-  return done("Paramètres enregistrés.");
 }
