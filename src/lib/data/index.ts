@@ -5,11 +5,14 @@
 */
 import "server-only";
 import { connection } from "next/server";
-import { listAccounts } from "@/lib/accounts";
+import { currentGrade, listAccounts } from "@/lib/accounts";
+import { emptyProfile, type AgentProfile } from "@/lib/unit";
 import { get, list } from "@/lib/store";
 import { charges } from "./penal-code";
 import { formatDate } from "./format";
 import type {
+  GroupPlace,
+  GroupRecord,
   Agent,
   ArrestReport,
   Bracelet,
@@ -38,16 +41,18 @@ export async function nowIso() {
 
 export async function listAgents(): Promise<Agent[]> {
   await connection();
-  const accounts = await listAccounts();
+  const [accounts, profiles] = await Promise.all([listAccounts(), list<AgentProfile>("agent")]);
+  const byId = new Map(profiles.map((p) => [p.id, p]));
   return accounts.map((a) => ({
     id: a.username,
     matricule: a.matricule,
     firstName: a.firstName,
     lastName: a.lastName,
-    grade: a.grade,
+    grade: currentGrade(a.grade),
     service: a.service,
-    status: "Actif",
+    status: byId.get(a.username)?.suspended ? "Suspendu" : "Actif",
     since: a.createdAt,
+    profile: byId.get(a.username) ?? emptyProfile(a.username),
   }));
 }
 
@@ -216,3 +221,8 @@ export async function searchAll(query: string, limit = 10): Promise<SearchHit[]>
   }
   return hits.slice(0, limit);
 }
+
+/* ---------- Metro ---------- */
+
+export const listGroups = async () => (await list<GroupRecord>("group")).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+export const listGroupPlaces = async () => (await list<GroupPlace>("group-place")).sort((a, b) => b.at.localeCompare(a.at));

@@ -11,6 +11,8 @@ export type Agent = {
   status: "Actif" | "Suspendu";
   /** Date de création du compte MDT. */
   since?: string;
+  /** Rôles, divisions, formations (page Command Staff). */
+  profile?: import("../unit").AgentProfile;
 };
 
 export type ChargeCategory = "Contravention" | "Délit mineur" | "Délit majeur" | "Crime";
@@ -141,4 +143,37 @@ export type Statement = {
   summary: string;
   date: string;
   agentId: string;
+};
+
+/* Metro : groupuscules et carte */
+
+export type GroupDanger = "Faible" | "Moyen" | "Élevé";
+
+export type GroupRecord = {
+  id: string;
+  name: string;
+  color: string;
+  /** Quartier principal (colore la carte de territoire). */
+  zone?: string;
+  activity: string;
+  danger: GroupDanger;
+  members: { citizenId: string; rank: string }[];
+  drugs: string[];
+  createdAt: string;
+  createdBy: string;
+};
+
+export const PLACE_KINDS = ["QG", "Point de deal", "Laboratoire", "Planque", "Rassemblement", "Autre"] as const;
+export type PlaceKind = (typeof PLACE_KINDS)[number];
+
+/** Lieu repéré d'un groupuscule, posé sur la carte (repère 100 × 130). */
+export type GroupPlace = {
+  id: string;
+  groupId: string;
+  kind: PlaceKind;
+  x: number;
+  y: number;
+  note?: string;
+  at: string;
+  by: string;
 };

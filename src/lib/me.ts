@@ -1,22 +1,45 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { getSession, type Session } from "./auth";
-import { canManageAccounts, currentGrade } from "./accounts";
+import { canManageAccounts, currentGrade, findAccount } from "./accounts";
+import { get } from "./store";
+import type { AgentProfile } from "./unit";
+
+/** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
+export type Me = Session & { roles: string[] };
+
+export async function getMe(): Promise<Me | null> {
+  const s = await getSession();
+  if (!s) return null;
+  const [acc, profile] = await Promise.all([findAccount(s.username), get<AgentProfile>("agent", s.username)]);
+  if (!acc) return null; // compte supprimé depuis la connexion
+  return {
+    username: acc.username,
+    firstName: acc.firstName,
+    lastName: acc.lastName,
+    matricule: acc.matricule,
+    grade: currentGrade(acc.grade),
+    service: acc.service,
+    roles: profile?.suspended ? [] : (profile?.roles ?? []),
+  };
+}
 
 /** Agent connecté ; renvoie à la connexion sinon. */
-export async function requireMe(): Promise<Session> {
-  const me = await getSession();
+export async function requireMe(): Promise<Me> {
+  const me = await getMe();
   if (!me) redirect("/connexion");
   return me;
 }
 
-/** Lieutenant et plus : peut supprimer, valider, gérer. */
-export const isHighRank = (me: Session | null) => canManageAccounts(me?.grade);
+/** Lieutenant et plus, ou Command Staff : gère les comptes, supprime, juge. */
+export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
+
+/** Sergeant I et plus, Supervisor ou Vérification procédure : valide ou refuse les rapports. */
+const REVIEW_GRADES = ["Sergeant I", "Sergeant II", "Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
+const REVIEW_ROLES = ["Command Staff", "Supervisor LSPD", "Vérification procédure"];
+export const canReview = (me: Me | null) =>
+  !!me && (REVIEW_GRADES.includes(currentGrade(me.grade)) || me.roles.some((r) => REVIEW_ROLES.includes(r)));
 
 export const nowIso = () => new Date().toISOString();
 
 export const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
-
-/** Sergeant I et plus : peut valider ou refuser les rapports. */
-const REVIEW_GRADES = ["Sergeant I", "Sergeant II", "Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
-export const canReview = (me: Session | null) => !!me && REVIEW_GRADES.includes(currentGrade(me.grade));

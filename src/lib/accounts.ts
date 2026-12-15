@@ -39,6 +39,9 @@ export const GRADES = [
   "Sheriff",
 ];
 
+/** Du plus haut au plus bas : LSPD, puis BCSO. */
+export const RANK_ORDER = [...GRADES.slice(0, 9).reverse(), ...GRADES.slice(9).reverse()];
+
 /** Anciens noms de grades, renommés dans la base au démarrage. */
 const RENAMED: Record<string, string> = {
   Capitaine: "Captain",
@@ -133,6 +136,7 @@ function db() {
 const g = globalThis as unknown as { __mdtAccounts?: Map<string, AccountRow> };
 function memory() {
   g.__mdtAccounts ??= new Map([[FIRST_ACCOUNT.username, { ...FIRST_ACCOUNT, createdAt: new Date().toISOString() }]]);
+  for (const acc of g.__mdtAccounts.values()) acc.grade = currentGrade(acc.grade);
   return g.__mdtAccounts;
 }
 
@@ -195,6 +199,19 @@ export async function resetPassword(username: string) {
   const { sql, ready } = db();
   await ready;
   await sql`UPDATE agents SET password_hash = NULL WHERE username = ${username}`;
+}
+
+/** Change l'identité, le grade ou le service d'un agent. */
+export async function updateAccount(username: string, f: Pick<AccountRow, "firstName" | "lastName" | "matricule" | "grade" | "service">) {
+  if (!url) {
+    const acc = memory().get(username);
+    if (acc) Object.assign(acc, f);
+    return;
+  }
+  const { sql, ready } = db();
+  await ready;
+  await sql`UPDATE agents SET first_name = ${f.firstName}, last_name = ${f.lastName}, matricule = ${f.matricule},
+    grade = ${f.grade}, service = ${f.service} WHERE username = ${username}`;
 }
 
 export async function deleteAccount(username: string) {

@@ -10,7 +10,8 @@ async function IncidentCount() {
   return (
     <>
       <span className="tabular font-semibold text-text">{active}</span>
-      incident{active > 1 ? "s" : ""} en cours
+      <span className="hidden xl:inline">incident{active > 1 ? "s" : ""} en cours</span>
+      <span className="sr-only xl:hidden">incident{active > 1 ? "s" : ""} en cours</span>
     </>
   );
 }
@@ -27,14 +28,15 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
       <Sidebar />
 
       <div className="pl-[var(--sidebar-w)]">
-        <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] items-center gap-4 border-b border-line bg-bg/90 px-8 backdrop-blur-md">
+        <header className="sticky top-0 z-20 grid h-[var(--topbar-h)] grid-cols-[1fr_minmax(0,520px)_1fr] items-center gap-4 border-b border-line bg-bg/90 px-8 backdrop-blur-md">
+          <span aria-hidden />
           <GlobalSearch />
           <Link
             href="/police/incidents"
-            className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line px-3 text-[13px] whitespace-nowrap text-text-2 transition-colors duration-150 hover:bg-hover hover:text-text"
+            className="flex h-9 shrink-0 items-center justify-self-end gap-2 rounded-lg border border-line px-3 text-[13px] whitespace-nowrap text-text-2 transition-colors duration-150 hover:bg-hover hover:text-text"
           >
             <Siren aria-hidden className="size-4 text-danger" />
-            <Suspense fallback={<span className="text-text-3">Incidents</span>}>
+            <Suspense fallback={<span className="text-text-3">…</span>}>
               <IncidentCount />
             </Suspense>
           </Link>

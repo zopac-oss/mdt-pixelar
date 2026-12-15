@@ -30,7 +30,7 @@ import {
   type Warrant,
   type Weapon,
 } from "@/lib/data";
-import { getSession } from "@/lib/auth";
+import { getMe } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
 import { deleteCitizen } from "../actions";
 import { FilePen, Pencil, Trash2 } from "lucide-react";
@@ -71,7 +71,7 @@ async function CitizenView({
   const tab: TabId = TABS.some((t) => t.id === sp.tab) ? (sp.tab as TabId) : "identite";
 
   const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me] = await Promise.all([
-    listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getSession(),
+    listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getMe(),
   ]);
   const data: CitizenData = {
     reports: allReports.filter((r) => r.citizenIds.includes(c.id)),

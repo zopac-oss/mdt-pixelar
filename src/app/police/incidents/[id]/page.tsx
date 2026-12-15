@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilePen, MapPin, Pin } from "lucide-react";
 import { directory, formatDateTime, formatTime, fullName, getIncident, type IncidentRole } from "@/lib/data";
-import { getSession } from "@/lib/auth";
+import { getMe } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
 import { closeIncident, deleteIncident, joinIncident, leadIncident, removePerson, setClaim, setGang, togglePin } from "../actions";
 import { ClaimForm, InfoForm, PersonForm } from "../IncidentForms";
@@ -35,7 +35,7 @@ const ROLE_TONE: Record<IncidentRole, "danger" | "warn" | "neutral"> = {
 
 async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">, "params">) {
   const { id } = await params;
-  const [inc, dir, me] = await Promise.all([getIncident(id), directory(), getSession()]);
+  const [inc, dir, me] = await Promise.all([getIncident(id), directory(), getMe()]);
   if (!inc) notFound();
   const infos = inc.infos ?? [];
   const claims = inc.claims ?? [];

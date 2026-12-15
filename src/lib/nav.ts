@@ -72,14 +72,13 @@ export const NAV: NavGroup[] = [
       { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
       { label: "Règlement intérieur", href: "/police/rules", icon: ClipboardList, ready: true },
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
-      { label: "Carte des positions", href: "/police/enquete/positions", icon: MapPin, ready: true },
     ],
   },
   {
     label: "Unité",
     items: [
       { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
-      { label: "Comptes", href: "/police/comptes", icon: KeyRound, ready: true },
+      { label: "Command Staff", href: "/police/comptes", icon: KeyRound, ready: true },
       { label: "Police Academy", href: "/police/academy", icon: GraduationCap, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true },
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
@@ -91,6 +90,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Dossiers", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true },
       { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true },
+      { label: "Carte des groupuscules", href: "/police/enquete/positions", icon: MapPin, ready: true },
       { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true },
       { label: "Carte de territoire", href: "/police/enquete/territoire", icon: Map, ready: true },
     ],

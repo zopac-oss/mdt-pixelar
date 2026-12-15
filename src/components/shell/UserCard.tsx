@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
-import { getSession } from "@/lib/auth";
+import { getMe } from "@/lib/me";
 import { signOut } from "@/app/(auth)/actions";
 
 export function UserCardSkeleton() {
@@ -13,7 +13,7 @@ export function UserCardSkeleton() {
 }
 
 export async function UserCard() {
-  const me = await getSession();
+  const me = await getMe();
   if (!me) return <UserCardSkeleton />;
   const initials = (me.firstName[0] ?? "") + (me.lastName[0] ?? "");
   return (

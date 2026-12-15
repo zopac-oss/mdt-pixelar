@@ -1,8 +1,11 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth";
-import { canManageAccounts, createAccount, deleteAccount, GRADES, resetPassword } from "@/lib/accounts";
+import { createAccount, deleteAccount, findAccount, GRADES, resetPassword, updateAccount } from "@/lib/accounts";
+import { getMe, isHighRank, nowIso } from "@/lib/me";
+import { get, put, remove } from "@/lib/store";
+import { DIVISIONS, emptyProfile, MENTORING, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
 import type { FormState } from "@/app/(auth)/actions";
 
 const capitalize = (s: string) =>
@@ -12,13 +15,15 @@ const capitalize = (s: string) =>
     .replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
 
 async function manager() {
-  const me = await getSession();
-  return me && canManageAccounts(me.grade) ? me : null;
+  const me = await getMe();
+  return isHighRank(me) ? me : null;
 }
+
+const done = () => revalidatePath("/police", "layout");
 
 export async function addAccount(_: FormState, form: FormData): Promise<FormState> {
   const me = await manager();
-  if (!me) return { error: "Seuls les Lieutenants et plus peuvent créer des comptes." };
+  if (!me) return { error: "Seuls le Command Staff et les Lieutenants et plus peuvent créer des comptes." };
   const fields = {
     username: String(form.get("username") ?? "").trim().toLowerCase(),
     firstName: capitalize(String(form.get("firstName") ?? "")),
@@ -36,8 +41,72 @@ export async function addAccount(_: FormState, form: FormData): Promise<FormStat
 
   const created = await createAccount({ ...fields, service: fields.service, createdBy: me.username });
   if (!created) return { error: `L'identifiant « ${fields.username} » est déjà pris.`, fields };
-  revalidatePath("/police/comptes");
+  await put<AgentProfile>("agent", {
+    ...emptyProfile(fields.username),
+    history: [{ at: nowIso(), by: me.username, text: `Compte créé · ${fields.grade}` }],
+  });
+  done();
   return { ok: `Compte créé pour ${fields.firstName} ${fields.lastName}. Il choisira son mot de passe à sa première connexion (identifiant : ${fields.username}).` };
+}
+
+const pick = (form: FormData, name: string, allowed: string[]) =>
+  allowed.filter((x) => form.getAll(name).map(String).includes(x));
+
+function diff(label: string, before: string[], after: string[]) {
+  const added = after.filter((x) => !before.includes(x));
+  const removed = before.filter((x) => !after.includes(x));
+  return [...added.map((x) => `${label} : + ${x}`), ...removed.map((x) => `${label} : − ${x}`)];
+}
+
+/** Enregistre identité, grade, rôles, divisions, formations et encadrement d'un agent. */
+export async function saveAgent(_: FormState, form: FormData): Promise<FormState> {
+  const me = await manager();
+  if (!me) return { error: "Seuls le Command Staff et les Lieutenants et plus peuvent modifier un agent." };
+  const username = String(form.get("username") ?? "");
+  const acc = await findAccount(username);
+  if (!acc) return { error: "Ce compte n'existe plus." };
+
+  const id = {
+    firstName: capitalize(String(form.get("firstName") ?? "")),
+    lastName: capitalize(String(form.get("lastName") ?? "")),
+    matricule: String(form.get("matricule") ?? "").trim(),
+    grade: String(form.get("grade") ?? ""),
+    service: String(form.get("service") ?? "") as "LSPD" | "BCSO",
+  };
+  if (!id.firstName || !id.lastName || !id.matricule) return { error: "Le prénom, le nom et le matricule sont obligatoires." };
+  if (!GRADES.includes(id.grade)) return { error: "Choisissez le grade." };
+  if (id.service !== "LSPD" && id.service !== "BCSO") return { error: "Choisissez le service." };
+
+  const old = (await get<AgentProfile>("agent", username)) ?? emptyProfile(username);
+  const divisions = pick(form, "divisions", DIVISIONS);
+  const next: AgentProfile = {
+    ...old,
+    roles: pick(form, "roles", ROLES),
+    divisions,
+    commands: pick(form, "commands", DIVISIONS).filter((d) => divisions.includes(d)),
+    trainings: pick(form, "trainings", TRAININGS),
+    mentoring: pick(form, "mentoring", MENTORING),
+    suspended: form.get("suspended") === "on",
+  };
+  if (username === me.username && next.suspended) return { error: "Vous ne pouvez pas vous suspendre vous-même." };
+
+  const changes = [
+    ...(acc.grade !== id.grade ? [`Grade : ${acc.grade} → ${id.grade}`] : []),
+    ...(acc.service !== id.service ? [`Service : ${acc.service} → ${id.service}`] : []),
+    ...diff("Rôle", old.roles, next.roles),
+    ...diff("Division", old.divisions, next.divisions),
+    ...diff("Commanding Officer", old.commands, next.commands),
+    ...diff("Formation", old.trainings, next.trainings),
+    ...diff("Encadrement", old.mentoring, next.mentoring),
+    ...(!!old.suspended !== next.suspended ? [next.suspended ? "Suspendu" : "Suspension levée"] : []),
+  ];
+  const at = nowIso();
+  next.history = [...(old.history ?? []), ...changes.map((text) => ({ at, by: me.username, text }))];
+
+  await updateAccount(username, id);
+  await put("agent", next);
+  done();
+  return { ok: changes.length ? `Enregistré : ${changes.length} changement${changes.length > 1 ? "s" : ""}.` : "Enregistré." };
 }
 
 export async function resetAccountPassword(form: FormData) {
@@ -45,7 +114,7 @@ export async function resetAccountPassword(form: FormData) {
   const username = String(form.get("username") ?? "");
   if (!me || !username) return;
   await resetPassword(username);
-  revalidatePath("/police/comptes");
+  done();
 }
 
 export async function removeAccount(form: FormData) {
@@ -53,5 +122,7 @@ export async function removeAccount(form: FormData) {
   const username = String(form.get("username") ?? "");
   if (!me || !username || username === me.username) return;
   await deleteAccount(username);
-  revalidatePath("/police/comptes");
+  await remove("agent", username);
+  done();
+  redirect("/police/comptes");
 }

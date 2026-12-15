@@ -15,7 +15,7 @@ import {
   sentence,
   type ArrestReport,
 } from "@/lib/data";
-import { getSession } from "@/lib/auth";
+import { getMe } from "@/lib/me";
 import { canReview, isHighRank } from "@/lib/me";
 import { closeReport, deleteReport, validateReport } from "../actions";
 import { JudgeForm, RefuseForm } from "./ReviewForms";
@@ -88,7 +88,7 @@ function Timeline({ report }: { report: ArrestReport }) {
 
 async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-reports/[id]">, "params">) {
   const { id } = await params;
-  const [r, dir, me] = await Promise.all([getReport(id), directory(), getSession()]);
+  const [r, dir, me] = await Promise.all([getReport(id), directory(), getMe()]);
   if (!r) notFound();
 
   const s = sentence(r);

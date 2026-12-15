@@ -1,75 +1,73 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { getSession } from "@/lib/auth";
-import { canManageAccounts, formatAccountDate, GRADES, listAccounts } from "@/lib/accounts";
-import { Badge, PageHeader, Panel } from "@/components/ui";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { GRADES, listAccounts, RANK_ORDER } from "@/lib/accounts";
+import { listAgents } from "@/lib/data";
+import { getMe, isHighRank } from "@/lib/me";
+import { Avatar, Badge, PageHeader, Panel } from "@/components/ui";
 import { AccountForm } from "./AccountForm";
-import { removeAccount, resetAccountPassword } from "./actions";
-import Loading from "../loading";
 
-export const metadata: Metadata = { title: "Comptes" };
+export const metadata: Metadata = { title: "Command Staff" };
 
-export default function AccountsPage() {
-  return (
-    <>
-      <PageHeader title="Comptes" description="Créer les comptes des agents. Réservé aux Lieutenants et plus." />
-      <Suspense fallback={<Loading />}>
-        <Accounts />
-      </Suspense>
-    </>
-  );
-}
-
-async function Accounts() {
-  const me = await getSession();
-  if (!canManageAccounts(me?.grade)) {
+export default async function CommandStaffPage() {
+  const me = await getMe();
+  if (!isHighRank(me)) {
     return (
-      <Panel>
-        <p className="px-5 py-10 text-center text-[13.5px] text-text-2">Cette page est réservée aux Lieutenants et plus.</p>
-      </Panel>
+      <>
+        <PageHeader title="Command Staff" />
+        <Panel>
+          <p className="px-5 py-10 text-center text-[13.5px] text-text-2">Cette page est réservée au Command Staff et aux Lieutenants et plus.</p>
+        </Panel>
+      </>
     );
   }
-  const accounts = await listAccounts();
+  const [accounts, agents] = await Promise.all([listAccounts(), listAgents()]);
+  const byId = new Map(agents.map((a) => [a.id, a]));
+  const order = (g: string) => RANK_ORDER.indexOf(g);
+  const rows = [...accounts].sort((a, b) => order(a.grade) - order(b.grade) || a.matricule.localeCompare(b.matricule, "fr", { numeric: true }));
+
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-      <Panel title="Agents" action={<span className="tabular text-[12.5px] text-text-3">{accounts.length}</span>}>
-        <ul className="divide-y divide-line">
-          {accounts.map((a) => (
-            <li key={a.username} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-medium">
-                  {a.matricule} | {a.firstName} {a.lastName}
-                </span>
-                <span className="block text-[12.5px] text-text-3">
-                  {a.grade} · {a.service} · identifiant <span className="font-mono">{a.username}</span> · créé le {formatAccountDate(a.createdAt)}
-                </span>
-              </span>
-              {a.passwordHash ? <Badge tone="ok">Actif</Badge> : <Badge tone="warn">Première connexion à faire</Badge>}
-              {a.username !== me!.username && (
-                <span className="flex gap-1.5">
-                  {a.passwordHash && (
-                    <form action={resetAccountPassword}>
-                      <input type="hidden" name="username" value={a.username} />
-                      <button type="submit" className="btn btn-ghost h-8 px-2.5 text-[12.5px]" title="L'agent choisira un nouveau mot de passe à sa prochaine connexion">
-                        Réinitialiser le mot de passe
-                      </button>
-                    </form>
-                  )}
-                  <form action={removeAccount}>
-                    <input type="hidden" name="username" value={a.username} />
-                    <button type="submit" className="btn btn-ghost h-8 px-2.5 text-[12.5px] text-danger">
-                      Supprimer
-                    </button>
-                  </form>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Panel>
-      <Panel title="Nouveau compte">
-        <AccountForm grades={GRADES} />
-      </Panel>
-    </div>
+    <>
+      <PageHeader title="Command Staff" description="Créer les comptes et gérer chaque agent : grade, rôles, divisions, formations et encadrement." />
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Panel title="Agents" action={<span className="tabular text-[12.5px] text-text-3">{accounts.length}</span>}>
+          <ul className="divide-y divide-line">
+            {rows.map((acc) => {
+              const p = byId.get(acc.username)?.profile;
+              const tags = [...(p?.roles ?? []), ...(p?.commands ?? []).map((d) => `CO ${d}`)];
+              const divisions = (p?.divisions ?? []).filter((d) => !p?.commands.includes(d));
+              return (
+                <li key={acc.username}>
+                  <Link href={`/police/comptes/${acc.username}`} className="row-link flex items-center gap-3 px-5 py-3">
+                    <Avatar name={`${acc.firstName} ${acc.lastName}`} size={32} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px] font-medium">
+                        {acc.matricule} | {acc.firstName} {acc.lastName}
+                      </span>
+                      <span className="block truncate text-[12.5px] text-text-3">
+                        {acc.grade} · {acc.service}
+                        {divisions.length ? ` · ${divisions.join(", ")}` : ""}
+                      </span>
+                      {tags.length > 0 && (
+                        <span className="mt-1.5 flex flex-wrap gap-1">
+                          {tags.map((t) => (
+                            <Badge key={t} tone={t.startsWith("CO ") ? "warn" : "accent"}>{t}</Badge>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                    {p?.suspended ? <Badge tone="danger">Suspendu</Badge> : !acc.passwordHash && <Badge tone="warn">Première connexion à faire</Badge>}
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+        <Panel title="Nouveau compte">
+          <AccountForm grades={GRADES} />
+        </Panel>
+      </div>
+    </>
   );
 }

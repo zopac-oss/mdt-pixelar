@@ -14,7 +14,7 @@ import {
 import { CategoryBadge, Empty, PageHeader, StatusBadge } from "@/components/ui";
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
-import { getSession } from "@/lib/auth";
+import { getMe } from "@/lib/me";
 
 export const metadata: Metadata = { title: "Rapports d'arrestation" };
 
@@ -48,7 +48,7 @@ export default function ReportsPage({ searchParams }: PageProps<"/police/registr
 
 async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arrest-reports">, "searchParams">) {
   const sp = await searchParams;
-  const [reports, dir, me] = await Promise.all([listReports(), directory(), getSession()]);
+  const [reports, dir, me] = await Promise.all([listReports(), directory(), getMe()]);
   // Les brouillons ne sont visibles que par leur auteur.
   const all = reports.filter((r) => r.status !== "Brouillon" || r.authorId === me?.username);
   const current = FILTERS.find((f) => f.id === sp.statut) ?? FILTERS[0];

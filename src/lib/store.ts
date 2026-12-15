@@ -21,7 +21,10 @@ export type Kind =
   | "statement"
   | "company"
   | "seizure"
-  | "evidence";
+  | "evidence"
+  | "agent"
+  | "group"
+  | "group-place";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
