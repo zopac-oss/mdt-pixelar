@@ -43,7 +43,8 @@ export type Kind =
   | "td-boot"
   | "summons"
   | "ticket"
-  | "prison";
+  | "prison"
+  | "ra-photo";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

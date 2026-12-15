@@ -86,6 +86,18 @@ export type ArrestReport = {
   doj?: { prosecutor?: string; judge?: string; lawyer?: string };
 };
 
+/** Photo jointe à un rapport d'arrestation : générale, ou celle d'une arme ou d'un objet saisi. */
+export type ReportPhoto = {
+  id: string;
+  reportId: string;
+  /** "general", "weapon:0", "seized:2"… (index dans le rapport). */
+  target: string;
+  src: string;
+  caption?: string;
+  by: string;
+  at: string;
+};
+
 export type IncidentRole = "Suspect" | "Otage" | "Victime" | "Témoin" | "Complice";
 
 export type Incident = {

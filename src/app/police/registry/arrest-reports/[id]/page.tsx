@@ -10,11 +10,14 @@ import {
   getCharge,
   getIncident,
   getReport,
+  listReportPhotos,
+  listSimple,
   needsJudgement,
   qualification,
   REPORT_STEPS,
   sentence,
   type ArrestReport,
+  type ReportPhoto,
 } from "@/lib/data";
 import { getMe } from "@/lib/me";
 import { canReview, isHighRank, withRole } from "@/lib/me";
@@ -25,17 +28,28 @@ import {
   validateReport,
 } from "../actions";
 import { JudgeForm, RefuseForm } from "./ReviewForms";
-import { FileText, History, Pencil, Printer, Trash2 } from "lucide-react";
+import { Crosshair, FileText, History, Images, PackageOpen, Pencil, Printer, Trash2, Users } from "lucide-react";
+import { PhotoAdd, PhotoGrid, type PhotoView } from "./ReportPhotos";
 import {
   Avatar,
   Badge,
   CategoryBadge,
+  Empty,
   Panel,
   StatusBadge,
   BackLink,
 } from "@/components/ui";
 import Loading from "../../../loading";
 import { cn } from "@/lib/cn";
+
+const VIEWS = [
+  ["intervenants", "Agents et individus", Users],
+  ["photos", "Photos", Images],
+  ["rapport", "Rapport et chefs", FileText],
+  ["saisies", "Objets saisis", PackageOpen],
+  ["historique", "Historique", History],
+] as const;
+type View = (typeof VIEWS)[number][0];
 
 export async function generateMetadata({
   params,
@@ -136,18 +150,6 @@ function Timeline({ report }: { report: ArrestReport }) {
   );
 }
 
-/** Titre de section numéroté. */
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <span className="tabular grid size-6 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">
-        {n}
-      </span>
-      {children}
-    </span>
-  );
-}
-
 async function ReportView({
   params,
   searchParams,
@@ -156,9 +158,9 @@ async function ReportView({
   "params" | "searchParams"
 >) {
   const { id } = await params;
-  const view =
-    (await searchParams).vue === "historique" ? "historique" : "rapport";
-  const [r, dir, me] = await Promise.all([getReport(id), directory(), getMe()]);
+  const wanted = (await searchParams).vue;
+  const view: View = VIEWS.some(([k]) => k === wanted) ? (wanted as View) : "intervenants";
+  const [r, dir, me, photos, evidenceAll] = await Promise.all([getReport(id), directory(), getMe(), listReportPhotos(id), listSimple("evidence")]);
   if (!r) notFound();
   const incident = r.incidentId ? await getIncident(r.incidentId) : null;
 
@@ -176,6 +178,25 @@ async function ReportView({
   const reviewer = canReview(me);
   const history = [...(r.history ?? [])].reverse();
   const base = `/police/registry/arrest-reports/${r.id}`;
+  const canPhoto = !!me && (r.authorId === me.username || r.agentIds.includes(me.username) || reviewer || isHighRank(me));
+  const byTarget = (t: string) => photos.filter((p) => p.target === t);
+  const general = byTarget("general");
+  const evidence = evidenceAll.filter((e) => e.report === r.number && e.url);
+  const view_ = (p: ReportPhoto): PhotoView => ({
+    id: p.id,
+    src: p.src,
+    caption: p.caption,
+    meta: `${dir.agentName(p.by)} · ${formatDateTime(p.at)}`,
+    canDelete: !!me && (p.by === me.username || reviewer || isHighRank(me)),
+  });
+  const seizedCount = (r.weapons?.length ?? 0) + (r.seized?.length ?? 0);
+  const counts: Partial<Record<View, number>> = {
+    intervenants: r.citizenIds.length + r.agentIds.length,
+    photos: general.length + evidence.length,
+    rapport: r.charges.length,
+    saisies: seizedCount,
+    historique: history.length,
+  };
 
   return (
     <>
@@ -196,7 +217,7 @@ async function ReportView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={r.status} />
-          {view === "rapport" && (
+          {view !== "historique" && (
             <>
               <Link
                 href={`/police/registry/arrest-reports/${r.id}/imprimer`}
@@ -230,14 +251,10 @@ async function ReportView({
 
       <nav
         aria-label="Vues du rapport"
-        className="mb-5 flex w-fit gap-1 rounded-full border border-line bg-panel p-1"
+        className="mb-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit"
       >
-        {(
-          [
-            ["rapport", "Rapport", FileText, base],
-            ["historique", "Historique", History, `${base}?vue=historique`],
-          ] as const
-        ).map(([key, label, Icon, href]) => (
+        {VIEWS.map(([key, label, Icon]) => [key, label, Icon, key === "intervenants" ? base : `${base}?vue=${key}`] as const)
+.map(([key, label, Icon, href]) => (
           <Link
             key={key}
             href={href}
@@ -245,7 +262,7 @@ async function ReportView({
             scroll={false}
             aria-current={view === key ? "page" : undefined}
             className={cn(
-              "flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors duration-150",
+              "flex h-8 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors duration-150",
               view === key
                 ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]"
                 : "text-text-2 hover:text-text",
@@ -253,11 +270,7 @@ async function ReportView({
           >
             <Icon aria-hidden className="size-3.5" />
             {label}
-            {key === "historique" && history.length > 0 && (
-              <span className="tabular text-[11.5px] text-text-3">
-                {history.length}
-              </span>
-            )}
+            {!!counts[key] && <span className="tabular text-[11.5px] text-text-3">{counts[key]}</span>}
           </Link>
         ))}
       </nav>
@@ -306,7 +319,7 @@ async function ReportView({
         </section>
       )}
 
-      {view === "rapport" && (
+      {view !== "historique" && (
         <>
           <div className="mb-5 card px-6 pt-5 pb-4">
             <Timeline report={r} />
@@ -338,7 +351,9 @@ async function ReportView({
 
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-5">
-              <Panel title={<Step n={1}>Intervention</Step>}>
+              {view === "intervenants" && (
+                <>
+              <Panel title="Intervention">
                 <dl className="divide-y divide-line text-[13.5px]">
                   <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
                     <dt className="text-text-3">Incident actif lié</dt>
@@ -363,7 +378,7 @@ async function ReportView({
               </Panel>
 
               <div className="grid gap-5 lg:grid-cols-2">
-                <Panel title={<Step n={2}>Individus</Step>}>
+                <Panel title="Individus">
                   <ul className="divide-y divide-line">
                     {r.citizenIds.map((cid) => {
                       const c = dir.citizen(cid);
@@ -384,7 +399,7 @@ async function ReportView({
                     })}
                   </ul>
                 </Panel>
-                <Panel title={<Step n={3}>Agents présents</Step>}>
+                <Panel title="Agents présents">
                   <ul className="divide-y divide-line">
                     {r.agentIds.map((aid) => {
                       const a = dir.agent(aid);
@@ -407,8 +422,21 @@ async function ReportView({
                 </Panel>
               </div>
 
+                </>
+              )}
+
+              {view === "rapport" && (
+                <>
+              <Panel title="Rapport">
+                <p className="px-5 py-4 text-[13.5px] leading-relaxed break-words whitespace-pre-line text-text-2">
+                  {r.facts?.trim() || (
+                    <span className="text-text-3">Pas encore rédigé.</span>
+                  )}
+                </p>
+              </Panel>
+
               <Panel
-                title={<Step n={4}>Chefs d&apos;inculpation</Step>}
+                title="Chefs d'inculpation"
                 action={<CategoryBadge category={q} />}
               >
                 <table className="w-full text-left text-[13.5px]">
@@ -472,67 +500,86 @@ async function ReportView({
                 </table>
               </Panel>
 
-              <Panel title={<Step n={5}>Rapport</Step>}>
-                <p className="px-5 py-4 text-[13.5px] leading-relaxed break-words whitespace-pre-line text-text-2">
-                  {r.facts?.trim() || (
-                    <span className="text-text-3">Pas encore rédigé.</span>
-                  )}
-                </p>
-              </Panel>
+                </>
+              )}
 
-              <Panel title={<Step n={6}>Objets saisis</Step>}>
-                <div className="divide-y divide-line">
-                  <div className="px-5 py-4">
-                    <p className="mb-2 text-[13px] font-medium text-text-2">
-                      Armes {r.weapons?.length ? `(${r.weapons.length})` : ""}
-                    </p>
+              {view === "photos" && (
+                <Panel title="Photos du rapport" icon={Images} action={<span className="tabular text-[12.5px] text-text-3">{general.length + evidence.length}</span>}>
+                  <div className="space-y-4 px-5 pb-5">
+                    {canPhoto && <PhotoAdd reportId={r.id} target="general" />}
+                    <PhotoGrid photos={general.map(view_)} />
+                    {!!evidence.length && (
+                      <div>
+                        <p className="mb-2 text-[13px] font-medium text-text-2">Registre des photos preuves</p>
+                        <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
+                          {evidence.map((e) => (
+                            <li key={e.id}>
+                              <a href={e.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-line bg-raised">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={e.url} alt={e.title ?? ""} className="aspect-[4/3] w-full object-cover" />
+                                <span className="block truncate px-2.5 py-2 text-[12.5px]">{e.title}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {!general.length && !evidence.length && !canPhoto && <p className="text-[13.5px] text-text-3">Aucune photo.</p>}
+                  </div>
+                </Panel>
+              )}
+
+              {view === "saisies" && (
+                <>
+                  <Panel title="Armes saisies" icon={Crosshair} action={<span className="tabular text-[12.5px] text-text-3">{r.weapons?.length ?? 0}</span>}>
                     {r.weapons?.length ? (
-                      <ul className="space-y-1.5 text-[13.5px]">
-                        {r.weapons.map((w, i) => (
-                          <li
-                            key={i}
-                            className="flex flex-wrap items-center gap-x-4 gap-y-1"
-                          >
-                            <span className="tabular font-semibold text-accent">
-                              {i + 1}.
-                            </span>
-                            <span className="flex-1">{w.type}</span>
-                            <span className="font-mono text-[12.5px] text-text-3">
-                              {w.serial ? `N° ${w.serial}` : "Sans n° de série"}
-                            </span>
-                            <Badge tone={w.used ? "danger" : "neutral"}>
-                              {w.used ? "Utilisée" : "Non utilisée"}
-                            </Badge>
-                          </li>
-                        ))}
+                      <ul className="divide-y divide-line">
+                        {r.weapons.map((w, i) => {
+                          const shots = byTarget(`weapon:${i}`);
+                          return (
+                            <li key={i} className="space-y-3 px-5 py-4">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
+                                <span className="tabular font-semibold text-accent">{i + 1}.</span>
+                                <span className="flex-1 font-medium">{w.type}</span>
+                                <span className="font-mono text-[12.5px] text-text-3">{w.serial ? `N° ${w.serial}` : "Sans n° de série"}</span>
+                                <Badge tone={w.used ? "danger" : "neutral"}>{w.used ? "Utilisée" : "Non utilisée"}</Badge>
+                              </div>
+                              <PhotoGrid photos={shots.map(view_)} size="sm" />
+                              {canPhoto && <PhotoAdd reportId={r.id} target={`weapon:${i}`} label={shots.length ? "Ajouter une autre photo" : "Ajouter la photo de l'arme"} compact />}
+                              {!shots.length && !canPhoto && <p className="text-[12.5px] text-text-3">Pas de photo.</p>}
+                            </li>
+                          );
+                        })}
                       </ul>
                     ) : (
-                      <p className="text-[13.5px] text-text-3">
-                        Aucune arme saisie.
-                      </p>
+                      <Empty>Aucune arme saisie.</Empty>
                     )}
-                  </div>
-                  <div className="px-5 py-4">
-                    <p className="mb-2 text-[13px] font-medium text-text-2">
-                      Autres objets
-                    </p>
+                  </Panel>
+
+                  <Panel title="Autres objets saisis" icon={PackageOpen} action={<span className="tabular text-[12.5px] text-text-3">{r.seized?.length ?? 0}</span>}>
                     {r.seized?.length ? (
-                      <ul className="space-y-1.5 text-[13.5px]">
-                        {r.seized.map((z, i) => (
-                          <li key={i} className="flex justify-between gap-3">
-                            {z.item}
-                            <span className="text-text-3">{z.qty}</span>
-                          </li>
-                        ))}
+                      <ul className="divide-y divide-line">
+                        {r.seized.map((z, i) => {
+                          const shots = byTarget(`seized:${i}`);
+                          return (
+                            <li key={i} className="space-y-3 px-5 py-4">
+                              <div className="flex justify-between gap-3 text-[13.5px]">
+                                <span className="font-medium">{z.item}</span>
+                                <span className="text-text-3">{z.qty}</span>
+                              </div>
+                              <PhotoGrid photos={shots.map(view_)} size="sm" />
+                              {canPhoto && <PhotoAdd reportId={r.id} target={`seized:${i}`} label={shots.length ? "Ajouter une autre photo" : "Ajouter la photo de l'objet"} compact />}
+                              {!shots.length && !canPhoto && <p className="text-[12.5px] text-text-3">Pas de photo.</p>}
+                            </li>
+                          );
+                        })}
                       </ul>
                     ) : (
-                      <p className="text-[13.5px] text-text-3">
-                        Aucun objet saisi.
-                      </p>
+                      <Empty>Aucun objet saisi.</Empty>
                     )}
-                  </div>
-                </div>
-              </Panel>
+                  </Panel>
+                </>
+              )}
             </div>
 
             <div className="space-y-5 xl:sticky xl:top-[calc(var(--topbar-h)+24px)]">

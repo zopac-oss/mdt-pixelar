@@ -266,3 +266,9 @@ export async function listSimple(kind: import("@/app/police/registry/simple").Si
   const rows = await list<import("@/app/police/registry/simple").SimpleEntry>(kind);
   return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+
+/** Photos jointes à un rapport, de la plus ancienne à la plus récente. */
+export async function listReportPhotos(reportId: string) {
+  const rows = await list<import("./types").ReportPhoto>("ra-photo");
+  return rows.filter((p) => p.reportId === reportId).sort((a, b) => a.at.localeCompare(b.at));
+}
