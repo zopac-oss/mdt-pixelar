@@ -34,8 +34,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert,
-} from "lucide-react";
+  TriangleAlert, CalendarClock, Receipt, Landmark } from "lucide-react";
 
 export type NavAccess = "all" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -77,7 +76,10 @@ export const NAV: NavGroup[] = [
       { label: "Plaintes", href: "/police/registry/complaints", icon: MessageSquareWarning, ready: true },
       { label: "Dépositions", href: "/police/registry/depositions", icon: ScrollText, ready: true },
       { label: "Interrogatoires", href: "/police/registry/interrogations", icon: MessagesSquare, ready: true },
+      { label: "Convocations", href: "/police/registry/convocations", icon: CalendarClock, ready: true },
+      { label: "Tickets routiers", href: "/police/registry/tickets", icon: Receipt, ready: true },
       { label: "Bracelets", href: "/police/registry/bracelets", icon: Watch, ready: true },
+      { label: "Prison fédérale", href: "/police/registry/prison", icon: Landmark, ready: true },
       { label: "Mandats", href: "/police/registry/warrants", icon: Gavel, ready: true },
       { label: "Saisies", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
       { label: "Photos preuves", href: "/police/registry/evidence", icon: Camera, ready: true },

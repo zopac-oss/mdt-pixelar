@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, FilePen, MapPin, Users } from "lucide-react";
-import { activeIncidents, activeWarrants, directory, formatDate, formatDateTime, listReports, nowIso } from "@/lib/data";
+import { ArrowRight, FilePen, MapPin, Siren, Users } from "lucide-react";
+import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { requireMe, canReview } from "@/lib/me";
 import { Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 
@@ -16,6 +16,16 @@ export default async function Dashboard() {
   const weekAgo = new Date(await nowIso()).getTime() - 7 * 86400000;
   const myWeek = reports.filter((r) => r.authorId === me.username && r.status !== "Brouillon" && new Date(r.createdAt).getTime() > weekAgo);
   const myWaiting = reports.filter((r) => r.authorId === me.username && r.status === "Soumis");
+  // Most wanted : un citoyen par carte, les dangereux puis ceux qui ont le plus de mandats.
+  const byCitizen = new Map<string, { c: Citizen; warrants: Warrant[] }>();
+  for (const w of warrants) {
+    const c = dir.citizen(w.citizenId);
+    if (!c) continue;
+    const e = byCitizen.get(c.id) ?? { c, warrants: [] };
+    e.warrants.push(w);
+    byCitizen.set(c.id, e);
+  }
+  const wanted = [...byCitizen.values()].sort((a, b) => Number(!!b.c.dangerous) - Number(!!a.c.dangerous) || b.warrants.length - a.warrants.length);
 
   return (
     <>
@@ -49,6 +59,51 @@ export default async function Dashboard() {
         <Stat label="Rapports (7 j)" value={myWeek.length} href="/police/registry/arrest-reports" />
         <Stat label="En vérification" value={myWaiting.length} href="/police/registry/arrest-reports" />
         <Stat label="À reprendre" value={mine.length} href="/police/registry/arrest-reports" tone={mine.some((r) => r.status === "Refusé") ? "danger" : undefined} />
+      </section>
+
+      {/* Most wanted : les citoyens recherchés, les plus dangereux d'abord */}
+      <section aria-labelledby="most-wanted" className="mb-5">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 id="most-wanted" className="flex items-center gap-2 text-[15px] font-semibold">
+            <Siren aria-hidden className="size-4 text-danger" />
+            Most wanted
+            <Badge tone="danger">{wanted.length}</Badge>
+          </h2>
+          <Link href="/police/registry/warrants" className="text-[13px] text-accent-ink hover:underline underline-offset-4">
+            Tous les mandats
+          </Link>
+        </div>
+        {wanted.length ? (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {wanted.slice(0, 6).map(({ c, warrants: ws }) => (
+              <li key={c.id}>
+                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="group card block overflow-hidden transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-danger/40">
+                  <span className="relative block aspect-[4/5] bg-raised">
+                    {c.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={c.photo} alt="" className="size-full object-cover" />
+                    ) : (
+                      <span className="grid size-full place-items-center text-[28px] font-semibold text-text-3">
+                        {(c.firstName[0] ?? "") + (c.lastName[0] ?? "")}
+                      </span>
+                    )}
+                    <span className="absolute top-2 left-2 rounded-full bg-danger px-2 py-0.5 text-[10.5px] font-bold tracking-[0.08em] text-white">RECHERCHÉ</span>
+                    {c.dangerous && <span className="absolute top-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-semibold text-danger">Dangereux</span>}
+                  </span>
+                  <span className="block px-3 py-2.5">
+                    <span className="block truncate text-[13.5px] font-semibold">{fullName(c)}</span>
+                    <span className="line-clamp-2 text-[12px] text-text-2">{ws[0].reason}</span>
+                    {ws.length > 1 && <span className="mt-0.5 block text-[11.5px] text-text-3">{ws.length} mandats actifs</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="card">
+            <Empty>Personne n&apos;est recherché en ce moment.</Empty>
+          </div>
+        )}
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -149,27 +204,6 @@ export default async function Dashboard() {
             )}
           </Panel>
 
-          <Panel title="Mandats actifs" action={<Badge tone="danger">{warrants.length}</Badge>}>
-            {warrants.length ? (
-              <ul className="divide-y divide-line">
-                {warrants.map((w) => {
-                  return (
-                    <li key={w.id}>
-                      <Link href={`/police/citizens/${w.citizenId}?tab=judiciaire`} className="row-link block px-5 py-3.5">
-                        <span className="block text-[13.5px] font-medium">{dir.citizenName(w.citizenId)}</span>
-                        <span className="block text-[12.5px] text-text-2">{w.reason}</span>
-                        <span className="block text-[12px] text-text-3">
-                          {w.issuedBy} · {formatDate(w.issuedAt)}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <Empty>Aucun mandat actif.</Empty>
-            )}
-          </Panel>
         </div>
       </div>
     </>

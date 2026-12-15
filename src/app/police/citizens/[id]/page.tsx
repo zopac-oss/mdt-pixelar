@@ -1,8 +1,11 @@
 import { PhotoPaste } from "./PhotoPaste";
+import { CitizenActions } from "./CitizenActions";
+import { prisonEnd, type SimpleEntry } from "../../registry/simple";
+import { braceletFields, prisonFields, statementFields, summonsFields, ticketFields } from "../../registry/specs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BadgeCheck, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert } from "lucide-react";
+import { BadgeCheck, CalendarClock, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert } from "lucide-react";
 import {
   ageAt,
   directory,
@@ -19,6 +22,7 @@ import {
   listVehicles,
   listWarrants,
   listWeapons,
+  listSimple,
   nowIso,
   type ArrestReport,
   type Bracelet,
@@ -34,7 +38,7 @@ import {
 import { getMe } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
 import { deleteCitizen } from "../actions";
-import { FilePen, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge, BackLink } from "@/components/ui";
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
@@ -71,8 +75,9 @@ async function CitizenView({
   if (!c) notFound();
   const tab: TabId = TABS.some((t) => t.id === sp.tab) ? (sp.tab as TabId) : "identite";
 
-  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me] = await Promise.all([
+  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me, allSummons, allTickets, allPrison] = await Promise.all([
     listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getMe(),
+    listSimple("summons"), listSimple("ticket"), listSimple("prison"),
   ]);
   const data: CitizenData = {
     reports: allReports.filter((r) => r.citizenIds.includes(c.id)),
@@ -85,12 +90,18 @@ async function CitizenView({
     vehicles: allVehicles.filter((v) => v.ownerId === c.id),
     weapons: allWeapons.filter((w) => w.ownerId === c.id),
     statements: allStatements.filter((s) => s.citizenId === c.id),
+    summons: allSummons.filter((e) => e.citizen === c.id),
+    tickets: allTickets.filter((e) => e.citizen === c.id),
+    prison: allPrison.filter((e) => e.citizen === c.id),
+    now,
     dir,
   };
+  const jailed = data.prison.find((p) => p.status === "Incarcéré" && prisonEnd(p) > now);
+  const braceleted = data.bracelets.find((b) => b.status === "Actif" && b.endsAt > now);
   const warrants = data.warrants.filter((w) => w.status === "Actif");
   const counts: Record<TabId, number> = {
     identite: 0,
-    judiciaire: data.reports.length + data.warrants.length + data.incidents.length,
+    judiciaire: data.reports.length + data.warrants.length + data.incidents.length + data.summons.length + data.tickets.length + data.prison.length,
     biens: data.vehicles.length + data.weapons.length,
     declarations: data.statements.length,
   };
@@ -108,6 +119,22 @@ async function CitizenView({
           </p>
         </div>
       ))}
+      {jailed && (
+        <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-line-strong bg-raised px-5 py-3 text-[14px]">
+          <Landmark aria-hidden className="size-5 shrink-0 text-text-2" />
+          <span>
+            <span className="font-semibold">En prison fédérale</span> jusqu&apos;au {formatDateTime(prisonEnd(jailed))}. {jailed.reason}
+          </span>
+        </div>
+      )}
+      {braceleted && (
+        <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-line-strong bg-raised px-5 py-3 text-[14px]">
+          <Watch aria-hidden className="size-5 shrink-0 text-text-2" />
+          <span>
+            <span className="font-semibold">Bracelet électronique</span> jusqu&apos;au {formatDateTime(braceleted.endsAt)}.
+          </span>
+        </div>
+      )}
       {c.dangerous && (
         <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-danger/30 bg-danger-soft px-5 py-3 text-[14px]">
           <TriangleAlert aria-hidden className="size-5 shrink-0 text-danger" />
@@ -151,10 +178,18 @@ async function CitizenView({
             <p className="mt-0.5 text-[13.5px] text-text-2">{c.job ?? "Sans emploi connu"}</p>
           </div>
           <div className="grid gap-2">
-            <Link href={`/police/registry/arrest-reports/nouveau?citizen=${c.id}`} className="btn btn-primary h-10 justify-center">
-              <FilePen aria-hidden className="size-4" />
-              Rédiger un RA
-            </Link>
+            <CitizenActions
+              citizenId={c.id}
+              name={fullName(c)}
+              forms={{
+                summons: summonsFields(c.id),
+                ticket: ticketFields(c.id),
+                complaint: statementFields("Plainte", c.id),
+                deposition: statementFields("Déposition", c.id),
+                bracelet: braceletFields(c.id),
+                prison: prisonFields(c.id),
+              }}
+            />
             <Link href={`/police/citizens/${c.id}/modifier`} className="btn btn-ghost h-10">
               <Pencil aria-hidden className="size-4" />
               Modifier la fiche
@@ -187,6 +222,10 @@ type CitizenData = {
   vehicles: Vehicle[];
   weapons: Weapon[];
   statements: Statement[];
+  summons: SimpleEntry[];
+  tickets: SimpleEntry[];
+  prison: SimpleEntry[];
+  now: string;
   dir: Directory;
 };
 
@@ -390,6 +429,70 @@ function Judicial({ d }: { d: CitizenData }) {
             </ul>
           ) : (
             <Empty>Aucun bracelet.</Empty>
+          )}
+        </Panel>
+
+        <Panel title="Convocations" icon={CalendarClock}>
+          {d.summons.length ? (
+            <ul className="divide-y divide-line">
+              {d.summons.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/police/registry/convocations/${e.id}`} className="row-link flex items-center gap-3 px-5 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px]">{e.reason}</span>
+                      <span className="block text-[12.5px] text-text-3">{e.at ? formatDateTime(new Date(e.at).toISOString()) : "—"} · {e.place}</span>
+                    </span>
+                    <Badge tone={e.status === "Non présenté" ? "danger" : e.status === "Envoyée" ? "warn" : "neutral"}>{e.status}</Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty>Aucune convocation.</Empty>
+          )}
+        </Panel>
+
+        <Panel title="Tickets routiers" icon={Receipt}>
+          {d.tickets.length ? (
+            <ul className="divide-y divide-line">
+              {d.tickets.map((e) => {
+                const ch = getCharge(e.charge ?? "");
+                return (
+                  <li key={e.id} className="flex items-center gap-3 px-5 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px]">{ch?.label ?? e.charge}</span>
+                      <span className="block text-[12.5px] text-text-3">{formatDate(e.createdAt)} · {e.place}{e.plate ? ` · ${e.plate}` : ""}</span>
+                    </span>
+                    <span className="tabular text-[13px] text-text-2">{ch ? `${ch.fine.toLocaleString("fr-FR")} $` : ""}</span>
+                    <Badge tone={e.status === "À payer" ? "warn" : "neutral"}>{e.status}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty>Aucun ticket.</Empty>
+          )}
+        </Panel>
+
+        <Panel title="Prison fédérale" icon={Landmark}>
+          {d.prison.length ? (
+            <ul className="divide-y divide-line">
+              {d.prison.map((e) => {
+                const end = prisonEnd(e);
+                const status = e.status === "Incarcéré" && end <= d.now ? "Libéré" : e.status;
+                return (
+                  <li key={e.id} className="flex items-center gap-3 px-5 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px]">{e.reason}</span>
+                      <span className="tabular block text-[12.5px] text-text-3">{e.days} j · du {formatDate(e.createdAt)} au {formatDate(end)}{e.report ? ` · ${e.report}` : ""}</span>
+                    </span>
+                    <Badge tone={status === "Incarcéré" || status === "Évadé" ? "danger" : "neutral"}>{status}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty>Jamais incarcéré.</Empty>
           )}
         </Panel>
       </div>

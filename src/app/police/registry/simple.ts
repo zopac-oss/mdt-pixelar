@@ -1,5 +1,5 @@
 /** Registres simples : un formulaire, une liste, un statut. Lu par le serveur et les pages. */
-export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc";
+export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc" | "summons" | "ticket" | "prison";
 
 export type SimpleEntry = {
   id: string;
@@ -59,12 +59,40 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     statuses: ["Publié", "Archivé"],
     formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
   },
+  summons: {
+    required: { citizen: "Choisissez le citoyen convoqué.", reason: "Indiquez le motif de la convocation.", at: "Indiquez la date du rendez-vous.", place: "Indiquez le lieu." },
+    optional: ["note"],
+    statuses: ["Envoyée", "Honorée", "Non présenté", "Annulée"],
+  },
+  ticket: {
+    required: { citizen: "Choisissez le contrevenant.", charge: "Choisissez l'infraction.", place: "Indiquez le lieu." },
+    optional: ["plate", "note"],
+    statuses: ["À payer", "Payé", "Contesté"],
+    formats: {
+      charge: { re: /^C-\d{3}$/, error: "Choisissez une contravention du Code pénal.", clean: (v) => v.split(" ")[0] },
+      plate: { re: /^[A-Z0-9]{2,8}$/, error: "La plaque fait jusqu'8 lettres ou chiffres.", clean: (v) => v.toUpperCase().replace(/\s+/g, "") },
+    },
+  },
+  prison: {
+    required: { citizen: "Choisissez le détenu.", days: "Indiquez la durée en jours.", reason: "Indiquez le motif de l'incarcération." },
+    optional: ["report", "note"],
+    statuses: ["Incarcéré", "Libéré", "Évadé"],
+    formats: {
+      days: { re: /^[1-9]\d{0,3}$/, error: "La durée est un nombre de jours (1 à 9999)." },
+      report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.toUpperCase() },
+    },
+  },
   "ems-message": {
     required: { message: "Écrivez votre message." },
     optional: ["citizen"],
     statuses: ["Envoyé", "Traité"],
   },
 };
+
+/** Fin de peine d'une incarcération fédérale (début + durée en jours). */
+export function prisonEnd(e: SimpleEntry) {
+  return new Date(new Date(e.createdAt).getTime() + Number(e.days ?? 0) * 86400000).toISOString();
+}
 
 export const SECTORS = ["Restauration", "Garage", "Commerce", "Divertissement", "Sécurité", "Transport", "Immobilier", "Autre"];
 export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés", "Insubordination", "Non-respect d'une procédure", "Comportement", "Autre"];

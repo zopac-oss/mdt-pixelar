@@ -40,7 +40,10 @@ export type Kind =
   | "pa-question"
   | "td-report"
   | "td-infraction"
-  | "td-boot";
+  | "td-boot"
+  | "summons"
+  | "ticket"
+  | "prison";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

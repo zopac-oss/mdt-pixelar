@@ -12,7 +12,7 @@ function allowed(me: Me, kind: RegisterKind) {
   return true;
 }
 import { get, list, newId, put, remove } from "@/lib/store";
-import { SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
+import { prisonEnd, SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
 import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
 export type EntryState = { error?: string; ok?: string };
@@ -39,6 +39,11 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
   if (owner && !(await citizenOk(owner))) return { error: "Ce citoyen n'existe pas." };
 
   if (!allowed(me, kind)) return { error: "Vous n'avez pas accès à ce registre." };
+
+  if (kind === "prison" && owner) {
+    const inside = (await list<SimpleEntry>("prison")).some((p) => p.citizen === owner && p.status === "Incarcéré" && prisonEnd(p) > now);
+    if (inside) return { error: "Ce citoyen est déjà incarcéré." };
+  }
 
   if (kind in SIMPLE) {
     const spec = SIMPLE[kind as SimpleKind];

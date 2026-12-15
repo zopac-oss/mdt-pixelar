@@ -1,16 +1,26 @@
 /*
-  Pages A4 imprimables (rapport, casier). Blanches et noires, quel que soit le thème :
-  elles sortent sur papier ou en PDF.
+  Documents officiels imprimables (rapport, casier, convocation, dossier).
+  Charte du LSPD : le sceau du service, bleu marine et or comme sur l'insigne,
+  page blanche pour l'impression et le PDF, quel que soit le thème de l'écran.
 */
 import type { ReactNode } from "react";
+
+export const NAVY = "#1b2a4e";
+export const GOLD = "#d4ad3a";
 
 export const SERVICE_NAMES: Record<string, string> = {
   LSPD: "Los Santos Police Department",
   BCSO: "Blaine County Sheriff's Office",
 };
 
-/** Sceau du service, dessiné (pas d'image) : un cercle, une étoile, le nom autour. */
+/** Sceau du service. Le LSPD a son insigne officiel ; les autres un sceau dessiné. */
 export function Seal({ service = "LSPD", size = 96, faded = false }: { service?: string; size?: number; faded?: boolean }) {
+  if (service === "LSPD")
+    return (
+      // Image simple (pas next/image) : elle doit sortir à l'impression et dans la copie en image.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/lspd.png" alt="" aria-hidden width={size} height={size} style={{ opacity: faded ? 0.07 : 1 }} className="shrink-0" />
+    );
   const name = (SERVICE_NAMES[service] ?? service).toUpperCase();
   const id = `seal-${service}-${size}`;
   const star = Array.from({ length: 14 }, (_, i) => {
@@ -19,27 +29,26 @@ export function Seal({ service = "LSPD", size = 96, faded = false }: { service?:
     return `${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}`;
   }).join(" ");
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden style={{ opacity: faded ? 0.08 : 1 }}>
+    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden style={{ opacity: faded ? 0.07 : 1 }}>
       <defs>
         <path id={id} d="M12,50 a38,38 0 1,1 76,0" />
         <path id={id + "-b"} d="M14.5,50 a35.5,35.5 0 1,0 71,0" />
       </defs>
-      <circle cx="50" cy="50" r="48" fill="#c9a24a" />
-      <circle cx="50" cy="50" r="45" fill="#f3e6c0" stroke="#8a6a22" strokeWidth="1.2" />
-      <circle cx="50" cy="50" r="31" fill="#fbf4df" stroke="#8a6a22" strokeWidth="0.8" />
-      <text fontSize={name.length > 26 ? 6.1 : 7} fontWeight="700" letterSpacing="0.4" fill="#4a3810" fontFamily="Arial, sans-serif">
+      <circle cx="50" cy="50" r="48" fill={GOLD} />
+      <circle cx="50" cy="50" r="45" fill={NAVY} />
+      <circle cx="50" cy="50" r="31" fill="#24365f" stroke={GOLD} strokeWidth="0.8" />
+      <text fontSize={name.length > 26 ? 6.1 : 7} fontWeight="700" letterSpacing="0.4" fill="#fff" fontFamily="Arial, sans-serif">
         <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">
           {name}
         </textPath>
       </text>
-      <text fontSize="6" fontWeight="700" letterSpacing="1.2" fill="#4a3810" fontFamily="Arial, sans-serif" dominantBaseline="hanging">
+      <text fontSize="6" fontWeight="700" letterSpacing="1.2" fill={GOLD} fontFamily="Arial, sans-serif" dominantBaseline="hanging">
         <textPath href={`#${id}-b`} startOffset="50%" textAnchor="middle">
           ★ SAN ANDREAS ★
         </textPath>
       </text>
-      <polygon points={star} fill="#b88a2a" stroke="#6b4e12" strokeWidth="0.8" />
-      <circle cx="50" cy="50" r="8" fill="#fbf4df" stroke="#6b4e12" strokeWidth="0.8" />
-      <text x="50" y="52.6" fontSize="6.5" fontWeight="800" textAnchor="middle" fill="#4a3810" fontFamily="Arial, sans-serif">
+      <polygon points={star} fill={GOLD} stroke="#8a6a1a" strokeWidth="0.8" />
+      <text x="50" y="52.6" fontSize="6.5" fontWeight="800" textAnchor="middle" fill={NAVY} fontFamily="Arial, sans-serif">
         {service}
       </text>
     </svg>
@@ -49,74 +58,145 @@ export function Seal({ service = "LSPD", size = 96, faded = false }: { service?:
 /** Une page A4 (794 × 1123 px à 96 ppp). */
 export function Sheet({ children, className = "", label }: { children: ReactNode; className?: string; label: string }) {
   return (
-    <div data-sheet={label} className={`sheet relative flex min-h-[1123px] w-[794px] flex-col bg-white px-[56px] py-[48px] text-[11px] leading-snug text-[#111] ${className}`}>
+    <div data-sheet={label} className={`sheet relative flex min-h-[1123px] w-[794px] flex-col bg-white text-[11px] leading-snug text-[#111] ${className}`}>
       {children}
     </div>
   );
 }
 
-export function SheetHeader({ service, kind, meta }: { service: string; kind: string; meta: [string, string][] }) {
+/** Page de garde : chemise bleu marine, sceau, titre en or, étiquette du dossier. */
+export function Cover({ service, number, kind, subject, form }: { service: string; number: string; kind: string; subject: string; form: string }) {
   return (
-    <header className="mb-5 flex items-start gap-4 border-b-2 border-[#111] pb-4">
-      <Seal service={service} size={64} />
-      <div className="flex-1 pt-1">
-        <p className="text-[10px] text-[#555]">État de San Andreas</p>
-        <p className="text-[17px] font-bold">{SERVICE_NAMES[service] ?? service}</p>
-        <p className="text-[11.5px] text-[#444]">{kind}</p>
+    <>
+      <div className="absolute top-0 right-[64px] rounded-b-[10px] px-6 py-2 font-mono text-[12px] font-bold" style={{ background: GOLD, color: NAVY }}>
+        {number}
       </div>
-      <table className="border border-[#111] text-[10px]">
-        <tbody>
-          {meta.map(([k, v]) => (
-            <tr key={k} className="border-b border-[#bbb] last:border-0">
-              <td className="border-r border-[#bbb] px-2 py-1 text-[#555]">{k}</td>
-              <td className="px-2 py-1 text-right font-semibold">{v}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </header>
+      <div className="absolute inset-[22px] border" style={{ borderColor: `${GOLD}66` }} />
+      <div className="flex flex-1 flex-col items-center justify-center text-center text-white">
+        <Seal service={service} size={210} />
+        <p className="mt-8 text-[11px] tracking-[0.3em]" style={{ color: GOLD }}>
+          ÉTAT DE SAN ANDREAS
+        </p>
+        <p className="mt-1 text-[26px] font-bold tracking-[0.04em]">{(SERVICE_NAMES[service] ?? service).toUpperCase()}</p>
+        <p className="mt-2 text-[14px] text-white/80">{kind}</p>
+      </div>
+      <div className="relative mx-auto mb-[110px] w-[360px] border-2 bg-white px-6 py-4 text-center" style={{ borderColor: GOLD, color: NAVY }}>
+        <p className="font-mono text-[18px] font-bold">{number}</p>
+        <p className="mt-1 text-[12px]">{subject}</p>
+      </div>
+      <p className="relative pb-8 text-center text-[9px] tracking-[0.2em]" style={{ color: GOLD }}>
+        FORMULAIRE {form} · DOCUMENT OFFICIEL
+      </p>
+    </>
   );
 }
 
-export function Section({ letter, title, children }: { letter: string; title: string; children: ReactNode }) {
+export const coverClass = "!bg-[#1b2a4e] !px-0 !py-0";
+
+/** En-tête d'un document officiel : bande marine et or, sceau, titre, référence. */
+export function DocHeader({
+  service,
+  title,
+  note,
+  reference,
+  date,
+}: {
+  service: string;
+  title: string;
+  note?: ReactNode;
+  reference: string;
+  date: string;
+}) {
   return (
-    <section className="mb-4 break-inside-avoid">
-      <h3 className="mb-1.5 flex items-center gap-2 text-[12px] font-bold">
-        <span className="grid size-[18px] place-items-center bg-[#111] text-[10px] text-white">{letter}</span>
-        {title}
+    <>
+      <div className="h-[6px]" style={{ background: NAVY }} />
+      <div className="h-[2px]" style={{ background: GOLD }} />
+      <header className="flex items-start gap-4 border-b border-[#e3e5ea] px-[44px] py-6">
+        <Seal service={service} size={64} />
+        <div className="flex-1">
+          <p className="text-[9px] font-semibold tracking-[0.22em]" style={{ color: NAVY }}>
+            {(SERVICE_NAMES[service] ?? service).toUpperCase()}
+          </p>
+          <p className="text-[19px] font-bold" style={{ color: NAVY }}>
+            {title} <span className="text-[11px] font-semibold text-[#8a7a45]">{service}</span>
+          </p>
+          {note && <p className="text-[9.5px] text-[#555]">{note}</p>}
+          <p className="text-[10px] text-[#777]">Service de police de San Andreas — Document officiel</p>
+        </div>
+        <div className="text-right">
+          <p className="text-[8px] font-semibold tracking-[0.18em] text-[#888]">N° DE RÉFÉRENCE</p>
+          <p className="mt-1 rounded border px-3 py-1 font-mono text-[11px] font-semibold" style={{ borderColor: GOLD, color: NAVY, background: "#fbf7ea" }}>
+            {reference}
+          </p>
+          <p className="mt-1 text-[9px] text-[#888]">{date}</p>
+        </div>
+      </header>
+    </>
+  );
+}
+
+/** Corps du document, entre l'en-tête et le pied de page. */
+export function DocBody({ children }: { children: ReactNode }) {
+  return <div className="flex-1 px-[44px]">{children}</div>;
+}
+
+/** Bloc titré du document (« INFORMATIONS DU SUSPECT »…). */
+export function Block({ title, accent = NAVY, children }: { title: string; accent?: string; children: ReactNode }) {
+  return (
+    <section className="break-inside-avoid border-b border-[#eceef2] py-5 last:border-0">
+      <h3 className="mb-3 border-l-[3px] pl-2 text-[9px] font-semibold tracking-[0.16em]" style={{ borderColor: accent, color: NAVY }}>
+        {title.toUpperCase()}
       </h3>
       {children}
     </section>
   );
 }
 
-/** Case libellé / valeur d'un formulaire. */
-export function Cell({ label, children, className = "" }: { label: string; children?: ReactNode; className?: string }) {
+/** Libellé et valeur. */
+export function Item({ label, children, tone, wide }: { label: string; children?: ReactNode; tone?: string; wide?: boolean }) {
   return (
-    <div className={`border border-[#999] px-2 py-1 ${className}`}>
-      <p className="text-[8.5px] text-[#666]">{label}</p>
-      <p className="min-h-[14px] text-[11px]">{children || "—"}</p>
+    <div className={wide ? "col-span-full" : undefined}>
+      <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
+      <p className="mt-0.5 text-[11px]" style={tone ? { color: tone, fontWeight: 600 } : undefined}>
+        {children || "N/A"}
+      </p>
     </div>
   );
 }
 
-export function SheetFooter({ form, page, total }: { form: string; page: number; total: number }) {
+/** Photo d'identité (ou cadre vide). */
+export function IdPhoto({ src, w = 60, h = 72 }: { src?: string; w?: number; h?: number }) {
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" style={{ width: w, height: h }} className="shrink-0 rounded object-cover" />
+  ) : (
+    <span style={{ width: w, height: h }} className="grid shrink-0 place-items-center rounded bg-[#eef0f3] text-[9px] text-[#999]">
+      Photo
+    </span>
+  );
+}
+
+export function DocFooter({ service, reference }: { service: string; reference: string }) {
   return (
-    <footer className="mt-auto flex justify-between border-t border-[#bbb] pt-2 text-[9px] text-[#666]">
-      <span>Formulaire {form} · Document interne, ne pas diffuser</span>
-      <span>
-        Page {page} sur {total}
-      </span>
+    <footer className="mt-6 border-t-2 px-[44px] py-4 text-center" style={{ borderColor: GOLD }}>
+      <p className="text-[9px] font-semibold tracking-[0.2em]" style={{ color: NAVY }}>
+        SERVICE DE POLICE DE SAN ANDREAS
+      </p>
+      <p className="mt-0.5 text-[8.5px] text-[#888]">
+        {SERVICE_NAMES[service] ?? service} · Document officiel · REF : {reference}
+      </p>
     </footer>
   );
 }
 
 export function Signature({ label, name, date }: { label: string; name?: string; date?: string }) {
   return (
-    <div className="flex-1 border border-[#999] px-2 pt-1 pb-2">
-      <p className="text-[8.5px] text-[#666]">{label}</p>
-      <p className="mt-3 h-[28px] font-[cursive] text-[17px] text-[#1b2d6b]">{name}</p>
-      <div className="flex justify-between border-t border-[#bbb] pt-1 text-[9px] text-[#555]">
+    <div className="flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
+      <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
+      <p className="mt-2 h-[28px] font-[cursive] text-[17px]" style={{ color: NAVY }}>
+        {name}
+      </p>
+      <div className="flex justify-between border-t border-[#e3e5ea] pt-1 text-[9px] text-[#555]">
         <span>{name ?? "Nom"}</span>
         <span>{date ?? "Date"}</span>
       </div>

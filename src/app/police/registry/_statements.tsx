@@ -4,6 +4,7 @@ import { DataTable } from "@/components/DataTable";
 import { CitizenLink } from "./_cells";
 import { EntryForm } from "./EntryForm";
 import { citizenOptions } from "./options";
+import { statementFields } from "./specs";
 
 type Kind = "Plainte" | "Déposition" | "Interrogatoire";
 
@@ -20,12 +21,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
           button={action}
           title={action}
           citizens={citizenOptions(dir)}
-          fields={[
-            { name: "statementKind", type: "hidden", value: kind },
-            { name: "citizen", label: kind === "Plainte" ? "Plaignant" : "Citoyen", type: "citizen", required: true },
-            ...(withRole ? [{ name: "role", label: "Rôle", type: "select" as const, options: ["Victime", "Témoin", "Suspect"] }] : []),
-            { name: "summary", label: "Résumé", type: "textarea", required: true },
-          ]}
+          fields={statementFields(kind)}
         />
       </div>
       <DataTable

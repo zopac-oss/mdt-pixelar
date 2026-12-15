@@ -1,0 +1,131 @@
+/* Le rapport d'arrestation au format officiel, réutilisé par le dossier d'arrestation. */
+import { formatDate, formatDateTime, fullName, getCharge, qualification, sentence, ageAt, type ArrestReport, type Directory, type Incident } from "@/lib/data";
+import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, Sheet } from "./Sheet";
+
+const money = (n: number) => `${n.toLocaleString("fr-FR")} $`;
+
+export function reportService(r: ArrestReport, dir: Directory) {
+  return dir.agent(r.authorId)?.service ?? "LSPD";
+}
+
+export function ReportDoc({ r, dir, incident, now, label = "le rapport" }: { r: ArrestReport; dir: Directory; incident: Incident | null; now: string; label?: string }) {
+  const author = dir.agent(r.authorId);
+  const service = reportService(r, dir);
+  const people = r.citizenIds.map((cid) => dir.citizen(cid)).filter((c) => !!c);
+  const s = sentence(r);
+  const lines = r.charges.flatMap((c) => {
+    const ch = getCharge(c.code);
+    return ch ? [{ ...ch, count: c.count }] : [];
+  });
+  const checked = [...(r.history ?? [])].reverse().find((h) => h.action.startsWith("Validé"));
+  return (
+    <Sheet label={label} className="!px-0 !py-0">
+      <DocHeader
+        service={service}
+        title="Rapport d'Arrestation"
+        note={checked ? `Validé par ${dir.agentName(checked.by)} · ${formatDateTime(checked.at)}` : undefined}
+        reference={r.number}
+        date={`Rédigé le ${formatDateTime(r.createdAt)}`}
+      />
+
+      <DocBody>
+        <Block title={people.length > 1 ? "Informations des suspects" : "Informations du suspect"}>
+          <div className="space-y-4">
+            {people.map((c) => (
+              <div key={c.id} className="flex gap-4">
+                <IdPhoto src={c.photo} />
+                <div className="grid flex-1 grid-cols-4 gap-x-4 gap-y-2.5">
+                  <Item label="Nom complet">{fullName(c)}</Item>
+                  <Item label="Date de naissance">{c.birthDate ? `${formatDate(c.birthDate)} (${ageAt(c.birthDate, now)} ans)` : undefined}</Item>
+                  <Item label="Sexe">{c.sex === "Homme" ? "Masculin" : "Féminin"}</Item>
+                  <Item label="Ethnie">{c.ethnicity}</Item>
+                  <Item label="Téléphone">{c.phone}</Item>
+                  <Item label="Emploi">{c.job}</Item>
+                  <Item label="Adresse" wide>{c.address}</Item>
+                </div>
+              </div>
+            ))}
+            {!people.length && <p className="text-[#777]">Aucun individu renseigné.</p>}
+          </div>
+        </Block>
+
+        <Block title="Détails de l'arrestation">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-2.5">
+            <Item label="Date de l'arrestation">{formatDateTime(r.createdAt)}</Item>
+            <Item label="Motif de l'incident">{incident?.title ?? r.title}</Item>
+            <Item label="Lieu">{incident?.location}</Item>
+            <Item label="Officier rédacteur">{author ? `${author.matricule} | ${fullName(author)}` : r.authorId}</Item>
+            <Item label="Amende totale" tone="#c0262d">{money(s.fine)}</Item>
+            <Item label="Temps de cellule" tone="#c05a12">{s.minutes} min</Item>
+            <Item label="Agents mobilisés" wide>{r.agentIds.map((a) => dir.agentName(a)).join(", ")}</Item>
+            <Item label="Objets saisis" wide>{r.seized?.length ? r.seized.map((z) => `${z.qty} ${z.item}`).join(", ") : "Aucun"}</Item>
+          </div>
+        </Block>
+
+        <Block title="Qualification des faits">
+          <span className="inline-block rounded bg-[#fde8e8] px-2.5 py-1 text-[10.5px] font-semibold text-[#b42318]">{qualification(r)}</span>
+        </Block>
+
+        {!!r.weapons?.length && (
+          <Block title="Armes saisies">
+            <table className="w-full border-collapse text-[10.5px]">
+              <thead>
+                <tr className="bg-[#f3efe6] text-left text-[8.5px] font-semibold tracking-[0.12em] text-[#8a7d5c]">
+                  <th className="px-3 py-1.5">ARME</th>
+                  <th className="px-3 py-1.5">NUMÉRO DE SÉRIE</th>
+                  <th className="px-3 py-1.5">UTILISÉE</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.weapons.map((w, i) => (
+                  <tr key={i} className="bg-[#fbf8f1]">
+                    <td className="px-3 py-1.5">{w.type}</td>
+                    <td className="px-3 py-1.5 font-mono">{w.serial || "Inconnu"}</td>
+                    <td className="px-3 py-1.5">{w.used ? "Oui" : "Non"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Block>
+        )}
+
+        <Block title="Chefs d'inculpation" accent="#c0262d">
+          <ul className="space-y-1.5">
+            {lines.map((l) => (
+              <li key={l.code}>
+                {l.label}
+                {l.count > 1 && ` (x${l.count})`}
+                {l.note && <span className="block text-[9px] text-[#888]">{l.note}</span>}
+              </li>
+            ))}
+          </ul>
+          {(qualification(r) === "Délit majeur" || qualification(r) === "Crime") && (
+            <p className="mt-3 rounded border border-[#f2d27a] bg-[#fff8e1] px-3 py-2 font-semibold text-[#7a4b00]">
+              {qualification(r)} constaté. Le DOJ doit être prévenu.
+            </p>
+          )}
+        </Block>
+
+        <Block title="Corps du rapport">
+          <p className="text-[10.5px] leading-[1.6] whitespace-pre-line">{r.facts?.trim() || "Non rédigé."}</p>
+        </Block>
+
+        <Block title="Historique du rapport">
+          <ul className="space-y-1 text-[9.5px] text-[#555]">
+            {(r.history ?? []).map((h, i) => (
+              <li key={i}>
+                <b className="text-[#222]">{h.action}</b> · {dir.agentName(h.by)} · {formatDateTime(h.at)}
+              </li>
+            ))}
+            {!r.history?.length && (
+              <li>
+                Rapport créé · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
+              </li>
+            )}
+          </ul>
+        </Block>
+      </DocBody>
+      <DocFooter service={service} reference={r.number} />
+    </Sheet>
+  );
+}

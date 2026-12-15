@@ -5,6 +5,7 @@ import { DataTable } from "@/components/DataTable";
 import { CitizenLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
+import { braceletFields } from "../specs";
 
 export const metadata: Metadata = { title: "Bracelets électroniques" };
 
@@ -19,10 +20,7 @@ export default async function BraceletsPage() {
           button="Poser un bracelet"
           title="Nouvelle pose"
           citizens={citizenOptions(dir)}
-          fields={[
-            { name: "citizen", label: "Citoyen", type: "citizen", required: true },
-            { name: "days", label: "Durée (jours)", type: "number", required: true, defaultValue: "7" },
-          ]}
+          fields={braceletFields()}
         />
       </div>
       <DataTable

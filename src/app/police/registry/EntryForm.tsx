@@ -6,7 +6,7 @@ import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components
 import { addEntry, setEntryStatus, type EntryState, type RegisterKind } from "./actions";
 
 export type FieldSpec =
-  | { name: string; label: string; type: "text" | "number"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
+  | { name: string; label: string; type: "text" | "number" | "datetime-local"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
   | { name: string; label: string; type: "select"; options: string[]; required?: boolean; defaultValue?: string }
   | { name: string; label: string; type: "textarea"; required?: boolean; placeholder?: string }
   | { name: string; label: string; type: "citizen"; required?: boolean }
@@ -27,12 +27,6 @@ export function EntryForm({
   citizens: { id: string; name: string }[];
 }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState<EntryState, FormData>(addEntry.bind(null, kind), {});
-  const ref = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (state.ok) ref.current?.reset();
-  }, [state]);
-
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
@@ -40,16 +34,48 @@ export function EntryForm({
         {button}
       </button>
     );
+  return (
+    <div className="mb-6 w-full card p-5">
+      <EntryFormBody kind={kind} title={title} fields={fields} citizens={citizens} onClose={() => setOpen(false)} />
+    </div>
+  );
+}
+
+/** Le formulaire lui-même : dans un registre ou dans une fenêtre de la fiche citoyen. */
+export function EntryFormBody({
+  kind,
+  title,
+  fields,
+  citizens,
+  onClose,
+  onDone,
+  wide = true,
+}: {
+  kind: RegisterKind;
+  title: string;
+  fields: FieldSpec[];
+  citizens: { id: string; name: string }[];
+  onClose: () => void;
+  onDone?: () => void;
+  wide?: boolean;
+}) {
+  const [state, action] = useActionState<EntryState, FormData>(addEntry.bind(null, kind), {});
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state.ok) return;
+    ref.current?.reset();
+    onDone?.();
+  }, [state, onDone]);
 
   return (
-    <form ref={ref} action={action} className="mb-6 w-full card p-5">
-      <h2 className="mb-4 text-[14.5px] font-semibold">{title}</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <form ref={ref} action={action}>
+      <h2 className="mb-4 text-[15px] font-semibold">{title}</h2>
+      <div className={wide ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
         {fields.map((f) => {
           if (f.type === "hidden") return <input key={f.name} type="hidden" name={f.name} value={f.value} />;
           if (f.type === "textarea")
             return (
-              <div key={f.name} className="sm:col-span-2 lg:col-span-3">
+              <div key={f.name} className="col-span-full">
                 <Textarea label={f.label} name={f.name} required={f.required} placeholder={f.placeholder} className="min-h-20" />
               </div>
             );
@@ -75,7 +101,7 @@ export function EntryForm({
       </div>
       <div className="mt-4 flex gap-2">
         <SubmitButton>Enregistrer</SubmitButton>
-        <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost h-10">Fermer</button>
+        <button type="button" onClick={onClose} className="btn btn-ghost h-10">Fermer</button>
       </div>
     </form>
   );
