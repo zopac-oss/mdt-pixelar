@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { fullName, listAgents } from "@/lib/data";
@@ -20,7 +21,7 @@ export default async function AgentPage({ params }: PageProps<"/police/organizat
   if (!a) notFound();
   return (
     <>
-      <Link href="/police/organization" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">← Effectifs</Link>
+      <BackLink href="/police/organization">Effectifs</BackLink>
       <ProfileView
         p={agentProfile(a)}
         actions={

@@ -21,7 +21,7 @@ import { canReview, isHighRank, withRole } from "@/lib/me";
 import { assignDoj, closeReport, deleteReport, validateReport } from "../actions";
 import { JudgeForm, RefuseForm } from "./ReviewForms";
 import { Pencil, Printer, Trash2 } from "lucide-react";
-import { Avatar, Badge, CategoryBadge, Panel, StatusBadge } from "@/components/ui";
+import { Avatar, Badge, CategoryBadge, Panel, StatusBadge, BackLink } from "@/components/ui";
 import Loading from "../../../loading";
 import { cn } from "@/lib/cn";
 
@@ -112,9 +112,7 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
 
   return (
     <>
-      <Link href="/police/registry/arrest-reports" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
-        ← Rapports d&apos;arrestation
-      </Link>
+      <BackLink href="/police/registry/arrest-reports">Rapports d&apos;arrestation</BackLink>
 
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">

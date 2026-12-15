@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { ageAt, directory, formatDate, formatDateTime, fullName, getCharge, getIncident, getReport, nowIso, qualification, sentence } from "@/lib/data";
 import { Seal, SERVICE_NAMES, Sheet } from "@/components/print/Sheet";
@@ -27,9 +27,7 @@ export default async function PrintReportPage({ params }: PageProps<"/police/reg
 
   return (
     <>
-      <Link href={`/police/registry/arrest-reports/${r.id}`} className="no-print mb-3 inline-flex text-[13px] text-text-3 hover:text-text-2">
-        ← {r.number}
-      </Link>
+      <BackLink href={`/police/registry/arrest-reports/${r.id}`} className="no-print">{r.number}</BackLink>
       <PrintViewer title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
         {/* Page de garde : chemise cartonnée */}
         <Sheet label="la page de garde" className="!bg-[#e9d19b] !px-0 !py-0">

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatAccountDate, findAccount, GRADES } from "@/lib/accounts";
 import { formatDate } from "@/lib/data";
 import { getMe, isHighRank } from "@/lib/me";
 import { get } from "@/lib/store";
 import { DIVISIONS, emptyProfile, MENTORING, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
-import { Badge, PageHeader, Panel } from "@/components/ui";
+import { Badge, PageHeader, Panel, BackLink } from "@/components/ui";
 import { AgentEditor } from "../AgentEditor";
 import { removeAccount, resetAccountPassword } from "../actions";
 
@@ -24,7 +23,7 @@ export default async function ManageAgentPage({ params }: PageProps<"/police/com
 
   return (
     <>
-      <Link href="/police/comptes" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">← Command Staff</Link>
+      <BackLink href="/police/comptes">Command Staff</BackLink>
       <PageHeader
         title={`${acc.matricule} | ${acc.firstName} ${acc.lastName}`}
         description={<>Identifiant <span className="font-mono">{acc.username}</span> · compte créé le {formatAccountDate(acc.createdAt)}</>}

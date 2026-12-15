@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Lock, X } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import { directory, formatDateTime, fullName, getFile, listGroups, listIncidents, listStatements } from "@/lib/data";
 import { getMe, isHighRank } from "@/lib/me";
-import { Avatar, Badge, Empty, Panel } from "@/components/ui";
+import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { AccessForm, DocumentForm, LinkForm, MemberForm, PhotoForm } from "../FileForms";
 import { unlinkFileItem } from "../actions";
@@ -45,9 +45,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
 
   return (
     <>
-      <Link href="/police/enquete/dossiers" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-text-3 hover:text-text">
-        <ArrowLeft aria-hidden className="size-4" /> Dossiers d&apos;enquête
-      </Link>
+      <BackLink href="/police/enquete/dossiers">Dossiers d&apos;enquête</BackLink>
       <header className="mb-5">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-[22px] font-semibold tracking-tight">{file.name}</h1>

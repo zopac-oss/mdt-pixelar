@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BackLink } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { ageAt, formatDate, fullName, getCharge, getCitizen, isOnRecord, listReports, listWarrants, nowIso, sentence } from "@/lib/data";
 import { getMe } from "@/lib/me";
@@ -24,9 +24,7 @@ export default async function PrintRecordPage({ params }: PageProps<"/police/cit
 
   return (
     <>
-      <Link href={`/police/citizens/${c.id}`} className="no-print mb-3 inline-flex text-[13px] text-text-3 hover:text-text-2">
-        ← {fullName(c)}
-      </Link>
+      <BackLink href={`/police/citizens/${c.id}`} className="no-print">{fullName(c)}</BackLink>
       <PrintViewer title="Imprimer le casier judiciaire" pages={["le casier"]} description="Extrait du casier : identité, mandats actifs et condamnations (rapports jugés).">
         <Sheet label="le casier">
           <SheetHeader

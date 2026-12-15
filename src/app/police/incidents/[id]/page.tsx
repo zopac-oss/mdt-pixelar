@@ -8,7 +8,7 @@ import { isHighRank } from "@/lib/me";
 import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, setGang } from "../actions";
 import { ClaimForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Trash2, X } from "lucide-react";
-import { Avatar, Badge, Empty, Panel } from "@/components/ui";
+import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
 import Loading from "../../loading";
 
 export async function generateMetadata({ params }: PageProps<"/police/incidents/[id]">) {
@@ -44,9 +44,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
 
   return (
     <>
-      <Link href="/police/incidents" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
-        ← Incidents
-      </Link>
+      <BackLink href="/police/incidents">Incidents</BackLink>
 
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">

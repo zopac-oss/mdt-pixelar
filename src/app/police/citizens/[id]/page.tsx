@@ -35,7 +35,7 @@ import { getMe } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
 import { deleteCitizen } from "../actions";
 import { FilePen, Pencil, Trash2 } from "lucide-react";
-import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge } from "@/components/ui";
+import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge, BackLink } from "@/components/ui";
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
 
@@ -97,9 +97,7 @@ async function CitizenView({
 
   return (
     <>
-      <Link href="/police/citizens" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
-        ← Citoyens
-      </Link>
+      <BackLink href="/police/citizens">Citoyens</BackLink>
 
       {warrants.map((w) => (
         <div key={w.id} role="alert" className="mb-4 flex items-start gap-3 rounded-[var(--radius-lg)] border border-warn/35 bg-[linear-gradient(90deg,rgba(245,185,71,0.16),rgba(245,185,71,0.05))] px-5 py-3.5">

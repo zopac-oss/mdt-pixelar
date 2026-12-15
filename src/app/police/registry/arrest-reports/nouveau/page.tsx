@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui";
 import type { Metadata } from "next";
 import { activeIncidents, directory, getIncident, listCharges } from "@/lib/data";
 import { options } from "./options";
@@ -26,9 +26,7 @@ export default async function NewReportPage({ searchParams }: PageProps<"/police
 
   return (
     <>
-      <Link href="/police/registry/arrest-reports" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
-        ← Rapports d&apos;arrestation
-      </Link>
+      <BackLink href="/police/registry/arrest-reports">Rapports d&apos;arrestation</BackLink>
       <ReportForm prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: i.title, location: i.location }))} />
     </>
   );

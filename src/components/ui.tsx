@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowLeft, type LucideIcon } from "lucide-react";
 import type { ChargeCategory, ReportStatus } from "@/lib/data";
 import { cn } from "@/lib/cn";
 
@@ -18,9 +18,7 @@ export function PageHeader({
   return (
     <div className="mb-6">
       {back && (
-        <Link href={back.href} className="mb-2 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
-          ← {back.label}
-        </Link>
+        <BackLink href={back.href}>{back.label}</BackLink>
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
@@ -155,5 +153,20 @@ export function Avatar({ name, size = 36, photo }: { name: string; size?: number
     >
       {initials}
     </span>
+  );
+}
+
+/** Retour à la page parente : une pastille discrète avec sa flèche. */
+export function BackLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={`group mb-4 inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-line bg-panel/70 pr-3.5 pl-1 text-[13px] text-text-2 transition-[background-color,color,border-color] duration-150 hover:border-line-strong hover:bg-hover hover:text-text active:scale-[0.98] ${className ?? ""}`}
+    >
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-raised transition-transform duration-150 group-hover:-translate-x-0.5">
+        <ArrowLeft aria-hidden className="size-3.5" />
+      </span>
+      <span className="truncate">{children}</span>
+    </Link>
   );
 }

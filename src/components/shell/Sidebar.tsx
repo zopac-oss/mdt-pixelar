@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveNav, NavList, type NavRights } from "./NavList";
-import { GlobalSearch } from "./GlobalSearch";
 import { Logo } from "./Logo";
 import { canReview, commands, getMe, inDivision, isHighRank } from "@/lib/me";
 import { APP_VERSION } from "@/lib/version";
@@ -37,9 +36,6 @@ export function Sidebar() {
           <span className="block text-[12px] text-text-3">LSPD · BCSO</span>
         </span>
       </Link>
-      <div className="shrink-0 px-3 pb-2">
-        <GlobalSearch />
-      </div>
 
       <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-2.5 pt-1 pb-6">
         <Suspense fallback={<NavList pathname="" access={[]} badges={{}} />}>
