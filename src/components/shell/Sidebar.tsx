@@ -4,8 +4,6 @@ import { ActiveNav, NavList, type NavRights } from "./NavList";
 import { UserCard, UserCardSkeleton } from "./UserCard";
 import { Logo } from "./Logo";
 import { canReview, commands, getMe, inDivision, isHighRank } from "@/lib/me";
-import { listCandidates } from "@/app/police/academy/data";
-import { activeIncidents, listReports } from "@/lib/data";
 import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
 
@@ -22,17 +20,7 @@ async function RightsNav() {
   if (inDivision(me, "Metropolitan Division")) access.push("metro");
   if (review) access.push("review");
   if (high) access.push("high");
-  const [incidents, reports, candidates] = await Promise.all([
-    activeIncidents(),
-    review ? listReports() : Promise.resolve([]),
-    pa ? listCandidates() : Promise.resolve([]),
-  ]);
-  const rights: NavRights = {
-    access,
-    badges: { incidents: incidents.length, review: reports.filter((r) => r.status === "Soumis").length,
-      candidates: candidates.filter((c) => !c.decision).length,
-    },
-  };
+  const rights: NavRights = { access, badges: {} };
   return <ActiveNav {...rights} />;
 }
 

@@ -4,7 +4,7 @@ import { canReview, getMe, inDivision, isHighRank } from "@/lib/me";
 export type GateRule = { division: string } | "review" | "high";
 
 const MESSAGES = {
-  review: "Cette partie est réservée aux gradés (Sergeant I et plus, Supervisor, Vérification procédure, Command Staff).",
+  review: "Cette partie est réservée au rôle Vérification procédure.",
   high: "Cette partie est réservée au Command Staff et aux Lieutenants et plus.",
 };
 

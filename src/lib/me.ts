@@ -6,7 +6,7 @@ import { get } from "./store";
 import { normRoles, type AgentProfile } from "./unit";
 
 /** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
-export type Me = Session & { roles: string[]; divisions: string[]; commands: string[] };
+export type Me = Session & { roles: string[]; divisions: string[]; commands: string[]; photo?: string };
 
 export async function getMe(): Promise<Me | null> {
   const s = await getSession();
@@ -23,6 +23,7 @@ export async function getMe(): Promise<Me | null> {
     roles: profile?.suspended ? [] : normRoles(profile?.roles),
     divisions: profile?.suspended ? [] : (profile?.divisions ?? []),
     commands: profile?.suspended ? [] : (profile?.commands ?? []),
+    photo: profile?.photo,
   };
 }
 
@@ -36,15 +37,12 @@ export async function requireMe(): Promise<Me> {
 /** Lieutenant et plus, ou Command Staff : gère les comptes, supprime, juge. */
 export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
 
-/** Sergeant I et plus, Supervisor team ou Vérification procédure : valide ou refuse les rapports. */
-const REVIEW_GRADES = ["Sergeant I", "Sergeant II", "Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
-const REVIEW_ROLES = ["Command Staff", "Supervisor team", "Vérification procédure"];
-export const canReview = (me: Me | null) =>
-  !!me && (REVIEW_GRADES.includes(currentGrade(me.grade)) || me.roles.some((r) => REVIEW_ROLES.includes(r)));
+/** Seul le rôle « Vérification procédure » valide, refuse et modifie les rapports d'arrestation. */
+export const canReview = (me: Me | null) => !!me && me.roles.includes("Vérification procédure");
 
-/** Agents actifs qui ont ce rôle, pour les listes (Lead terrain, Juge…). */
-export const withRole = <T extends { status?: string; profile?: { roles: string[] } }>(agents: T[], role: string) =>
-  agents.filter((a) => a.status !== "Suspendu" && !!a.profile?.roles.includes(role));
+/** Agents actifs qui ont ce rôle ou cette formation, pour les listes (Lead Terrain, Juge…). */
+export const withRole = <T extends { status?: string; profile?: { roles: string[]; trainings?: string[] } }>(agents: T[], role: string) =>
+  agents.filter((a) => a.status !== "Suspendu" && !!(a.profile?.roles.includes(role) || a.profile?.trainings?.includes(role)));
 
 export const nowIso = () => new Date().toISOString();
 

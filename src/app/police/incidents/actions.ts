@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
 import { listAgents } from "@/lib/data";
-import { get, newId, put, remove } from "@/lib/store";
+import { get, list, newId, put, remove } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
-import type { Citizen, Incident, IncidentInfo, IncidentRole } from "@/lib/data/types";
+import type { Citizen, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
+import { normPlate } from "../traffic/model";
+import type { AgentProfile } from "@/lib/unit";
 
 export type IncidentState = { error?: string; ok?: string };
 
@@ -36,7 +38,7 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
     title: `${formatDate(now)} · ${title}`,
     location,
     openedAt: now,
-    leadId: me.roles.includes("Lead terrain") ? me.username : "",
+    leadId: (await get<AgentProfile>("agent", me.username))?.trainings.includes("Lead Terrain") ? me.username : "",
     agentIds: [me.username],
     people: [],
     infos: [],
@@ -93,6 +95,33 @@ export async function addPerson(_: IncidentState, form: FormData): Promise<Incid
   return { ok: "Personne ajoutée." };
 }
 
+/** Véhicule de l'incident : plaque, modèle, propriétaire. Il entre aussi dans le registre des véhicules. */
+export async function addVehicle(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  const plate = normPlate(text(form, "plate"));
+  if (!/^[A-Z0-9]{2,8}$/.test(plate)) return { error: "Indiquez la plaque (8 caractères au plus, ex. 12ABC345)." };
+  const model = text(form, "model");
+  if (!model) return { error: "Indiquez le modèle." };
+  const color = text(form, "color") || undefined;
+  const ownerId = text(form, "owner") || undefined;
+  if (ownerId && !(await get<Citizen>("citizen", ownerId))) return { error: "Propriétaire introuvable." };
+  inc.vehicles = [...(inc.vehicles ?? []).filter((v) => v.plate !== plate), { plate, model, color, ownerId }];
+  await save(inc);
+  const known = (await list<Vehicle>("vehicle")).find((v) => normPlate(v.plate) === plate);
+  if (known) await put("vehicle", { ...known, model: known.model || model, color: known.color || color || "", ownerId: ownerId ?? known.ownerId });
+  else await put("vehicle", { id: newId(), plate, model, color: color ?? "", ownerId, status: "En règle" } satisfies Vehicle);
+  return { ok: `${plate} ajouté à l'incident et au registre.` };
+}
+
+export async function removeVehicle(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  const plate = text(form, "plate");
+  inc.vehicles = (inc.vehicles ?? []).filter((v) => v.plate !== plate);
+  await save(inc);
+}
+
 export async function removePerson(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
@@ -108,7 +137,7 @@ export async function joinIncident(form: FormData) {
   await save(inc);
 }
 
-/** Lead terrain et Lead négociateur : seulement des agents qui ont le rôle. */
+/** Lead terrain et Lead négociateur : seulement des agents formés (Lead Terrain, Lead Négociation). */
 export async function setLeads(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
@@ -117,8 +146,8 @@ export async function setLeads(form: FormData) {
     const id = text(form, name);
     return id && withRole(agents, role).some((a) => a.id === id) ? id : "";
   };
-  inc.leadId = pick("lead", "Lead terrain");
-  inc.negotiatorId = pick("negotiator", "Lead négo") || undefined;
+  inc.leadId = pick("lead", "Lead Terrain");
+  inc.negotiatorId = pick("negotiator", "Lead Négociation") || undefined;
   for (const id of [inc.leadId, inc.negotiatorId]) if (id && !inc.agentIds.includes(id)) inc.agentIds.push(id);
   await save(inc);
 }

@@ -16,6 +16,7 @@ export function agentProfile(a: Agent): Profile {
     divisions: (p?.divisions ?? []).map((d) => ({ name: d, co: !!p?.commands.includes(d) })),
     trainings: p?.trainings ?? [],
     mentoring: p?.mentoring ?? [],
+    photo: p?.photo,
     career: [...history, ...(a.since ? [{ date: formatDate(a.since), text: `Arrivée sur le MDT · ${a.service}` }] : [])],
   };
 }

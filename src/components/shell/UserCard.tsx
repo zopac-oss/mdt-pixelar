@@ -22,9 +22,14 @@ export async function UserCard() {
         href="/police/profil"
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-hover"
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">
-          {initials.toUpperCase()}
-        </span>
+        {me.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={me.photo} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">
+            {initials.toUpperCase()}
+          </span>
+        )}
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-[13.5px] font-medium">
             {me.matricule} | {me.firstName} {me.lastName}

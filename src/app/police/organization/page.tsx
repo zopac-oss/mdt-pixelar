@@ -16,7 +16,7 @@ function AgentChip({ a }: { a: Agent }) {
   const roles = a.profile?.roles ?? [];
   return (
     <Link href={`/police/organization/agents/${a.id}`} className="flex items-center gap-3 rounded-[var(--radius)] border border-line bg-raised px-3 py-2.5 transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-hover">
-      <Avatar name={fullName(a)} size={32} />
+      <Avatar name={fullName(a)} photo={a.profile?.photo} size={32} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13.5px] font-medium">{a.matricule} | {fullName(a)}</span>
         <span className="block truncate text-[12px] text-text-3">{[a.service, ...roles].join(" · ")}</span>

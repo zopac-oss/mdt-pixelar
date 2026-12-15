@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
 import { listAgents } from "@/lib/data";
-import { get, newId, nextNumber, put, remove } from "@/lib/store";
+import { get, list, newId, nextNumber, put, remove } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
-import type { ArrestReport, ChargeCategory } from "@/lib/data/types";
+import type { ArrestReport, ChargeCategory, Weapon } from "@/lib/data/types";
+import { splitWeaponType, WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
 
 export type ReportState = { error?: string };
 
@@ -18,8 +19,21 @@ type Draft = {
   charges: { code: string; count: number }[];
   facts: string;
   seized: { item: string; qty: string }[];
+  weapons?: SeizedWeapon[];
   incidentId?: string;
 };
+
+/** Les armes d'un rapport soumis vont dans le registre des armes (saisies, propriétaire = premier individu). */
+async function registerWeapons(r: ArrestReport) {
+  const known = await list<Weapon>("weapon");
+  for (const w of r.weapons ?? []) {
+    if (!w.serial) continue;
+    const { category, model } = splitWeaponType(w.type);
+    const same = known.find((k) => k.serial.toUpperCase() === w.serial.toUpperCase());
+    if (same) await put("weapon", { ...same, status: "Saisie", ownerId: same.ownerId ?? r.citizenIds[0] });
+    else await put("weapon", { id: newId(), serial: w.serial, model, category, ownerId: r.citizenIds[0], status: "Saisie" } satisfies Weapon);
+  }
+}
 
 const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 function toDoj(list: { code: string }[]) {
@@ -55,6 +69,10 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
       .map((c) => ({ code: c.code, count: Math.min(99, Math.floor(c.count)) })),
     facts: String(d.facts ?? "").slice(0, 20000),
     seized: (d.seized ?? []).filter((s) => String(s.item ?? "").trim()).map((s) => ({ item: String(s.item).trim(), qty: String(s.qty ?? "").trim() })),
+    weapons: (d.weapons ?? [])
+      .filter((w) => WEAPON_TYPES.includes(String(w.type)))
+      .slice(0, 20)
+      .map((w) => ({ type: String(w.type), serial: String(w.serial ?? "").trim().toUpperCase().slice(0, 30), used: !!w.used })),
     incidentId: d.incidentId || undefined,
   };
   if (!clean.title) return { error: "Donnez un titre au rapport." };
@@ -66,8 +84,9 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
 
   const existing = d.id ? await get<ArrestReport>("report", d.id) : null;
   if (d.id && !existing) return { error: "Ce rapport n'existe plus." };
-  if (existing && existing.authorId !== me.username && !isHighRank(me)) return { error: "Seul l'auteur peut modifier ce rapport." };
-  if (existing && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
+  const checker = canReview(me);
+  if (existing && existing.authorId !== me.username && !checker) return { error: "Seul l'auteur ou la Vérification procédure peut modifier ce rapport." };
+  if (existing && !checker && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
 
   const now = nowIso();
   let number = existing?.number;
@@ -80,16 +99,17 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
     ...clean,
     id: existing?.id ?? newId(),
     number,
-    status: submit ? "Soumis" : (existing?.status ?? "Brouillon"),
+    status: submit && (!existing || existing.status === "Brouillon" || existing.status === "Refusé") ? "Soumis" : (existing?.status ?? "Brouillon"),
     authorId: existing?.authorId ?? me.username,
     createdAt: existing?.createdAt ?? now,
     refusalReason: submit ? undefined : existing?.refusalReason,
     history: [
       ...(existing?.history ?? []),
-      { at: now, by: me.username, action: submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
+      { at: now, by: me.username, action: existing && existing.status !== "Brouillon" && existing.status !== "Refusé" ? "Modifié par la Vérification procédure" : submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
     ],
   };
   await put("report", report);
+  if (report.status !== "Brouillon") await registerWeapons(report);
   done(report.id);
   return {};
 }
@@ -115,7 +135,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   const { me, r } = await load(form);
   const reason = text(form, "reason");
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!canReview(me)) return { error: "Seuls les Sergeants et plus peuvent refuser un rapport." };
+  if (!canReview(me)) return { error: "Seul le rôle Vérification procédure peut refuser un rapport." };
   if (r.status !== "Soumis") return { error: "Ce rapport n'est plus en attente de vérification." };
   if (reason.length < 5) return { error: "Expliquez le motif du refus pour que l'auteur puisse corriger." };
   r.status = "Refusé";

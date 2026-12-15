@@ -8,7 +8,7 @@ import { saveCitizen, type CitizenState } from "./actions";
 import { ETHNICITIES, JOBS } from "./options";
 import { PhotoField } from "./PhotoField";
 
-export function CitizenForm({ citizen, licenses }: { citizen?: Citizen; licenses: string[] }) {
+export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: Citizen; licenses: string[]; companies?: string[] }) {
   const [state, action] = useActionState<CitizenState, FormData>(saveCitizen, {});
   const v = state.values;
   const val = (k: string, fallback?: string | number) => v?.[k] ?? (fallback === undefined ? "" : String(fallback));
@@ -17,8 +17,8 @@ export function CitizenForm({ citizen, licenses }: { citizen?: Citizen; licenses
     return l ? (l.valid ? "Valide" : "Suspendue") : "";
   };
 
-  // Un ancien emploi saisi à la main reste proposé
-  const jobs = citizen?.job && !JOBS.includes(citizen.job) ? [...JOBS, citizen.job] : JOBS;
+  // Emplois courants et entreprises du registre, filtrés pendant la frappe
+  const jobs = [...new Set([...companies, ...JOBS])];
 
   return (
     <form action={action} className="space-y-5">
@@ -56,7 +56,7 @@ export function CitizenForm({ citizen, licenses }: { citizen?: Citizen; licenses
           <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Contact et domicile</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Téléphone" name="phone" type="tel" required pattern="555-?[0-9]{3,7}" title="Format 555-123456" placeholder="555-123456" defaultValue={val("phone", citizen?.phone)} />
+              <Input label="Téléphone" name="phone" type="tel" required pattern="555-?[0-9]{3,7}" title="Format 555-123456" placeholder="555-123456" defaultValue={val("phone", citizen?.phone) || "555-"} />
               <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
             </div>
           </section>
@@ -64,7 +64,12 @@ export function CitizenForm({ citizen, licenses }: { citizen?: Citizen; licenses
           <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Emploi et appartenance</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Select label="Emploi" name="job" allowEmpty placeholder="Non renseigné" defaultValue={val("job", citizen?.job)} options={jobs} />
+              <Input label="Emploi ou entreprise" name="job" list="citizen-jobs" autoComplete="off" placeholder="Tapez pour chercher (ex. Weazel News)" defaultValue={val("job", citizen?.job)} hint="Les entreprises du registre sont proposées." />
+              <datalist id="citizen-jobs">
+                {jobs.map((j) => (
+                  <option key={j} value={j} />
+                ))}
+              </datalist>
               <Input label="Appartenance" name="affiliation" placeholder="Gang, organisation…" defaultValue={val("affiliation", citizen?.affiliation)} />
             </div>
           </section>

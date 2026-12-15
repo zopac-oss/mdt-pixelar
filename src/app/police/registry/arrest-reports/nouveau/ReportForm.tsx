@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Minus, Plus, Search, X } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { Badge, CategoryBadge } from "@/components/ui";
 import { FormMessage } from "@/components/form";
 import { saveReport, type ReportState } from "../actions";
+import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
+import { linkIncident, RA_TEMPLATE } from "./template";
 import { cn } from "@/lib/cn";
 
 type Option = { id: string; name: string; detail?: string };
@@ -14,13 +16,6 @@ type Option = { id: string; name: string; detail?: string };
 const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} $`;
-
-const BLOCKS = [
-  { label: "Contexte", text: "CONTEXTE DE L'INTERVENTION\nLe [date] vers [heure], nous avons été appelés pour [motif] à [lieu].\n" },
-  { label: "Unités", text: "UNITÉS INTERVENANTES\n[Liste des unités et de leurs rôles]\n" },
-  { label: "Arrestation et droits", text: "ARRESTATION ET DROITS\nL'individu a été interpellé à [heure]. Ses droits lui ont été lus à [heure]. Il [a / n'a pas] demandé un avocat.\n" },
-  { label: "Interrogatoire", text: "INTERROGATOIRE\n[Résumé des déclarations]\n" },
-];
 
 function Section({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
@@ -101,7 +96,32 @@ export type ReportPrefill = {
   charges?: { code: string; count: number }[];
   facts?: string;
   seized?: { item: string; qty: string }[];
+  weapons?: SeizedWeapon[];
 };
+
+type IncidentOption = { id: string; title: string; location: string };
+
+/** Bouton Oui / Non. */
+function YesNo({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <span role="group" aria-label={label} className="inline-flex gap-1">
+      {[true, false].map((v) => (
+        <button
+          key={String(v)}
+          type="button"
+          aria-pressed={value === v}
+          onClick={() => onChange(v)}
+          className={cn(
+            "h-8 rounded-md border px-3 text-[13px] font-medium transition-colors duration-150",
+            value === v ? (v ? "border-accent bg-accent-soft text-accent" : "border-line-strong bg-raised text-text") : "border-line text-text-3 hover:text-text",
+          )}
+        >
+          {v ? "Oui" : "Non"}
+        </button>
+      ))}
+    </span>
+  );
+}
 
 function Buttons({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
@@ -122,11 +142,13 @@ export function ReportForm({
   citizens,
   agents,
   charges,
+  incidents,
 }: {
   prefill: ReportPrefill;
   citizens: Option[];
   agents: Option[];
   charges: Charge[];
+  incidents: IncidentOption[];
 }) {
   const [state, action] = useActionState<ReportState, FormData>(saveReport, {});
   const [title, setTitle] = useState(prefill.title);
@@ -134,9 +156,28 @@ export function ReportForm({
   const [crew, setCrew] = useState(prefill.agentIds);
   const [picked, setPicked] = useState<Record<string, number>>(() => Object.fromEntries((prefill.charges ?? []).map((c) => [c.code, c.count])));
   const [chargeQuery, setChargeQuery] = useState("");
-  const [facts, setFacts] = useState(prefill.facts ?? "");
+  const linkable = useMemo(() => {
+    const list = [...incidents];
+    if (prefill.incidentId && prefill.incidentTitle && !list.some((i) => i.id === prefill.incidentId))
+      list.unshift({ id: prefill.incidentId, title: prefill.incidentTitle, location: "" });
+    return list;
+  }, [incidents, prefill.incidentId, prefill.incidentTitle]);
+  const [incidentId, setIncidentId] = useState(prefill.incidentId ?? "");
+  const [facts, setFacts] = useState(() => {
+    if (prefill.facts) return prefill.facts;
+    const inc = linkable.find((i) => i.id === prefill.incidentId);
+    return inc ? linkIncident(RA_TEMPLATE, inc) : RA_TEMPLATE;
+  });
   const [seized, setSeized] = useState<{ item: string; qty: string }[]>(prefill.seized ?? []);
-  const factsRef = useRef<HTMLTextAreaElement>(null);
+  const [weapons, setWeapons] = useState<SeizedWeapon[]>(prefill.weapons ?? []);
+  const [armed, setArmed] = useState((prefill.weapons ?? []).length > 0);
+  const setWeapon = (i: number, patch: Partial<SeizedWeapon>) => setWeapons((l) => l.map((w, j) => (j === i ? { ...w, ...patch } : w)));
+  const newWeapon = (): SeizedWeapon => ({ type: "", serial: "", used: false });
+
+  function pickIncident(id: string) {
+    setIncidentId(id);
+    setFacts((f) => linkIncident(f, linkable.find((i) => i.id === id) ?? null));
+  }
 
   const chosen = charges.filter((c) => picked[c.code]);
   const totals = useMemo(() => {
@@ -154,17 +195,7 @@ export function ReportForm({
 
   const list = charges.filter((c) => !chargeQuery.trim() || norm(`${c.code} ${c.label} ${c.category}`).includes(norm(chargeQuery.trim())));
 
-  function insertBlock(text: string) {
-    const el = factsRef.current;
-    if (!el) return setFacts((f) => f + text);
-    const start = el.selectionStart ?? facts.length;
-    const before = facts.slice(0, start);
-    const sep = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
-    setFacts(before + sep + text + facts.slice(start));
-    requestAnimationFrame(() => el.focus());
-  }
-
-  const missing = [!title.trim() && "un titre", !people.length && "un individu", !chosen.length && "un chef d'inculpation", !facts.trim() && "le déroulé"].filter(Boolean) as string[];
+  const missing = [!title.trim() && "un titre", !people.length && "un individu", !chosen.length && "un chef d'inculpation", !facts.trim() && "le rapport", armed && weapons.some((w) => !w.type) && "le type de chaque arme"].filter(Boolean) as string[];
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -178,7 +209,7 @@ export function ReportForm({
           )}
         </div>
 
-        <Section n={1} title="Titre et individus">
+        <Section n={1} title="Intervention">
           <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-title">Titre du rapport</label>
           <input
             id="ra-title"
@@ -187,16 +218,31 @@ export function ReportForm({
             placeholder="Ex. Braquage de la supérette de Grove Street"
             className="mb-5 h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
           />
-          <p className="mb-1.5 text-[13px] font-medium text-text-2">Individus arrêtés</p>
+          <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-incident">Incident actif lié</label>
+          <select
+            id="ra-incident"
+            value={incidentId}
+            onChange={(e) => pickIncident(e.target.value)}
+            className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+          >
+            <option value="">Aucun incident actif</option>
+            {linkable.map((i) => (
+              <option key={i.id} value={i.id}>{i.title}{i.location ? ` · ${i.location}` : ""}</option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-[12px] text-text-3">L&apos;incident choisi s&apos;écrit dans le corps du rapport.</p>
+        </Section>
+
+        <Section n={2} title="Individus arrêtés">
           <Picker label="Rechercher un citoyen" options={citizens} selected={people} onChange={setPeople} />
         </Section>
 
-        <Section n={2} title="Agents présents">
+        <Section n={3} title="Agents présents">
           <Picker label="Rechercher un agent" options={agents} selected={crew} onChange={setCrew} />
         </Section>
 
         <Section
-          n={3}
+          n={4}
           title="Chefs d'inculpation"
           aside={totals.category && <CategoryBadge category={totals.category} />}
         >
@@ -241,32 +287,72 @@ export function ReportForm({
           </ul>
         </Section>
 
-        <Section n={4} title="Déroulé des faits">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-[12.5px] text-text-3">Insérer :</span>
-            {BLOCKS.map((b) => (
-              <button key={b.label} type="button" onClick={() => insertBlock(b.text)} className="btn btn-ghost h-8 px-3 text-[12.5px]">
-                <Plus aria-hidden className="size-3.5" />
-                {b.label}
-              </button>
-            ))}
-          </div>
+        <Section n={5} title="Rapport" aside={<button type="button" onClick={() => setFacts(linkIncident(RA_TEMPLATE, linkable.find((i) => i.id === incidentId) ?? null))} className="text-[12.5px] text-text-3 hover:text-text">Remettre le modèle</button>}>
           <textarea
-            ref={factsRef}
-            aria-label="Déroulé des faits"
+            aria-label="Rapport"
             value={facts}
             onChange={(e) => setFacts(e.target.value)}
-            placeholder="Racontez l'intervention dans l'ordre : contexte, arrestation, lecture des droits, suites."
-            className="min-h-64 w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 text-[13.5px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
+            spellCheck
+            className="min-h-[560px] w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
           />
+          <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque X. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
         </Section>
 
-        <Section n={5} title="Objets saisis" aside={<span className="text-[12.5px] text-text-3">Ajoutés au registre des saisies</span>}>
+        <Section n={6} title="Objets saisis" aside={<span className="text-[12.5px] text-text-3">Les armes vont dans le registre des armes</span>}>
+          <div className="mb-3 flex items-center gap-3">
+            <span className="text-[13px] text-text-2">Arme(s) saisie(s)</span>
+            <YesNo
+              label="Arme(s) saisie(s)"
+              value={armed}
+              onChange={(v) => {
+                setArmed(v);
+                setWeapons(v ? (weapons.length ? weapons : [newWeapon()]) : []);
+              }}
+            />
+          </div>
+          {armed && (
+            <div className="mb-5">
+              <ul className="space-y-2">
+                {weapons.map((w, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius)] border border-line bg-raised/50 px-3 py-2">
+                    <span className="tabular w-5 text-[13px] font-semibold text-accent">{i + 1}.</span>
+                    <select
+                      aria-label={`Type de l'arme ${i + 1}`}
+                      value={w.type}
+                      onChange={(e) => setWeapon(i, { type: e.target.value })}
+                      className="h-9 min-w-[220px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+                    >
+                      <option value="">- Type d&apos;arme -</option>
+                      {WEAPON_TYPES.map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))}
+                    </select>
+                    <label className="flex items-center gap-2 text-[13px] text-text-2">
+                      N° série :
+                      <input value={w.serial} onChange={(e) => setWeapon(i, { serial: e.target.value })} placeholder="Ex: 123456" className="h-9 w-32 rounded-md border border-line bg-raised px-3 font-mono text-[13px] outline-none placeholder:text-text-3 focus:border-accent" />
+                    </label>
+                    <span className="flex items-center gap-2 text-[13px] text-text-2">
+                      Utilisée :
+                      <YesNo label={`Arme ${i + 1} utilisée`} value={w.used} onChange={(v) => setWeapon(i, { used: v })} />
+                    </span>
+                    <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => setWeapons((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                      <X aria-hidden className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" onClick={() => setWeapons((l) => [...l, newWeapon()])} className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
+                <Plus aria-hidden className="size-4" />
+                Ajouter une arme
+              </button>
+            </div>
+          )}
+          <p className="mb-2 text-[13px] text-text-2">Autres objets (drogue, argent, objets)</p>
           {seized.length > 0 && (
             <ul className="mb-3 space-y-2">
               {seized.map((s, i) => (
-                <li key={i} className="flex gap-2">
-                  <input aria-label="Objet" value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder="Objet, arme (n° de série) ou drogue" className="h-9 flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                <li key={i} className="flex flex-wrap gap-2">
+                  <input aria-label="Objet" value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder="Objet, arme (n° de série) ou drogue" className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
                   <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
                   <button type="button" aria-label="Retirer cet objet" onClick={() => setSeized((l) => l.filter((_, j) => j !== i))} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                     <X aria-hidden className="size-4" />
@@ -310,13 +396,14 @@ export function ReportForm({
               name="payload"
               value={JSON.stringify({
                 id: prefill.id,
-                incidentId: prefill.incidentId,
+                incidentId: incidentId || undefined,
                 title,
                 citizenIds: people,
                 agentIds: crew,
                 charges: Object.entries(picked).filter(([, n]) => n > 0).map(([code, count]) => ({ code, count })),
                 facts,
                 seized,
+                weapons: armed ? weapons : [],
               })}
             />
             <Buttons disabled={missing.length > 0} />

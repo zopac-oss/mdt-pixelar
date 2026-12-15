@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fullName, getCitizen } from "@/lib/data";
+import { fullName, getCitizen, listSimple } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { CitizenForm } from "../../CitizenForm";
 import { LICENSES } from "../../licenses";
@@ -18,7 +18,7 @@ export default async function EditCitizenPage({ params }: PageProps<"/police/cit
         ← {fullName(c)}
       </Link>
       <PageHeader title={`Modifier ${fullName(c)}`} />
-      <CitizenForm citizen={c} licenses={LICENSES} />
+      <CitizenForm citizen={c} licenses={LICENSES} companies={(await listSimple("company")).map((c) => c.name ?? "").filter(Boolean)} />
     </>
   );
 }

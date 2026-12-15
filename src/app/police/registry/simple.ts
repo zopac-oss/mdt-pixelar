@@ -67,7 +67,7 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
 };
 
 export const SECTORS = ["Restauration", "Garage", "Commerce", "Divertissement", "Sécurité", "Transport", "Immobilier", "Autre"];
-export const AGENT_INCIDENT_TYPES = ["Agent à terre (PO)", "Blessure en service", "Véhicule de service endommagé", "Conflit entre agents", "Comportement", "Autre"];
+export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés", "Insubordination", "Non-respect d'une procédure", "Comportement", "Autre"];
 export const DRUG_FAMILIES = ["Cannabis", "Cocaïne", "Héroïne", "Méthamphétamine", "Synthétique", "Autre"];
 export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
 export const PA_DOC_CATEGORIES = ["Procédures", "Tenue", "Radio", "Code pénal", "Conduite", "Vidéos", "Autre"];

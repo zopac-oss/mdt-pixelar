@@ -77,6 +77,8 @@ export type ArrestReport = {
   refusalReason?: string;
   facts?: string;
   seized?: { item: string; qty: string }[];
+  /** Armes saisies (ajoutées au registre des armes). */
+  weapons?: { type: string; serial: string; used: boolean }[];
   history?: { at: string; by: string; action: string; note?: string }[];
   /** Peine fixée par le DOJ, si elle diffère du calcul. */
   judgement?: { fine: number; minutes: number; note?: string };
@@ -97,6 +99,8 @@ export type Incident = {
   /** Lead négociateur (rôle « Lead négo »). */
   negotiatorId?: string;
   agentIds: string[];
+  /** Véhicules liés (ajoutés aussi au registre des véhicules). */
+  vehicles?: { plate: string; model: string; color?: string; ownerId?: string }[];
   people: { citizenId: string; role: IncidentRole }[];
   infos?: IncidentInfo[];
   claims?: { id: string; text: string; state: "Demandé" | "Accepté" | "Refusé" }[];

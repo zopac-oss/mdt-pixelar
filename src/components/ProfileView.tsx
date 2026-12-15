@@ -10,15 +10,16 @@ export type Profile = {
   divisions: { name: string; co: boolean }[];
   trainings: string[];
   mentoring: string[];
+  photo?: string;
   career: { date: string; text: string }[];
 };
 
 /** Fiche profil agent : grade, rôles, divisions, formations, parcours. */
-export function ProfileView({ p, actions }: { p: Profile; actions?: React.ReactNode }) {
+export function ProfileView({ p, actions, avatar }: { p: Profile; actions?: React.ReactNode; avatar?: React.ReactNode }) {
   return (
     <>
       <header className="mb-6 flex flex-wrap items-center gap-4">
-        <Avatar name={p.name} size={64} />
+        {avatar ?? <Avatar name={p.name} photo={p.photo} size={64} />}
         <div className="min-w-0 flex-1">
           <h1 className="text-[24px] font-semibold tracking-[-0.015em]">{p.matricule} | {p.name}</h1>
           <p className="mt-1 text-[13.5px] text-text-2">{p.grade} · {p.service}</p>

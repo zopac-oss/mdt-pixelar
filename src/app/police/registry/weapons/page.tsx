@@ -23,7 +23,7 @@ export default async function WeaponsPage() {
           fields={[
             { name: "serial", label: "N° de série", type: "text", required: true },
             { name: "model", label: "Modèle", type: "text", required: true, placeholder: "Ex. Pistolet de combat" },
-            { name: "category", label: "Catégorie", type: "select", options: ["Arme de poing", "Arme d'épaule", "Arme automatique", "Arme blanche", "Autre"] },
+            { name: "category", label: "Catégorie", type: "select", options: ["Cat D", "Cat E", "Cat F", "PPA", "PPA pro", "Police", "Arme blanche", "Autre"] },
             { name: "citizen", label: "Propriétaire", type: "citizen" },
             { name: "status", label: "Statut", type: "select", options: STATUS, defaultValue: "Déclarée" },
           ]}

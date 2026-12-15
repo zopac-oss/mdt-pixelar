@@ -15,7 +15,7 @@ export default async function AgentIncidentsPage() {
   const reviewer = isHighRank(me);
   return (
     <>
-      <PageHeader title="Rapports d'incident agents" description="Agent à terre, blessure, véhicule de service abîmé ou problème entre agents." />
+      <PageHeader title="Rapports d'incident agents" description="Conflits entre agents : propos, comportement, insubordination. Réservé au Command Staff." />
       <div className="mb-6 flex">
         <EntryForm
           kind="agent-incident"

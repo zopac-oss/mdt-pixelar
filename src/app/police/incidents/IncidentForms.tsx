@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
-import { addClaim, addInfo, addPerson, openIncident, type IncidentState } from "./actions";
+import { addClaim, addInfo, addPerson, addVehicle, openIncident, type IncidentState } from "./actions";
 
 function useResetOnOk(state: IncidentState) {
   const ref = useRef<HTMLFormElement>(null);
@@ -88,6 +88,30 @@ export function PersonForm({ incident, citizens, total }: { incident: string; ci
         <SubmitButton>Ajouter</SubmitButton>
       </div>
       <FormMessage state={state} />
+    </form>
+  );
+}
+
+export function VehicleForm({ incident, citizens }: { incident: string; citizens: { id: string; name: string }[] }) {
+  const [state, action] = useActionState<IncidentState, FormData>(addVehicle, {});
+  const ref = useResetOnOk(state);
+  return (
+    <form ref={ref} action={action} className="grid gap-3 border-t border-line p-5 sm:grid-cols-2 lg:grid-cols-[140px_minmax(0,1fr)_120px_minmax(0,1fr)_auto] lg:items-end">
+      <input type="hidden" name="incident" value={incident} />
+      <Input label="Plaque" name="plate" required maxLength={9} placeholder="12ABC345" className="font-mono uppercase" />
+      <Input label="Modèle" name="model" required placeholder="Ex. Sultan RS" />
+      <Input label="Couleur" name="color" />
+      <label className="block space-y-1.5">
+        <span className="block text-[13px] font-medium text-text-2">Propriétaire</span>
+        <select name="owner" defaultValue="" className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
+          <option value="">Inconnu</option>
+          {citizens.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+      </label>
+      <SubmitButton>Ajouter</SubmitButton>
+      <div className="sm:col-span-2 lg:col-span-5"><FormMessage state={state} /></div>
     </form>
   );
 }

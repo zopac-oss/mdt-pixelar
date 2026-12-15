@@ -6,7 +6,7 @@ import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { get, newId, put, remove } from "@/lib/store";
 import type { Citizen } from "@/lib/data/types";
 import { LICENSES } from "./licenses";
-import { ETHNICITIES, JOBS } from "./options";
+import { ETHNICITIES } from "./options";
 import { photoError } from "./photo";
 
 export type CitizenState = { error?: string; values?: Record<string, string> };
@@ -51,7 +51,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     birthDate,
     sex,
     phone,
-    job: job && (JOBS.includes(job) || job === existing?.job) ? job : undefined,
+    job: job ? job.slice(0, 80) : undefined,
     address: text(form, "address") || undefined,
     height: Math.round(height),
     weight: Math.round(weight),

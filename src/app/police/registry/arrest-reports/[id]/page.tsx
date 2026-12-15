@@ -8,6 +8,7 @@ import {
   formatDateTime,
   formatMoney,
   getCharge,
+  getIncident,
   getReport,
   needsJudgement,
   qualification,
@@ -86,15 +87,26 @@ function Timeline({ report }: { report: ArrestReport }) {
   );
 }
 
+/** Titre de section numéroté. */
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className="tabular grid size-6 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">{n}</span>
+      {children}
+    </span>
+  );
+}
+
 async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-reports/[id]">, "params">) {
   const { id } = await params;
   const [r, dir, me] = await Promise.all([getReport(id), directory(), getMe()]);
   if (!r) notFound();
+  const incident = r.incidentId ? await getIncident(r.incidentId) : null;
 
   const s = sentence(r);
   const author = dir.agent(r.authorId);
   const q = qualification(r);
-  const editable = (r.status === "Brouillon" || r.status === "Refusé") && (r.authorId === me?.username || isHighRank(me));
+  const editable = canReview(me) || ((r.status === "Brouillon" || r.status === "Refusé") && r.authorId === me?.username);
   const deletable = ((r.status === "Brouillon" || r.status === "Refusé") && r.authorId === me?.username) || isHighRank(me);
   const reviewer = canReview(me);
 
@@ -154,173 +166,217 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Chefs d'inculpation" action={<CategoryBadge category={q} />}>
-          <table className="w-full text-left text-[13.5px]">
-            <thead>
-              <tr className="border-b border-line text-[12.5px] text-text-3">
-                <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
-                <th scope="col" className="py-2.5 font-medium">Catégorie</th>
-                <th scope="col" className="py-2.5 text-right font-medium">Amende</th>
-                <th scope="col" className="py-2.5 pr-5 text-right font-medium">Peine</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {r.charges.map((c) => {
-                const ch = getCharge(c.code);
-                if (!ch) return null;
-                return (
-                  <tr key={c.code}>
-                    <td className="py-3 pl-5">
-                      {c.count > 1 && <span className="text-text-3">{c.count} × </span>}
-                      {ch.label}
-                    </td>
-                    <td className="py-3"><CategoryBadge category={ch.category} /></td>
-                    <td className="tabular py-3 text-right text-text-2">{formatMoney(ch.fine * c.count)}</td>
-                    <td className="tabular py-3 pr-5 text-right text-text-2">{ch.minutes * c.count} min</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-line-strong font-semibold">
-                <td className="py-3 pl-5" colSpan={2}>{r.judgement ? "Peine retenue par le DOJ" : "Total"}</td>
-                <td className="tabular py-3 text-right">{formatMoney(s.fine)}</td>
-                <td className="tabular py-3 pr-5 text-right">{s.minutes} min</td>
-              </tr>
-            </tfoot>
-          </table>
-        </Panel>
-
-        <div className="space-y-5">
-          {r.status === "Soumis" && reviewer && (
-            <Panel title="Vérification procédure">
-              <div className="space-y-4 p-5">
-                <form action={validateReport}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button type="submit" className="btn btn-primary h-10 w-full justify-center">
-                    {needsJudgement(r) ? "Valider et transmettre au DOJ" : "Valider le rapport"}
-                  </button>
-                </form>
-                <div className="border-t border-line pt-4">
-                  <RefuseForm id={r.id} />
-                </div>
-              </div>
-            </Panel>
-          )}
-          {r.status === "Transmis DOJ" && isHighRank(me) && (
-            <Panel title="Jugement">
-              <div className="p-5">
-                <JudgeForm id={r.id} fine={s.fine} minutes={s.minutes} />
-              </div>
-            </Panel>
-          )}
-          {r.status === "Jugé" && reviewer && (
-            <Panel title="Clôture">
-              <form action={closeReport} className="p-5">
-                <input type="hidden" name="id" value={r.id} />
-                <p className="mb-3 text-[13.5px] text-text-2">La peine a été effectuée ? Clôturez le rapport.</p>
-                <button type="submit" className="btn btn-primary h-10 w-full justify-center">Clôturer le rapport</button>
-              </form>
-            </Panel>
-          )}
-          {needsJudgement(r) && r.status !== "Brouillon" && (
-            <Panel title="Affectation DOJ">
-              <form action={assignDoj} className="space-y-3 p-5">
-                <input type="hidden" name="id" value={r.id} />
-                {([
-                  ["prosecutor", "Procureur", r.doj?.prosecutor],
-                  ["judge", "Juge", r.doj?.judge],
-                  ["lawyer", "Avocat", r.doj?.lawyer],
-                ] as const).map(([name, role, value]) => {
-                  const people = withRole(dir.agents, role);
-                  const edit = reviewer || isHighRank(me);
-                  return edit ? (
-                    <label key={name} className="block space-y-1.5">
-                      <span className="block text-[13px] font-medium text-text-2">{role}</span>
-                      <select name={name} defaultValue={value ?? ""} className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
-                        <option value="">{people.length ? "Non choisi" : "Aucun agent avec ce rôle"}</option>
-                        {people.map((a) => (
-                          <option key={a.id} value={a.id}>{fullName(a)}</option>
-                        ))}
-                      </select>
-                    </label>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
+          <Panel title={<Step n={1}>Intervention</Step>}>
+            <dl className="divide-y divide-line text-[13.5px]">
+              <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+                <dt className="text-text-3">Incident actif lié</dt>
+                <dd>
+                  {incident ? (
+                    <Link href={`/police/incidents/${incident.id}`} className="text-accent hover:underline">{incident.title} · {incident.location}</Link>
                   ) : (
-                    <p key={name} className="flex justify-between text-[13.5px]">
-                      <span className="text-text-3">{role}</span>
-                      <span>{value ? fullName(dir.agent(value) ?? { firstName: "Agent", lastName: "supprimé" }) : "Non choisi"}</span>
-                    </p>
+                    <span className="text-text-3">Aucun</span>
+                  )}
+                </dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+                <dt className="text-text-3">Rédigé par</dt>
+                <dd>{dir.agentName(author?.id ?? r.authorId)}</dd>
+              </div>
+            </dl>
+          </Panel>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Panel title={<Step n={2}>Individus</Step>}>
+              <ul className="divide-y divide-line">
+                {r.citizenIds.map((cid) => {
+                  const c = dir.citizen(cid);
+                  if (!c) return null;
+                  return (
+                    <li key={cid}>
+                      <Link href={`/police/citizens/${cid}`} className="row-link flex items-center gap-3 px-5 py-3">
+                        <Avatar name={fullName(c)} size={32} />
+                        <span className="text-[13.5px] font-medium">{fullName(c)}</span>
+                      </Link>
+                    </li>
                   );
                 })}
-                {(reviewer || isHighRank(me)) && <button type="submit" className="btn btn-ghost h-10 w-full justify-center">Enregistrer</button>}
-              </form>
+              </ul>
             </Panel>
-          )}
-          <Panel title="Individus">
-            <ul className="divide-y divide-line">
-              {r.citizenIds.map((cid) => {
-                const c = dir.citizen(cid);
-                if (!c) return null;
-                return (
-                  <li key={cid}>
-                    <Link href={`/police/citizens/${cid}`} className="row-link flex items-center gap-3 px-5 py-3">
-                      <Avatar name={fullName(c)} size={32} />
-                      <span className="text-[13.5px] font-medium">{fullName(c)}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <Panel title={<Step n={3}>Agents présents</Step>}>
+              <ul className="divide-y divide-line">
+                {r.agentIds.map((aid) => {
+                  const a = dir.agent(aid);
+                  if (!a) return null;
+                  return (
+                    <li key={aid} className="flex flex-wrap items-center justify-between gap-x-3 px-5 py-3 text-[13.5px]">
+                      <span>{a.matricule} | {fullName(a)}</span>
+                      <span className="text-[12.5px] text-text-3">{a.grade}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          </div>
+
+          <Panel title={<Step n={4}>Chefs d&apos;inculpation</Step>} action={<CategoryBadge category={q} />}>
+            <table className="w-full text-left text-[13.5px]">
+              <thead>
+                <tr className="border-b border-line text-[12.5px] text-text-3">
+                  <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
+                  <th scope="col" className="py-2.5 font-medium">Catégorie</th>
+                  <th scope="col" className="py-2.5 text-right font-medium">Amende</th>
+                  <th scope="col" className="py-2.5 pr-5 text-right font-medium">Peine</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {r.charges.map((c) => {
+                  const ch = getCharge(c.code);
+                  if (!ch) return null;
+                  return (
+                    <tr key={c.code}>
+                      <td className="py-3 pl-5">
+                        {c.count > 1 && <span className="text-text-3">{c.count} × </span>}
+                        {ch.label}
+                      </td>
+                      <td className="py-3"><CategoryBadge category={ch.category} /></td>
+                      <td className="tabular py-3 text-right text-text-2">{formatMoney(ch.fine * c.count)}</td>
+                      <td className="tabular py-3 pr-5 text-right text-text-2">{ch.minutes * c.count} min</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-line-strong font-semibold">
+                  <td className="py-3 pl-5" colSpan={2}>{r.judgement ? "Peine retenue par le DOJ" : "Total"}</td>
+                  <td className="tabular py-3 text-right">{formatMoney(s.fine)}</td>
+                  <td className="tabular py-3 pr-5 text-right">{s.minutes} min</td>
+                </tr>
+              </tfoot>
+            </table>
           </Panel>
-          <Panel title="Agents présents">
-            <ul className="divide-y divide-line">
-              {r.agentIds.map((aid) => {
-                const a = dir.agent(aid);
-                if (!a) return null;
-                return (
-                  <li key={aid} className="flex items-center justify-between px-5 py-3 text-[13.5px]">
-                    <span>{a.matricule} | {fullName(a)}</span>
-                    <span className="text-[12.5px] text-text-3">{a.grade} · {a.service}</span>
-                  </li>
-                );
-              })}
-            </ul>
+
+
+          <Panel title={<Step n={5}>Rapport</Step>}>
+            <p className="px-5 py-4 text-[13.5px] leading-relaxed break-words whitespace-pre-line text-text-2">
+              {r.facts?.trim() || <span className="text-text-3">Pas encore rédigé.</span>}
+            </p>
+          </Panel>
+
+          <Panel title={<Step n={6}>Objets saisis</Step>}>
+            <div className="divide-y divide-line">
+              <div className="px-5 py-4">
+                <p className="mb-2 text-[13px] font-medium text-text-2">Armes {r.weapons?.length ? `(${r.weapons.length})` : ""}</p>
+                {r.weapons?.length ? (
+                  <ul className="space-y-1.5 text-[13.5px]">
+                    {r.weapons.map((w, i) => (
+                      <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span className="tabular font-semibold text-accent">{i + 1}.</span>
+                        <span className="flex-1">{w.type}</span>
+                        <span className="font-mono text-[12.5px] text-text-3">{w.serial ? `N° ${w.serial}` : "Sans n° de série"}</span>
+                        <Badge tone={w.used ? "danger" : "neutral"}>{w.used ? "Utilisée" : "Non utilisée"}</Badge>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[13.5px] text-text-3">Aucune arme saisie.</p>
+                )}
+              </div>
+              <div className="px-5 py-4">
+                <p className="mb-2 text-[13px] font-medium text-text-2">Autres objets</p>
+                {r.seized?.length ? (
+                  <ul className="space-y-1.5 text-[13.5px]">
+                    {r.seized.map((z, i) => (
+                      <li key={i} className="flex justify-between gap-3">
+                        {z.item}
+                        <span className="text-text-3">{z.qty}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[13.5px] text-text-3">Aucun objet saisi.</p>
+                )}
+              </div>
+            </div>
           </Panel>
         </div>
-      </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Déroulé des faits">
-          <p className="px-5 py-4 text-[13.5px] leading-relaxed whitespace-pre-line text-text-2">
-            {r.facts?.trim() || <span className="text-text-3">Pas encore rédigé.</span>}
-          </p>
+        <div className="space-y-5 xl:sticky xl:top-[calc(var(--topbar-h)+24px)]">
+        {r.status === "Soumis" && reviewer && (
+          <Panel title="Vérification procédure">
+            <div className="space-y-4 p-5">
+              <form action={validateReport}>
+                <input type="hidden" name="id" value={r.id} />
+                <button type="submit" className="btn btn-primary h-10 w-full justify-center">
+                  {needsJudgement(r) ? "Valider et transmettre au DOJ" : "Valider le rapport"}
+                </button>
+              </form>
+              <div className="border-t border-line pt-4">
+                <RefuseForm id={r.id} />
+              </div>
+            </div>
+          </Panel>
+        )}
+        {r.status === "Transmis DOJ" && isHighRank(me) && (
+          <Panel title="Jugement">
+            <div className="p-5">
+              <JudgeForm id={r.id} fine={s.fine} minutes={s.minutes} />
+            </div>
+          </Panel>
+        )}
+        {r.status === "Jugé" && reviewer && (
+          <Panel title="Clôture">
+            <form action={closeReport} className="p-5">
+              <input type="hidden" name="id" value={r.id} />
+              <p className="mb-3 text-[13.5px] text-text-2">La peine a été effectuée ? Clôturez le rapport.</p>
+              <button type="submit" className="btn btn-primary h-10 w-full justify-center">Clôturer le rapport</button>
+            </form>
+          </Panel>
+        )}
+        {needsJudgement(r) && r.status !== "Brouillon" && (
+          <Panel title="Affectation DOJ">
+            <form action={assignDoj} className="space-y-3 p-5">
+              <input type="hidden" name="id" value={r.id} />
+              {([
+                ["prosecutor", "Procureur", r.doj?.prosecutor],
+                ["judge", "Juge", r.doj?.judge],
+                ["lawyer", "Avocat", r.doj?.lawyer],
+              ] as const).map(([name, role, value]) => {
+                const people = withRole(dir.agents, role);
+                const edit = reviewer || isHighRank(me);
+                return edit ? (
+                  <label key={name} className="block space-y-1.5">
+                    <span className="block text-[13px] font-medium text-text-2">{role}</span>
+                    <select name={name} defaultValue={value ?? ""} className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
+                      <option value="">{people.length ? "Non choisi" : "Aucun agent avec ce rôle"}</option>
+                      {people.map((a) => (
+                        <option key={a.id} value={a.id}>{fullName(a)}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p key={name} className="flex justify-between text-[13.5px]">
+                    <span className="text-text-3">{role}</span>
+                    <span>{value ? fullName(dir.agent(value) ?? { firstName: "Agent", lastName: "supprimé" }) : "Non choisi"}</span>
+                  </p>
+                );
+              })}
+              {(reviewer || isHighRank(me)) && <button type="submit" className="btn btn-ghost h-10 w-full justify-center">Enregistrer</button>}
+            </form>
+          </Panel>
+        )}
+        <Panel title="Historique">
+          <ol className="divide-y divide-line">
+            {[...(r.history ?? [])].reverse().map((h, i) => (
+              <li key={i} className="px-5 py-3 text-[13.5px]">
+                <span className="font-medium">{h.action}</span>
+                <span className="block text-[12.5px] text-text-3">{dir.agentName(h.by)} · {formatDateTime(h.at)}</span>
+                {h.note && <span className="mt-1 block text-text-2">{h.note}</span>}
+              </li>
+            ))}
+          </ol>
         </Panel>
-        <div className="space-y-5">
-          <Panel title="Objets saisis">
-            {r.seized?.length ? (
-              <ul className="divide-y divide-line">
-                {r.seized.map((z, i) => (
-                  <li key={i} className="flex justify-between gap-3 px-5 py-3 text-[13.5px]">
-                    {z.item}
-                    <span className="text-text-3">{z.qty}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="px-5 py-4 text-[13.5px] text-text-3">Aucun objet saisi.</p>
-            )}
-          </Panel>
-          <Panel title="Historique">
-            <ol className="divide-y divide-line">
-              {[...(r.history ?? [])].reverse().map((h, i) => (
-                <li key={i} className="px-5 py-3 text-[13.5px]">
-                  <span className="font-medium">{h.action}</span>
-                  <span className="block text-[12.5px] text-text-3">{dir.agentName(h.by)} · {formatDateTime(h.at)}</span>
-                  {h.note && <span className="mt-1 block text-text-2">{h.note}</span>}
-                </li>
-              ))}
-            </ol>
-          </Panel>
         </div>
       </div>
     </>

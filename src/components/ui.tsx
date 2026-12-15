@@ -125,7 +125,12 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 36, photo }: { name: string; size?: number; photo?: string }) {
+  if (photo)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={photo} alt="" aria-hidden style={{ width: size, height: size }} className="shrink-0 rounded-full object-cover ring-1 ring-line-strong" />
+    );
   const initials = name
     .split(" ")
     .map((p) => p[0])

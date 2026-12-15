@@ -8,8 +8,6 @@ export const ROLES = [
   "Command Staff",
   "Supervisor team",
   "Vérification procédure",
-  "Lead négo",
-  "Lead terrain",
   "Procureur",
   "Juge",
   "Avocat",
@@ -18,10 +16,8 @@ export const ROLES = [
 /** Ce que donne chaque rôle (affiché dans la fiche agent et les effectifs). */
 export const ROLE_HINTS: Record<string, string> = {
   "Command Staff": "Groupe Command Staff : gestion des agents, sanctions, rapports d'incident agents.",
-  "Supervisor team": "SLO et Sergeants : valide ou refuse les rapports.",
-  "Vérification procédure": "Page Vérification procédure et boutons Valider / Refuser.",
-  "Lead négo": "Apparaît dans la liste « Lead négociateur » des incidents.",
-  "Lead terrain": "Apparaît dans la liste « Lead terrain » des incidents.",
+  "Supervisor team": "SLO et Sergeants.",
+  "Vérification procédure": "Seul rôle qui valide, refuse et modifie les rapports d'arrestation.",
   Procureur: "Apparaît dans la liste Procureurs des rapports d'arrestation.",
   Juge: "Apparaît dans la liste Juges des rapports d'arrestation.",
   Avocat: "Apparaît dans la liste Avocats des rapports d'arrestation.",
@@ -29,7 +25,7 @@ export const ROLE_HINTS: Record<string, string> = {
 
 /** Anciens noms de rôles. */
 const RENAMED: Record<string, string> = { "Supervisor LSPD": "Supervisor team" };
-export const normRoles = (roles: string[] = []) => [...new Set(roles.map((r) => RENAMED[r] ?? r))];
+export const normRoles = (roles: string[] = []) => [...new Set(roles.map((r) => RENAMED[r] ?? r))].filter((r) => ROLES.includes(r));
 
 /** Divisions. Chacune peut avoir un ou plusieurs Commanding Officers. */
 export const DIVISIONS = [
@@ -70,6 +66,8 @@ export type AgentProfile = {
   trainings: string[];
   mentoring: string[];
   suspended?: boolean;
+  /** Photo de profil (JPEG réduit, data URL). */
+  photo?: string;
   /** Changements faits par le Command Staff, du plus ancien au plus récent. */
   history?: { at: string; by: string; text: string }[];
 };

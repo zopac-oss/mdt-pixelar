@@ -61,7 +61,7 @@ export const NAV: NavGroup[] = [
     access: "all",
     items: [
       { label: "Tableau de bord", href: "/police/dashboard", icon: LayoutDashboard, ready: true },
-      { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true, badge: "incidents" },
+      { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true },
       { label: "Rapports d'arrestation", href: "/police/registry/arrest-reports", icon: FileText, ready: true },
       { label: "Citoyens", href: "/police/citizens", icon: Users, ready: true },
       { label: "Liaison EMS", href: "/police/liaison-ems", icon: HeartPulse, ready: true },
@@ -101,7 +101,7 @@ export const NAV: NavGroup[] = [
     access: "academy",
     items: [
       { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true },
-      { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true, badge: "candidates" },
+      { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true },
       { label: "Banque à questions", href: "/police/academy/questions", icon: MessageSquare, ready: true },
       { label: "Template critères", href: "/police/academy/criteres", icon: ListChecks, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
@@ -135,8 +135,8 @@ export const NAV: NavGroup[] = [
     label: "Command Staff",
     access: "all",
     items: [
-      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review", access: "review" },
-      { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
+      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, access: "review" },
+      { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true, access: "high" },
       { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },
     ],
