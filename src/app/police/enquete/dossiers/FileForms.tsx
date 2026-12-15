@@ -30,7 +30,7 @@ export function NewFileForm({ groups }: { groups: Option[] }) {
       </button>
     );
   return (
-    <form action={action} className="w-full space-y-4 rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+    <form action={action} className="w-full space-y-4 card p-5">
       <h2 className="text-[14.5px] font-semibold">Nouveau dossier</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Input label="Nom" name="name" required autoFocus placeholder="Ex. Ballas de Grove Street" />

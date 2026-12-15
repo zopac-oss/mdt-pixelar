@@ -53,7 +53,7 @@ export function GroupMap({ groups, places, names }: { groups: G[]; places: Group
             </button>
           ))}
         </div>
-        <div onClick={pick} className="h-[min(72vh,760px)] cursor-crosshair overflow-hidden rounded-[var(--radius-lg)] border border-line bg-panel p-3">
+        <div onClick={pick} className="h-[min(72vh,760px)] cursor-crosshair overflow-hidden card p-3">
           <CityMap tint={tint} label="Carte des groupuscules">
             {shown.map((p) => {
               const g = byId.get(p.groupId)!;
@@ -82,7 +82,7 @@ export function GroupMap({ groups, places, names }: { groups: G[]; places: Group
       </div>
 
       <div className="space-y-5">
-        <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+        <section className="card p-5">
           <h2 className="text-[14.5px] font-semibold">Ajouter un lieu</h2>
           <p className="mt-0.5 text-[12.5px] text-text-3">{point ? "Point choisi. Précisez le lieu, puis ajoutez-le." : "Cliquez sur la carte, ou choisissez un quartier."}</p>
           {groups.length ? (
@@ -122,7 +122,7 @@ export function GroupMap({ groups, places, names }: { groups: G[]; places: Group
           )}
         </section>
 
-        <section className="rounded-[var(--radius-lg)] border border-line bg-panel">
+        <section className="card">
           <h2 className="border-b border-line px-5 py-3.5 text-[14.5px] font-semibold">Lieux repérés <span className="tabular text-[12.5px] font-normal text-text-3">{shown.length}</span></h2>
           {shown.length ? (
             <ul className="max-h-[420px] divide-y divide-line overflow-y-auto">

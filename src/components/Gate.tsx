@@ -14,7 +14,7 @@ export async function Gate({ rule, children }: { rule: GateRule; children: React
   const ok = rule === "review" ? canReview(me) : rule === "high" ? isHighRank(me) : inDivision(me, rule.division);
   if (ok) return children;
   return (
-    <div className="mx-auto mt-16 max-w-[460px] rounded-[var(--radius-lg)] border border-line bg-panel p-7 text-center">
+    <div className="mx-auto mt-16 max-w-[460px] card p-7 text-center">
       <span className="mx-auto grid size-11 place-items-center rounded-md border border-line-strong bg-raised text-accent">
         <Lock aria-hidden className="size-5" />
       </span>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveNav, NavList, type NavRights } from "./NavList";
-import { UserCard, UserCardSkeleton } from "./UserCard";
+import { GlobalSearch } from "./GlobalSearch";
 import { Logo } from "./Logo";
 import { canReview, commands, getMe, inDivision, isHighRank } from "@/lib/me";
 import { APP_VERSION } from "@/lib/version";
@@ -26,27 +26,30 @@ async function RightsNav() {
 
 export function Sidebar() {
   return (
-    <aside id="menu-lateral" className="app-sidebar fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar-w)] flex-col border-r border-line bg-panel">
-      <Link href="/police/dashboard" className="flex h-[var(--topbar-h)] shrink-0 items-center gap-3 border-b border-line px-4">
+    <aside
+      id="menu-lateral"
+      className="app-sidebar card fixed top-[var(--gutter)] bottom-[var(--gutter)] left-[var(--gutter)] z-30 flex w-[var(--sidebar-w)] flex-col !rounded-[18px] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]"
+    >
+      <Link href="/police/dashboard" className="flex shrink-0 items-center gap-3 px-4 pt-4 pb-3">
         <Logo />
         <span className="leading-tight">
           <span className="block text-[14px] font-semibold">MDT Pixelar</span>
           <span className="block text-[12px] text-text-3">LSPD · BCSO</span>
         </span>
       </Link>
+      <div className="shrink-0 px-3 pb-2">
+        <GlobalSearch />
+      </div>
 
-      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-2.5 pt-3 pb-6">
+      <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-2.5 pt-1 pb-6">
         <Suspense fallback={<NavList pathname="" access={[]} badges={{}} />}>
           <RightsNav />
         </Suspense>
       </nav>
 
-      <Suspense fallback={<UserCardSkeleton />}>
-        <UserCard />
-      </Suspense>
       <Link
         href="/police/updates"
-        className="flex h-8 shrink-0 items-center justify-between border-t border-line px-5 text-[11.5px] text-text-3 transition-colors duration-150 hover:text-text-2"
+        className="flex h-10 shrink-0 items-center justify-between border-t border-line px-5 text-[11.5px] text-text-3 transition-colors duration-150 hover:text-text-2"
       >
         <span>v{APP_VERSION}</span>
         <span>Mises à jour</span>

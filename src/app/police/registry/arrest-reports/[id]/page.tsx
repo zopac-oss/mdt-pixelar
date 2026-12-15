@@ -20,7 +20,7 @@ import { getMe } from "@/lib/me";
 import { canReview, isHighRank, withRole } from "@/lib/me";
 import { assignDoj, closeReport, deleteReport, validateReport } from "../actions";
 import { JudgeForm, RefuseForm } from "./ReviewForms";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Printer, Trash2 } from "lucide-react";
 import { Avatar, Badge, CategoryBadge, Panel, StatusBadge } from "@/components/ui";
 import Loading from "../../../loading";
 import { cn } from "@/lib/cn";
@@ -126,6 +126,10 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={r.status} />
+          <Link href={`/police/registry/arrest-reports/${r.id}/imprimer`} className="btn btn-ghost">
+            <Printer aria-hidden className="size-4" />
+            Imprimer
+          </Link>
           {editable && (
             <Link href={`/police/registry/arrest-reports/${r.id}/modifier`} className="btn btn-ghost">
               <Pencil aria-hidden className="size-4" />
@@ -144,7 +148,7 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
         </div>
       </header>
 
-      <div className="mb-5 rounded-[var(--radius-lg)] border border-line bg-panel px-6 pt-5 pb-4">
+      <div className="mb-5 card px-6 pt-5 pb-4">
         <Timeline report={r} />
         {r.refusalReason && (
           <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-[13.5px]">

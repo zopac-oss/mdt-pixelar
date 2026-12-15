@@ -34,7 +34,7 @@ export default async function TrafficHome() {
       <PageHeader title="Traffic Division" description="Véhicules signalés, infractions routières et sabots." />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         {tiles.map((t) => (
-          <Link key={t.label} href={t.href} className="flex items-center gap-4 rounded-[var(--radius-lg)] border border-line bg-panel px-5 py-4 transition-colors duration-150 hover:bg-hover">
+          <Link key={t.label} href={t.href} className="flex items-center gap-4 card px-5 py-4 transition-colors duration-150 hover:bg-hover">
             <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent">
               <t.icon aria-hidden className="size-5" />
             </span>

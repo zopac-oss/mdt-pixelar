@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import type { ChargeCategory, ReportStatus } from "@/lib/data";
 import { cn } from "@/lib/cn";
 
@@ -23,7 +24,7 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-balance">{title}</h1>
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-balance">{title}</h1>
           {description && <p className="mt-1 text-[13.5px] text-text-2">{description}</p>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -35,19 +36,28 @@ export function PageHeader({
 export function Panel({
   title,
   action,
+  icon: Icon,
   children,
   className,
 }: {
   title?: ReactNode;
   action?: ReactNode;
+  icon?: LucideIcon;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-[var(--radius-lg)] border border-line bg-panel", className)}>
+    <section className={cn("card", className)}>
       {title && (
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <h2 className="text-[14.5px] font-semibold">{title}</h2>
+        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+          <h2 className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
+            {Icon && (
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-line-strong bg-raised text-text-2">
+                <Icon aria-hidden className="size-3.5" />
+              </span>
+            )}
+            {title}
+          </h2>
           {action}
         </div>
       )}
@@ -71,7 +81,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: Tone; 
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[12px] font-medium whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium whitespace-nowrap",
         TONES[tone],
         className,
       )}

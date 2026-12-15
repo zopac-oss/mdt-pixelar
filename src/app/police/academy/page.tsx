@@ -33,7 +33,7 @@ export default async function SessionsPage({ searchParams }: PageProps<"/police/
       />
 
       {!archives && (
-        <details className="group mb-5 rounded-[var(--radius-lg)] border border-line bg-panel">
+        <details className="group mb-5 card">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 font-semibold">
             <Plus aria-hidden className="size-4 text-accent" />
             Ajouter une session

@@ -50,7 +50,7 @@ export default async function PaResourcesPage() {
           ))}
         </div>
       ) : (
-        <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+        <div className="card">
           <Empty>Aucun document. Ajoutez le premier avec le bouton ci-dessus.</Empty>
         </div>
       )}

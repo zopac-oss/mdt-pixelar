@@ -111,7 +111,7 @@ export function GlobalSearch() {
 
   let index = -1;
   return (
-    <div className="relative w-full max-w-[520px]">
+    <div className="relative w-full">
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
         <input
@@ -121,7 +121,7 @@ export function GlobalSearch() {
           aria-expanded={showList}
           aria-controls="global-search-list"
           aria-label="Recherche globale"
-          placeholder="Citoyen, plaque, numéro de série, rapport…"
+          placeholder="Rechercher…"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -130,7 +130,7 @@ export function GlobalSearch() {
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="h-10 w-full rounded-lg border border-line bg-raised pr-14 pl-9 text-[13.5px] text-text placeholder:text-text-3 transition-colors duration-150 outline-none hover:border-line-strong focus:border-accent focus:bg-panel [&::-webkit-search-cancel-button]:hidden"
+          className="h-9 w-full rounded-lg border border-line bg-raised/70 pr-14 pl-9 text-[13.5px] text-text placeholder:text-text-3 transition-colors duration-150 outline-none hover:border-line-strong focus:border-accent focus:bg-panel [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-line-strong px-1.5 py-0.5 font-mono text-[11px] text-text-3">
           Ctrl K
@@ -141,7 +141,7 @@ export function GlobalSearch() {
         <div
           id="global-search-list"
           role="listbox"
-          className="absolute top-[calc(100%+6px)] right-0 left-0 z-50 overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]"
+          className="absolute top-[calc(100%+6px)] left-0 z-50 w-[min(440px,calc(100vw-32px))] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]"
         >
           {loading && !hits.length ? (
             <p className="px-4 py-3.5 text-[13px] text-text-3">Recherche…</p>

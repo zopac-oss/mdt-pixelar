@@ -2,7 +2,7 @@ import { PhotoPaste } from "./PhotoPaste";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Phone, Briefcase, Cake } from "lucide-react";
+import { BadgeCheck, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert } from "lucide-react";
 import {
   ageAt,
   directory,
@@ -101,74 +101,82 @@ async function CitizenView({
         ← Citoyens
       </Link>
 
-      <header className="mb-5 flex flex-wrap items-center gap-5">
-        <PhotoPaste id={c.id} name={fullName(c)} photo={c.photo} />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-[24px] font-semibold tracking-[-0.015em]">{fullName(c)}</h1>
-          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-text-2">
-            <span className="inline-flex items-center gap-1.5"><Cake aria-hidden className="size-4 text-text-3" />{formatDate(c.birthDate)} · {ageAt(c.birthDate, now)} ans</span>
-            {c.phone && <span className="tabular inline-flex items-center gap-1.5"><Phone aria-hidden className="size-4 text-text-3" />{c.phone}</span>}
-            {c.job && <span className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="size-4 text-text-3" />{c.job}</span>}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {warrants.length > 0 && <Badge tone="danger">Mandat actif</Badge>}
-          {c.dangerous && <Badge tone="warn">Individu dangereux</Badge>}
-          <Link href={`/police/registry/arrest-reports/nouveau?citizen=${c.id}`} className="btn btn-primary">
-            <FilePen aria-hidden className="size-4" />
-            Rédiger un RA
-          </Link>
-          <Link href={`/police/citizens/${c.id}/modifier`} className="btn btn-ghost">
-            <Pencil aria-hidden className="size-4" />
-            Modifier
-          </Link>
-          {isHighRank(me) && (
-            <form action={deleteCitizen}>
-              <input type="hidden" name="id" value={c.id} />
-              <button type="submit" className="btn btn-ghost text-danger" title="Supprimer la fiche (Lieutenant et plus)">
-                <Trash2 aria-hidden className="size-4" />
-                Supprimer
-              </button>
-            </form>
-          )}
-        </div>
-      </header>
-
       {warrants.map((w) => (
-        <div key={w.id} className="mb-5 flex items-start gap-3 rounded-[var(--radius)] border border-danger/30 bg-danger-soft px-4 py-3">
-          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-danger" />
-          <p className="text-[13.5px]">
-            <span className="font-semibold">Mandat d&apos;arrêt actif</span> · {w.reason}
-            <span className="block text-[12.5px] text-text-2">Émis par {w.issuedBy} le {formatDateTime(w.issuedAt)}</span>
+        <div key={w.id} role="alert" className="mb-4 flex items-start gap-3 rounded-[var(--radius-lg)] border border-warn/35 bg-[linear-gradient(90deg,rgba(245,185,71,0.16),rgba(245,185,71,0.05))] px-5 py-3.5">
+          <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-warn" />
+          <p className="text-[14px]">
+            <span className="font-semibold">Personne recherchée.</span> {w.reason}
+            <span className="block text-[12.5px] text-text-2">Mandat émis par {w.issuedBy} le {formatDateTime(w.issuedAt)}</span>
           </p>
         </div>
       ))}
+      {c.dangerous && (
+        <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-danger/30 bg-danger-soft px-5 py-3 text-[14px]">
+          <TriangleAlert aria-hidden className="size-5 shrink-0 text-danger" />
+          <span className="font-semibold">Individu dangereux.</span>
+        </div>
+      )}
 
-      <nav aria-label="Sections du dossier" className="mb-5 flex gap-1 border-b border-line">
-        {TABS.map((t) => (
-          <Link
-            key={t.id}
-            href={`/police/citizens/${c.id}?tab=${t.id}`}
-            scroll={false}
-            replace
-            aria-current={tab === t.id ? "page" : undefined}
-            className={cn(
-              "-mb-px flex h-10 items-center gap-2 border-b-2 px-3.5 text-[13.5px] transition-colors duration-150",
-              tab === t.id ? "border-accent font-medium text-text" : "border-transparent text-text-2 hover:text-text",
-            )}
-          >
-            {t.label}
-            {counts[t.id] > 0 && (
-              <span className="tabular rounded bg-raised px-1.5 text-[11.5px] text-text-2">{counts[t.id]}</span>
-            )}
-          </Link>
-        ))}
-      </nav>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="order-2 min-w-0 lg:order-1">
+          <nav aria-label="Sections du dossier" className="mb-5 flex gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
+            {TABS.map((t) => (
+              <Link
+                key={t.id}
+                href={`/police/citizens/${c.id}?tab=${t.id}`}
+                scroll={false}
+                replace
+                aria-current={tab === t.id ? "page" : undefined}
+                className={cn(
+                  "flex h-8 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors duration-150",
+                  tab === t.id ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:text-text",
+                )}
+              >
+                {t.label}
+                {counts[t.id] > 0 && <span className="tabular text-[11.5px] text-text-3">{counts[t.id]}</span>}
+              </Link>
+            ))}
+          </nav>
 
-      {tab === "identite" && <Identity c={c} />}
-      {tab === "judiciaire" && <Judicial d={data} />}
-      {tab === "biens" && <Assets d={data} />}
-      {tab === "declarations" && <Statements d={data} />}
+          {tab === "identite" && <Identity c={c} now={now} d={data} />}
+          {tab === "judiciaire" && <Judicial d={data} />}
+          {tab === "biens" && <Assets d={data} />}
+          {tab === "declarations" && <Statements d={data} />}
+        </div>
+
+        <aside className="order-1 space-y-4 lg:sticky lg:top-[calc(var(--topbar-h)+8px)] lg:order-2">
+          <div className="mx-auto max-w-[300px] lg:max-w-none">
+            <PhotoPaste id={c.id} name={fullName(c)} photo={c.photo} />
+          </div>
+          <div>
+            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">{fullName(c)}</h1>
+            <p className="mt-0.5 text-[13.5px] text-text-2">{c.job ?? "Sans emploi connu"}</p>
+          </div>
+          <div className="grid gap-2">
+            <Link href={`/police/registry/arrest-reports/nouveau?citizen=${c.id}`} className="btn btn-primary h-10 justify-center">
+              <FilePen aria-hidden className="size-4" />
+              Rédiger un RA
+            </Link>
+            <Link href={`/police/citizens/${c.id}/modifier`} className="btn btn-ghost h-10">
+              <Pencil aria-hidden className="size-4" />
+              Modifier la fiche
+            </Link>
+            <Link href={`/police/citizens/${c.id}/casier`} className="btn btn-ghost h-10">
+              <Printer aria-hidden className="size-4" />
+              Imprimer le casier judiciaire
+            </Link>
+            {isHighRank(me) && (
+              <form action={deleteCitizen}>
+                <input type="hidden" name="id" value={c.id} />
+                <button type="submit" className="btn btn-ghost h-10 w-full text-danger" title="Supprimer la fiche (Lieutenant et plus)">
+                  <Trash2 aria-hidden className="size-4" />
+                  Supprimer la fiche
+                </button>
+              </form>
+            )}
+          </div>
+        </aside>
+      </div>
     </>
   );
 }
@@ -184,43 +192,89 @@ type CitizenData = {
   dir: Directory;
 };
 
-function Identity({ c }: { c: Citizen }) {
+function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
+  const record = d.reports.filter(isOnRecord).slice(0, 5);
+  const open = d.reports.filter((r) => !isOnRecord(r) && r.status !== "Brouillon");
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <Panel title="Fiche">
-        <dl className="divide-y divide-line px-5">
-          <Field label="Nom">{c.lastName}</Field>
-          <Field label="Prénom">{c.firstName}</Field>
-          <Field label="Sexe">{c.sex}</Field>
-          <Field label="Date de naissance">{formatDate(c.birthDate)}</Field>
-          <Field label="Taille">{c.height ? `${c.height} cm` : undefined}</Field>
-          <Field label="Poids">{c.weight ? `${c.weight} kg` : undefined}</Field>
-          <Field label="Ethnie">{c.ethnicity}</Field>
-          <Field label="Cheveux">{c.hairColor}</Field>
-          <Field label="Yeux">{c.eyeColor}</Field>
-          <Field label="Téléphone">{c.phone}</Field>
-          <Field label="Emploi">{c.job}</Field>
-          <Field label="Adresse">{c.address}</Field>
-          <Field label="Appartenance">{c.affiliation}</Field>
+    <div className="space-y-4">
+      <Panel title="Coordonnées" icon={Contact}>
+        <dl className="grid gap-x-8 gap-y-4 px-5 pb-5 sm:grid-cols-2">
+          {([
+            ["Téléphone", c.phone],
+            ["Date de naissance", c.birthDate ? `${formatDate(c.birthDate)} · ${ageAt(c.birthDate, now)} ans` : undefined],
+            ["Adresse", c.address],
+            ["Appartenance", c.affiliation],
+          ] as const).map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-[12.5px] text-text-3">{k}</dt>
+              <dd className="tabular mt-0.5 text-[14.5px]">{v || <span className="text-text-3">Non renseigné</span>}</dd>
+            </div>
+          ))}
         </dl>
       </Panel>
-      <div className="space-y-5">
-        <Panel title="Licences">
-          {c.licenses.length ? (
-            <ul className="divide-y divide-line">
-              {c.licenses.map((l) => (
-                <li key={l.label} className="flex items-center justify-between px-5 py-3 text-[13.5px]">
-                  {l.label}
-                  {l.valid ? <Badge tone="ok">Valide</Badge> : <Badge tone="danger">Suspendue</Badge>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>Aucune licence.</Empty>
-          )}
+
+      <Panel title="Permis et licences" icon={IdCard}>
+        {c.licenses.length ? (
+          <ul className="divide-y divide-line px-5 pb-2">
+            {c.licenses.map((l) => (
+              <li key={l.label} className="flex items-center justify-between py-3 text-[13.5px]">
+                {l.label}
+                {l.valid ? <Badge tone="ok">Validé</Badge> : <Badge tone="danger">Suspendu</Badge>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-5 pb-5 text-[13.5px] text-text-3">Aucun permis ni licence.</p>
+        )}
+      </Panel>
+
+      <Panel title="Dossier en cours" icon={FolderOpen}>
+        {open.length ? (
+          <ul className="divide-y divide-line px-5 pb-2">
+            {open.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 py-3 text-[13.5px]">
+                <Link href={`/police/registry/arrest-reports/${r.id}`} className="flex-1 hover:underline">{r.title}</Link>
+                <span className="ident text-[12.5px] text-text-3">{r.number}</span>
+                <StatusBadge status={r.status} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-5 pb-5 text-[13.5px] text-text-3">Aucun dossier en cours.</p>
+        )}
+      </Panel>
+
+      <Panel title="Antécédents" icon={History}>
+        {record.length ? (
+          <ul className="divide-y divide-line px-5 pb-2">
+            {record.map((r) => (
+              <li key={r.id} className="flex gap-5 py-3 text-[13.5px]">
+                <span className="w-24 shrink-0 text-text-3">{formatDate(r.createdAt)}</span>
+                <span className="min-w-0">
+                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="text-ok hover:underline">{r.title}</Link>
+                  <span className="block text-[12.5px] text-text-3">{d.dir.agentName(r.authorId)} · <span className="ident">{r.number}</span></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-5 pb-5 text-[13.5px] text-text-3">Aucun antécédent.</p>
+        )}
+      </Panel>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Panel title="Signalement" icon={BadgeCheck}>
+          <dl className="divide-y divide-line px-5 pb-2">
+            <Field label="Sexe">{c.sex}</Field>
+            <Field label="Taille">{c.height ? `${c.height} cm` : undefined}</Field>
+            <Field label="Poids">{c.weight ? `${c.weight} kg` : undefined}</Field>
+            <Field label="Ethnie">{c.ethnicity}</Field>
+            <Field label="Cheveux">{c.hairColor}</Field>
+            <Field label="Yeux">{c.eyeColor}</Field>
+          </dl>
         </Panel>
-        <Panel title="Notes">
-          <p className="px-5 py-4 text-[13.5px] whitespace-pre-line text-text-2">
+        <Panel title="Notes" icon={NotebookPen}>
+          <p className="px-5 pb-5 text-[13.5px] whitespace-pre-line text-text-2">
             {c.notes ?? <span className="text-text-3">Aucune note sur ce citoyen.</span>}
           </p>
         </Panel>

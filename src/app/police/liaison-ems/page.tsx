@@ -13,7 +13,7 @@ export default async function EmsLiaisonPage() {
   return (
     <>
       <PageHeader title="Liaison EMS" description="Canal partagé avec les EMS : demandes d'audition, transferts, état des patients." />
-      <section aria-label="Messages" className="flex flex-col rounded-[var(--radius-lg)] border border-line bg-panel">
+      <section aria-label="Messages" className="flex flex-col card">
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <span className="label-mono">Messages opérationnels</span>
           <Badge tone="accent"><span className="ident">{rows.length}</span> message{rows.length > 1 ? "s" : ""}</Badge>

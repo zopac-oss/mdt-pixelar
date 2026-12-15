@@ -31,7 +31,7 @@ export default async function Dashboard() {
       />
 
       {/* Mon service : la carte de l'agent et ses chiffres à lui */}
-      <section aria-label="Mon service" className="mb-5 grid overflow-hidden rounded-[var(--radius-lg)] border border-line bg-panel md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
+      <section aria-label="Mon service" className="mb-5 grid overflow-hidden card md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
         <Link href="/police/profil" className="row-link flex items-center gap-4 border-b border-line px-5 py-4 md:border-r md:border-b-0">
           <span className="ident grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-[16px] font-semibold text-accent-ink">
             {me.matricule}

@@ -32,7 +32,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
           const list = shown.filter((c) => c.category === cat);
           if (!list.length) return null;
           return (
-            <section key={cat} className="rounded-[var(--radius-lg)] border border-line bg-panel">
+            <section key={cat} className="card">
               <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
                 <h2 className="text-[14.5px] font-semibold">{cat}</h2>
                 <span className="tabular text-[12.5px] text-text-3">{list.length}</span>
@@ -66,7 +66,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
         })}
       </div>
       <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
-        <div className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+        <div className="card p-5">
           <h2 className="text-[14.5px] font-semibold">Calcul de peine</h2>
           {picked.length ? (
             <>

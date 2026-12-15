@@ -32,7 +32,7 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
         </aside>
 
         <div className="space-y-5">
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Identité</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Input label="Nom" name="lastName" required defaultValue={val("lastName", citizen?.lastName)} autoFocus={!citizen} />
@@ -43,7 +43,7 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
             </div>
           </section>
 
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Signalement</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Input label="Taille (cm)" name="height" type="number" min={100} max={250} required placeholder="180" defaultValue={val("height", citizen?.height)} />
@@ -53,7 +53,7 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
             </div>
           </section>
 
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Contact et domicile</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Téléphone" name="phone" type="tel" required pattern="555-?[0-9]{3,7}" title="Format 555-123456" placeholder="555-123456" defaultValue={val("phone", citizen?.phone) || "555-"} />
@@ -61,7 +61,7 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
             </div>
           </section>
 
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Emploi et appartenance</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Emploi ou entreprise" name="job" list="citizen-jobs" autoComplete="off" placeholder="Tapez pour chercher (ex. Weazel News)" defaultValue={val("job", citizen?.job)} hint="Les entreprises du registre sont proposées." />
@@ -74,7 +74,7 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
             </div>
           </section>
 
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Licences</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {licenses.map((l, i) => (
@@ -83,7 +83,7 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
             </div>
           </section>
 
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Notes</h2>
             <Textarea label="Notes sur le citoyen" name="notes" defaultValue={val("notes", citizen?.notes)} placeholder="Signes distinctifs, habitudes, informations utiles…" />
             <div className="mt-4">

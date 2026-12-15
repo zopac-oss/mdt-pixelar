@@ -21,7 +21,7 @@ export default async function VerificationPage() {
           {queue.map((r) => {
             const s = sentence(r);
             return (
-              <li key={r.id} className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+              <li key={r.id} className="card p-5">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="font-mono text-[12.5px] text-text-3">{r.number}</span>
                   <Link href={`/police/registry/arrest-reports/${r.id}`} className="min-w-0 flex-1 text-[15px] font-semibold underline-offset-4 hover:underline">{r.title}</Link>

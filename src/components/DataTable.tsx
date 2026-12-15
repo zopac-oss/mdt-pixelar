@@ -33,7 +33,7 @@ export function DataTable({
   );
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+    <div className="card">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
         <label className="relative min-w-[240px] flex-1">
           <span className="sr-only">{searchPlaceholder}</span>

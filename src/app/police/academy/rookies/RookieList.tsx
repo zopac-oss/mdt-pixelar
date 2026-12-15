@@ -16,7 +16,7 @@ export function RookieList({ items, sessions, current }: { items: RookieItem[]; 
   const shown = items.filter((r) => (!session || r.sessionId === session) && (!q.trim() || norm(r.name).includes(norm(q.trim()))));
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+    <div className="card">
       <div className="space-y-2 border-b border-line p-3">
         <select aria-label="Session" value={session} onChange={(e) => setSession(e.target.value)} className="h-9 w-full rounded-md border border-line bg-raised px-2 text-[13px] outline-none focus:border-accent">
           <option value="">Toutes les sessions</option>

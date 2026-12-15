@@ -22,7 +22,7 @@ export default async function GroupsPage() {
       )}
       <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {groups.map((g) => (
-          <li key={g.id} className="rounded-[var(--radius-lg)] border border-line bg-panel">
+          <li key={g.id} className="card">
             <div className="flex items-start gap-3 px-4 py-3.5">
               <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: g.color }} />
               <div className="min-w-0 flex-1">

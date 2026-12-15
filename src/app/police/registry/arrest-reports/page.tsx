@@ -55,7 +55,7 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
   const rows = all.filter(current.test);
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+    <div className="card">
       <nav aria-label="Filtrer par statut" className="flex flex-wrap gap-1 border-b border-line px-3 py-2.5">
         {FILTERS.map((f) => {
           const n = all.filter(f.test).length;

@@ -39,7 +39,7 @@ export function GroupForm({ group, zones }: { group?: GroupRecord; zones: string
     );
 
   return (
-    <form action={action} className={group ? "w-full space-y-4 border-t border-line p-5" : "mb-6 w-full space-y-4 rounded-[var(--radius-lg)] border border-line bg-panel p-5"}>
+    <form action={action} className={group ? "w-full space-y-4 border-t border-line p-5" : "mb-6 w-full space-y-4 card p-5"}>
       {group && <input type="hidden" name="id" value={group.id} />}
       {!group && <h2 className="text-[14.5px] font-semibold">Nouveau groupuscule</h2>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

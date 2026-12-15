@@ -48,7 +48,7 @@ export default async function FilesPage({ searchParams }: PageProps<"/police/enq
         <ul className="grid gap-3 md:grid-cols-2">
           {shown.map((x) => (
             <li key={x.id}>
-              <Link href={`/police/enquete/dossiers/${x.id}`} className="block rounded-[var(--radius-lg)] border border-line bg-panel px-5 py-4 transition-colors duration-150 hover:border-line-strong hover:bg-raised/40">
+              <Link href={`/police/enquete/dossiers/${x.id}`} className="block card px-5 py-4 transition-colors duration-150 hover:border-line-strong hover:bg-raised/40">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge>{x.type}</Badge>
                   <Badge tone={x.status === "Ouvert" ? "ok" : "neutral"}>{x.status}</Badge>
@@ -64,7 +64,7 @@ export default async function FilesPage({ searchParams }: PageProps<"/police/enq
           ))}
         </ul>
       ) : (
-        <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+        <div className="card">
           <Empty>{mine.length ? "Aucun dossier pour ce filtre." : "Aucun dossier. Créez le premier avec « Nouveau dossier »."}</Empty>
         </div>
       )}

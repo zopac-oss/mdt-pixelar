@@ -11,7 +11,7 @@ export default function UpdatesPage() {
       <PageHeader title="Mises à jour" description="Ce qui a changé dans le MDT, du plus récent au plus ancien." />
       <div className="max-w-[820px] space-y-5">
         {updates.map((u, i) => (
-          <article key={u.version} className="rounded-[var(--radius-lg)] border border-line bg-panel">
+          <article key={u.version} className="card">
             <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
               <h2 className="text-[16px] font-semibold">{u.title}</h2>
               <span className="ident text-[12.5px] text-accent-ink">v{u.version}</span>

@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Candidat P.A" };
 /** Bloc repliable, comme une section de dossier. */
 function Section({ title, aside, open, children }: { title: string; aside?: ReactNode; open?: boolean; children: ReactNode }) {
   return (
-    <details open={open} className="group rounded-[var(--radius-lg)] border border-line bg-panel">
+    <details open={open} className="group card">
       <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
         <h2 className="flex-1 text-[14.5px] font-semibold">{title}</h2>
         {aside}
@@ -75,7 +75,7 @@ export default async function CandidatePage({ params }: PageProps<"/police/acade
     <>
       <PageHeader back={{ href: `/police/academy/sessions/${session.id}`, label: session.name }} title="Dossier de candidature" />
 
-      <section className="mb-5 flex flex-wrap gap-5 rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+      <section className="mb-5 flex flex-wrap gap-5 card p-5">
         <div className="grid size-32 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-raised">
           {citizen?.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -249,7 +249,7 @@ export default async function CandidatePage({ params }: PageProps<"/police/acade
             )}
           </section>
         ) : (
-          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+          <section className="card p-5">
             <ActionForm
               action={decideCandidate.bind(null, c.id)}
               footer={

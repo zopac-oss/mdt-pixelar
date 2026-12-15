@@ -10,7 +10,7 @@ export default function PlansPage() {
       <PageHeader title="Plans opérationnels" description="La marche à suivre pour les interventions majeures." />
       <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {plans.map((p) => (
-          <li key={p.id} className="rounded-[var(--radius-lg)] border border-line bg-panel">
+          <li key={p.id} className="card">
             <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
               <h2 className="text-[15px] font-semibold">{p.title}</h2>
               <Badge>{p.units}</Badge>

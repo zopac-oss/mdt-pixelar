@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             <span className="block text-[13px] text-text-3">LSPD · BCSO</span>
           </span>
         </div>
-        <div className="rounded-[var(--radius-lg)] border border-line bg-panel p-7">{children}</div>
+        <div className="card p-7">{children}</div>
       </div>
     </div>
   );

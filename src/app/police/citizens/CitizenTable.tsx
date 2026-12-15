@@ -26,7 +26,7 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
   );
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+    <div className="card">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
         <label className="relative min-w-[260px] flex-1">
           <span className="sr-only">Filtrer les citoyens</span>

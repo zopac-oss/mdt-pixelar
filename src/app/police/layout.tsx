@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { Sidebar } from "@/components/shell/Sidebar";
-import { GlobalSearch } from "@/components/shell/GlobalSearch";
 import { MenuToggle } from "@/components/shell/MenuToggle";
+import { TopNav } from "@/components/shell/TopNav";
+import { UserCard, UserCardSkeleton } from "@/components/shell/UserCard";
 
 export default function PoliceLayout({ children }: LayoutProps<"/police">) {
   return (
@@ -14,18 +15,25 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
       </a>
       <Sidebar />
 
-      <div className="lg:pl-[var(--sidebar-w)]">
-        <header className="sticky top-0 z-10 grid h-[var(--topbar-h)] grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-bg/90 px-3 backdrop-blur-md sm:px-6 lg:grid-cols-[1fr_minmax(0,560px)_1fr] lg:gap-4 lg:px-8">
-          <span className="lg:min-w-0">
-            <Suspense fallback={<span className="block size-10 lg:hidden" />}>
-              <MenuToggle />
+      <div className="app-content lg:pl-[calc(var(--sidebar-w)+var(--gutter))]">
+        <header className="sticky top-0 z-10 flex h-[var(--topbar-h)] items-center gap-2 px-3 sm:px-6 lg:justify-center lg:px-8">
+          <Suspense fallback={<span className="block size-10 lg:hidden" />}>
+            <MenuToggle />
+          </Suspense>
+          <div className="ml-auto flex h-12 items-center gap-1 rounded-full border border-line bg-panel/85 p-1.5 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md lg:ml-0">
+            <Suspense fallback={<UserCardSkeleton />}>
+              <UserCard />
             </Suspense>
-          </span>
-          <GlobalSearch />
-          <span aria-hidden className="hidden lg:block" />
+            <span aria-hidden className="mx-1 hidden h-6 w-px bg-line-strong md:block" />
+            <span className="hidden md:block">
+              <Suspense fallback={null}>
+                <TopNav />
+              </Suspense>
+            </span>
+          </div>
         </header>
 
-        <main id="contenu" className="mx-auto max-w-[1320px] px-4 pt-5 pb-16 sm:px-6 sm:pt-7 lg:px-8">
+        <main id="contenu" className="mx-auto max-w-[1320px] px-4 pt-3 pb-16 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

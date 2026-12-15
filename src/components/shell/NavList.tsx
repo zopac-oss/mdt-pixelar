@@ -60,14 +60,14 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
               aria-controls={id}
               disabled={here}
               onClick={() => toggle(group.key, open)}
-              className="flex h-9 w-full items-center gap-2 rounded-md px-3 text-left transition-colors duration-150 enabled:hover:bg-hover"
+              className="group flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left"
             >
-              <span className="flex-1 text-[13.5px] font-semibold text-text">{group.label}</span>
-              {!expanded && waiting > 0 && <Count n={waiting} />}
               <ChevronDown
                 aria-hidden
-                className={cn("size-4 text-text-3 transition-transform duration-150 ease-[var(--ease-out)]", expanded && "rotate-180")}
+                className={cn("size-3.5 text-text-3 transition-transform duration-150 ease-[var(--ease-out)]", !expanded && "-rotate-90")}
               />
+              <span className="flex-1 text-[12.5px] font-medium text-text-3 group-enabled:group-hover:text-text-2">{group.label}</span>
+              {!expanded && waiting > 0 && <Count n={waiting} />}
             </button>
             <div id={id} className="fold" data-open={expanded}>
               <ul className="space-y-px pt-0.5 pb-2" inert={!expanded}>
@@ -80,10 +80,11 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex h-8 items-center gap-2 rounded-md pr-2 pl-6 text-[13px] transition-colors duration-150",
-                          active ? "bg-accent-soft font-medium text-text" : "text-text-2 hover:bg-hover hover:text-text",
+                          "flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13.5px] transition-colors duration-150",
+                          active ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:bg-hover hover:text-text",
                         )}
                       >
+                        <item.icon aria-hidden className={cn("size-4 shrink-0", active ? "text-text" : "text-text-3")} />
                         <span className="truncate">{item.label}</span>
                         {n > 0 && <Count n={n} className="ml-auto" />}
                       </Link>

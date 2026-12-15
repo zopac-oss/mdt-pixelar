@@ -24,7 +24,7 @@ export function OpenIncidentForm() {
       </button>
     );
   return (
-    <form action={action} className="mb-6 w-full rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+    <form action={action} className="mb-6 w-full card p-5">
       <h2 className="mb-4 text-[14.5px] font-semibold">Nouvel incident</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Titre" name="title" required autoFocus placeholder="Ex. Braquage de la Fleeca" hint="La date est ajoutée toute seule." />

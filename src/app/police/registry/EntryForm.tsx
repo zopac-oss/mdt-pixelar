@@ -42,7 +42,7 @@ export function EntryForm({
     );
 
   return (
-    <form ref={ref} action={action} className="mb-6 w-full rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+    <form ref={ref} action={action} className="mb-6 w-full card p-5">
       <h2 className="mb-4 text-[14.5px] font-semibold">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((f) => {

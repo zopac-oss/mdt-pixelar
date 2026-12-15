@@ -21,7 +21,7 @@ function Box({ name, value, checked, label, hint }: { name: string; value: strin
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+    <section className="card p-5">
       <h2 className="text-[14.5px] font-semibold">{title}</h2>
       {hint && <p className="mt-0.5 text-[12.5px] text-text-3">{hint}</p>}
       <div className="mt-4">{children}</div>

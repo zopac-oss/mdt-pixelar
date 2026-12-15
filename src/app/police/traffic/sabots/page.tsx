@@ -19,7 +19,7 @@ export default async function BootsPage() {
   const history = boots.filter((b) => b.removed);
 
   const current = posed.length ? (
-    <ul className="divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-panel">
+    <ul className="divide-y divide-line card">
       {posed.map((b) => (
         <li key={b.id} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
           {b.photo && (
@@ -46,7 +46,7 @@ export default async function BootsPage() {
       ))}
     </ul>
   ) : (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-panel"><Empty>Aucun sabot posé.</Empty></div>
+    <div className="card"><Empty>Aucun sabot posé.</Empty></div>
   );
 
   const past = (

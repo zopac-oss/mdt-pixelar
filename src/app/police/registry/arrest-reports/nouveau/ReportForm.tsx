@@ -19,7 +19,7 @@ const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")
 
 function Section({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section className="rounded-[var(--radius-lg)] border border-line bg-panel">
+    <section className="card">
       <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
         <span className="tabular grid size-6 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">{n}</span>
         <h2 className="flex-1 text-[14.5px] font-semibold">{title}</h2>
@@ -369,7 +369,7 @@ export function ReportForm({
       </div>
 
       <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
-        <div className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+        <div className="card p-5">
           <h2 className="text-[14.5px] font-semibold">Récapitulatif</h2>
           <dl className="mt-3 divide-y divide-line text-[13.5px]">
             <div className="flex justify-between py-2.5"><dt className="text-text-3">Individus</dt><dd className="tabular">{people.length}</dd></div>

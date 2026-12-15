@@ -59,7 +59,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
             const base = `/police/academy/rookies?id=${encodeURIComponent(agent.id)}`;
             return (
               <div className="min-w-0 space-y-5">
-                <section className="rounded-[var(--radius-lg)] border border-line bg-panel">
+                <section className="card">
                   <div className="border-b border-line px-5 py-4">
                     <h2 className="text-[18px] font-semibold">{agent.firstName} {agent.lastName}</h2>
                     <p className="text-[12.5px] text-text-3">
@@ -166,7 +166,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
             );
           })()
         ) : (
-          <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+          <div className="card">
             <Empty>Aucun rookie. Les agents au grade Rookie apparaissent ici.</Empty>
           </div>
         )}
