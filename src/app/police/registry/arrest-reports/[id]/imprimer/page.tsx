@@ -6,7 +6,17 @@ import { Cover, coverClass, Sheet } from "@/components/print/Sheet";
 import { ReportDoc, reportService } from "@/components/print/ReportDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
 
-export const metadata: Metadata = { title: "Imprimer le rapport" };
+export async function generateMetadata({ params }: PageProps<"/police/registry/arrest-reports/[id]/imprimer">): Promise<Metadata> {
+  const { id } = await params;
+  const [r, dir] = await Promise.all([getReport(id), directory()]);
+  return { title: { absolute: r ? reportFileName(r, dir) : "Rapport d'arrestation" } };
+}
+
+/** « Rapport d'arrestation - Prénom Nom » : nom du PDF enregistré. */
+function reportFileName(r: NonNullable<Awaited<ReturnType<typeof getReport>>>, dir: Awaited<ReturnType<typeof directory>>) {
+  const names = r.citizenIds.map((cid) => dir.citizen(cid)).filter((c) => !!c).map((c) => fullName(c));
+  return `Rapport d'arrestation - ${names.length ? names.join(", ") : r.number}`;
+}
 
 export default async function PrintReportPage({ params }: PageProps<"/police/registry/arrest-reports/[id]/imprimer">) {
   const { id } = await params;
@@ -20,7 +30,7 @@ export default async function PrintReportPage({ params }: PageProps<"/police/reg
   return (
     <>
       <BackLink href={`/police/registry/arrest-reports/${r.id}`} className="no-print">{r.number}</BackLink>
-      <PrintViewer title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel avec ses photos. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
+      <PrintViewer fileName={reportFileName(r, dir)} title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel avec ses photos. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
         <Sheet label="la page de garde" className={coverClass}>
           <Cover service={service} number={r.number} kind="Rapport d'arrestation" subject={`Rapport d'arrestation de ${subject}`} form={`${service}-RA`} />
         </Sheet>

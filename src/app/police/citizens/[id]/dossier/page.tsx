@@ -8,7 +8,10 @@ import { RecordDoc } from "@/components/print/RecordDoc";
 import { ReportDoc } from "@/components/print/ReportDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
 
-export const metadata: Metadata = { title: "Dossier d'arrestation" };
+export async function generateMetadata({ params }: PageProps<"/police/citizens/[id]/dossier">): Promise<Metadata> {
+  const c = await getCitizen((await params).id);
+  return { title: { absolute: c ? `Dossier d'arrestation - ${fullName(c)}` : "Dossier d'arrestation" } };
+}
 
 /** Le dossier remis au DOJ : page de garde, casier, puis chaque rapport d'arrestation du citoyen. */
 export default async function ArrestFilePage({ params }: PageProps<"/police/citizens/[id]/dossier">) {
@@ -28,6 +31,7 @@ export default async function ArrestFilePage({ params }: PageProps<"/police/citi
     <>
       <BackLink href={`/police/citizens/${c.id}`} className="no-print">{fullName(c)}</BackLink>
       <PrintViewer
+        fileName={`Dossier d'arrestation - ${fullName(c)}`}
         title="Dossier d'arrestation"
         pages={pages}
         description={`Page de garde, extrait de casier puis ${sent.length > 1 ? `les ${sent.length} rapports d'arrestation` : sent.length ? "le rapport d'arrestation" : "aucun rapport (les brouillons ne sont pas repris)"} de ${fullName(c)}.`}

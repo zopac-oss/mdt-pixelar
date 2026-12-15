@@ -8,7 +8,11 @@ import type { SimpleEntry } from "../../simple";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, NAVY, Sheet, Signature } from "@/components/print/Sheet";
 import { PrintViewer } from "@/components/print/PrintViewer";
 
-export const metadata: Metadata = { title: "Convocation" };
+export async function generateMetadata({ params }: PageProps<"/police/registry/convocations/[id]">): Promise<Metadata> {
+  const e = await get<SimpleEntry>("summons", (await params).id);
+  const c = e?.citizen ? await getCitizen(e.citizen) : null;
+  return { title: { absolute: c ? `Convocation - ${fullName(c)}` : "Convocation" } };
+}
 
 export default async function SummonsPrintPage({ params }: PageProps<"/police/registry/convocations/[id]">) {
   const { id } = await params;
@@ -24,7 +28,7 @@ export default async function SummonsPrintPage({ params }: PageProps<"/police/re
       <BackLink href={c ? `/police/citizens/${c.id}?tab=judiciaire` : "/police/registry/convocations"} className="no-print">
         {c ? fullName(c) : "Convocations"}
       </BackLink>
-      <PrintViewer title="Imprimer la convocation" pages={["la convocation"]} description="La convocation officielle, à remettre au citoyen ou à lui envoyer.">
+      <PrintViewer fileName={`Convocation - ${c ? fullName(c) : ref}`} title="Imprimer la convocation" pages={["la convocation"]} description="La convocation officielle, à remettre au citoyen ou à lui envoyer.">
         <Sheet label="la convocation" className="!px-0 !py-0">
           <DocHeader service={service} title="Convocation" note={`Statut : ${e.status}`} reference={ref} date={`Établie le ${formatDate(e.createdAt)}`} />
           <DocBody>

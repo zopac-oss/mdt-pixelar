@@ -119,7 +119,7 @@ export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapp
           )}
         </Block>
 
-        <Block title="Corps du rapport">
+        <Block title="Corps du rapport" long>
           <p className="text-[10.5px] leading-[1.6] whitespace-pre-line">{r.facts?.trim() || "Non rédigé."}</p>
         </Block>
 
@@ -144,20 +144,6 @@ export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapp
           </section>
         )}
 
-        <Block title="Historique du rapport">
-          <ul className="space-y-1 text-[9.5px] text-[#555]">
-            {(r.history ?? []).map((h, i) => (
-              <li key={i}>
-                <b className="text-[#222]">{h.action}</b> · {dir.agentName(h.by)} · {formatDateTime(h.at)}
-              </li>
-            ))}
-            {!r.history?.length && (
-              <li>
-                Rapport créé · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
-              </li>
-            )}
-          </ul>
-        </Block>
       </DocBody>
       <DocFooter service={service} reference={r.number} />
     </Sheet>

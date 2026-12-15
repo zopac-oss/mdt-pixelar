@@ -6,7 +6,10 @@ import { getMe } from "@/lib/me";
 import { RecordDoc } from "@/components/print/RecordDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
 
-export const metadata: Metadata = { title: "Imprimer le casier judiciaire" };
+export async function generateMetadata({ params }: PageProps<"/police/citizens/[id]/casier">): Promise<Metadata> {
+  const c = await getCitizen((await params).id);
+  return { title: { absolute: c ? `Extrait casier judiciaire - ${fullName(c)}` : "Extrait casier judiciaire" } };
+}
 
 export default async function PrintRecordPage({ params }: PageProps<"/police/citizens/[id]/casier">) {
   const { id } = await params;
@@ -17,7 +20,7 @@ export default async function PrintRecordPage({ params }: PageProps<"/police/cit
   return (
     <>
       <BackLink href={`/police/citizens/${c.id}`} className="no-print">{fullName(c)}</BackLink>
-      <PrintViewer title="Imprimer le casier judiciaire" pages={["le casier"]} description="Extrait du casier : identité, mandats actifs, condamnations, prison fédérale et tickets.">
+      <PrintViewer fileName={`Extrait casier judiciaire - ${fullName(c)}`} title="Imprimer le casier judiciaire" pages={["le casier"]} description="Extrait du casier : identité, mandats actifs, condamnations, prison fédérale et tickets.">
         <RecordDoc
           c={c}
           record={reports.filter((r) => r.citizenIds.includes(c.id) && isOnRecord(r)).reverse()}

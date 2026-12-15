@@ -1,16 +1,47 @@
 "use client";
 
-import { Children, useRef, useState } from "react";
+import { Children, useEffect, useRef, useState } from "react";
 import { Check, Copy, Printer } from "lucide-react";
 
 /**
  * Aperçu des pages A4 et leurs actions : imprimer (ou enregistrer en PDF)
  * et copier une page en image pour la coller ailleurs.
  */
-export function PrintViewer({ title, description, pages, children }: { title: string; description: string; pages: string[]; children: React.ReactNode }) {
+export function PrintViewer({
+  title,
+  description,
+  pages,
+  fileName,
+  children,
+}: {
+  title: string;
+  description: string;
+  pages: string[];
+  /** Nom du PDF enregistré (le navigateur reprend le titre de la page), ex. « Rapport d'arrestation - Noah Brooks ». */
+  fileName: string;
+  children: React.ReactNode;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState<{ label: string; how: string }>();
   const [error, setError] = useState<string>();
+
+  // Ctrl+P comme le bouton : le PDF prend le nom du document, puis la page retrouve son titre.
+  useEffect(() => {
+    let before = document.title;
+    const start = () => {
+      before = document.title;
+      document.title = fileName;
+    };
+    const end = () => {
+      document.title = before;
+    };
+    window.addEventListener("beforeprint", start);
+    window.addEventListener("afterprint", end);
+    return () => {
+      window.removeEventListener("beforeprint", start);
+      window.removeEventListener("afterprint", end);
+    };
+  }, [fileName]);
 
   async function copy(i: number) {
     const label = pages[i];
@@ -35,7 +66,7 @@ export function PrintViewer({ title, description, pages, children }: { title: st
       // Presse-papiers refusé par le navigateur : on télécharge l'image à la place.
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${label.replace(/\s+/g, "-")}.png`;
+      a.download = `${fileName}${pages.length > 1 ? ` - ${label}` : ""}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       setDone({ label, how: "Image téléchargée" });
@@ -52,7 +83,7 @@ export function PrintViewer({ title, description, pages, children }: { title: st
         </div>
         <button type="button" onClick={() => window.print()} className="btn btn-primary h-10">
           <Printer aria-hidden className="size-4" />
-          Imprimer ou PDF
+          Imprimer ou enregistrer en PDF
         </button>
       </div>
       {error && <p className="no-print mb-3 text-[13px] text-danger">{error}</p>}

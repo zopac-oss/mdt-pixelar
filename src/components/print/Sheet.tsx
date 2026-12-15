@@ -91,7 +91,7 @@ export function Cover({ service, number, kind, subject, form }: { service: strin
   );
 }
 
-export const coverClass = "!bg-[#1b2a4e] !px-0 !py-0";
+export const coverClass = "cover-sheet !bg-[#1b2a4e] !px-0 !py-0";
 
 /** En-tête d'un document officiel : bande marine et or, sceau, titre, référence. */
 export function DocHeader({
@@ -137,14 +137,15 @@ export function DocHeader({
 
 /** Corps du document, entre l'en-tête et le pied de page. */
 export function DocBody({ children }: { children: ReactNode }) {
-  return <div className="flex-1 px-[44px]">{children}</div>;
+  return <div className="doc-body flex-1 px-[44px]">{children}</div>;
 }
 
 /** Bloc titré du document (« INFORMATIONS DU SUSPECT »…). */
-export function Block({ title, accent = NAVY, children }: { title: string; accent?: string; children: ReactNode }) {
+/** `long` : le bloc peut se couper d'une page à l'autre (texte du rapport, longues listes). */
+export function Block({ title, accent = NAVY, long, children }: { title: string; accent?: string; long?: boolean; children: ReactNode }) {
   return (
-    <section className="break-inside-avoid border-b border-[#eceef2] py-5 last:border-0">
-      <h3 className="mb-3 border-l-[3px] pl-2 text-[9px] font-semibold tracking-[0.16em]" style={{ borderColor: accent, color: NAVY }}>
+    <section className={`${long ? "" : "break-inside-avoid "}border-b border-[#eceef2] py-5 last:border-0`}>
+      <h3 className="mb-3 break-after-avoid border-l-[3px] pl-2 text-[9px] font-semibold tracking-[0.16em]" style={{ borderColor: accent, color: NAVY }}>
         {title.toUpperCase()}
       </h3>
       {children}
@@ -178,7 +179,7 @@ export function IdPhoto({ src, w = 60, h = 72 }: { src?: string; w?: number; h?:
 
 export function DocFooter({ service, reference }: { service: string; reference: string }) {
   return (
-    <footer className="mt-6 border-t-2 px-[44px] py-4 text-center" style={{ borderColor: GOLD }}>
+    <footer className="mt-6 break-inside-avoid border-t-2 px-[44px] py-4 text-center" style={{ borderColor: GOLD }}>
       <p className="text-[9px] font-semibold tracking-[0.2em]" style={{ color: NAVY }}>
         SERVICE DE POLICE DE SAN ANDREAS
       </p>

@@ -58,7 +58,7 @@ export function RecordDoc({
           </div>
         </Block>
 
-        <Block title="Mandats actifs" accent="#c0262d">
+        <Block title="Mandats actifs" accent="#c0262d" long>
           {warrants.length ? (
             <ul className="space-y-1.5">
               {warrants.map((w) => (
@@ -72,7 +72,7 @@ export function RecordDoc({
           )}
         </Block>
 
-        <Block title="Condamnations">
+        <Block title="Condamnations" long>
           {record.length ? (
             <table className="w-full border-collapse text-[10.5px]">
               <thead>
@@ -119,7 +119,7 @@ export function RecordDoc({
         </Block>
 
         {!!prison.length && (
-          <Block title="Prison fédérale">
+          <Block title="Prison fédérale" long>
             <ul className="space-y-1">
               {prison.map((p) => (
                 <li key={p.id}>
@@ -132,7 +132,7 @@ export function RecordDoc({
         )}
 
         {!!tickets.length && (
-          <Block title="Tickets routiers">
+          <Block title="Tickets routiers" long>
             <ul className="space-y-1">
               {tickets.map((t) => {
                 const ch = getCharge(t.charge ?? "");

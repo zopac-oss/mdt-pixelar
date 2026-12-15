@@ -28,7 +28,18 @@ import {
   validateReport,
 } from "../actions";
 import { JudgeForm, RefuseForm } from "./ReviewForms";
-import { Crosshair, FileText, History, Images, PackageOpen, Pencil, Printer, Trash2, Users } from "lucide-react";
+import {
+  Crosshair,
+  FileText,
+  History,
+  Images,
+  PackageOpen,
+  Pencil,
+  Printer,
+  Scale,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { PhotoAdd, PhotoGrid, type PhotoView } from "./ReportPhotos";
 import {
   Avatar,
@@ -47,6 +58,7 @@ const VIEWS = [
   ["photos", "Photos", Images],
   ["rapport", "Rapport et chefs", FileText],
   ["saisies", "Objets saisis", PackageOpen],
+  ["doj", "Peine et DOJ", Scale],
   ["historique", "Historique", History],
 ] as const;
 type View = (typeof VIEWS)[number][0];
@@ -159,8 +171,16 @@ async function ReportView({
 >) {
   const { id } = await params;
   const wanted = (await searchParams).vue;
-  const view: View = VIEWS.some(([k]) => k === wanted) ? (wanted as View) : "intervenants";
-  const [r, dir, me, photos, evidenceAll] = await Promise.all([getReport(id), directory(), getMe(), listReportPhotos(id), listSimple("evidence")]);
+  const view: View = VIEWS.some(([k]) => k === wanted)
+    ? (wanted as View)
+    : "intervenants";
+  const [r, dir, me, photos, evidenceAll] = await Promise.all([
+    getReport(id),
+    directory(),
+    getMe(),
+    listReportPhotos(id),
+    listSimple("evidence"),
+  ]);
   if (!r) notFound();
   const incident = r.incidentId ? await getIncident(r.incidentId) : null;
 
@@ -176,9 +196,27 @@ async function ReportView({
       r.authorId === me?.username) ||
     isHighRank(me);
   const reviewer = canReview(me);
+  const side = reviewer && (r.status === "Soumis" || r.status === "Jugé");
+  const computed = r.charges.reduce(
+    (t, c) => {
+      const ch = getCharge(c.code);
+      return ch
+        ? {
+            fine: t.fine + ch.fine * c.count,
+            minutes: t.minutes + ch.minutes * c.count,
+          }
+        : t;
+    },
+    { fine: 0, minutes: 0 },
+  );
   const history = [...(r.history ?? [])].reverse();
   const base = `/police/registry/arrest-reports/${r.id}`;
-  const canPhoto = !!me && (r.authorId === me.username || r.agentIds.includes(me.username) || reviewer || isHighRank(me));
+  const canPhoto =
+    !!me &&
+    (r.authorId === me.username ||
+      r.agentIds.includes(me.username) ||
+      reviewer ||
+      isHighRank(me));
   const byTarget = (t: string) => photos.filter((p) => p.target === t);
   const general = byTarget("general");
   const evidence = evidenceAll.filter((e) => e.report === r.number && e.url);
@@ -253,8 +291,15 @@ async function ReportView({
         aria-label="Vues du rapport"
         className="mb-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit"
       >
-        {VIEWS.map(([key, label, Icon]) => [key, label, Icon, key === "intervenants" ? base : `${base}?vue=${key}`] as const)
-.map(([key, label, Icon, href]) => (
+        {VIEWS.map(
+          ([key, label, Icon]) =>
+            [
+              key,
+              label,
+              Icon,
+              key === "intervenants" ? base : `${base}?vue=${key}`,
+            ] as const,
+        ).map(([key, label, Icon, href]) => (
           <Link
             key={key}
             href={href}
@@ -270,7 +315,11 @@ async function ReportView({
           >
             <Icon aria-hidden className="size-3.5" />
             {label}
-            {!!counts[key] && <span className="tabular text-[11.5px] text-text-3">{counts[key]}</span>}
+            {!!counts[key] && (
+              <span className="tabular text-[11.5px] text-text-3">
+                {counts[key]}
+              </span>
+            )}
           </Link>
         ))}
       </nav>
@@ -349,189 +398,230 @@ async function ReportView({
             )}
           </div>
 
-          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div
+            className={cn(
+              "grid items-start gap-5",
+              side && "xl:grid-cols-[minmax(0,1fr)_340px]",
+            )}
+          >
             <div className="min-w-0 space-y-5">
               {view === "intervenants" && (
                 <>
-              <Panel title="Intervention">
-                <dl className="divide-y divide-line text-[13.5px]">
-                  <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
-                    <dt className="text-text-3">Incident actif lié</dt>
-                    <dd>
-                      {incident ? (
-                        <Link
-                          href={`/police/incidents/${incident.id}`}
-                          className="text-accent hover:underline"
-                        >
-                          {incident.title} · {incident.location}
-                        </Link>
-                      ) : (
-                        <span className="text-text-3">Aucun</span>
-                      )}
-                    </dd>
-                  </div>
-                  <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
-                    <dt className="text-text-3">Rédigé par</dt>
-                    <dd>{dir.agentName(author?.id ?? r.authorId)}</dd>
-                  </div>
-                </dl>
-              </Panel>
+                  <Panel title="Intervention">
+                    <dl className="divide-y divide-line text-[13.5px]">
+                      <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+                        <dt className="text-text-3">Incident actif lié</dt>
+                        <dd>
+                          {incident ? (
+                            <Link
+                              href={`/police/incidents/${incident.id}`}
+                              className="text-accent hover:underline"
+                            >
+                              {incident.title} · {incident.location}
+                            </Link>
+                          ) : (
+                            <span className="text-text-3">Aucun</span>
+                          )}
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap justify-between gap-2 px-5 py-3">
+                        <dt className="text-text-3">Rédigé par</dt>
+                        <dd>{dir.agentName(author?.id ?? r.authorId)}</dd>
+                      </div>
+                    </dl>
+                  </Panel>
 
-              <div className="grid gap-5 lg:grid-cols-2">
-                <Panel title="Individus">
-                  <ul className="divide-y divide-line">
-                    {r.citizenIds.map((cid) => {
-                      const c = dir.citizen(cid);
-                      if (!c) return null;
-                      return (
-                        <li key={cid}>
-                          <Link
-                            href={`/police/citizens/${cid}`}
-                            className="row-link flex items-center gap-3 px-5 py-3"
-                          >
-                            <Avatar name={fullName(c)} size={32} />
-                            <span className="text-[13.5px] font-medium">
-                              {fullName(c)}
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </Panel>
-                <Panel title="Agents présents">
-                  <ul className="divide-y divide-line">
-                    {r.agentIds.map((aid) => {
-                      const a = dir.agent(aid);
-                      if (!a) return null;
-                      return (
-                        <li
-                          key={aid}
-                          className="flex flex-wrap items-center justify-between gap-x-3 px-5 py-3 text-[13.5px]"
-                        >
-                          <span>
-                            {a.matricule} | {fullName(a)}
-                          </span>
-                          <span className="text-[12.5px] text-text-3">
-                            {a.grade}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </Panel>
-              </div>
-
+                  <div className="grid gap-5 lg:grid-cols-2">
+                    <Panel title="Individus">
+                      <ul className="divide-y divide-line">
+                        {r.citizenIds.map((cid) => {
+                          const c = dir.citizen(cid);
+                          if (!c) return null;
+                          return (
+                            <li key={cid}>
+                              <Link
+                                href={`/police/citizens/${cid}`}
+                                className="row-link flex items-center gap-3 px-5 py-3"
+                              >
+                                <Avatar name={fullName(c)} size={32} />
+                                <span className="text-[13.5px] font-medium">
+                                  {fullName(c)}
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </Panel>
+                    <Panel title="Agents présents">
+                      <ul className="divide-y divide-line">
+                        {r.agentIds.map((aid) => {
+                          const a = dir.agent(aid);
+                          if (!a) return null;
+                          return (
+                            <li
+                              key={aid}
+                              className="flex flex-wrap items-center justify-between gap-x-3 px-5 py-3 text-[13.5px]"
+                            >
+                              <span>
+                                {a.matricule} | {fullName(a)}
+                              </span>
+                              <span className="text-[12.5px] text-text-3">
+                                {a.grade}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </Panel>
+                  </div>
                 </>
               )}
 
               {view === "rapport" && (
                 <>
-              <Panel title="Rapport">
-                <p className="px-5 py-4 text-[13.5px] leading-relaxed break-words whitespace-pre-line text-text-2">
-                  {r.facts?.trim() || (
-                    <span className="text-text-3">Pas encore rédigé.</span>
-                  )}
-                </p>
-              </Panel>
+                  <Panel title="Rapport">
+                    <p className="px-5 py-4 text-[13.5px] leading-relaxed break-words whitespace-pre-line text-text-2">
+                      {r.facts?.trim() || (
+                        <span className="text-text-3">Pas encore rédigé.</span>
+                      )}
+                    </p>
+                  </Panel>
 
-              <Panel
-                title="Chefs d'inculpation"
-                action={<CategoryBadge category={q} />}
-              >
-                <table className="w-full text-left text-[13.5px]">
-                  <thead>
-                    <tr className="border-b border-line text-[12.5px] text-text-3">
-                      <th scope="col" className="py-2.5 pl-5 font-medium">
-                        Chef
-                      </th>
-                      <th scope="col" className="py-2.5 font-medium">
-                        Catégorie
-                      </th>
-                      <th scope="col" className="py-2.5 text-right font-medium">
-                        Amende
-                      </th>
-                      <th
-                        scope="col"
-                        className="py-2.5 pr-5 text-right font-medium"
-                      >
-                        Peine
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {r.charges.map((c) => {
-                      const ch = getCharge(c.code);
-                      if (!ch) return null;
-                      return (
-                        <tr key={c.code}>
-                          <td className="py-3 pl-5">
-                            {c.count > 1 && (
-                              <span className="text-text-3">{c.count} × </span>
-                            )}
-                            {ch.label}
+                  <Panel
+                    title="Chefs d'inculpation"
+                    action={<CategoryBadge category={q} />}
+                  >
+                    <table className="w-full text-left text-[13.5px]">
+                      <thead>
+                        <tr className="border-b border-line text-[12.5px] text-text-3">
+                          <th scope="col" className="py-2.5 pl-5 font-medium">
+                            Chef
+                          </th>
+                          <th scope="col" className="py-2.5 font-medium">
+                            Catégorie
+                          </th>
+                          <th
+                            scope="col"
+                            className="py-2.5 text-right font-medium"
+                          >
+                            Amende
+                          </th>
+                          <th
+                            scope="col"
+                            className="py-2.5 pr-5 text-right font-medium"
+                          >
+                            Peine
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {r.charges.map((c) => {
+                          const ch = getCharge(c.code);
+                          if (!ch) return null;
+                          return (
+                            <tr key={c.code}>
+                              <td className="py-3 pl-5">
+                                {c.count > 1 && (
+                                  <span className="text-text-3">
+                                    {c.count} ×{" "}
+                                  </span>
+                                )}
+                                {ch.label}
+                              </td>
+                              <td className="py-3">
+                                <CategoryBadge category={ch.category} />
+                              </td>
+                              <td className="tabular py-3 text-right text-text-2">
+                                {formatMoney(ch.fine * c.count)}
+                              </td>
+                              <td className="tabular py-3 pr-5 text-right text-text-2">
+                                {ch.minutes * c.count} min
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot>
+                        <tr className="border-t border-line-strong font-semibold">
+                          <td className="py-3 pl-5" colSpan={2}>
+                            {r.judgement ? "Peine retenue par le DOJ" : "Total"}
                           </td>
-                          <td className="py-3">
-                            <CategoryBadge category={ch.category} />
+                          <td className="tabular py-3 text-right">
+                            {formatMoney(s.fine)}
                           </td>
-                          <td className="tabular py-3 text-right text-text-2">
-                            {formatMoney(ch.fine * c.count)}
-                          </td>
-                          <td className="tabular py-3 pr-5 text-right text-text-2">
-                            {ch.minutes * c.count} min
+                          <td className="tabular py-3 pr-5 text-right">
+                            {s.minutes} min
                           </td>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                  <tfoot>
-                    <tr className="border-t border-line-strong font-semibold">
-                      <td className="py-3 pl-5" colSpan={2}>
-                        {r.judgement ? "Peine retenue par le DOJ" : "Total"}
-                      </td>
-                      <td className="tabular py-3 text-right">
-                        {formatMoney(s.fine)}
-                      </td>
-                      <td className="tabular py-3 pr-5 text-right">
-                        {s.minutes} min
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </Panel>
-
+                      </tfoot>
+                    </table>
+                  </Panel>
                 </>
               )}
 
               {view === "photos" && (
-                <Panel title="Photos du rapport" icon={Images} action={<span className="tabular text-[12.5px] text-text-3">{general.length + evidence.length}</span>}>
+                <Panel
+                  title="Photos du rapport"
+                  icon={Images}
+                  action={
+                    <span className="tabular text-[12.5px] text-text-3">
+                      {general.length + evidence.length}
+                    </span>
+                  }
+                >
                   <div className="space-y-4 px-5 pb-5">
-                    {canPhoto && <PhotoAdd reportId={r.id} target="general" main />}
+                    {canPhoto && (
+                      <PhotoAdd reportId={r.id} target="general" main />
+                    )}
                     <PhotoGrid photos={general.map(view_)} />
                     {!!evidence.length && (
                       <div>
-                        <p className="mb-2 text-[13px] font-medium text-text-2">Registre des photos preuves</p>
+                        <p className="mb-2 text-[13px] font-medium text-text-2">
+                          Registre des photos preuves
+                        </p>
                         <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
                           {evidence.map((e) => (
                             <li key={e.id}>
-                              <a href={e.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-line bg-raised">
+                              <a
+                                href={e.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="block overflow-hidden rounded-lg border border-line bg-raised"
+                              >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={e.url} alt={e.title ?? ""} className="aspect-[4/3] w-full object-cover" />
-                                <span className="block truncate px-2.5 py-2 text-[12.5px]">{e.title}</span>
+                                <img
+                                  src={e.url}
+                                  alt={e.title ?? ""}
+                                  className="aspect-[4/3] w-full object-cover"
+                                />
+                                <span className="block truncate px-2.5 py-2 text-[12.5px]">
+                                  {e.title}
+                                </span>
                               </a>
                             </li>
                           ))}
                         </ul>
                       </div>
                     )}
-                    {!general.length && !evidence.length && !canPhoto && <p className="text-[13.5px] text-text-3">Aucune photo.</p>}
+                    {!general.length && !evidence.length && !canPhoto && (
+                      <p className="text-[13.5px] text-text-3">Aucune photo.</p>
+                    )}
                   </div>
                 </Panel>
               )}
 
               {view === "saisies" && (
                 <>
-                  <Panel title="Armes saisies" icon={Crosshair} action={<span className="tabular text-[12.5px] text-text-3">{r.weapons?.length ?? 0}</span>}>
+                  <Panel
+                    title="Armes saisies"
+                    icon={Crosshair}
+                    action={
+                      <span className="tabular text-[12.5px] text-text-3">
+                        {r.weapons?.length ?? 0}
+                      </span>
+                    }
+                  >
                     {r.weapons?.length ? (
                       <ul className="divide-y divide-line">
                         {r.weapons.map((w, i) => {
@@ -539,14 +629,35 @@ async function ReportView({
                           return (
                             <li key={i} className="space-y-3 px-5 py-4">
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
-                                <span className="tabular font-semibold text-accent">{i + 1}.</span>
-                                <span className="flex-1 font-medium">{w.type}</span>
-                                <span className="font-mono text-[12.5px] text-text-3">{w.serial ? `N° ${w.serial}` : "Sans n° de série"}</span>
-                                <Badge tone={w.used ? "danger" : "neutral"}>{w.used ? "Utilisée" : "Non utilisée"}</Badge>
+                                <span className="tabular font-semibold text-accent">
+                                  {i + 1}.
+                                </span>
+                                <span className="flex-1 font-medium">
+                                  {w.type}
+                                </span>
+                                <span className="font-mono text-[12.5px] text-text-3">
+                                  {w.serial
+                                    ? `N° ${w.serial}`
+                                    : "Sans n° de série"}
+                                </span>
+                                <Badge tone={w.used ? "danger" : "neutral"}>
+                                  {w.used ? "Utilisée" : "Non utilisée"}
+                                </Badge>
                               </div>
                               <PhotoGrid photos={shots.map(view_)} size="sm" />
-                              {canPhoto && <PhotoAdd reportId={r.id} target={`weapon:${i}`} label="Photos de l'arme" compact />}
-                              {!shots.length && !canPhoto && <p className="text-[12.5px] text-text-3">Pas de photo.</p>}
+                              {canPhoto && (
+                                <PhotoAdd
+                                  reportId={r.id}
+                                  target={`weapon:${i}`}
+                                  label="Photos de l'arme"
+                                  compact
+                                />
+                              )}
+                              {!shots.length && !canPhoto && (
+                                <p className="text-[12.5px] text-text-3">
+                                  Pas de photo.
+                                </p>
+                              )}
                             </li>
                           );
                         })}
@@ -556,7 +667,15 @@ async function ReportView({
                     )}
                   </Panel>
 
-                  <Panel title="Autres objets saisis" icon={PackageOpen} action={<span className="tabular text-[12.5px] text-text-3">{r.seized?.length ?? 0}</span>}>
+                  <Panel
+                    title="Autres objets saisis"
+                    icon={PackageOpen}
+                    action={
+                      <span className="tabular text-[12.5px] text-text-3">
+                        {r.seized?.length ?? 0}
+                      </span>
+                    }
+                  >
                     {r.seized?.length ? (
                       <ul className="divide-y divide-line">
                         {r.seized.map((z, i) => {
@@ -568,8 +687,19 @@ async function ReportView({
                                 <span className="text-text-3">{z.qty}</span>
                               </div>
                               <PhotoGrid photos={shots.map(view_)} size="sm" />
-                              {canPhoto && <PhotoAdd reportId={r.id} target={`seized:${i}`} label="Photos de l'objet" compact />}
-                              {!shots.length && !canPhoto && <p className="text-[12.5px] text-text-3">Pas de photo.</p>}
+                              {canPhoto && (
+                                <PhotoAdd
+                                  reportId={r.id}
+                                  target={`seized:${i}`}
+                                  label="Photos de l'objet"
+                                  compact
+                                />
+                              )}
+                              {!shots.length && !canPhoto && (
+                                <p className="text-[12.5px] text-text-3">
+                                  Pas de photo.
+                                </p>
+                              )}
                             </li>
                           );
                         })}
@@ -580,130 +710,181 @@ async function ReportView({
                   </Panel>
                 </>
               )}
+              {view === "doj" && (
+                <>
+                  <Panel
+                    title="Peine"
+                    icon={Scale}
+                    action={<CategoryBadge category={q} />}
+                  >
+                    <div className="grid gap-px bg-line sm:grid-cols-2">
+                      <div className="bg-panel px-5 py-4">
+                        <p className="text-[12.5px] text-text-3">
+                          Calculée par le code pénal
+                        </p>
+                        <p
+                          className={cn(
+                            "tabular mt-0.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]",
+                            r.judgement &&
+                              "text-text-3 line-through decoration-1",
+                          )}
+                        >
+                          {formatMoney(computed.fine)}
+                        </p>
+                        <p className="tabular mt-1 text-[13.5px] text-text-2">
+                          {computed.minutes} min de cellule
+                        </p>
+                      </div>
+                      <div className="bg-panel px-5 py-4">
+                        <p className="text-[12.5px] text-text-3">
+                          Fixée par le DOJ
+                        </p>
+                        {r.judgement ? (
+                          <>
+                            <p className="tabular mt-0.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">
+                              {formatMoney(r.judgement.fine)}
+                            </p>
+                            <p className="tabular mt-1 text-[13.5px] text-text-2">
+                              {r.judgement.minutes} min de cellule
+                            </p>
+                            {r.judgement.note && (
+                              <p className="mt-2 rounded-md bg-raised px-3 py-2 text-[13px] text-text-2">
+                                {r.judgement.note}
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <p className="mt-1.5 text-[13.5px] text-text-2">
+                            {!needsJudgement(r)
+                              ? "Pas de passage devant le DOJ : la peine du code pénal s'applique."
+                              : r.status === "Transmis DOJ"
+                                ? "En attente du jugement."
+                                : "Le rapport sera transmis au DOJ à la validation."}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </Panel>
+                  {r.status === "Transmis DOJ" && isHighRank(me) && (
+                    <Panel title="Jugement">
+                      <div className="p-5">
+                        <JudgeForm
+                          id={r.id}
+                          fine={s.fine}
+                          minutes={s.minutes}
+                        />
+                      </div>
+                    </Panel>
+                  )}
+                  {needsJudgement(r) && (
+                    <Panel title="Affectation DOJ">
+                      <form action={assignDoj} className="space-y-3 p-5">
+                        <input type="hidden" name="id" value={r.id} />
+                        {(
+                          [
+                            ["prosecutor", "Procureur", r.doj?.prosecutor],
+                            ["judge", "Juge", r.doj?.judge],
+                            ["lawyer", "Avocat", r.doj?.lawyer],
+                          ] as const
+                        ).map(([name, role, value]) => {
+                          const people = withRole(dir.agents, role);
+                          const edit = reviewer || isHighRank(me);
+                          return edit ? (
+                            <label key={name} className="block space-y-1.5">
+                              <span className="block text-[13px] font-medium text-text-2">
+                                {role}
+                              </span>
+                              <select
+                                name={name}
+                                defaultValue={value ?? ""}
+                                className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+                              >
+                                <option value="">
+                                  {people.length
+                                    ? "Non choisi"
+                                    : "Aucun agent avec ce rôle"}
+                                </option>
+                                {people.map((a) => (
+                                  <option key={a.id} value={a.id}>
+                                    {fullName(a)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : (
+                            <p
+                              key={name}
+                              className="flex justify-between text-[13.5px]"
+                            >
+                              <span className="text-text-3">{role}</span>
+                              <span>
+                                {value
+                                  ? fullName(
+                                      dir.agent(value) ?? {
+                                        firstName: "Agent",
+                                        lastName: "supprimé",
+                                      },
+                                    )
+                                  : "Non choisi"}
+                              </span>
+                            </p>
+                          );
+                        })}
+                        {(reviewer || isHighRank(me)) && (
+                          <button
+                            type="submit"
+                            className="btn btn-ghost h-10 w-full justify-center"
+                          >
+                            Enregistrer
+                          </button>
+                        )}
+                      </form>
+                    </Panel>
+                  )}
+                </>
+              )}
             </div>
 
-            <div className="space-y-5 xl:sticky xl:top-[calc(var(--topbar-h)+24px)]">
-              <section className="card px-5 py-4">
-                <p className="text-[12.5px] text-text-3">
-                  Amende{r.judgement ? " fixée par le DOJ" : ""}
-                </p>
-                <p className="tabular mt-0.5 text-[34px] leading-tight font-semibold tracking-[-0.02em]">
-                  {s.fine.toLocaleString("fr-FR")} $
-                </p>
-                <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[13.5px]">
-                  <span className="tabular font-medium">{s.minutes} min</span>
-                  <CategoryBadge category={q} />
-                </div>
-              </section>
-              {r.status === "Soumis" && reviewer && (
-                <Panel title="Vérification procédure">
-                  <div className="space-y-4 p-5">
-                    <form action={validateReport}>
+            {side && (
+              <div className="space-y-5 xl:sticky xl:top-[calc(var(--topbar-h)+24px)]">
+                {r.status === "Soumis" && reviewer && (
+                  <Panel title="Vérification procédure">
+                    <div className="space-y-4 p-5">
+                      <form action={validateReport}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <button
+                          type="submit"
+                          className="btn btn-primary h-10 w-full justify-center"
+                        >
+                          {needsJudgement(r)
+                            ? "Valider et transmettre au DOJ"
+                            : "Valider le rapport"}
+                        </button>
+                      </form>
+                      <div className="border-t border-line pt-4">
+                        <RefuseForm id={r.id} />
+                      </div>
+                    </div>
+                  </Panel>
+                )}
+                {r.status === "Jugé" && reviewer && (
+                  <Panel title="Clôture">
+                    <form action={closeReport} className="p-5">
                       <input type="hidden" name="id" value={r.id} />
+                      <p className="mb-3 text-[13.5px] text-text-2">
+                        La peine a été effectuée ? Clôturez le rapport.
+                      </p>
                       <button
                         type="submit"
                         className="btn btn-primary h-10 w-full justify-center"
                       >
-                        {needsJudgement(r)
-                          ? "Valider et transmettre au DOJ"
-                          : "Valider le rapport"}
+                        Clôturer le rapport
                       </button>
                     </form>
-                    <div className="border-t border-line pt-4">
-                      <RefuseForm id={r.id} />
-                    </div>
-                  </div>
-                </Panel>
-              )}
-              {r.status === "Transmis DOJ" && isHighRank(me) && (
-                <Panel title="Jugement">
-                  <div className="p-5">
-                    <JudgeForm id={r.id} fine={s.fine} minutes={s.minutes} />
-                  </div>
-                </Panel>
-              )}
-              {r.status === "Jugé" && reviewer && (
-                <Panel title="Clôture">
-                  <form action={closeReport} className="p-5">
-                    <input type="hidden" name="id" value={r.id} />
-                    <p className="mb-3 text-[13.5px] text-text-2">
-                      La peine a été effectuée ? Clôturez le rapport.
-                    </p>
-                    <button
-                      type="submit"
-                      className="btn btn-primary h-10 w-full justify-center"
-                    >
-                      Clôturer le rapport
-                    </button>
-                  </form>
-                </Panel>
-              )}
-              {needsJudgement(r) && r.status !== "Brouillon" && (
-                <Panel title="Affectation DOJ">
-                  <form action={assignDoj} className="space-y-3 p-5">
-                    <input type="hidden" name="id" value={r.id} />
-                    {(
-                      [
-                        ["prosecutor", "Procureur", r.doj?.prosecutor],
-                        ["judge", "Juge", r.doj?.judge],
-                        ["lawyer", "Avocat", r.doj?.lawyer],
-                      ] as const
-                    ).map(([name, role, value]) => {
-                      const people = withRole(dir.agents, role);
-                      const edit = reviewer || isHighRank(me);
-                      return edit ? (
-                        <label key={name} className="block space-y-1.5">
-                          <span className="block text-[13px] font-medium text-text-2">
-                            {role}
-                          </span>
-                          <select
-                            name={name}
-                            defaultValue={value ?? ""}
-                            className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
-                          >
-                            <option value="">
-                              {people.length
-                                ? "Non choisi"
-                                : "Aucun agent avec ce rôle"}
-                            </option>
-                            {people.map((a) => (
-                              <option key={a.id} value={a.id}>
-                                {fullName(a)}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      ) : (
-                        <p
-                          key={name}
-                          className="flex justify-between text-[13.5px]"
-                        >
-                          <span className="text-text-3">{role}</span>
-                          <span>
-                            {value
-                              ? fullName(
-                                  dir.agent(value) ?? {
-                                    firstName: "Agent",
-                                    lastName: "supprimé",
-                                  },
-                                )
-                              : "Non choisi"}
-                          </span>
-                        </p>
-                      );
-                    })}
-                    {(reviewer || isHighRank(me)) && (
-                      <button
-                        type="submit"
-                        className="btn btn-ghost h-10 w-full justify-center"
-                      >
-                        Enregistrer
-                      </button>
-                    )}
-                  </form>
-                </Panel>
-              )}
-            </div>
+                  </Panel>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}

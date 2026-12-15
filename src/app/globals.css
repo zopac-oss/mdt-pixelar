@@ -303,9 +303,37 @@ main .grid > * {
     box-shadow: none !important;
     border-radius: 0 !important;
   }
+  .sheet:not(.cover-sheet) {
+    /* Bloc simple : un long document se coupe proprement d'une page à l'autre */
+    display: block !important;
+  }
   .sheet {
+    /* Une feuille = une page A4 (1 px de marge évite une page blanche en trop) */
+    width: 210mm !important;
+    min-height: calc(297mm - 1px) !important;
     break-after: page;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  .print-pages figure:last-child .sheet {
+    break-after: auto;
+  }
+  .print-pages figure,
+  .sheet-frame {
+    overflow: visible !important;
+  }
+  /* Un long document continue sur la page suivante avec une marge en haut et en bas */
+  .doc-body {
+    margin-top: -12mm;
+    padding-block: 12mm;
+    /* Sur un document court, le pied de page reste en bas de la page (en-tête et pied ≈ 70 mm) */
+    min-height: calc(297mm - 70mm);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .doc-body img,
+  .doc-body figure,
+  .doc-body tr {
+    break-inside: avoid;
   }
 }

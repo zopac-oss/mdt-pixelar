@@ -15,13 +15,21 @@ function clipboardImages(e: ClipboardEvent): File[] {
     .filter((f): f is File => !!f);
 }
 
-/** Zone survolée par la souris : elle reçoit le Ctrl+V en priorité. */
+/** Zone survolée par la souris : elle reçoit le Ctrl+V en priorité. Suivie une seule fois pour toute la page. */
 let hovered: HTMLElement | null = null;
 const ZONE = "[data-photo-zone]";
+let tracking = false;
+function track() {
+  if (tracking) return;
+  tracking = true;
+  document.addEventListener("pointerover", (e) => {
+    hovered = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(ZONE) ?? null;
+  });
+}
 
 /** Zone qui doit recevoir le collage : celle qui a le focus, sinon celle sous la souris, sinon la zone principale, sinon la seule de la page. */
 function owner(target: EventTarget | null): HTMLElement | null {
-  const fromFocus = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(ZONE);
+  const fromFocus = (document.activeElement as HTMLElement | null)?.closest?.<HTMLElement>(ZONE);
   if (fromFocus) return fromFocus;
   const fromTarget = (target as HTMLElement | null)?.closest?.<HTMLElement>(ZONE);
   if (fromTarget) return fromTarget;
@@ -41,13 +49,12 @@ export function usePhotoPaste(zone: RefObject<HTMLElement | null>, onImages: (fi
   });
 
   useEffect(() => {
-    const el = zone.current;
-    if (!el || !enabled) return;
-    const enter = () => (hovered = el);
-    const leave = () => hovered === el && (hovered = null);
-    el.addEventListener("pointerenter", enter);
-    el.addEventListener("pointerleave", leave);
+    if (!enabled) return;
+    track();
     const onPaste = (e: ClipboardEvent) => {
+      // La zone est lue au moment du collage : elle peut apparaître après le montage.
+      const el = zone.current;
+      if (!el) return;
       const files = clipboardImages(e);
       if (!files.length) return;
       const t = e.target as HTMLElement | null;
@@ -57,11 +64,6 @@ export function usePhotoPaste(zone: RefObject<HTMLElement | null>, onImages: (fi
       latest.current(files);
     };
     window.addEventListener("paste", onPaste);
-    return () => {
-      window.removeEventListener("paste", onPaste);
-      el.removeEventListener("pointerenter", enter);
-      el.removeEventListener("pointerleave", leave);
-      if (hovered === el) hovered = null;
-    };
+    return () => window.removeEventListener("paste", onPaste);
   }, [zone, enabled]);
 }
