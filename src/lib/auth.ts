@@ -32,6 +32,11 @@ function secret() {
   throw new Error("AUTH_SECRET manquant : ajoutez cette variable d'environnement (32 caractères ou plus).");
 }
 
+/** Vrai si le serveur peut signer les comptes (AUTH_SECRET présent en production). */
+export function secretReady() {
+  try { secret(); return true; } catch { return false; }
+}
+
 const b64 = (s: string) => Buffer.from(s).toString("base64url");
 const unb64 = (s: string) => Buffer.from(s, "base64url").toString();
 

@@ -6,6 +6,7 @@ import {
   endSession,
   hashPassword,
   readAccount,
+  secretReady,
   saveAccount,
   startSession,
   type Account,
@@ -25,6 +26,8 @@ const capitalize = (s: string) =>
     .replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
+  if (!secretReady())
+    return { error: "Le serveur n'est pas encore configuré : la variable AUTH_SECRET manque sur Vercel. Ajoutez-la puis redéployez." };
   const fields = {
     username: String(form.get("username") ?? "").trim().toLowerCase(),
     firstName: capitalize(String(form.get("firstName") ?? "")),
@@ -56,6 +59,8 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
+  if (!secretReady())
+    return { error: "Le serveur n'est pas encore configuré : la variable AUTH_SECRET manque sur Vercel. Ajoutez-la puis redéployez." };
   const username = String(form.get("username") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const account = await readAccount();
