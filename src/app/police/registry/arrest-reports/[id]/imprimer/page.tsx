@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ageAt, directory, formatDate, formatDateTime, fullName, getCharge, getIncident, getReport, nowIso, qualification, sentence } from "@/lib/data";
-import { Cell, Seal, SERVICE_NAMES, Section, Sheet, SheetFooter, SheetHeader, Signature } from "@/components/print/Sheet";
+import { Seal, SERVICE_NAMES, Sheet } from "@/components/print/Sheet";
 import { PrintViewer } from "@/components/print/PrintViewer";
 
 export const metadata: Metadata = { title: "Imprimer le rapport" };
@@ -24,19 +24,13 @@ export default async function PrintReportPage({ params }: PageProps<"/police/reg
   });
   const checked = [...(r.history ?? [])].reverse().find((h) => h.action.startsWith("Validé"));
   const subject = people.length ? people.map((c) => fullName(c)).join(", ") : "individu non identifié";
-  const meta: [string, string][] = [
-    ["N° de rapport", r.number],
-    ["Rédigé le", formatDateTime(r.createdAt)],
-    ["Statut", r.status],
-  ];
-  const total = 3;
 
   return (
     <>
       <Link href={`/police/registry/arrest-reports/${r.id}`} className="no-print mb-3 inline-flex text-[13px] text-text-3 hover:text-text-2">
         ← {r.number}
       </Link>
-      <PrintViewer title="Imprimer le rapport" pages={["la page de garde", "la page 1", "la page 2"]} description="Le rapport mis en page comme un dossier du service : une page de garde et deux pages A4.">
+      <PrintViewer title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
         {/* Page de garde : chemise cartonnée */}
         <Sheet label="la page de garde" className="!bg-[#e9d19b] !px-0 !py-0">
           <div className="absolute top-0 right-[64px] rounded-b-[10px] bg-[#dcc185] px-6 py-2 font-mono text-[12px] font-bold text-[#3b2c0c]">{r.number}</div>
@@ -53,144 +47,159 @@ export default async function PrintReportPage({ params }: PageProps<"/police/reg
           <p className="pb-6 text-center text-[9px] text-[#5a4718]">Formulaire {service}-RA</p>
         </Sheet>
 
-        {/* Page 1 : intervention, personnes, chefs */}
-        <Sheet label="la page 1">
-          <SheetHeader service={service} kind="Rapport d'arrestation" meta={meta} />
-          <h2 className="text-[16px] font-bold">{r.title}</h2>
-          <p className="mb-4 text-[11px] text-[#555]">Rapport d&apos;arrestation de {subject}</p>
-
-          <Section letter="A" title="Intervention">
-            <div className="grid grid-cols-2">
-              <Cell label="Rédacteur">{author ? `${author.grade} ${fullName(author)} (${author.matricule})` : r.authorId}</Cell>
-              <Cell label="Date du rapport">{formatDateTime(r.createdAt)}</Cell>
-              <Cell label="Agents présents" className="col-span-2">
-                {r.agentIds.map((a) => dir.agentName(a)).join(", ")}
-              </Cell>
-              <Cell label="Incident actif lié">{incident ? incident.title : "Aucun"}</Cell>
-              <Cell label="Lieu">{incident?.location}</Cell>
+        {/* Le rapport : document officiel, comme sur le MDT */}
+        <Sheet label="le rapport" className="!px-0 !py-0">
+          <div className="h-[5px] bg-[#1d3a8a]" />
+          <header className="flex items-start gap-4 border-b border-[#e3e5ea] px-[44px] py-6">
+            <Seal service={service} size={58} />
+            <div className="flex-1">
+              <p className="text-[9px] font-semibold tracking-[0.22em] text-[#1d3a8a]">{(SERVICE_NAMES[service] ?? service).toUpperCase()}</p>
+              <p className="text-[19px] font-bold">
+                Rapport d&apos;Arrestation <span className="text-[11px] font-semibold text-[#555]">{service}</span>
+              </p>
+              {checked && <p className="text-[9.5px] text-[#555]">Validé par {dir.agentName(checked.by)} · {formatDateTime(checked.at)}</p>}
+              <p className="text-[10px] text-[#777]">Service de police de San Andreas — Document officiel</p>
             </div>
-          </Section>
+            <div className="text-right">
+              <p className="text-[8px] font-semibold tracking-[0.18em] text-[#888]">N° DE RÉFÉRENCE</p>
+              <p className="mt-1 rounded border border-[#d5d8de] bg-[#f6f7f9] px-3 py-1 font-mono text-[11px] font-semibold">{r.number}</p>
+              <p className="mt-1 text-[9px] text-[#888]">Rédigé le {formatDateTime(r.createdAt)}</p>
+            </div>
+          </header>
 
-          <Section letter="B" title={people.length > 1 ? "Personnes interpellées" : "Personne interpellée"}>
-            <div className="space-y-2">
-              {people.map((c) => (
-                <div key={c.id} className="flex">
-                  <div className="grid w-[86px] shrink-0 place-items-center border border-[#999] bg-[#f4f4f4]">
+          <div className="flex-1 px-[44px]">
+            <Block title={people.length > 1 ? "Informations des suspects" : "Informations du suspect"}>
+              <div className="space-y-4">
+                {people.map((c) => (
+                  <div key={c.id} className="flex gap-4">
                     {c.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.photo} alt="" className="h-[104px] w-[86px] object-cover" />
+                      <img src={c.photo} alt="" className="h-[72px] w-[60px] shrink-0 rounded object-cover" />
                     ) : (
-                      <span className="text-[9px] text-[#888]">Photo</span>
+                      <span className="grid h-[72px] w-[60px] shrink-0 place-items-center rounded bg-[#eef0f3] text-[9px] text-[#999]">Photo</span>
                     )}
+                    <div className="grid flex-1 grid-cols-4 gap-x-4 gap-y-2.5">
+                      <Item label="Nom complet">{fullName(c)}</Item>
+                      <Item label="Date de naissance">{c.birthDate ? `${formatDate(c.birthDate)} (${ageAt(c.birthDate, now)} ans)` : undefined}</Item>
+                      <Item label="Sexe">{c.sex === "Homme" ? "Masculin" : "Féminin"}</Item>
+                      <Item label="Ethnie">{c.ethnicity}</Item>
+                      <Item label="Téléphone">{c.phone}</Item>
+                      <Item label="Emploi">{c.job}</Item>
+                      <Item label="Adresse" wide>{c.address}</Item>
+                    </div>
                   </div>
-                  <div className="grid flex-1 grid-cols-3">
-                    <Cell label="Nom">{c.lastName}</Cell>
-                    <Cell label="Prénom">{c.firstName}</Cell>
-                    <Cell label="Sexe">{c.sex}</Cell>
-                    <Cell label="Naissance">{c.birthDate ? `${formatDate(c.birthDate)}, ${ageAt(c.birthDate, now)} ans` : undefined}</Cell>
-                    <Cell label="Téléphone">{c.phone}</Cell>
-                    <Cell label="Emploi">{c.job}</Cell>
-                    <Cell label="Adresse" className="col-span-2">{c.address}</Cell>
-                    <Cell label="Appartenance">{c.affiliation}</Cell>
-                  </div>
-                  <div className="grid w-[116px] shrink-0 grid-cols-2">
-                    {["Pouce D", "Index D"].map((f) => (
-                      <div key={f} className="flex flex-col items-center justify-between border border-[#999] px-1 py-1">
-                        <span className="text-[8px] text-[#666]">{f}</span>
-                        <span aria-hidden className="h-[58px] w-[42px] rounded-[50%] border-[3px] border-double border-[#bbb]" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              {!people.length && <p className="border border-[#999] px-2 py-2 text-[#666]">Aucun individu renseigné.</p>}
-            </div>
-          </Section>
-
-          <Section letter="C" title="Chefs d'inculpation">
-            <table className="w-full border-collapse text-[10.5px]">
-              <thead>
-                <tr className="border-b-2 border-[#111] text-left text-[9.5px] text-[#555]">
-                  <th className="py-1 pr-2 font-medium">Code</th>
-                  <th className="py-1 pr-2 font-medium">Chef d&apos;inculpation</th>
-                  <th className="py-1 pr-2 font-medium">Catégorie</th>
-                  <th className="py-1 pr-2 text-right font-medium">Nb</th>
-                  <th className="py-1 pr-2 text-right font-medium">Amende</th>
-                  <th className="py-1 text-right font-medium">Peine</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((l) => (
-                  <tr key={l.code} className="border-b border-[#ccc]">
-                    <td className="py-1 pr-2 font-mono">{l.code}</td>
-                    <td className="py-1 pr-2">{l.label}</td>
-                    <td className="py-1 pr-2">{l.category}</td>
-                    <td className="py-1 pr-2 text-right">{l.count}</td>
-                    <td className="py-1 pr-2 text-right">{money(l.fine * l.count)}</td>
-                    <td className="py-1 text-right">{l.minutes * l.count} min</td>
-                  </tr>
                 ))}
-                <tr className="border-t-2 border-[#111] font-bold">
-                  <td colSpan={4} className="py-1.5">Total{r.judgement ? " (fixé par le DOJ)" : ""} · Qualification : {qualification(r)}</td>
-                  <td className="py-1.5 pr-2 text-right">{money(s.fine)}</td>
-                  <td className="py-1.5 text-right">{s.minutes} min</td>
-                </tr>
-              </tbody>
-            </table>
-          </Section>
+                {!people.length && <p className="text-[#777]">Aucun individu renseigné.</p>}
+              </div>
+            </Block>
 
-          <Section letter="D" title="Objets saisis">
-            <div className="grid grid-cols-2 gap-x-4">
-              <div>
-                <p className="mb-1 text-[9.5px] text-[#555]">Armes</p>
-                {r.weapons?.length ? (
-                  <ul className="space-y-0.5">
+            <Block title="Détails de l'arrestation">
+              <div className="grid grid-cols-3 gap-x-4 gap-y-2.5">
+                <Item label="Date de l'arrestation">{formatDateTime(r.createdAt)}</Item>
+                <Item label="Motif de l'incident">{incident?.title ?? r.title}</Item>
+                <Item label="Lieu">{incident?.location}</Item>
+                <Item label="Officier rédacteur">{author ? `${author.matricule} | ${fullName(author)}` : r.authorId}</Item>
+                <Item label="Amende totale" tone="#c0262d">{money(s.fine)}</Item>
+                <Item label="Temps de cellule" tone="#c05a12">{s.minutes} min</Item>
+                <Item label="Agents mobilisés" wide>{r.agentIds.map((a) => dir.agentName(a)).join(", ")}</Item>
+                <Item label="Objets saisis" wide>{r.seized?.length ? r.seized.map((z) => `${z.qty} ${z.item}`).join(", ") : "Aucun"}</Item>
+              </div>
+            </Block>
+
+            <Block title="Qualification des faits">
+              <span className="inline-block rounded bg-[#fde8e8] px-2.5 py-1 text-[10.5px] font-semibold text-[#b42318]">{qualification(r)}</span>
+            </Block>
+
+            {!!r.weapons?.length && (
+              <Block title="Armes saisies">
+                <table className="w-full border-collapse text-[10.5px]">
+                  <thead>
+                    <tr className="bg-[#f3efe6] text-left text-[8.5px] font-semibold tracking-[0.12em] text-[#8a7d5c]">
+                      <th className="px-3 py-1.5">ARME</th>
+                      <th className="px-3 py-1.5">NUMÉRO DE SÉRIE</th>
+                      <th className="px-3 py-1.5">UTILISÉE</th>
+                    </tr>
+                  </thead>
+                  <tbody>
                     {r.weapons.map((w, i) => (
-                      <li key={i}>
-                        {i + 1}. {w.type} · N° {w.serial || "inconnu"} · {w.used ? "utilisée" : "non utilisée"}
-                      </li>
+                      <tr key={i} className="bg-[#fbf8f1]">
+                        <td className="px-3 py-1.5">{w.type}</td>
+                        <td className="px-3 py-1.5 font-mono">{w.serial || "Inconnu"}</td>
+                        <td className="px-3 py-1.5">{w.used ? "Oui" : "Non"}</td>
+                      </tr>
                     ))}
-                  </ul>
-                ) : (
-                  <p className="text-[#666]">Aucune arme saisie.</p>
-                )}
-              </div>
-              <div>
-                <p className="mb-1 text-[9.5px] text-[#555]">Autres objets</p>
-                {r.seized?.length ? (
-                  <ul className="space-y-0.5">
-                    {r.seized.map((z, i) => (
-                      <li key={i}>
-                        {z.item} · {z.qty}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-[#666]">Aucun objet saisi.</p>
-                )}
-              </div>
-            </div>
-          </Section>
-          <SheetFooter form={`${service}-RA`} page={1} total={total - 1} />
-        </Sheet>
+                  </tbody>
+                </table>
+              </Block>
+            )}
 
-        {/* Page 2 : exposé des faits et signatures */}
-        <Sheet label="la page 2">
-          <div className="pointer-events-none absolute inset-0 grid place-items-center">
-            <Seal service={service} size={420} faded />
+            <Block title="Chefs d'inculpation" accent="#c0262d">
+              <ul className="space-y-1.5">
+                {lines.map((l) => (
+                  <li key={l.code}>
+                    {l.label}
+                    {l.count > 1 && ` (x${l.count})`}
+                    {l.note && <span className="block text-[9px] text-[#888]">{l.note}</span>}
+                  </li>
+                ))}
+              </ul>
+              {(qualification(r) === "Délit majeur" || qualification(r) === "Crime") && (
+                <p className="mt-3 rounded border border-[#f2d27a] bg-[#fff8e1] px-3 py-2 font-semibold text-[#7a4b00]">
+                  {qualification(r)} constaté. Le DOJ doit être prévenu.
+                </p>
+              )}
+            </Block>
+
+            <Block title="Corps du rapport">
+              <p className="text-[10.5px] leading-[1.6] whitespace-pre-line">{r.facts?.trim() || "Non rédigé."}</p>
+            </Block>
+
+            <Block title="Historique du rapport">
+              <ul className="space-y-1 text-[9.5px] text-[#555]">
+                {(r.history ?? []).map((h, i) => (
+                  <li key={i}>
+                    <b className="text-[#222]">{h.action}</b> · {dir.agentName(h.by)} · {formatDateTime(h.at)}
+                  </li>
+                ))}
+                {!r.history?.length && (
+                  <li>
+                    Rapport créé · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
+                  </li>
+                )}
+              </ul>
+            </Block>
           </div>
-          <Section letter="E" title="Exposé des faits">
-            <p className="relative text-[10.5px] leading-[1.55] whitespace-pre-line">{r.facts?.trim() || "Non rédigé."}</p>
-          </Section>
-          <p className="relative mt-2 mb-3 text-[10px] italic text-[#444]">Je certifie que les faits rapportés ci-dessus sont exacts et complets à ma connaissance.</p>
-          <div className="relative flex gap-3">
-            <Signature label="Rédacteur" name={author ? fullName(author) : undefined} date={formatDate(r.createdAt)} />
-            <Signature label="Vérification procédure" name={checked ? dir.agentName(checked.by) : undefined} date={checked ? formatDate(checked.at) : undefined} />
-            <Signature label="Magistrat (DOJ)" />
-          </div>
-          <SheetFooter form={`${service}-RA`} page={2} total={total - 1} />
+
+          <footer className="mt-6 border-t border-[#e3e5ea] px-[44px] py-4 text-center">
+            <p className="text-[9px] font-semibold tracking-[0.2em] text-[#1d3a8a]">SERVICE DE POLICE DE SAN ANDREAS</p>
+            <p className="mt-0.5 text-[8.5px] text-[#888]">
+              {SERVICE_NAMES[service] ?? service} · Document officiel · REF : {r.number}
+            </p>
+          </footer>
         </Sheet>
       </PrintViewer>
     </>
+  );
+}
+
+function Block({ title, accent = "#1d3a8a", children }: { title: string; accent?: string; children: React.ReactNode }) {
+  return (
+    <section className="break-inside-avoid border-b border-[#eceef2] py-5 last:border-0">
+      <h3 className="mb-3 border-l-2 pl-2 text-[9px] font-semibold tracking-[0.16em] text-[#777]" style={{ borderColor: accent }}>
+        {title.toUpperCase()}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function Item({ label, children, tone, wide }: { label: string; children?: React.ReactNode; tone?: string; wide?: boolean }) {
+  return (
+    <div className={wide ? "col-span-full" : undefined}>
+      <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
+      <p className="mt-0.5 text-[11px]" style={tone ? { color: tone, fontWeight: 600 } : undefined}>
+        {children || "N/A"}
+      </p>
+    </div>
   );
 }

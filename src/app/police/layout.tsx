@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { MenuToggle } from "@/components/shell/MenuToggle";
 import { TopNav } from "@/components/shell/TopNav";
+import { OpenTabs } from "@/components/shell/OpenTabs";
 import { UserCard, UserCardSkeleton } from "@/components/shell/UserCard";
 
 export default function PoliceLayout({ children }: LayoutProps<"/police">) {
@@ -34,6 +35,9 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
         </header>
 
         <main id="contenu" className="mx-auto max-w-[1320px] px-4 pt-3 pb-16 sm:px-6 lg:px-8">
+          <Suspense fallback={null}>
+            <OpenTabs />
+          </Suspense>
           {children}
         </main>
       </div>

@@ -131,7 +131,7 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
             Imprimer
           </Link>
           {editable && (
-            <Link href={`/police/registry/arrest-reports/${r.id}/modifier`} className="btn btn-ghost">
+            <Link href={`/police/registry/arrest-reports/${r.id}/modifier`} className="btn btn-primary">
               <Pencil aria-hidden className="size-4" />
               {r.status === "Refusé" ? "Corriger et renvoyer" : "Modifier"}
             </Link>
@@ -307,6 +307,14 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
         </div>
 
         <div className="space-y-5 xl:sticky xl:top-[calc(var(--topbar-h)+24px)]">
+          <section className="card px-5 py-4">
+            <p className="text-[12.5px] text-text-3">Amende{r.judgement ? " fixée par le DOJ" : ""}</p>
+            <p className="tabular mt-0.5 text-[34px] leading-tight font-semibold tracking-[-0.02em]">{s.fine.toLocaleString("fr-FR")} $</p>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[13.5px]">
+              <span className="tabular font-medium">{s.minutes} min</span>
+              <CategoryBadge category={q} />
+            </div>
+          </section>
         {r.status === "Soumis" && reviewer && (
           <Panel title="Vérification procédure">
             <div className="space-y-4 p-5">
