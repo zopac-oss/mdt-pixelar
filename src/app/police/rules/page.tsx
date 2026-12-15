@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { rules } from "@/lib/data";
+import { rules } from "@/lib/data/demo";
 import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Règlement intérieur" };

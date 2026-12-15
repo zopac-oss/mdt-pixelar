@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { plans } from "@/lib/data";
+import { plans } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Plans opérationnels" };

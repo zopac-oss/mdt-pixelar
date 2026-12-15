@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { drugs, groups } from "@/lib/data";
+import { DemoNotice } from "@/components/DemoNotice";
+import { drugs, groups } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 
@@ -9,6 +10,7 @@ export default function DrugsPage() {
   return (
     <>
       <PageHeader title="Drogues" description="Prix de rue relevés et zones de vente, reliés aux groupuscules." />
+      <DemoNotice />
       <DataTable
         searchPlaceholder="Drogue, zone ou groupuscule"
         filters={["Hausse", "Stable", "Baisse"]}

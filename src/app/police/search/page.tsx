@@ -20,7 +20,7 @@ export default function SearchPage({ searchParams }: PageProps<"/police/search">
 async function Results({ searchParams }: Pick<PageProps<"/police/search">, "searchParams">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
-  const hits = searchAll(q, 200);
+  const hits = await searchAll(q, 200);
   const groups = ORDER.map((k) => ({ kind: k, items: hits.filter((h) => h.kind === k) })).filter((g) => g.items.length);
 
   return (

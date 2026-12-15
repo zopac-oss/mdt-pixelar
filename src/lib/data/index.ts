@@ -1,42 +1,69 @@
 /*
-  Accès aux données. Les pages n'importent que ce fichier : le jour où la base
-  PostgreSQL arrive, seules ces fonctions changent.
+  Accès aux données du MDT. Les pages n'importent que ce fichier.
+  Les fiches sont lues dans la base (src/lib/store.ts), les agents sont
+  les comptes (src/lib/accounts.ts).
 */
-import * as db from "./seed";
-import * as more from "./more";
-import type { ArrestReport, Charge, ChargeCategory, Citizen } from "./types";
+import "server-only";
+import { connection } from "next/server";
+import { listAccounts } from "@/lib/accounts";
+import { get, list } from "@/lib/store";
+import { charges } from "./penal-code";
+import { formatDate } from "./format";
+import type {
+  Agent,
+  ArrestReport,
+  Bracelet,
+  Charge,
+  ChargeCategory,
+  Citizen,
+  Incident,
+  Statement,
+  Vehicle,
+  Warrant,
+  Weapon,
+} from "./types";
 
-export { DEMO_NOW, CURRENT_AGENT_ID } from "./seed";
 export * from "./types";
-export * from "./more";
+export * from "./format";
 
-export const fullName = (p: { firstName: string; lastName: string }) =>
-  `${p.firstName} ${p.lastName}`;
+export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
 
-export function getAgent(id: string) {
-  return db.agents.find((a) => a.id === id);
-}
-export function listAgents() {
-  return db.agents;
+/** Heure du serveur, lue seulement au moment de la requête. */
+export async function nowIso() {
+  await connection();
+  return new Date().toISOString();
 }
 
-export function listCitizens() {
-  return [...db.citizens].sort((a, b) =>
-    (a.lastName + a.firstName).localeCompare(b.lastName + b.firstName, "fr"),
-  );
-}
-export function getCitizen(id: string) {
-  return db.citizens.find((c) => c.id === id);
+/* ---------- Agents (= comptes) ---------- */
+
+export async function listAgents(): Promise<Agent[]> {
+  await connection();
+  const accounts = await listAccounts();
+  return accounts.map((a) => ({
+    id: a.username,
+    matricule: a.matricule,
+    firstName: a.firstName,
+    lastName: a.lastName,
+    grade: a.grade,
+    service: a.service,
+    status: "Actif",
+    since: a.createdAt,
+  }));
 }
 
+/* ---------- Code pénal ---------- */
+
+export function listCharges(): Charge[] {
+  return charges;
+}
 export function getCharge(code: string): Charge | undefined {
-  return db.charges.find((c) => c.code === code);
+  return charges.find((c) => c.code === code);
 }
 
 const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 
 /** Qualification d'un rapport : la catégorie la plus grave de ses chefs. */
-export function qualification(report: ArrestReport): ChargeCategory {
+export function qualification(report: Pick<ArrestReport, "charges">): ChargeCategory {
   let worst = 0;
   for (const c of report.charges) {
     const ch = getCharge(c.code);
@@ -46,12 +73,14 @@ export function qualification(report: ArrestReport): ChargeCategory {
 }
 
 /** Délit majeur ou crime : le rapport part au DOJ (tâche 180). */
-export function needsJudgement(report: ArrestReport) {
+export function needsJudgement(report: Pick<ArrestReport, "charges">) {
   const q = qualification(report);
   return q === "Délit majeur" || q === "Crime";
 }
 
-export function sentence(report: ArrestReport) {
+/** Peine du rapport : celle fixée par le DOJ, sinon le total des chefs. */
+export function sentence(report: Pick<ArrestReport, "charges" | "judgement">) {
+  if (report.judgement) return { fine: report.judgement.fine, minutes: report.judgement.minutes };
   let fine = 0;
   let minutes = 0;
   for (const c of report.charges) {
@@ -63,79 +92,92 @@ export function sentence(report: ArrestReport) {
   return { fine, minutes };
 }
 
-export function listReports() {
-  return [...db.arrestReports].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+/* ---------- Citoyens ---------- */
+
+const byName = (a: Citizen, b: Citizen) => (a.lastName + a.firstName).localeCompare(b.lastName + b.firstName, "fr");
+
+export async function listCitizens() {
+  return (await list<Citizen>("citizen")).sort(byName);
 }
-export function getReport(id: string) {
-  return db.arrestReports.find((r) => r.id === id);
+export const getCitizen = (id: string) => get<Citizen>("citizen", id);
+
+/* ---------- Rapports ---------- */
+
+export async function listReports() {
+  return (await list<ArrestReport>("report")).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
-export function reportsForCitizen(citizenId: string) {
-  return listReports().filter((r) => r.citizenIds.includes(citizenId));
-}
+export const getReport = (id: string) => get<ArrestReport>("report", id);
 
 /** Le casier n'est alimenté qu'à partir du statut « Jugé ». */
-export function criminalRecord(citizenId: string) {
-  return reportsForCitizen(citizenId).filter(
-    (r) => r.status === "Jugé" || r.status === "Clôturé",
-  );
+export const isOnRecord = (r: ArrestReport) => r.status === "Jugé" || r.status === "Clôturé";
+
+/* ---------- Incidents ---------- */
+
+const DAY = 24 * 60 * 60 * 1000;
+/** Un incident ouvert depuis plus de 24 h est considéré comme clôturé. */
+function autoClose(i: Incident): Incident {
+  if (i.closedAt) return i;
+  const end = new Date(i.openedAt).getTime() + DAY;
+  return end < Date.now() ? { ...i, closedAt: new Date(end).toISOString() } : i;
 }
 
-export function listIncidents() {
-  return [...db.incidents].sort((a, b) => b.openedAt.localeCompare(a.openedAt));
+export async function listIncidents() {
+  return (await list<Incident>("incident")).map(autoClose).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
 }
-export function activeIncidents() {
-  return listIncidents().filter((i) => !i.closedAt);
+export async function activeIncidents() {
+  return (await listIncidents()).filter((i) => !i.closedAt);
 }
-export function incidentsForCitizen(citizenId: string) {
-  return listIncidents()
-    .map((i) => ({ incident: i, role: i.people.find((p) => p.citizenId === citizenId)?.role }))
-    .filter((x) => x.role);
-}
-
-export function vehiclesForCitizen(citizenId: string) {
-  return db.vehicles.filter((v) => v.ownerId === citizenId);
-}
-export function weaponsForCitizen(citizenId: string) {
-  return db.weapons.filter((w) => w.ownerId === citizenId);
-}
-export function warrantsForCitizen(citizenId: string) {
-  return db.warrants.filter((w) => w.citizenId === citizenId);
-}
-export function activeWarrants() {
-  return db.warrants.filter((w) => w.status === "Actif");
-}
-export function braceletsForCitizen(citizenId: string) {
-  return db.bracelets.filter((b) => b.citizenId === citizenId);
-}
-export function listStatements() {
-  return [...db.statements, ...more.extraStatements].sort((a, b) => b.date.localeCompare(a.date));
-}
-export function statementsForCitizen(citizenId: string) {
-  return listStatements().filter((s) => s.citizenId === citizenId);
-}
-export function listVehicles() {
-  return db.vehicles;
-}
-export function listWeapons() {
-  return db.weapons;
-}
-export function listWarrants() {
-  return [...db.warrants].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
-}
-export function listBracelets() {
-  return db.bracelets;
-}
-export function listCharges() {
-  return db.charges;
-}
-export function getIncident(id: string) {
-  return db.incidents.find((i) => i.id === id);
-}
-export function getGroup(id: string) {
-  return more.groups.find((g) => g.id === id);
+export async function getIncident(id: string) {
+  const i = await get<Incident>("incident", id);
+  return i ? autoClose(i) : null;
 }
 
-/* Recherche globale (tâche 179) */
+/* ---------- Registres ---------- */
+
+export async function listVehicles() {
+  return (await list<Vehicle>("vehicle")).sort((a, b) => a.plate.localeCompare(b.plate));
+}
+export async function listWeapons() {
+  return (await list<Weapon>("weapon")).sort((a, b) => a.serial.localeCompare(b.serial));
+}
+export async function listWarrants() {
+  return (await list<Warrant>("warrant")).sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+}
+export async function activeWarrants() {
+  return (await listWarrants()).filter((w) => w.status === "Actif");
+}
+export async function listBracelets() {
+  return (await list<Bracelet>("bracelet")).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+}
+export async function listStatements() {
+  return (await list<Statement>("statement")).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/* ---------- Index pour afficher les noms sans requête par ligne ---------- */
+
+export async function directory() {
+  const [agents, citizens] = await Promise.all([listAgents(), listCitizens()]);
+  const a = new Map(agents.map((x) => [x.id, x]));
+  const c = new Map(citizens.map((x) => [x.id, x]));
+  return {
+    agents,
+    citizens,
+    agent: (id: string | undefined) => (id ? a.get(id) : undefined),
+    citizen: (id: string | undefined) => (id ? c.get(id) : undefined),
+    agentName: (id: string | undefined) => {
+      const x = id ? a.get(id) : undefined;
+      return x ? `${x.matricule} | ${fullName(x)}` : "Agent supprimé";
+    },
+    citizenName: (id: string | undefined) => {
+      const x = id ? c.get(id) : undefined;
+      return x ? fullName(x) : "Citoyen supprimé";
+    },
+  };
+}
+export type Directory = Awaited<ReturnType<typeof directory>>;
+
+/* ---------- Recherche globale (tâche 179) ---------- */
+
 export type SearchHit = {
   kind: "Citoyen" | "Véhicule" | "Arme" | "Rapport";
   id: string;
@@ -144,53 +186,33 @@ export type SearchHit = {
   href: string;
 };
 
-const norm = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export function searchAll(query: string, limit = 10): SearchHit[] {
+export async function searchAll(query: string, limit = 10): Promise<SearchHit[]> {
   const q = norm(query.trim());
   if (q.length < 2) return [];
+  const [citizens, vehicles, weapons, reports] = await Promise.all([listCitizens(), listVehicles(), listWeapons(), listReports()]);
+  const owner = new Map(citizens.map((c) => [c.id, c]));
   const hits: SearchHit[] = [];
-  for (const c of db.citizens) {
+  for (const c of citizens) {
     if (norm(`${c.firstName} ${c.lastName} ${c.lastName} ${c.firstName} ${c.phone ?? ""}`).includes(q))
       hits.push({ kind: "Citoyen", id: c.id, title: fullName(c), detail: [formatDate(c.birthDate), c.phone].filter(Boolean).join(" · "), href: `/police/citizens/${c.id}` });
   }
-  for (const v of db.vehicles) {
+  for (const v of vehicles) {
     if (norm(`${v.plate} ${v.model}`).includes(q)) {
-      const owner = v.ownerId ? getCitizen(v.ownerId) : undefined;
-      hits.push({ kind: "Véhicule", id: v.plate, title: v.plate, detail: `${v.model} · ${owner ? fullName(owner) : "Sans propriétaire"}`, href: owner ? `/police/citizens/${owner.id}?tab=biens` : "/police/registry/vehicles" });
+      const o = v.ownerId ? owner.get(v.ownerId) : undefined;
+      hits.push({ kind: "Véhicule", id: v.id, title: v.plate, detail: `${v.model} · ${o ? fullName(o) : "Sans propriétaire"}`, href: o ? `/police/citizens/${o.id}?tab=biens` : "/police/registry/vehicles" });
     }
   }
-  for (const w of db.weapons) {
+  for (const w of weapons) {
     if (norm(`${w.serial} ${w.model}`).includes(q)) {
-      const owner = w.ownerId ? getCitizen(w.ownerId) : undefined;
-      hits.push({ kind: "Arme", id: w.serial, title: w.serial, detail: `${w.model} · ${owner ? fullName(owner) : "Sans propriétaire"}`, href: owner ? `/police/citizens/${owner.id}?tab=biens` : "/police/registry/weapons" });
+      const o = w.ownerId ? owner.get(w.ownerId) : undefined;
+      hits.push({ kind: "Arme", id: w.id, title: w.serial, detail: `${w.model} · ${o ? fullName(o) : "Sans propriétaire"}`, href: o ? `/police/citizens/${o.id}?tab=biens` : "/police/registry/weapons" });
     }
   }
-  for (const r of db.arrestReports) {
+  for (const r of reports) {
     if (norm(`${r.number} ${r.title}`).includes(q))
       hits.push({ kind: "Rapport", id: r.id, title: r.number, detail: r.title, href: `/police/registry/arrest-reports/${r.id}` });
   }
   return hits.slice(0, limit);
 }
-
-/* Formats */
-export function formatDate(iso: string) {
-  const [y, m, d] = iso.slice(0, 10).split("-");
-  return `${d}/${m}/${y}`;
-}
-export function formatDateTime(iso: string) {
-  return `${formatDate(iso)} à ${iso.slice(11, 16)}`;
-}
-export function formatMoney(n: number) {
-  return `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0$`;
-}
-export function ageAt(birthDate: string, nowIso: string) {
-  const b = new Date(birthDate);
-  const n = new Date(nowIso);
-  let age = n.getFullYear() - b.getFullYear();
-  if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) age--;
-  return age;
-}
-
-export type { Citizen };

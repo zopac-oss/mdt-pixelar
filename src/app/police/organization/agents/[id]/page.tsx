@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fullName, getAgent } from "@/lib/data";
+import { formatDate, fullName, listAgents } from "@/lib/data";
+
+const getAgent = async (id: string) => (await listAgents()).find((a) => a.id === id) ?? null;
 import { ProfileView } from "@/components/ProfileView";
 import Loading from "../../../loading";
 
 export async function generateMetadata({ params }: PageProps<"/police/organization/agents/[id]">) {
   const { id } = await params;
-  const a = getAgent(id);
+  const a = await getAgent(id);
   return { title: a ? fullName(a) : "Agent introuvable" };
 }
 
@@ -27,13 +29,9 @@ const ACCRED: Record<string, string[]> = {
 
 async function AgentView({ params }: Pick<PageProps<"/police/organization/agents/[id]">, "params">) {
   const { id } = await params;
-  const a = getAgent(id);
+  const a = await getAgent(id);
   if (!a) notFound();
-  const career = [
-    { date: "01/12/2026", text: `Grade actuel : ${a.grade}` },
-    { date: "15/10/2026", text: "Passage Officer I" },
-    { date: "20/09/2026", text: "Sortie de la Police Academy, Rookie" },
-  ].slice(0, a.grade === "Rookie" ? 1 : 3);
+  const career = a.since ? [{ date: formatDate(a.since), text: `Arrivée sur le MDT · ${a.grade}` }] : [];
   return (
     <>
       <Link href="/police/organization" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">← Effectifs</Link>
@@ -46,8 +44,8 @@ async function AgentView({ params }: Pick<PageProps<"/police/organization/agents
           division: a.division,
           status: a.status,
           accreditations: a.division ? ACCRED[a.division] ?? [a.division] : [],
-          trainings: a.grade === "Rookie" ? ["Police Academy"] : ["Police Academy", "Conduite en poursuite", "Premiers secours"],
-          weapons: ["Pistolet de service", ...(a.grade !== "Rookie" ? ["Fusil à pompe"] : [])],
+          trainings: [],
+          weapons: [],
           career,
         }}
       />

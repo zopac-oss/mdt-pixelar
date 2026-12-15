@@ -1,0 +1,162 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { canReview, isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { get, newId, nextNumber, put, remove } from "@/lib/store";
+import { charges } from "@/lib/data/penal-code";
+import type { ArrestReport, ChargeCategory } from "@/lib/data/types";
+
+export type ReportState = { error?: string };
+
+type Draft = {
+  id?: string;
+  title: string;
+  citizenIds: string[];
+  agentIds: string[];
+  charges: { code: string; count: number }[];
+  facts: string;
+  seized: { item: string; qty: string }[];
+  incidentId?: string;
+};
+
+const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
+function toDoj(list: { code: string }[]) {
+  let worst = 0;
+  for (const c of list) {
+    const ch = charges.find((x) => x.code === c.code);
+    if (ch) worst = Math.max(worst, SEVERITY.indexOf(ch.category));
+  }
+  return worst >= 2;
+}
+
+const done = (id?: string) => {
+  revalidatePath("/police", "layout");
+  if (id) redirect(`/police/registry/arrest-reports/${id}`);
+};
+
+/** Enregistre le brouillon, ou le soumet à la vérification procédure. */
+export async function saveReport(_: ReportState, form: FormData): Promise<ReportState> {
+  const me = await requireMe();
+  let d: Draft;
+  try {
+    d = JSON.parse(String(form.get("payload") ?? ""));
+  } catch {
+    return { error: "Le formulaire est illisible. Rechargez la page." };
+  }
+  const submit = form.get("intent") === "submit";
+  const clean: Draft = {
+    title: String(d.title ?? "").trim().slice(0, 200),
+    citizenIds: [...new Set((d.citizenIds ?? []).map(String))],
+    agentIds: [...new Set([me.username, ...(d.agentIds ?? []).map(String)])],
+    charges: (d.charges ?? [])
+      .filter((c) => charges.some((x) => x.code === c.code) && c.count > 0)
+      .map((c) => ({ code: c.code, count: Math.min(99, Math.floor(c.count)) })),
+    facts: String(d.facts ?? "").slice(0, 20000),
+    seized: (d.seized ?? []).filter((s) => String(s.item ?? "").trim()).map((s) => ({ item: String(s.item).trim(), qty: String(s.qty ?? "").trim() })),
+    incidentId: d.incidentId || undefined,
+  };
+  if (!clean.title) return { error: "Donnez un titre au rapport." };
+  if (submit) {
+    if (!clean.citizenIds.length) return { error: "Ajoutez au moins un individu." };
+    if (!clean.charges.length) return { error: "Ajoutez au moins un chef d'inculpation." };
+    if (!clean.facts.trim()) return { error: "Racontez le déroulé des faits." };
+  }
+
+  const existing = d.id ? await get<ArrestReport>("report", d.id) : null;
+  if (d.id && !existing) return { error: "Ce rapport n'existe plus." };
+  if (existing && existing.authorId !== me.username && !isHighRank(me)) return { error: "Seul l'auteur peut modifier ce rapport." };
+  if (existing && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
+
+  const now = nowIso();
+  let number = existing?.number;
+  if (!number) {
+    const year = now.slice(0, 4);
+    number = `RA-${year}-${String(await nextNumber(`report-${year}`)).padStart(4, "0")}`;
+  }
+  const report: ArrestReport = {
+    ...(existing ?? {}),
+    ...clean,
+    id: existing?.id ?? newId(),
+    number,
+    status: submit ? "Soumis" : (existing?.status ?? "Brouillon"),
+    authorId: existing?.authorId ?? me.username,
+    createdAt: existing?.createdAt ?? now,
+    refusalReason: submit ? undefined : existing?.refusalReason,
+    history: [
+      ...(existing?.history ?? []),
+      { at: now, by: me.username, action: submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
+    ],
+  };
+  await put("report", report);
+  done(report.id);
+  return {};
+}
+
+async function load(form: FormData) {
+  const me = await requireMe();
+  const r = await get<ArrestReport>("report", text(form, "id"));
+  return { me, r };
+}
+
+export async function validateReport(form: FormData) {
+  const { me, r } = await load(form);
+  if (!r || !canReview(me) || r.status !== "Soumis") return;
+  const now = nowIso();
+  const doj = toDoj(r.charges);
+  r.status = doj ? "Transmis DOJ" : "Clôturé";
+  r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis au DOJ" : "Validé et clôturé" }];
+  await put("report", r);
+  done(r.id);
+}
+
+export async function refuseReport(_: ReportState, form: FormData): Promise<ReportState> {
+  const { me, r } = await load(form);
+  const reason = text(form, "reason");
+  if (!r) return { error: "Ce rapport n'existe plus." };
+  if (!canReview(me)) return { error: "Seuls les Sergeants et plus peuvent refuser un rapport." };
+  if (r.status !== "Soumis") return { error: "Ce rapport n'est plus en attente de vérification." };
+  if (reason.length < 5) return { error: "Expliquez le motif du refus pour que l'auteur puisse corriger." };
+  r.status = "Refusé";
+  r.refusalReason = reason;
+  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Refusé", note: reason }];
+  await put("report", r);
+  done(r.id);
+  return {};
+}
+
+/** Jugement du DOJ (saisi par un haut gradé en attendant l'accès DOJ). */
+export async function judgeReport(_: ReportState, form: FormData): Promise<ReportState> {
+  const { me, r } = await load(form);
+  if (!r) return { error: "Ce rapport n'existe plus." };
+  if (!isHighRank(me)) return { error: "Seuls les Lieutenants et plus peuvent saisir le jugement." };
+  if (r.status !== "Transmis DOJ") return { error: "Ce rapport n'attend pas de jugement." };
+  const fine = Number(text(form, "fine"));
+  const minutes = Number(text(form, "minutes"));
+  if (!Number.isFinite(fine) || fine < 0 || !Number.isFinite(minutes) || minutes < 0) return { error: "Indiquez l'amende et la peine retenues." };
+  r.status = "Jugé";
+  r.judgement = { fine: Math.round(fine), minutes: Math.round(minutes), note: text(form, "note") || undefined };
+  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Jugement enregistré", note: r.judgement.note }];
+  await put("report", r);
+  done(r.id);
+  return {};
+}
+
+export async function closeReport(form: FormData) {
+  const { me, r } = await load(form);
+  if (!r || !canReview(me) || r.status !== "Jugé") return;
+  r.status = "Clôturé";
+  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Clôturé" }];
+  await put("report", r);
+  done(r.id);
+}
+
+export async function deleteReport(form: FormData) {
+  const { me, r } = await load(form);
+  if (!r) return;
+  const ownDraft = r.authorId === me.username && (r.status === "Brouillon" || r.status === "Refusé");
+  if (!ownDraft && !isHighRank(me)) return;
+  await remove("report", r.id);
+  revalidatePath("/police", "layout");
+  redirect("/police/registry/arrest-reports");
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DemoNotice } from "@/components/DemoNotice";
 import { BookOpen, Shirt, FileText, Video } from "lucide-react";
 import {
   academySessions,
@@ -9,7 +10,7 @@ import {
   rookieCriteria,
   rookies,
   SESSION_STEPS,
-} from "@/lib/data";
+} from "@/lib/data/demo";
 import { Avatar, Badge, PageHeader, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { NoticeButton } from "@/components/NoticeButton";
@@ -171,6 +172,7 @@ export default function AcademyPage() {
   return (
     <>
       <PageHeader title="Police Academy" description="Sessions, candidatures et suivi des rookies, au même endroit." actions={<NoticeButton variant="primary">Créer une session</NoticeButton>} />
+      <DemoNotice />
       <Tabs
         tabs={[
           { id: "sessions", label: "Sessions", content: sessions },

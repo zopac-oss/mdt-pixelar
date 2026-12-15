@@ -1,3 +1,4 @@
+import type { IncidentInfo } from "./types";
 /*
   Données de démonstration des registres, de la Police Academy, de Metro
   et des autres pages. Inventées.
@@ -264,17 +265,6 @@ export const units = [
 ];
 
 /* Détails des incidents actifs (tâches 89, 90, 178) */
-export type IncidentInfo = {
-  id: string;
-  kind: "Résumé" | "Otage" | "Braqueur" | "Véhicule" | "Victime" | "Témoin" | "Complice" | "Autre";
-  text: string;
-  agentId: string;
-  time: string;
-  pinned?: boolean;
-  plate?: string;
-  count?: number;
-};
-
 export type IncidentDetail = {
   groupId?: string;
   claims: { text: string; state: "Demandé" | "Accepté" | "Refusé" }[];

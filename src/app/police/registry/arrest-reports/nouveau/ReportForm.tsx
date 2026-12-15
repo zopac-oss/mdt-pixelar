@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Minus, Plus, Search, X } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { Badge, CategoryBadge } from "@/components/ui";
-import { Toast } from "@/components/NoticeButton";
+import { FormMessage } from "@/components/form";
+import { saveReport, type ReportState } from "../actions";
 import { cn } from "@/lib/cn";
 
 type Option = { id: string; name: string; detail?: string };
@@ -88,25 +90,52 @@ function Picker({ label, options, selected, onChange }: { label: string; options
   );
 }
 
+export type ReportPrefill = {
+  id?: string;
+  number?: string;
+  incidentId?: string;
+  incidentTitle?: string;
+  title: string;
+  citizenIds: string[];
+  agentIds: string[];
+  charges?: { code: string; count: number }[];
+  facts?: string;
+  seized?: { item: string; qty: string }[];
+};
+
+function Buttons({ disabled }: { disabled: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <div className="mt-4 space-y-2">
+      <button type="submit" name="intent" value="submit" disabled={disabled || pending} className="btn btn-primary h-10 w-full justify-center disabled:cursor-not-allowed disabled:opacity-50">
+        {pending ? "Un instant…" : "Soumettre le rapport"}
+      </button>
+      <button type="submit" name="intent" value="draft" disabled={pending} className="btn btn-ghost h-10 w-full justify-center disabled:opacity-50">
+        Enregistrer le brouillon
+      </button>
+    </div>
+  );
+}
+
 export function ReportForm({
   prefill,
   citizens,
   agents,
   charges,
 }: {
-  prefill: { incidentTitle?: string; title: string; citizenIds: string[]; agentIds: string[] };
+  prefill: ReportPrefill;
   citizens: Option[];
   agents: Option[];
   charges: Charge[];
 }) {
+  const [state, action] = useActionState<ReportState, FormData>(saveReport, {});
   const [title, setTitle] = useState(prefill.title);
   const [people, setPeople] = useState(prefill.citizenIds);
   const [crew, setCrew] = useState(prefill.agentIds);
-  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [picked, setPicked] = useState<Record<string, number>>(() => Object.fromEntries((prefill.charges ?? []).map((c) => [c.code, c.count])));
   const [chargeQuery, setChargeQuery] = useState("");
-  const [facts, setFacts] = useState("");
-  const [seized, setSeized] = useState<{ item: string; qty: string }[]>([]);
-  const [toast, setToast] = useState<string | null>(null);
+  const [facts, setFacts] = useState(prefill.facts ?? "");
+  const [seized, setSeized] = useState<{ item: string; qty: string }[]>(prefill.seized ?? []);
   const factsRef = useRef<HTMLTextAreaElement>(null);
 
   const chosen = charges.filter((c) => picked[c.code]);
@@ -135,18 +164,13 @@ export function ReportForm({
     requestAnimationFrame(() => el.focus());
   }
 
-  function notify(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3200);
-  }
-
   const missing = [!title.trim() && "un titre", !people.length && "un individu", !chosen.length && "un chef d'inculpation", !facts.trim() && "le déroulé"].filter(Boolean) as string[];
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-5">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">Nouveau rapport d&apos;arrestation</h1>
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{prefill.number ? `Modifier le rapport ${prefill.number}` : "Nouveau rapport d'arrestation"}</h1>
           {prefill.incidentTitle && (
             <p className="mt-1 text-[13.5px] text-text-2">
               Pré-rempli depuis l&apos;incident <span className="text-text">{prefill.incidentTitle}</span>.
@@ -277,26 +301,28 @@ export function ReportForm({
           {missing.length > 0 && (
             <p className="mt-3 text-[12.5px] text-text-3">Pour soumettre, il manque : {missing.join(", ")}.</p>
           )}
-          <div className="mt-4 space-y-2">
-            <button
-              type="button"
-              disabled={missing.length > 0}
-              onClick={() => notify("Visuel seulement : le rapport sera envoyé à la vérification procédure quand la base de données sera branchée.")}
-              className="btn btn-primary h-10 w-full justify-center disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Soumettre le rapport
-            </button>
-            <button
-              type="button"
-              onClick={() => notify("Visuel seulement : les brouillons seront enregistrés avec la base de données.")}
-              className="btn btn-ghost h-10 w-full justify-center"
-            >
-              Enregistrer le brouillon
-            </button>
-          </div>
+          <form action={action}>
+            <input
+              type="hidden"
+              name="payload"
+              value={JSON.stringify({
+                id: prefill.id,
+                incidentId: prefill.incidentId,
+                title,
+                citizenIds: people,
+                agentIds: crew,
+                charges: Object.entries(picked).filter(([, n]) => n > 0).map(([code, count]) => ({ code, count })),
+                facts,
+                seized,
+              })}
+            />
+            <Buttons disabled={missing.length > 0} />
+            <div className="mt-3">
+              <FormMessage state={state} />
+            </div>
+          </form>
         </div>
       </aside>
-      {toast && <Toast>{toast}</Toast>}
     </div>
   );
 }

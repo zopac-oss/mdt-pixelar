@@ -4,23 +4,36 @@ import { Suspense } from "react";
 import { Phone, Briefcase, Cake } from "lucide-react";
 import {
   ageAt,
-  braceletsForCitizen,
-  criminalRecord,
-  DEMO_NOW,
+  directory,
   formatDate,
   formatDateTime,
   fullName,
-  getAgent,
   getCharge,
   getCitizen,
-  incidentsForCitizen,
-  reportsForCitizen,
-  statementsForCitizen,
-  vehiclesForCitizen,
-  warrantsForCitizen,
-  weaponsForCitizen,
+  isOnRecord,
+  listBracelets,
+  listIncidents,
+  listReports,
+  listStatements,
+  listVehicles,
+  listWarrants,
+  listWeapons,
+  nowIso,
+  type ArrestReport,
+  type Bracelet,
   type Citizen,
+  type Directory,
+  type Incident,
+  type IncidentRole,
+  type Statement,
+  type Vehicle,
+  type Warrant,
+  type Weapon,
 } from "@/lib/data";
+import { getSession } from "@/lib/auth";
+import { isHighRank } from "@/lib/me";
+import { deleteCitizen } from "../actions";
+import { FilePen, Pencil, Trash2 } from "lucide-react";
 import { Avatar, Badge, CategoryBadge, Empty, Field, Panel, StatusBadge } from "@/components/ui";
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
@@ -34,7 +47,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export async function generateMetadata({ params }: PageProps<"/police/citizens/[id]">) {
-  const c = getCitizen((await params).id);
+  const { id } = await params;
+  const c = await getCitizen(id);
   return { title: c ? fullName(c) : "Citoyen introuvable" };
 }
 
@@ -52,16 +66,32 @@ async function CitizenView({
 }: Pick<PageProps<"/police/citizens/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const sp = await searchParams;
-  const c = getCitizen(id);
+  const c = await getCitizen(id);
   if (!c) notFound();
   const tab: TabId = TABS.some((t) => t.id === sp.tab) ? (sp.tab as TabId) : "identite";
 
-  const warrants = warrantsForCitizen(c.id).filter((w) => w.status === "Actif");
+  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me] = await Promise.all([
+    listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getSession(),
+  ]);
+  const data: CitizenData = {
+    reports: allReports.filter((r) => r.citizenIds.includes(c.id)),
+    incidents: allIncidents.flatMap((i) => {
+      const role = i.people.find((p) => p.citizenId === c.id)?.role;
+      return role ? [{ incident: i, role }] : [];
+    }),
+    warrants: allWarrants.filter((w) => w.citizenId === c.id),
+    bracelets: allBracelets.filter((b) => b.citizenId === c.id),
+    vehicles: allVehicles.filter((v) => v.ownerId === c.id),
+    weapons: allWeapons.filter((w) => w.ownerId === c.id),
+    statements: allStatements.filter((s) => s.citizenId === c.id),
+    dir,
+  };
+  const warrants = data.warrants.filter((w) => w.status === "Actif");
   const counts: Record<TabId, number> = {
     identite: 0,
-    judiciaire: reportsForCitizen(c.id).length + warrantsForCitizen(c.id).length + incidentsForCitizen(c.id).length,
-    biens: vehiclesForCitizen(c.id).length + weaponsForCitizen(c.id).length,
-    declarations: statementsForCitizen(c.id).length,
+    judiciaire: data.reports.length + data.warrants.length + data.incidents.length,
+    biens: data.vehicles.length + data.weapons.length,
+    declarations: data.statements.length,
   };
 
   return (
@@ -75,14 +105,31 @@ async function CitizenView({
         <div className="min-w-0 flex-1">
           <h1 className="text-[24px] font-semibold tracking-[-0.015em]">{fullName(c)}</h1>
           <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-text-2">
-            <span className="inline-flex items-center gap-1.5"><Cake aria-hidden className="size-4 text-text-3" />{formatDate(c.birthDate)} · {ageAt(c.birthDate, DEMO_NOW)} ans</span>
+            <span className="inline-flex items-center gap-1.5"><Cake aria-hidden className="size-4 text-text-3" />{formatDate(c.birthDate)} · {ageAt(c.birthDate, now)} ans</span>
             {c.phone && <span className="tabular inline-flex items-center gap-1.5"><Phone aria-hidden className="size-4 text-text-3" />{c.phone}</span>}
             {c.job && <span className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="size-4 text-text-3" />{c.job}</span>}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {warrants.length > 0 && <Badge tone="danger">Mandat actif</Badge>}
           {c.dangerous && <Badge tone="warn">Individu dangereux</Badge>}
+          <Link href={`/police/registry/arrest-reports/nouveau?citizen=${c.id}`} className="btn btn-primary">
+            <FilePen aria-hidden className="size-4" />
+            Rédiger un RA
+          </Link>
+          <Link href={`/police/citizens/${c.id}/modifier`} className="btn btn-ghost">
+            <Pencil aria-hidden className="size-4" />
+            Modifier
+          </Link>
+          {isHighRank(me) && (
+            <form action={deleteCitizen}>
+              <input type="hidden" name="id" value={c.id} />
+              <button type="submit" className="btn btn-ghost text-danger" title="Supprimer la fiche (Lieutenant et plus)">
+                <Trash2 aria-hidden className="size-4" />
+                Supprimer
+              </button>
+            </form>
+          )}
         </div>
       </header>
 
@@ -118,12 +165,23 @@ async function CitizenView({
       </nav>
 
       {tab === "identite" && <Identity c={c} />}
-      {tab === "judiciaire" && <Judicial c={c} />}
-      {tab === "biens" && <Assets c={c} />}
-      {tab === "declarations" && <Statements c={c} />}
+      {tab === "judiciaire" && <Judicial d={data} />}
+      {tab === "biens" && <Assets d={data} />}
+      {tab === "declarations" && <Statements d={data} />}
     </>
   );
 }
+
+type CitizenData = {
+  reports: ArrestReport[];
+  incidents: { incident: Incident; role: IncidentRole }[];
+  warrants: Warrant[];
+  bracelets: Bracelet[];
+  vehicles: Vehicle[];
+  weapons: Weapon[];
+  statements: Statement[];
+  dir: Directory;
+};
 
 function Identity({ c }: { c: Citizen }) {
   return (
@@ -138,6 +196,7 @@ function Identity({ c }: { c: Citizen }) {
           <Field label="Poids">{c.weight ? `${c.weight} kg` : undefined}</Field>
           <Field label="Téléphone">{c.phone}</Field>
           <Field label="Emploi">{c.job}</Field>
+          <Field label="Adresse">{c.address}</Field>
         </dl>
       </Panel>
       <div className="space-y-5">
@@ -165,15 +224,15 @@ function Identity({ c }: { c: Citizen }) {
   );
 }
 
-function Judicial({ c }: { c: Citizen }) {
-  const record = criminalRecord(c.id);
-  const reports = reportsForCitizen(c.id);
-  const warrants = warrantsForCitizen(c.id);
-  const bracelets = braceletsForCitizen(c.id);
-  const incidents = incidentsForCitizen(c.id);
+function Judicial({ d }: { d: CitizenData }) {
+  const { reports, warrants, bracelets, incidents } = d;
+  const record = reports.filter(isOnRecord);
 
   const recordLines = record.flatMap((r) =>
-    r.charges.map((ch) => ({ report: r, charge: getCharge(ch.code)!, count: ch.count })),
+    r.charges.flatMap((ch) => {
+      const charge = getCharge(ch.code);
+      return charge ? [{ report: r, charge, count: ch.count }] : [];
+    }),
   );
 
   return (
@@ -281,16 +340,15 @@ function Judicial({ c }: { c: Citizen }) {
   );
 }
 
-function Assets({ c }: { c: Citizen }) {
-  const vehicles = vehiclesForCitizen(c.id);
-  const weapons = weaponsForCitizen(c.id);
+function Assets({ d }: { d: CitizenData }) {
+  const { vehicles, weapons } = d;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Panel title="Véhicules">
         {vehicles.length ? (
           <ul className="divide-y divide-line">
             {vehicles.map((v) => (
-              <li key={v.plate} className="flex items-center gap-3 px-5 py-3">
+              <li key={v.id} className="flex items-center gap-3 px-5 py-3">
                 <span className="rounded border border-line-strong bg-raised px-2 py-0.5 font-mono text-[13px] tracking-wider">{v.plate}</span>
                 <span className="min-w-0 flex-1 text-[13.5px] text-text-2">{v.model} · {v.color}</span>
                 <Badge tone={v.status === "En règle" ? "ok" : v.status === "Fourrière" ? "neutral" : "danger"}>{v.status}</Badge>
@@ -305,7 +363,7 @@ function Assets({ c }: { c: Citizen }) {
         {weapons.length ? (
           <ul className="divide-y divide-line">
             {weapons.map((w) => (
-              <li key={w.serial} className="flex items-center gap-3 px-5 py-3">
+              <li key={w.id} className="flex items-center gap-3 px-5 py-3">
                 <span className="font-mono text-[13px]">{w.serial}</span>
                 <span className="min-w-0 flex-1 text-[13.5px] text-text-2">{w.model} · {w.category}</span>
                 <Badge tone={w.status === "Déclarée" ? "ok" : "danger"}>{w.status}</Badge>
@@ -320,21 +378,20 @@ function Assets({ c }: { c: Citizen }) {
   );
 }
 
-function Statements({ c }: { c: Citizen }) {
-  const list = statementsForCitizen(c.id);
+function Statements({ d }: { d: CitizenData }) {
+  const list = d.statements;
   return (
     <Panel title="Plaintes, dépositions et interrogatoires">
       {list.length ? (
         <ul className="divide-y divide-line">
           {list.map((s) => {
-            const agent = getAgent(s.agentId);
             return (
               <li key={s.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="accent">{s.kind}</Badge>
                   {s.role && <Badge>{s.role}</Badge>}
                   <span className="ml-auto text-[12.5px] text-text-3">
-                    {formatDateTime(s.date)} · {agent ? fullName(agent) : "—"}
+                    {formatDateTime(s.date)} · {d.dir.agentName(s.agentId)}
                   </span>
                 </div>
                 <p className="mt-2 max-w-[75ch] text-[13.5px] text-text-2">{s.summary}</p>

@@ -147,6 +147,15 @@ textarea {
 .btn-ghost:hover {
   background: var(--hover);
 }
+.btn-primary.btn-danger,
+.btn-danger {
+  background: var(--danger);
+  color: #1a0505;
+}
+.btn-primary.btn-danger:hover,
+.btn-danger:hover {
+  background: #ff8585;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

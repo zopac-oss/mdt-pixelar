@@ -1,0 +1,87 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { get, list, newId, put, remove } from "@/lib/store";
+import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
+
+export type EntryState = { error?: string; ok?: string };
+export type RegisterKind = "vehicle" | "weapon" | "warrant" | "bracelet" | "statement";
+
+const STATUSES: Record<RegisterKind, string[]> = {
+  vehicle: ["En règle", "Volé", "Recherché", "Fourrière"],
+  weapon: ["Déclarée", "Saisie", "Volée"],
+  warrant: ["Actif", "Exécuté", "Annulé"],
+  bracelet: ["Actif", "Terminé"],
+  statement: [],
+};
+
+async function citizenOk(id: string) {
+  return !!id && !!(await get<Citizen>("citizen", id));
+}
+
+/** Ajoute une entrée dans un registre. `kind` est lié côté serveur avec bind. */
+export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData): Promise<EntryState> {
+  const me = await requireMe();
+  const now = nowIso();
+  const owner = text(form, "citizen");
+  if (owner && !(await citizenOk(owner))) return { error: "Ce citoyen n'existe pas." };
+
+  if (kind === "vehicle") {
+    const plate = text(form, "plate").toUpperCase().replace(/\s+/g, "");
+    if (!plate) return { error: "Indiquez la plaque." };
+    if ((await list<Vehicle>("vehicle")).some((v) => v.plate === plate)) return { error: `La plaque ${plate} est déjà enregistrée.` };
+    const model = text(form, "model");
+    if (!model) return { error: "Indiquez le modèle." };
+    await put<Vehicle>("vehicle", { id: newId(), plate, model, color: text(form, "color") || "—", ownerId: owner || undefined, status: (text(form, "status") || "En règle") as Vehicle["status"] });
+  } else if (kind === "weapon") {
+    const serial = text(form, "serial").toUpperCase();
+    const model = text(form, "model");
+    if (!serial || !model) return { error: "Indiquez le numéro de série et le modèle." };
+    if ((await list<Weapon>("weapon")).some((w) => w.serial === serial)) return { error: `Le numéro ${serial} est déjà enregistré.` };
+    await put<Weapon>("weapon", { id: newId(), serial, model, category: text(form, "category") || "—", ownerId: owner || undefined, status: (text(form, "status") || "Déclarée") as Weapon["status"] });
+  } else if (kind === "warrant") {
+    if (!owner) return { error: "Choisissez le citoyen visé." };
+    const reason = text(form, "reason");
+    if (!reason) return { error: "Indiquez le motif du mandat." };
+    await put<Warrant>("warrant", { id: newId(), citizenId: owner, reason, issuedAt: now, issuedBy: text(form, "issuedBy") || `${me.matricule} | ${me.firstName} ${me.lastName}`, status: "Actif" });
+  } else if (kind === "bracelet") {
+    if (!owner) return { error: "Choisissez le citoyen." };
+    const days = Number(text(form, "days"));
+    if (!Number.isFinite(days) || days <= 0) return { error: "Indiquez la durée en jours." };
+    if ((await list<Bracelet>("bracelet")).some((b) => b.citizenId === owner && b.status === "Actif" && b.endsAt > now))
+      return { error: "Ce citoyen porte déjà un bracelet actif." };
+    const ends = new Date(new Date(now).getTime() + days * 86400000).toISOString();
+    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif" });
+  } else {
+    const k = text(form, "statementKind") as Statement["kind"];
+    if (!["Plainte", "Déposition", "Interrogatoire"].includes(k)) return { error: "Type de déclaration inconnu." };
+    if (!owner) return { error: "Choisissez le citoyen." };
+    const summary = text(form, "summary");
+    if (!summary) return { error: "Écrivez le résumé." };
+    const role = text(form, "role") as Statement["role"] | "";
+    await put<Statement>("statement", { id: newId(), citizenId: owner, kind: k, role: role || undefined, summary, date: now, agentId: me.username });
+  }
+  revalidatePath("/police", "layout");
+  return { ok: "Enregistré." };
+}
+
+export async function setEntryStatus(form: FormData) {
+  await requireMe();
+  const kind = text(form, "kind") as RegisterKind;
+  const status = text(form, "status");
+  if (!STATUSES[kind]?.includes(status)) return;
+  const item = await get<{ id: string; status: string }>(kind, text(form, "id"));
+  if (!item) return;
+  await put(kind, { ...item, status });
+  revalidatePath("/police", "layout");
+}
+
+export async function deleteEntry(form: FormData) {
+  const me = await requireMe();
+  if (!isHighRank(me)) return;
+  const kind = text(form, "kind") as RegisterKind;
+  if (!(kind in STATUSES)) return;
+  await remove(kind, text(form, "id"));
+  revalidatePath("/police", "layout");
+}

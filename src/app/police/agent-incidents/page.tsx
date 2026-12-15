@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { DemoNotice } from "@/components/DemoNotice";
 import Link from "next/link";
-import { agentIncidents, formatDateTime, fullName, getAgent } from "@/lib/data";
+import { agentIncidents, formatDateTime, fullName, getAgent } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { NoticeButton } from "@/components/NoticeButton";
@@ -11,6 +12,7 @@ export default function AgentIncidentsPage() {
   return (
     <>
       <PageHeader title="Rapports d'incident agents" description="Usage de l'arme, accident, blessure ou plainte contre un agent. Consultés par l'état-major." actions={<NoticeButton variant="primary">Déclarer un incident</NoticeButton>} />
+      <DemoNotice />
       <DataTable
         searchPlaceholder="Agent ou mot du résumé"
         filters={["À examiner", "Classé", "Sanction"]}

@@ -1,21 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { MapPin, Plus, Users } from "lucide-react";
-import {
-  formatDateTime,
-  fullName,
-  getAgent,
-  incidentDetails,
-  listIncidents,
-} from "@/lib/data";
+import { MapPin, Users } from "lucide-react";
+import { directory, formatDateTime, listIncidents } from "@/lib/data";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { NoticeButton } from "@/components/NoticeButton";
+import { OpenIncidentForm } from "./IncidentForms";
 
 export const metadata: Metadata = { title: "Incidents actifs" };
 
-export default function IncidentsPage() {
-  const all = listIncidents();
+export default async function IncidentsPage() {
+  const [all, dir] = await Promise.all([listIncidents(), directory()]);
   const active = all.filter((i) => !i.closedAt);
   const closed = all.filter((i) => i.closedAt);
 
@@ -24,21 +18,16 @@ export default function IncidentsPage() {
       <PageHeader
         title="Incidents actifs"
         description="Un incident ouvert depuis plus de 24 h est clôturé automatiquement."
-        actions={
-          <NoticeButton variant="primary">
-            <Plus aria-hidden className="size-4" />
-            Ouvrir un incident
-          </NoticeButton>
-        }
       />
+      <div className="mb-6 flex">
+        <OpenIncidentForm />
+      </div>
 
       <Panel title="En cours" action={<Badge tone="danger">{active.length}</Badge>} className="mb-6">
         {active.length ? (
           <ul className="divide-y divide-line">
             {active.map((i) => {
-              const lead = getAgent(i.leadId);
-              const d = incidentDetails[i.id];
-              const pinned = d?.infos.filter((n) => n.pinned) ?? [];
+              const pinned = (i.infos ?? []).filter((n) => n.pinned);
               return (
                 <li key={i.id}>
                   <Link href={`/police/incidents/${i.id}`} className="row-link block px-5 py-4">
@@ -49,8 +38,8 @@ export default function IncidentsPage() {
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-x-4 pl-5 text-[12.5px] text-text-3">
                       <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{i.location}</span>
-                      <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agents</span>
-                      <span>Lead : {lead ? fullName(lead) : "—"}</span>
+                      <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agent{i.agentIds.length > 1 ? "s" : ""}</span>
+                      <span>Lead : {dir.agentName(i.leadId)}</span>
                     </div>
                     {pinned.length > 0 && (
                       <ul className="mt-3 space-y-1 pl-5">
@@ -76,15 +65,14 @@ export default function IncidentsPage() {
         searchPlaceholder="Titre, lieu ou agent"
         columns={[{ label: "Incident" }, { label: "Lieu" }, { label: "Lead" }, { label: "Personnes" }, { label: "Clôturé le", align: "right" }]}
         rows={closed.map((i) => {
-          const lead = getAgent(i.leadId);
           return {
             id: i.id,
             href: `/police/incidents/${i.id}`,
-            search: `${i.title} ${i.location} ${lead ? fullName(lead) : ""}`,
+            search: `${i.title} ${i.location} ${dir.agentName(i.leadId)}`,
             cells: [
               <span key="t" className="font-medium">{i.title}</span>,
               i.location,
-              lead ? fullName(lead) : "—",
+              dir.agentName(i.leadId),
               `${i.people.length}`,
               <span key="d" className="tabular">{formatDateTime(i.closedAt!)}</span>,
             ],

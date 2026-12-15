@@ -1,0 +1,158 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { get, newId, put, remove } from "@/lib/store";
+import { formatDate } from "@/lib/data/format";
+import type { Citizen, Incident, IncidentInfo, IncidentRole } from "@/lib/data/types";
+
+export type IncidentState = { error?: string; ok?: string };
+
+const ROLES: IncidentRole[] = ["Suspect", "Complice", "Otage", "Victime", "Témoin"];
+const KINDS: IncidentInfo["kind"][] = ["Résumé", "Otage", "Braqueur", "Véhicule", "Victime", "Témoin", "Complice", "Autre"];
+
+async function load(form: FormData) {
+  const me = await requireMe();
+  const inc = await get<Incident>("incident", text(form, "incident"));
+  return { me, inc };
+}
+
+async function save(inc: Incident) {
+  await put("incident", inc);
+  revalidatePath("/police", "layout");
+}
+
+export async function openIncident(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const me = await requireMe();
+  const title = text(form, "title");
+  const location = text(form, "location");
+  if (!title) return { error: "Donnez un titre à l'incident (ex. Braquage de la Fleeca)." };
+  if (!location) return { error: "Indiquez le lieu." };
+  const now = nowIso();
+  const inc: Incident = {
+    id: newId(),
+    title: `${formatDate(now)} · ${title}`,
+    location,
+    openedAt: now,
+    leadId: me.username,
+    agentIds: [me.username],
+    people: [],
+    infos: [],
+    claims: [],
+  };
+  await save(inc);
+  redirect(`/police/incidents/${inc.id}`);
+}
+
+export async function addInfo(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { me, inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  if (inc.closedAt) return { error: "L'incident est clôturé." };
+  const kind = text(form, "kind") as IncidentInfo["kind"];
+  const body = text(form, "text");
+  if (!KINDS.includes(kind)) return { error: "Choisissez le type d'information." };
+  if (!body) return { error: "Écrivez l'information." };
+  const count = Number(text(form, "count"));
+  inc.infos = [
+    ...(inc.infos ?? []),
+    {
+      id: newId(),
+      kind,
+      text: body,
+      agentId: me.username,
+      time: nowIso(),
+      pinned: form.get("pinned") === "on",
+      plate: text(form, "plate").toUpperCase() || undefined,
+      count: Number.isFinite(count) && count > 0 ? Math.floor(count) : undefined,
+    },
+  ];
+  if (!inc.agentIds.includes(me.username)) inc.agentIds.push(me.username);
+  await save(inc);
+  return { ok: "Information ajoutée." };
+}
+
+export async function togglePin(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  const id = text(form, "info");
+  inc.infos = (inc.infos ?? []).map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n));
+  await save(inc);
+}
+
+export async function addPerson(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  const citizenId = text(form, "citizen");
+  const role = text(form, "role") as IncidentRole;
+  if (!citizenId || !(await get<Citizen>("citizen", citizenId))) return { error: "Choisissez un citoyen recensé." };
+  if (!ROLES.includes(role)) return { error: "Choisissez son rôle." };
+  inc.people = [...inc.people.filter((p) => p.citizenId !== citizenId), { citizenId, role }];
+  await save(inc);
+  return { ok: "Personne ajoutée." };
+}
+
+export async function removePerson(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  const id = text(form, "citizen");
+  inc.people = inc.people.filter((p) => p.citizenId !== id);
+  await save(inc);
+}
+
+export async function joinIncident(form: FormData) {
+  const { me, inc } = await load(form);
+  if (!inc || inc.agentIds.includes(me.username)) return;
+  inc.agentIds.push(me.username);
+  await save(inc);
+}
+
+export async function leadIncident(form: FormData) {
+  const { me, inc } = await load(form);
+  if (!inc) return;
+  inc.leadId = me.username;
+  if (!inc.agentIds.includes(me.username)) inc.agentIds.push(me.username);
+  await save(inc);
+}
+
+export async function addClaim(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  const body = text(form, "text");
+  if (!body) return { error: "Écrivez la revendication." };
+  inc.claims = [...(inc.claims ?? []), { id: newId(), text: body, state: "Demandé" }];
+  await save(inc);
+  return { ok: "Revendication ajoutée." };
+}
+
+export async function setClaim(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  const id = text(form, "claim");
+  const state = text(form, "state");
+  if (state !== "Accepté" && state !== "Refusé" && state !== "Demandé") return;
+  inc.claims = (inc.claims ?? []).map((c) => (c.id === id ? { ...c, state } : c));
+  await save(inc);
+}
+
+export async function setGang(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  inc.gang = text(form, "gang") || undefined;
+  await save(inc);
+}
+
+export async function closeIncident(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc || inc.closedAt) return;
+  inc.closedAt = nowIso();
+  await save(inc);
+}
+
+export async function deleteIncident(form: FormData) {
+  const { me, inc } = await load(form);
+  if (!inc || !isHighRank(me)) return;
+  await remove("incident", inc.id);
+  revalidatePath("/police", "layout");
+  redirect("/police/incidents");
+}

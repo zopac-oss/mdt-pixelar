@@ -81,7 +81,7 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
           ))}
         </tbody>
       </table>
-      {!shown.length && <Empty>Aucun citoyen ne correspond à « {q} ».</Empty>}
+      {!shown.length && <Empty>{rows.length ? `Aucun citoyen ne correspond à « ${q} ».` : "Aucun citoyen. Cliquez sur « Recenser un citoyen » pour créer la première fiche."}</Empty>}
     </div>
   );
 }

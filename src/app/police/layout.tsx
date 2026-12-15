@@ -2,11 +2,20 @@ import Link from "next/link";
 import { Siren } from "lucide-react";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { GlobalSearch } from "@/components/shell/GlobalSearch";
+import { Suspense } from "react";
 import { activeIncidents } from "@/lib/data";
 
-export default function PoliceLayout({ children }: LayoutProps<"/police">) {
-  const active = activeIncidents().length;
+async function IncidentCount() {
+  const active = (await activeIncidents()).length;
+  return (
+    <>
+      <span className="tabular font-semibold text-text">{active}</span>
+      incident{active > 1 ? "s" : ""} en cours
+    </>
+  );
+}
 
+export default function PoliceLayout({ children }: LayoutProps<"/police">) {
   return (
     <div className="min-h-full">
       <a
@@ -25,8 +34,9 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
             className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line px-3 text-[13px] whitespace-nowrap text-text-2 transition-colors duration-150 hover:bg-hover hover:text-text"
           >
             <Siren aria-hidden className="size-4 text-danger" />
-            <span className="tabular font-semibold text-text">{active}</span>
-            incident{active > 1 ? "s" : ""} en cours
+            <Suspense fallback={<span className="text-text-3">Incidents</span>}>
+              <IncidentCount />
+            </Suspense>
           </Link>
         </header>
 

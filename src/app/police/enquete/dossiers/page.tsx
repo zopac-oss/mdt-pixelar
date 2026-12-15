@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { DemoNotice } from "@/components/DemoNotice";
 import Link from "next/link";
-import { formatDateTime, fullName, getAgent, getCitizen, getGroup, metroCases } from "@/lib/data";
+import { formatDateTime, fullName, getAgent, getCitizen, getGroup, metroCases } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 import { NoticeButton } from "@/components/NoticeButton";
 
@@ -10,6 +11,7 @@ export default function MetroCasesPage() {
   return (
     <>
       <PageHeader title="Dossiers d'enquête" description="Réservés aux agents de Metro." actions={<NoticeButton variant="primary">Ouvrir un dossier</NoticeButton>} />
+      <DemoNotice />
       <ul className="space-y-4">
         {metroCases.map((d) => {
           const lead = getAgent(d.leadId);

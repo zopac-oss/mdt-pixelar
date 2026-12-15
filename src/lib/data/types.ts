@@ -9,6 +9,8 @@ export type Agent = {
   service: Service;
   division?: string;
   status: "Actif" | "Suspendu";
+  /** Date de création du compte MDT. */
+  since?: string;
 };
 
 export type ChargeCategory = "Contravention" | "Délit mineur" | "Délit majeur" | "Crime";
@@ -34,6 +36,9 @@ export type Citizen = {
   licenses: { label: string; valid: boolean }[];
   notes?: string;
   dangerous?: boolean;
+  address?: string;
+  createdAt?: string;
+  createdBy?: string; // identifiant de l'agent
 };
 
 export const REPORT_STEPS = [
@@ -59,6 +64,11 @@ export type ArrestReport = {
   createdAt: string; // ISO
   incidentId?: string;
   refusalReason?: string;
+  facts?: string;
+  seized?: { item: string; qty: string }[];
+  history?: { at: string; by: string; action: string; note?: string }[];
+  /** Peine fixée par le DOJ, si elle diffère du calcul. */
+  judgement?: { fine: number; minutes: number; note?: string };
 };
 
 export type IncidentRole = "Suspect" | "Otage" | "Victime" | "Témoin" | "Complice";
@@ -72,9 +82,24 @@ export type Incident = {
   leadId: string;
   agentIds: string[];
   people: { citizenId: string; role: IncidentRole }[];
+  infos?: IncidentInfo[];
+  claims?: { id: string; text: string; state: "Demandé" | "Accepté" | "Refusé" }[];
+  gang?: string;
+};
+
+export type IncidentInfo = {
+  id: string;
+  kind: "Résumé" | "Otage" | "Braqueur" | "Véhicule" | "Victime" | "Témoin" | "Complice" | "Autre";
+  text: string;
+  agentId: string;
+  time: string;
+  pinned?: boolean;
+  plate?: string;
+  count?: number;
 };
 
 export type Vehicle = {
+  id: string;
   plate: string;
   model: string;
   color: string;
@@ -83,6 +108,7 @@ export type Vehicle = {
 };
 
 export type Weapon = {
+  id: string;
   serial: string;
   model: string;
   category: string;

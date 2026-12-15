@@ -1,4 +1,4 @@
-import type { Candidate } from "@/lib/data";
+import type { Candidate } from "@/lib/data/demo";
 
 export const CANDIDATE_TONE: Record<Candidate["status"], "neutral" | "accent" | "ok" | "danger" | "warn"> = {
   Nouvelle: "accent",

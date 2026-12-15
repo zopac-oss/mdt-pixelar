@@ -51,8 +51,11 @@ const RENAMED: Record<string, string> = {
 
 /** Grades qui peuvent créer et gérer les comptes. */
 export const MANAGER_GRADES = ["Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
+/** Grade à jour (les anciens noms français sont traduits). */
+export const currentGrade = (grade: string) => RENAMED[grade] ?? grade;
+
 export const canManageAccounts = (grade: string | undefined) =>
-  !!grade && MANAGER_GRADES.includes(RENAMED[grade] ?? grade);
+  !!grade && MANAGER_GRADES.includes(currentGrade(grade));
 
 /** Premier compte, créé tout seul quand la base est vide. */
 const FIRST_ACCOUNT: Omit<AccountRow, "createdAt"> = {

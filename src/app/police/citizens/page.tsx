@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { activeWarrants, DEMO_NOW, listCitizens, ageAt, formatDate } from "@/lib/data";
+import Link from "next/link";
+import { UserPlus } from "lucide-react";
+import { activeWarrants, ageAt, formatDate, listCitizens, nowIso } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { CitizenTable } from "./CitizenTable";
 
 export const metadata: Metadata = { title: "Citoyens" };
 
-export default function CitizensPage() {
-  const wanted = new Set(activeWarrants().map((w) => w.citizenId));
-  const rows = listCitizens().map((c) => ({
+export default async function CitizensPage() {
+  const [citizens, warrants, now] = await Promise.all([listCitizens(), activeWarrants(), nowIso()]);
+  const wanted = new Set(warrants.map((w) => w.citizenId));
+  const rows = citizens.map((c) => ({
     id: c.id,
     name: `${c.lastName} ${c.firstName}`,
     search: `${c.firstName} ${c.lastName} ${c.phone ?? ""} ${c.job ?? ""}`,
-    birth: `${formatDate(c.birthDate)} · ${ageAt(c.birthDate, DEMO_NOW)} ans`,
+    birth: `${formatDate(c.birthDate)} · ${ageAt(c.birthDate, now)} ans`,
     phone: c.phone,
     job: c.job,
     wanted: wanted.has(c.id),
@@ -20,7 +23,16 @@ export default function CitizensPage() {
 
   return (
     <>
-      <PageHeader title="Citoyens" description={`${rows.length} fiches. Cliquez sur un nom pour ouvrir son dossier.`} />
+      <PageHeader
+        title="Citoyens"
+        description={rows.length ? `${rows.length} fiche${rows.length > 1 ? "s" : ""}. Cliquez sur un nom pour ouvrir son dossier.` : "Aucun citoyen recensé pour l'instant."}
+        actions={
+          <Link href="/police/citizens/nouveau" className="btn btn-primary">
+            <UserPlus aria-hidden className="size-4" />
+            Recenser un citoyen
+          </Link>
+        }
+      />
       <CitizenTable rows={rows} />
     </>
   );

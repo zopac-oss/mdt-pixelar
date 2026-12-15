@@ -22,8 +22,8 @@ function AgentChip({ a }: { a: Agent }) {
   );
 }
 
-export default function OrganizationPage() {
-  const agents = listAgents();
+export default async function OrganizationPage() {
+  const agents = await listAgents();
   const active = agents.filter((a) => a.status === "Actif").length;
   const divisions = [...new Set(agents.map((a) => a.division).filter(Boolean))] as string[];
 

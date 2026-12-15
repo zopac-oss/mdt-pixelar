@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { formatDate, updates } from "@/lib/data";
+import { formatDate, updates } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Mises à jour" };

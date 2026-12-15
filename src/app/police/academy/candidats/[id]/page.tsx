@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { academySessions, candidates } from "@/lib/data";
+import { academySessions, candidates } from "@/lib/data/demo";
 import { Avatar, Badge, Panel } from "@/components/ui";
 import { NoticeButton } from "@/components/NoticeButton";
 import Loading from "../../../loading";

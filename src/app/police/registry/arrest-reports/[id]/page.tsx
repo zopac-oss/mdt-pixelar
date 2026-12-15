@@ -3,12 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Check, X } from "lucide-react";
 import {
+  directory,
+  fullName,
   formatDateTime,
   formatMoney,
-  fullName,
-  getAgent,
   getCharge,
-  getCitizen,
   getReport,
   needsJudgement,
   qualification,
@@ -16,12 +15,18 @@ import {
   sentence,
   type ArrestReport,
 } from "@/lib/data";
+import { getSession } from "@/lib/auth";
+import { canReview, isHighRank } from "@/lib/me";
+import { closeReport, deleteReport, validateReport } from "../actions";
+import { JudgeForm, RefuseForm } from "./ReviewForms";
+import { Pencil, Trash2 } from "lucide-react";
 import { Avatar, Badge, CategoryBadge, Panel, StatusBadge } from "@/components/ui";
 import Loading from "../../../loading";
 import { cn } from "@/lib/cn";
 
 export async function generateMetadata({ params }: PageProps<"/police/registry/arrest-reports/[id]">) {
-  const r = getReport((await params).id);
+  const { id } = await params;
+  const r = await getReport(id);
   return { title: r ? r.number : "Rapport introuvable" };
 }
 
@@ -83,12 +88,15 @@ function Timeline({ report }: { report: ArrestReport }) {
 
 async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-reports/[id]">, "params">) {
   const { id } = await params;
-  const r = getReport(id);
+  const [r, dir, me] = await Promise.all([getReport(id), directory(), getSession()]);
   if (!r) notFound();
 
   const s = sentence(r);
-  const author = getAgent(r.authorId);
+  const author = dir.agent(r.authorId);
   const q = qualification(r);
+  const editable = (r.status === "Brouillon" || r.status === "Refusé") && (r.authorId === me?.username || isHighRank(me));
+  const deletable = ((r.status === "Brouillon" || r.status === "Refusé") && r.authorId === me?.username) || isHighRank(me);
+  const reviewer = canReview(me);
 
   return (
     <>
@@ -101,10 +109,27 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
           <p className="font-mono text-[12.5px] text-text-3">{r.number}</p>
           <h1 className="mt-1 text-[22px] font-semibold tracking-[-0.015em] text-balance">{r.title}</h1>
           <p className="mt-1 text-[13.5px] text-text-2">
-            Rédigé par {author ? `${author.matricule} | ${fullName(author)}` : "—"} le {formatDateTime(r.createdAt)}
+            Rédigé par {dir.agentName(author?.id ?? r.authorId)} le {formatDateTime(r.createdAt)}
           </p>
         </div>
-        <StatusBadge status={r.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={r.status} />
+          {editable && (
+            <Link href={`/police/registry/arrest-reports/${r.id}/modifier`} className="btn btn-ghost">
+              <Pencil aria-hidden className="size-4" />
+              {r.status === "Refusé" ? "Corriger et renvoyer" : "Modifier"}
+            </Link>
+          )}
+          {deletable && (
+            <form action={deleteReport}>
+              <input type="hidden" name="id" value={r.id} />
+              <button type="submit" className="btn btn-ghost text-danger">
+                <Trash2 aria-hidden className="size-4" />
+                Supprimer
+              </button>
+            </form>
+          )}
+        </div>
       </header>
 
       <div className="mb-5 rounded-[var(--radius-lg)] border border-line bg-panel px-6 pt-5 pb-4">
@@ -115,7 +140,13 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
             {r.refusalReason}
           </p>
         )}
-        {needsJudgement(r) && !r.refusalReason && (
+        {r.judgement && (
+          <p className="mt-4 rounded-md bg-doj-soft px-3 py-2 text-[13.5px]">
+            <span className="font-medium">Jugement : </span>
+            {formatMoney(r.judgement.fine)} et {r.judgement.minutes} min{r.judgement.note ? ` · ${r.judgement.note}` : ""}
+          </p>
+        )}
+        {needsJudgement(r) && !r.refusalReason && !r.judgement && (
           <p className="mt-4 text-[13px] text-text-2">
             <Badge tone="doj" className="mr-2">DOJ</Badge>
             Ce rapport contient un {q.toLowerCase()} : il est envoyé au DOJ à la validation.
@@ -136,7 +167,8 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
             </thead>
             <tbody className="divide-y divide-line">
               {r.charges.map((c) => {
-                const ch = getCharge(c.code)!;
+                const ch = getCharge(c.code);
+                if (!ch) return null;
                 return (
                   <tr key={c.code}>
                     <td className="py-3 pl-5">
@@ -152,7 +184,7 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
             </tbody>
             <tfoot>
               <tr className="border-t border-line-strong font-semibold">
-                <td className="py-3 pl-5" colSpan={2}>Total</td>
+                <td className="py-3 pl-5" colSpan={2}>{r.judgement ? "Peine retenue par le DOJ" : "Total"}</td>
                 <td className="tabular py-3 text-right">{formatMoney(s.fine)}</td>
                 <td className="tabular py-3 pr-5 text-right">{s.minutes} min</td>
               </tr>
@@ -161,10 +193,41 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
         </Panel>
 
         <div className="space-y-5">
+          {r.status === "Soumis" && reviewer && (
+            <Panel title="Vérification procédure">
+              <div className="space-y-4 p-5">
+                <form action={validateReport}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <button type="submit" className="btn btn-primary h-10 w-full justify-center">
+                    {needsJudgement(r) ? "Valider et transmettre au DOJ" : "Valider le rapport"}
+                  </button>
+                </form>
+                <div className="border-t border-line pt-4">
+                  <RefuseForm id={r.id} />
+                </div>
+              </div>
+            </Panel>
+          )}
+          {r.status === "Transmis DOJ" && isHighRank(me) && (
+            <Panel title="Jugement">
+              <div className="p-5">
+                <JudgeForm id={r.id} fine={s.fine} minutes={s.minutes} />
+              </div>
+            </Panel>
+          )}
+          {r.status === "Jugé" && reviewer && (
+            <Panel title="Clôture">
+              <form action={closeReport} className="p-5">
+                <input type="hidden" name="id" value={r.id} />
+                <p className="mb-3 text-[13.5px] text-text-2">La peine a été effectuée ? Clôturez le rapport.</p>
+                <button type="submit" className="btn btn-primary h-10 w-full justify-center">Clôturer le rapport</button>
+              </form>
+            </Panel>
+          )}
           <Panel title="Individus">
             <ul className="divide-y divide-line">
               {r.citizenIds.map((cid) => {
-                const c = getCitizen(cid);
+                const c = dir.citizen(cid);
                 if (!c) return null;
                 return (
                   <li key={cid}>
@@ -180,7 +243,7 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
           <Panel title="Agents présents">
             <ul className="divide-y divide-line">
               {r.agentIds.map((aid) => {
-                const a = getAgent(aid);
+                const a = dir.agent(aid);
                 if (!a) return null;
                 return (
                   <li key={aid} className="flex items-center justify-between px-5 py-3 text-[13.5px]">
@@ -190,6 +253,41 @@ async function ReportView({ params }: Pick<PageProps<"/police/registry/arrest-re
                 );
               })}
             </ul>
+          </Panel>
+        </div>
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel title="Déroulé des faits">
+          <p className="px-5 py-4 text-[13.5px] leading-relaxed whitespace-pre-line text-text-2">
+            {r.facts?.trim() || <span className="text-text-3">Pas encore rédigé.</span>}
+          </p>
+        </Panel>
+        <div className="space-y-5">
+          <Panel title="Objets saisis">
+            {r.seized?.length ? (
+              <ul className="divide-y divide-line">
+                {r.seized.map((z, i) => (
+                  <li key={i} className="flex justify-between gap-3 px-5 py-3 text-[13.5px]">
+                    {z.item}
+                    <span className="text-text-3">{z.qty}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-5 py-4 text-[13.5px] text-text-3">Aucun objet saisi.</p>
+            )}
+          </Panel>
+          <Panel title="Historique">
+            <ol className="divide-y divide-line">
+              {[...(r.history ?? [])].reverse().map((h, i) => (
+                <li key={i} className="px-5 py-3 text-[13.5px]">
+                  <span className="font-medium">{h.action}</span>
+                  <span className="block text-[12.5px] text-text-3">{dir.agentName(h.by)} · {formatDateTime(h.at)}</span>
+                  {h.note && <span className="mt-1 block text-text-2">{h.note}</span>}
+                </li>
+              ))}
+            </ol>
           </Panel>
         </div>
       </div>

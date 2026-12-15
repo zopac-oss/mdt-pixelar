@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { DemoNotice } from "@/components/DemoNotice";
 import { Camera } from "lucide-react";
-import { evidence, formatDateTime, fullName, getAgent } from "@/lib/data";
+import { evidence, formatDateTime, fullName, getAgent } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 import { NoticeButton } from "@/components/NoticeButton";
 
@@ -10,6 +11,7 @@ export default function EvidencePage() {
   return (
     <>
       <PageHeader title="Photos preuves" description="Les photos sont visibles seulement par les agents connectés." actions={<NoticeButton variant="primary">Ajouter des photos</NoticeButton>} />
+      <DemoNotice />
       <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {evidence.map((p) => {
           const a = getAgent(p.agentId);

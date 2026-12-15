@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { fullName, getAgent, units } from "@/lib/data";
+import { DemoNotice } from "@/components/DemoNotice";
+import { fullName, getAgent, units } from "@/lib/data/demo";
 import { Badge, PageHeader, Panel } from "@/components/ui";
 import { CityMap } from "@/components/CityMap";
 
@@ -11,6 +12,7 @@ export default function PositionsPage() {
   return (
     <>
       <PageHeader title="Carte des positions" description="Position des unités en service." />
+      <DemoNotice />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="h-[min(72vh,760px)] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-panel p-3">
           <CityMap label="Positions des unités">

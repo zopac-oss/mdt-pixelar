@@ -42,9 +42,10 @@ export function Select({
   hint,
   options,
   placeholder = "Choisir…",
+  allowEmpty = false,
   className,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; options: string[]; placeholder?: string }) {
+}: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; options: string[]; placeholder?: string; allowEmpty?: boolean }) {
   const id = useId();
   return (
     <Label id={id} label={label} hint={hint}>
@@ -52,7 +53,7 @@ export function Select({
         style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8794' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
       >
         {/* Liste vide par défaut : rien de pré-sélectionné */}
-        <option value="" disabled>
+        <option value="" disabled={!allowEmpty}>
           {placeholder}
         </option>
         {options.map((o) => (
@@ -72,4 +73,30 @@ export function SubmitButton({ children, className }: { children: ReactNode; cla
       {pending ? "Un instant…" : children}
     </button>
   );
+}
+
+export function Checkbox({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] text-text-2 select-none">
+      <input type="checkbox" {...props} className="size-4 accent-[var(--accent)]" />
+      {label}
+    </label>
+  );
+}
+
+/** Message d'erreur ou de réussite renvoyé par une action. */
+export function FormMessage({ state }: { state: { error?: string; ok?: string } }) {
+  if (state.error)
+    return (
+      <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-[13px] text-text">
+        {state.error}
+      </p>
+    );
+  if (state.ok)
+    return (
+      <p role="status" className="rounded-md bg-ok-soft px-3 py-2 text-[13px] text-text">
+        {state.ok}
+      </p>
+    );
+  return null;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { groups } from "@/lib/data";
+import { DemoNotice } from "@/components/DemoNotice";
+import { groups } from "@/lib/data/demo";
 import { PageHeader, Panel } from "@/components/ui";
 import { CityMap } from "@/components/CityMap";
 
@@ -10,6 +11,7 @@ export default function TerritoryPage() {
   return (
     <>
       <PageHeader title="Carte de territoire" description="Construite depuis les fiches des groupuscules." />
+      <DemoNotice />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="h-[min(72vh,760px)] overflow-hidden rounded-[var(--radius-lg)] border border-line bg-panel p-3">
           <CityMap tint={tint} label="Territoires des groupuscules" />

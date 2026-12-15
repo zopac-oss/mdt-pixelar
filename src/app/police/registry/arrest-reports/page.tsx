@@ -4,9 +4,8 @@ import { Suspense } from "react";
 import {
   formatDateTime,
   formatMoney,
+  directory,
   fullName,
-  getAgent,
-  getCitizen,
   listReports,
   qualification,
   sentence,
@@ -15,6 +14,7 @@ import {
 import { CategoryBadge, Empty, PageHeader, StatusBadge } from "@/components/ui";
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
+import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Rapports d'arrestation" };
 
@@ -48,7 +48,9 @@ export default function ReportsPage({ searchParams }: PageProps<"/police/registr
 
 async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arrest-reports">, "searchParams">) {
   const sp = await searchParams;
-  const all = listReports();
+  const [reports, dir, me] = await Promise.all([listReports(), directory(), getSession()]);
+  // Les brouillons ne sont visibles que par leur auteur.
+  const all = reports.filter((r) => r.status !== "Brouillon" || r.authorId === me?.username);
   const current = FILTERS.find((f) => f.id === sp.statut) ?? FILTERS[0];
   const rows = all.filter(current.test);
 
@@ -92,8 +94,8 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
           <tbody className="divide-y divide-line">
             {rows.map((r) => {
               const s = sentence(r);
-              const author = getAgent(r.authorId);
-              const people = r.citizenIds.map((id) => getCitizen(id)).filter(Boolean);
+              const author = dir.agent(r.authorId);
+              const people = r.citizenIds.map((id) => dir.citizen(id)).filter(Boolean);
               return (
                 <tr key={r.id} className="row-link relative align-top">
                   <td className="max-w-[340px] py-3 pl-5">
@@ -122,7 +124,7 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
           </tbody>
         </table>
       ) : (
-        <Empty>Aucun rapport dans « {current.label} ».</Empty>
+        <Empty>{all.length ? `Aucun rapport dans « ${current.label} ».` : "Aucun rapport pour l'instant. Cliquez sur « Nouveau rapport » pour rédiger le premier."}</Empty>
       )}
     </div>
   );

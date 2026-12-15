@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { DemoNotice } from "@/components/DemoNotice";
 import Link from "next/link";
-import { fullName, getCitizen, groups } from "@/lib/data";
+import { fullName, getCitizen, groups } from "@/lib/data/demo";
 import { Badge, PageHeader } from "@/components/ui";
 import { NoticeButton } from "@/components/NoticeButton";
 
@@ -10,6 +11,7 @@ export default function GroupsPage() {
   return (
     <>
       <PageHeader title="Groupuscules" description="Chaque fiche alimente la carte de territoire et la page Drogues." actions={<NoticeButton variant="primary">Créer une fiche</NoticeButton>} />
+      <DemoNotice />
       <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         {groups.map((g) => (
           <li key={g.id} className="flex flex-col rounded-[var(--radius-lg)] border border-line bg-panel">
