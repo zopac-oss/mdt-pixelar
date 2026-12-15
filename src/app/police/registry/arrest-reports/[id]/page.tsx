@@ -506,7 +506,7 @@ async function ReportView({
               {view === "photos" && (
                 <Panel title="Photos du rapport" icon={Images} action={<span className="tabular text-[12.5px] text-text-3">{general.length + evidence.length}</span>}>
                   <div className="space-y-4 px-5 pb-5">
-                    {canPhoto && <PhotoAdd reportId={r.id} target="general" />}
+                    {canPhoto && <PhotoAdd reportId={r.id} target="general" main />}
                     <PhotoGrid photos={general.map(view_)} />
                     {!!evidence.length && (
                       <div>
@@ -545,7 +545,7 @@ async function ReportView({
                                 <Badge tone={w.used ? "danger" : "neutral"}>{w.used ? "Utilisée" : "Non utilisée"}</Badge>
                               </div>
                               <PhotoGrid photos={shots.map(view_)} size="sm" />
-                              {canPhoto && <PhotoAdd reportId={r.id} target={`weapon:${i}`} label={shots.length ? "Ajouter une autre photo" : "Ajouter la photo de l'arme"} compact />}
+                              {canPhoto && <PhotoAdd reportId={r.id} target={`weapon:${i}`} label="Photos de l'arme" compact />}
                               {!shots.length && !canPhoto && <p className="text-[12.5px] text-text-3">Pas de photo.</p>}
                             </li>
                           );
@@ -568,7 +568,7 @@ async function ReportView({
                                 <span className="text-text-3">{z.qty}</span>
                               </div>
                               <PhotoGrid photos={shots.map(view_)} size="sm" />
-                              {canPhoto && <PhotoAdd reportId={r.id} target={`seized:${i}`} label={shots.length ? "Ajouter une autre photo" : "Ajouter la photo de l'objet"} compact />}
+                              {canPhoto && <PhotoAdd reportId={r.id} target={`seized:${i}`} label="Photos de l'objet" compact />}
                               {!shots.length && !canPhoto && <p className="text-[12.5px] text-text-3">Pas de photo.</p>}
                             </li>
                           );

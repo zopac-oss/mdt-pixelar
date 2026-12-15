@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { usePhotoPaste } from "@/components/photo-paste";
 import { Camera, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { shrinkPhoto } from "../citizens/photo";
@@ -26,20 +27,11 @@ export function ProfilePhoto({ name, photo }: { name: string; photo?: string }) 
     }
   };
 
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest("input, textarea, [contenteditable]")) return;
-      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
-      if (!item) return;
-      e.preventDefault();
-      void take(item.getAsFile());
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  });
+  const zone = useRef<HTMLDivElement>(null);
+  usePhotoPaste(zone, (f) => void take(f[0]));
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <div ref={zone} data-photo-zone="main" className="flex flex-col items-center gap-1.5">
       <label className={`group relative cursor-pointer rounded-full ${pending ? "opacity-60" : ""}`} title="Changer la photo (clic ou Ctrl+V)">
         <Avatar name={name} photo={photo} size={72} />
         <span className="absolute inset-0 grid place-items-center rounded-full bg-bg/60 opacity-0 transition-opacity duration-150 group-hover:opacity-100">

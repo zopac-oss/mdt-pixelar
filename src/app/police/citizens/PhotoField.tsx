@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { Check, ImagePlus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { shrinkPhoto } from "./photo";
@@ -22,23 +23,12 @@ export function PhotoField({ initial, required }: { initial?: string; required: 
     }
   };
 
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      // Un collage dans un champ de texte reste du texte
-      if (target?.closest("input:not([type=file]), textarea, [contenteditable]")) return;
-      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
-      if (!item) return;
-      e.preventDefault();
-      void take(item.getAsFile());
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  }, []);
+  const zone = useRef<HTMLDivElement>(null);
+  usePhotoPaste(zone, (f) => void take(f[0]));
 
   return (
     <div className="space-y-4">
-      <div>
+      <div ref={zone} data-photo-zone="main">
         <p className="mb-1.5 text-[13px] font-medium text-text-2">
           Photo d&apos;identité{required && <span className="text-danger"> *</span>}
         </p>
@@ -49,7 +39,7 @@ export function PhotoField({ initial, required }: { initial?: string; required: 
             onClick={() => file.current?.click()}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }}
             onDragLeave={() => setOver(false)}
-            onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]); }}
+            onDrop={(e) => { e.preventDefault(); setOver(false); void take(imagesOf([...e.dataTransfer.files])[0]); }}
             className={cn(
               "grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-[var(--radius)] border border-dashed bg-raised transition-colors duration-150 hover:border-accent",
               over ? "border-accent bg-accent-soft" : error ? "border-danger" : "border-line-strong",

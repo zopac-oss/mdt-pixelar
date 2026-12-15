@@ -8,8 +8,9 @@ import { Tabs } from "@/components/Tabs";
 import { Plate } from "../../registry/_cells";
 import { poseBoot, removeBoot } from "../actions";
 import { listBoots } from "../data";
+import { photosOf } from "../model";
 import { PlateList } from "../Plates";
-import { PhotoInput } from "../PhotoInput";
+import { PhotoInput } from "@/components/PhotoInput";
 
 export const metadata: Metadata = { title: "Sabots" };
 
@@ -22,9 +23,15 @@ export default async function BootsPage() {
     <ul className="divide-y divide-line card">
       {posed.map((b) => (
         <li key={b.id} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
-          {b.photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={b.photo} alt={`Sabot sur ${b.plate}`} className="size-14 rounded-md object-cover" />
+          {photosOf(b).length > 0 && (
+            <span className="flex shrink-0 gap-1.5">
+              {photosOf(b).map((src, n) => (
+                <a key={n} href={src} target="_blank" rel="noreferrer" aria-label={`Photo ${n + 1} du sabot sur ${b.plate}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" className="size-14 rounded-md object-cover" />
+                </a>
+              ))}
+            </span>
           )}
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2 text-[13.5px]">

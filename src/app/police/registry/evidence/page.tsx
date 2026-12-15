@@ -20,11 +20,11 @@ export default async function EvidencePage() {
         <EntryForm
           kind="evidence"
           button="Ajouter une preuve"
-          title="Nouvelle preuve"
+          title="Nouvelles preuves"
           citizens={citizenOptions(dir)}
           fields={[
             { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Arme retrouvée dans le coffre" },
-            { name: "url", label: "Lien de la photo", type: "text", required: true, placeholder: "https://…" },
+            { name: "url", label: "Photos", type: "photos", required: true },
             { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
             { name: "citizen", label: "Citoyen lié", type: "citizen" },
             { name: "note", label: "Note", type: "textarea" },

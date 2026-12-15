@@ -5,6 +5,7 @@ import { ImagePlus, Plus } from "lucide-react";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { FILE_TYPES } from "@/lib/data/types";
 import { shrinkPhoto } from "../../citizens/photo";
+import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { addFileDocument, addFileMember, addFilePhoto, createFile, linkFileItem, setFileAccess, type FileState } from "./actions";
 
 type Option = { id: string; name: string };
@@ -100,39 +101,56 @@ export function PhotoForm({ file }: { file: string }) {
   const [caption, setCaption] = useState("");
   const [msg, setMsg] = useState<FileState>({});
   const [pending, start] = useTransition();
-  const send = (blob: Blob) =>
+  const zone = useRef<HTMLDivElement>(null);
+  const send = (files: File[]) => {
+    const images = imagesOf(files);
+    if (!images.length) return setMsg({ error: "Aucune image dans la sélection." });
     start(async () => {
-      try {
-        const res = await addFilePhoto(file, await shrinkPhoto(blob), caption);
-        setMsg(res);
-        if (res.ok) setCaption("");
-      } catch {
-        setMsg({ error: "Image illisible." });
+      let added = 0;
+      for (const img of images) {
+        try {
+          const res = await addFilePhoto(file, await shrinkPhoto(img), caption);
+          if (res.error) return setMsg(res);
+          added++;
+        } catch {
+          return setMsg({ error: "Une image est illisible." });
+        }
       }
+      setMsg({ ok: added > 1 ? `${added} photos ajoutées.` : "Photo ajoutée." });
+      setCaption("");
     });
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const img = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"))?.getAsFile();
-      if (!img) return;
-      e.preventDefault();
-      send(img);
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caption]);
+  };
+  usePhotoPaste(zone, send);
   return (
-    <div className="flex flex-wrap items-end gap-3 border-b border-line p-5">
+    <div
+      ref={zone}
+      data-photo-zone="main"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        send([...e.dataTransfer.files]);
+      }}
+      className="flex flex-wrap items-end gap-3 border-b border-line p-5"
+    >
       <label className="min-w-48 flex-1 space-y-1.5">
         <span className="block text-[13px] font-medium text-text-2">Légende (facultatif)</span>
         <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Ex. QG, entrée nord" className={field} />
       </label>
       <label className={`btn btn-ghost h-10 cursor-pointer ${pending ? "opacity-60" : ""}`}>
         <ImagePlus aria-hidden className="size-4" />
-        Ajouter une photo
-        <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && send(e.target.files[0])} />
+        {pending ? "Envoi…" : "Ajouter des photos"}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          className="sr-only"
+          onChange={(e) => {
+            send([...(e.target.files ?? [])]);
+            e.target.value = "";
+          }}
+        />
       </label>
-      <p className="w-full text-[12px] text-text-3">Ou Ctrl+V pour coller une image.</p>
+      <p className="w-full text-[12px] text-text-3">Un ou plusieurs fichiers, glisser les images ici, ou Ctrl+V. La légende s&apos;applique à toutes.</p>
       <div className="w-full"><FormMessage state={msg} /></div>
     </div>
   );

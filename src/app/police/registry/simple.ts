@@ -24,11 +24,12 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     formats: { phone: { re: /^555-\d{4}$/, error: "Le téléphone s'écrit 555-XXXX." } },
   },
   evidence: {
-    required: { title: "Donnez un titre à la preuve.", url: "Collez le lien de la photo." },
+    required: { title: "Donnez un titre à la preuve.", url: "Ajoutez au moins une photo." },
     optional: ["report", "citizen", "note"],
     statuses: ["Valide", "Archivée", "Invalidée"],
     formats: {
-      url: { re: /^https:\/\/\S+$/, error: "Le lien de la photo doit commencer par https://." },
+      // Une photo ajoutée dans le MDT (JPEG réduit, 700 Ko au plus) ; les anciennes preuves gardent leur lien https.
+      url: { re: /^(https:\/\/\S+|data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,700000})$/, error: "Photo illisible ou trop lourde." },
       report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.toUpperCase() },
     },
   },

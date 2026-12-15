@@ -4,12 +4,14 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { addEntry, setEntryStatus, type EntryState, type RegisterKind } from "./actions";
+import { PhotoInput } from "@/components/PhotoInput";
 
 export type FieldSpec =
   | { name: string; label: string; type: "text" | "number" | "datetime-local"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
   | { name: string; label: string; type: "select"; options: string[]; required?: boolean; defaultValue?: string }
   | { name: string; label: string; type: "textarea"; required?: boolean; placeholder?: string }
   | { name: string; label: string; type: "citizen"; required?: boolean }
+  | { name: string; label: string; type: "photos"; required?: boolean; max?: number }
   | { name: string; type: "hidden"; value: string };
 
 /** Bouton « Ajouter » qui déplie un petit formulaire au-dessus du registre. */
@@ -81,6 +83,12 @@ export function EntryFormBody({
             );
           if (f.type === "select")
             return <Select key={f.name} label={f.label} name={f.name} required={f.required} allowEmpty={!f.required} placeholder={f.required ? "Choisir…" : "—"} defaultValue={f.defaultValue ?? ""} options={f.options} />;
+          if (f.type === "photos")
+            return (
+              <div key={f.name} className="col-span-full">
+                <PhotoInput label={f.label} name={f.name} max={f.max ?? 5} side={1280} required={f.required} />
+              </div>
+            );
           if (f.type === "citizen")
             return (
               <label key={f.name} className="block space-y-1.5">

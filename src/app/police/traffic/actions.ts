@@ -35,11 +35,16 @@ function plateOf(form: FormData) {
   return PLATE_OK.test(plate) ? plate : null;
 }
 
-function photoOf(form: FormData): { photo?: string; error?: string } {
-  const photo = text(form, "photo");
-  if (!photo) return {};
-  const error = photoError(photo);
-  return error ? { error } : { photo };
+/** Les photos jointes au formulaire (4 au plus). */
+function photosIn(form: FormData): { photos?: string[]; error?: string } {
+  const photos = form.getAll("photo").filter((v): v is string => typeof v === "string" && !!v);
+  if (!photos.length) return {};
+  if (photos.length > 4) return { error: "4 photos au plus." };
+  for (const p of photos) {
+    const error = photoError(p);
+    if (error) return { error };
+  }
+  return { photos };
 }
 
 const inRegistry = async (plate: string) => (await list<Vehicle>("vehicle")).find((v) => normPlate(v.plate) === plate);
@@ -86,11 +91,11 @@ export async function addInfraction(_: ActionState, form: FormData): Promise<Act
   if (!charge) return { error: "Choisissez l'infraction dans le Code pénal." };
   const place = text(form, "place");
   if (!place) return { error: "Indiquez le lieu." };
-  const { photo, error } = photoOf(form);
+  const { photos, error } = photosIn(form);
   if (error) return { error };
   const when = text(form, "at");
   const at = when && !Number.isNaN(Date.parse(when)) ? new Date(when).toISOString() : nowIso();
-  const i: TdInfraction = { id: newId(), plate, chargeCode: charge.code, place, at, photo, state: "À traiter", by: sign(me), createdAt: nowIso() };
+  const i: TdInfraction = { id: newId(), plate, chargeCode: charge.code, place, at, photos, state: "À traiter", by: sign(me), createdAt: nowIso() };
   await put("td-infraction", i);
   return done(`Infraction ajoutée pour ${plate}.`);
 }
@@ -113,9 +118,9 @@ export async function poseBoot(_: ActionState, form: FormData): Promise<ActionSt
   const reason = text(form, "reason");
   if (!place || !reason) return { error: "Indiquez le lieu et le motif." };
   if ((await list<TdBoot>("td-boot")).some((b) => b.plate === plate && !b.removed)) return { error: `Un sabot est déjà posé sur ${plate}.` };
-  const { photo, error } = photoOf(form);
+  const { photos, error } = photosIn(form);
   if (error) return { error };
-  await put("td-boot", { id: newId(), plate, place, reason, photo, by: sign(me), createdAt: nowIso() } satisfies TdBoot);
+  await put("td-boot", { id: newId(), plate, place, reason, photos, by: sign(me), createdAt: nowIso() } satisfies TdBoot);
   return done(`Sabot posé sur ${plate}.`);
 }
 

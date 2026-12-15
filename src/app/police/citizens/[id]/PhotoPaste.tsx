@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { ImagePlus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { setCitizenPhoto } from "../actions";
@@ -23,35 +24,30 @@ export function PhotoPaste({ id, name, photo }: { id: string; name: string; phot
       }
     });
 
-  useEffect(() => {
-    const onPaste = async (e: ClipboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      // Ne pas voler un collage destiné à un champ de texte
-      if (target && target !== box.current && target.closest("input, textarea, [contenteditable]")) return;
-      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
-      const file = item?.getAsFile();
-      if (!file) return;
-      e.preventDefault();
-      try {
-        save(await shrink(file));
-      } catch {
-        setError("Image illisible.");
-      }
-    };
-    window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-    // save ne change pas d'une saisie à l'autre
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  const take = async (file?: File) => {
+    if (!file) return setError("Ce n'est pas une image.");
+    try {
+      save(await shrink(file));
+    } catch {
+      setError("Image illisible.");
+    }
+  };
+  usePhotoPaste(box, (f) => void take(f[0]));
 
   const initials = name.split(" ").map((w) => w[0] ?? "").join("").slice(0, 2).toUpperCase();
   return (
     <div className="group relative">
       <div
         ref={box}
+        data-photo-zone="main"
         tabIndex={0}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          void take(imagesOf([...e.dataTransfer.files])[0]);
+        }}
         aria-label={preview ? `Photo de ${name}. Ctrl+V pour la remplacer.` : `Aucune photo. Ctrl+V pour coller une photo de ${name}.`}
-        title="Ctrl+V pour coller une photo"
+        title="Ctrl+V ou glisser une image pour la photo"
         className={cn(
           "card relative grid aspect-[4/5] w-full place-items-center overflow-hidden outline-none focus-visible:border-accent",
           pending && "opacity-60",
@@ -71,14 +67,9 @@ export function PhotoPaste({ id, name, photo }: { id: string; name: string; phot
               type="file"
               accept="image/*"
               className="sr-only"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                try {
-                  save(await shrink(f));
-                } catch {
-                  setError("Image illisible.");
-                }
+              onChange={(e) => {
+                void take(e.target.files?.[0]);
+                e.target.value = "";
               }}
             />
           </label>

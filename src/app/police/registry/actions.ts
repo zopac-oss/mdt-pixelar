@@ -61,6 +61,18 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
       if (!f.re.test(clean)) return { error: f.error };
       entry[name] = clean;
     }
+    if (kind === "evidence") {
+      // Plusieurs photos d'un coup : une preuve par photo, au même titre numéroté.
+      const shots = form.getAll("url").filter((v): v is string => typeof v === "string" && !!v).slice(0, 5);
+      const re = spec.formats!.url.re;
+      if (shots.some((u) => !re.test(u))) return { error: spec.formats!.url.error };
+      for (const [i, url] of shots.entries()) {
+        const title = shots.length > 1 ? `${entry.title} (${i + 1}/${shots.length})` : entry.title;
+        await put<SimpleEntry>("evidence", { ...entry, id: i ? newId() : entry.id, title, url });
+      }
+      revalidatePath("/police", "layout");
+      return { ok: shots.length > 1 ? `${shots.length} preuves enregistrées.` : "Enregistré." };
+    }
     await put<SimpleEntry>(kind as SimpleKind, entry);
     revalidatePath("/police", "layout");
     return { ok: "Enregistré." };

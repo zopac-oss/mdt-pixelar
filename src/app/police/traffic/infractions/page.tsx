@@ -8,9 +8,9 @@ import { CitizenLink, Plate } from "../../registry/_cells";
 import { AutoSubmitSelect } from "../../academy/AutoSubmit";
 import { addInfraction, setInfractionState } from "../actions";
 import { listInfractions } from "../data";
-import { INFRACTION_STATES, normPlate, ROAD_CHARGES } from "../model";
+import { INFRACTION_STATES, normPlate, photosOf, ROAD_CHARGES } from "../model";
 import { PlateList } from "../Plates";
-import { PhotoInput } from "../PhotoInput";
+import { PhotoInput } from "@/components/PhotoInput";
 
 export const metadata: Metadata = { title: "Véhicules en infraction" };
 
@@ -36,9 +36,12 @@ export default async function InfractionsPage() {
                 <span key="d" className="ident text-[12.5px] text-text-2">{formatDateTime(i.at)}</span>,
                 <span key="p" className="flex items-center gap-2">
                   <Plate>{i.plate}</Plate>
-                  {i.photo && (
-                    <a href={i.photo} target="_blank" rel="noreferrer" className="text-[12px] text-accent hover:underline">Photo</a>
-                  )}
+                  {photosOf(i).map((src, n) => (
+                    <a key={n} href={src} target="_blank" rel="noreferrer" aria-label={`Photo ${n + 1} de ${i.plate}`} className="relative z-[1] shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" className="size-8 rounded-sm border border-line object-cover" />
+                    </a>
+                  ))}
                 </span>,
                 <CitizenLink key="o" id={ownerId} name={ownerId ? dir.citizenName(ownerId) : undefined} />,
                 <span key="c" className="text-[13px]">{charge ? `${charge.code} · ${charge.label}` : i.chargeCode}</span>,
