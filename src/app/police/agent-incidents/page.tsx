@@ -1,37 +1,53 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/DemoNotice";
-import Link from "next/link";
-import { agentIncidents, formatDateTime, fullName, getAgent } from "@/lib/data/demo";
-import { Badge, PageHeader } from "@/components/ui";
+import { directory, formatDateTime, listSimple } from "@/lib/data";
+import { requireMe, canReview } from "@/lib/me";
+import { PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { NoticeButton } from "@/components/NoticeButton";
+import { EntryForm, StatusSelect } from "../registry/EntryForm";
+import { AGENT_INCIDENT_TYPES, SIMPLE } from "../registry/simple";
 
 export const metadata: Metadata = { title: "Rapports d'incident agents" };
+const STATUS = SIMPLE["agent-incident"].statuses;
 
-export default function AgentIncidentsPage() {
+export default async function AgentIncidentsPage() {
+  const me = await requireMe();
+  const [rows, dir] = await Promise.all([listSimple("agent-incident"), directory()]);
+  const reviewer = canReview(me);
   return (
     <>
-      <PageHeader title="Rapports d'incident agents" description="Usage de l'arme, accident, blessure ou plainte contre un agent. Consultés par l'état-major." actions={<NoticeButton variant="primary">Déclarer un incident</NoticeButton>} />
-      <DemoNotice />
+      <PageHeader title="Rapports d'incident agents" description="Agent à terre, blessure, véhicule de service abîmé ou problème entre agents." />
+      <div className="mb-6 flex">
+        <EntryForm
+          kind="agent-incident"
+          button="Déclarer un incident"
+          title="Nouvel incident agent"
+          citizens={[]}
+          fields={[
+            { name: "agent", label: "Agent concerné", type: "select", required: true, options: dir.agents.map((a) => `${a.matricule} | ${a.firstName} ${a.lastName}`) },
+            { name: "type", label: "Type", type: "select", required: true, options: AGENT_INCIDENT_TYPES },
+            { name: "place", label: "Lieu", type: "text", placeholder: "Ex. Legion Square" },
+            { name: "summary", label: "Ce qui s'est passé", type: "textarea", required: true },
+          ]}
+        />
+      </div>
       <DataTable
-        searchPlaceholder="Agent ou mot du résumé"
-        filters={["À examiner", "Classé", "Sanction"]}
-        columns={[{ label: "Agent" }, { label: "Type" }, { label: "Résumé", className: "max-w-[420px]" }, { label: "Date" }, { label: "Suite", align: "right" }]}
-        rows={agentIncidents.map((x) => {
-          const a = getAgent(x.agentId);
-          return {
-            id: x.id,
-            filter: x.status,
-            search: `${a ? fullName(a) : ""} ${x.kind} ${x.summary}`,
-            cells: [
-              a ? <Link key="a" href={`/police/organization/agents/${a.id}`} className="font-medium underline-offset-4 hover:underline">{a.matricule} | {fullName(a)}</Link> : "—",
-              x.kind,
-              <span key="s" className="line-clamp-2">{x.summary}</span>,
-              <span key="d" className="tabular whitespace-nowrap">{formatDateTime(x.date)}</span>,
-              <Badge key="b" tone={x.status === "À examiner" ? "warn" : x.status === "Sanction" ? "danger" : "neutral"}>{x.status}</Badge>,
-            ],
-          };
-        })}
+        searchPlaceholder="Agent, type ou lieu"
+        filters={STATUS}
+        columns={[{ label: "Date" }, { label: "Agent" }, { label: "Type" }, { label: "Résumé" }, { label: "Déclaré par" }, { label: "Statut", align: "right" }]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          filter: r.status,
+          search: `${r.agent} ${r.type} ${r.place ?? ""} ${r.summary}`,
+          cells: [
+            <span key="d" className="ident text-[12.5px] text-text-2">{formatDateTime(r.createdAt)}</span>,
+            <span key="a" className="font-medium">{r.agent}</span>,
+            r.type,
+            <span key="s" className="line-clamp-2 max-w-[320px] text-[13px] text-text-2">{r.place ? `${r.place} — ` : ""}{r.summary}</span>,
+            <span key="b" className="text-[12.5px] text-text-3">{r.createdBy}</span>,
+            reviewer ? <StatusSelect key="st" kind="agent-incident" id={r.id} status={r.status} options={STATUS} /> : <span key="st">{r.status}</span>,
+          ],
+        }))}
+        empty="Aucun incident agent déclaré."
       />
     </>
   );

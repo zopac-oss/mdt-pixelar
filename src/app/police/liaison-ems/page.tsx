@@ -1,39 +1,46 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/DemoNotice";
-import { emsCases, formatDateTime, fullName, getCitizen } from "@/lib/data/demo";
-import { Badge, PageHeader } from "@/components/ui";
-import { DataTable } from "@/components/DataTable";
+import { directory, formatDateTime, listSimple } from "@/lib/data";
+import { Badge, Empty, PageHeader } from "@/components/ui";
 import { CitizenLink } from "../registry/_cells";
+import { citizenOptions } from "../registry/options";
+import { Composer } from "./Composer";
 
 export const metadata: Metadata = { title: "Liaison EMS" };
 
-export default function EmsPage() {
+export default async function EmsLiaisonPage() {
+  const [rows, dir] = await Promise.all([listSimple("ems-message"), directory()]);
+  const messages = [...rows].reverse(); // le plus ancien en haut, comme une discussion
   return (
     <>
-      <PageHeader title="Liaison EMS" description="Les personnes prises en charge par les EMS, et si elles peuvent être entendues." />
-      <DemoNotice />
-      <DataTable
-        searchPlaceholder="Patient, blessure ou médecin"
-        filters={["En soins", "Hospitalisé", "Sorti"]}
-        columns={[{ label: "Patient" }, { label: "Blessures" }, { label: "Lieu" }, { label: "Médecin" }, { label: "Audition" }, { label: "Prise en charge" }, { label: "État", align: "right" }]}
-        rows={emsCases.map((m) => {
-          const c = getCitizen(m.citizenId);
-          return {
-            id: m.id,
-            filter: m.status,
-            search: `${c ? fullName(c) : ""} ${m.injuries} ${m.medic}`,
-            cells: [
-              <CitizenLink key="c" id={m.citizenId} name={c ? fullName(c) : undefined} link={false} />,
-              m.injuries,
-              m.place,
-              m.medic,
-              m.canBeHeard ? <Badge key="a" tone="ok">Possible</Badge> : <Badge key="a" tone="danger">Pas encore</Badge>,
-              <span key="d" className="tabular whitespace-nowrap">{formatDateTime(m.date)}</span>,
-              <Badge key="s" tone={m.status === "Sorti" ? "neutral" : m.status === "Hospitalisé" ? "warn" : "accent"}>{m.status}</Badge>,
-            ],
-          };
-        })}
-      />
+      <PageHeader title="Liaison EMS" description="Canal partagé avec les EMS : demandes d'audition, transferts, état des patients." />
+      <section aria-label="Messages" className="flex flex-col rounded-[var(--radius-lg)] border border-line bg-panel">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <span className="label-mono">Messages opérationnels</span>
+          <Badge tone="accent"><span className="ident">{rows.length}</span> message{rows.length > 1 ? "s" : ""}</Badge>
+        </div>
+        {messages.length ? (
+          <ol className="max-h-[56vh] space-y-px overflow-y-auto py-2">
+            {messages.map((m) => (
+              <li key={m.id} className="px-5 py-2.5">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 text-[12.5px]">
+                  <span className="font-semibold text-text">{m.createdBy}</span>
+                  <span className="label-mono text-[10.5px] text-accent-ink">LSPD</span>
+                  <span className="ident text-text-3">{formatDateTime(m.createdAt)}</span>
+                  {m.citizen && (
+                    <span className="text-text-3">
+                      · Patient : <CitizenLink id={m.citizen} name={dir.citizenName(m.citizen)} />
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[13.5px] whitespace-pre-line">{m.message}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Empty>Aucun message. Le canal est vide.</Empty>
+        )}
+        <Composer citizens={citizenOptions(dir)} />
+      </section>
     </>
   );
 }

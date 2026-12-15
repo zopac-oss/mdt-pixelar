@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, FilePen, MapPin, Users } from "lucide-react";
-import { activeIncidents, activeWarrants, directory, formatDate, formatDateTime, listReports } from "@/lib/data";
+import { activeIncidents, activeWarrants, directory, formatDate, formatDateTime, listReports, nowIso } from "@/lib/data";
 import { requireMe, canReview } from "@/lib/me";
 import { Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 
@@ -12,6 +12,10 @@ export default async function Dashboard() {
   const [reports, incidents, warrants, dir] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory()]);
   const mine = reports.filter((r) => r.authorId === me.username && (r.status === "Refusé" || r.status === "Brouillon"));
   const toCheck = canReview(me) ? reports.filter((r) => r.status === "Soumis") : [];
+  const myIncidents = incidents.filter((i) => i.agentIds.includes(me.username) || i.leadId === me.username);
+  const weekAgo = new Date(await nowIso()).getTime() - 7 * 86400000;
+  const myWeek = reports.filter((r) => r.authorId === me.username && r.status !== "Brouillon" && new Date(r.createdAt).getTime() > weekAgo);
+  const myWaiting = reports.filter((r) => r.authorId === me.username && r.status === "Soumis");
 
   return (
     <>
@@ -25,6 +29,27 @@ export default async function Dashboard() {
           </Link>
         }
       />
+
+      {/* Mon service : la carte de l'agent et ses chiffres à lui */}
+      <section aria-label="Mon service" className="mb-5 grid overflow-hidden rounded-[var(--radius-lg)] border border-line bg-panel md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
+        <Link href="/police/profil" className="row-link flex items-center gap-4 border-b border-line px-5 py-4 md:border-r md:border-b-0">
+          <span className="ident grid size-12 shrink-0 place-items-center rounded-md border border-accent/40 bg-accent-soft text-[17px] font-semibold text-accent-ink">
+            {me.matricule}
+          </span>
+          <span className="min-w-0">
+            <span className="label-mono block">Mon service</span>
+            <span className="block truncate font-semibold">{me.firstName} {me.lastName}</span>
+            <span className="block truncate text-[12.5px] text-text-3">
+              {me.grade} · {me.service}
+              {me.divisions.length > 0 && ` · ${me.divisions.join(", ")}`}
+            </span>
+          </span>
+        </Link>
+        <Stat label="Mes incidents" value={myIncidents.length} href="/police/incidents" />
+        <Stat label="Rapports (7 j)" value={myWeek.length} href="/police/registry/arrest-reports" />
+        <Stat label="En vérification" value={myWaiting.length} href="/police/registry/arrest-reports" />
+        <Stat label="À reprendre" value={mine.length} href="/police/registry/arrest-reports" tone={mine.some((r) => r.status === "Refusé") ? "danger" : undefined} />
+      </section>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-5">
@@ -148,5 +173,16 @@ export default async function Dashboard() {
         </div>
       </div>
     </>
+  );
+}
+
+function Stat({ label, value, href, tone }: { label: string; value: number; href: string; tone?: "danger" }) {
+  return (
+    <Link href={href} className="row-link flex flex-col justify-center border-b border-line px-5 py-4 last:border-b-0 md:border-r md:border-b-0 md:last:border-r-0">
+      <span className="label-mono">{label}</span>
+      <span className={`ident mt-1 text-[24px] leading-none font-semibold ${tone === "danger" && value > 0 ? "text-danger" : value > 0 ? "text-text" : "text-text-3"}`}>
+        {String(value).padStart(2, "0")}
+      </span>
+    </Link>
   );
 }

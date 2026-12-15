@@ -1,53 +1,68 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/DemoNotice";
-import Link from "next/link";
-import { formatDateTime, fullName, getAgent, getCitizen, getGroup, metroCases } from "@/lib/data/demo";
-import { Badge, PageHeader } from "@/components/ui";
-import { NoticeButton } from "@/components/NoticeButton";
+import { directory, formatDate, listGroups, listSimple } from "@/lib/data";
+import { Badge, Empty, PageHeader } from "@/components/ui";
+import { CitizenLink } from "../../registry/_cells";
+import { EntryForm, StatusSelect } from "../../registry/EntryForm";
+import { citizenOptions } from "../../registry/options";
+import { SIMPLE } from "../../registry/simple";
 
 export const metadata: Metadata = { title: "Dossiers Metro" };
+const STATUS = SIMPLE.case.statuses;
 
-export default function MetroCasesPage() {
+export default async function CasesPage() {
+  const [rows, groups, dir] = await Promise.all([listSimple("case"), listGroups(), directory()]);
+  const open = rows.filter((r) => r.status !== "Clos");
   return (
     <>
-      <PageHeader title="Dossiers d'enquête" description="Réservés aux agents de Metro." actions={<NoticeButton variant="primary">Ouvrir un dossier</NoticeButton>} />
-      <DemoNotice />
-      <ul className="space-y-4">
-        {metroCases.map((d) => {
-          const lead = getAgent(d.leadId);
-          const group = d.groupId ? getGroup(d.groupId) : undefined;
-          return (
-            <li key={d.id} className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="font-mono text-[12.5px] text-text-3">{d.number}</span>
-                <h2 className="min-w-0 flex-1 text-[15px] font-semibold">{d.title}</h2>
-                <Badge tone={d.status === "Ouvert" ? "accent" : d.status === "Suspendu" ? "warn" : "neutral"}>{d.status}</Badge>
-              </div>
-              <p className="mt-2 max-w-[75ch] text-[13.5px] text-text-2">{d.notes}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-3.5 text-[13px] text-text-2">
-                <span>Responsable : {lead ? fullName(lead) : "—"}</span>
-                {group && (
-                  <span className="inline-flex items-center gap-2">
-                    <span className="size-2.5 rounded-full" style={{ background: group.color }} />
-                    {group.name}
+      <PageHeader title="Dossiers d'enquête" description={`${open.length} dossier${open.length > 1 ? "s" : ""} en cours. Chaque dossier vise un groupuscule ou une personne.`} />
+      <div className="mb-6 flex">
+        <EntryForm
+          kind="case"
+          button="Ouvrir un dossier"
+          title="Nouveau dossier"
+          citizens={citizenOptions(dir)}
+          fields={[
+            { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Réseau de cocaïne de Grove Street" },
+            { name: "group", label: "Groupuscule visé", type: "select", options: groups.map((g) => g.name) },
+            { name: "citizen", label: "Personne visée", type: "citizen" },
+            { name: "lead", label: "Enquêteur principal", type: "select", options: dir.agents.map((a) => `${a.matricule} | ${a.firstName} ${a.lastName}`) },
+            { name: "summary", label: "Résumé", type: "textarea", required: true, placeholder: "Ce que l'on sait, ce que l'on cherche." },
+          ]}
+        />
+      </div>
+      {rows.length ? (
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {rows.map((c) => {
+            const g = groups.find((x) => x.name === c.group);
+            return (
+              <li key={c.id} className="flex flex-col rounded-[var(--radius-lg)] border border-line bg-panel">
+                <div className="flex items-start gap-3 border-b border-line px-5 py-4">
+                  <span className="min-w-0 flex-1">
+                    <span className="label-mono block">Ouvert le {formatDate(c.createdAt)}</span>
+                    <span className="mt-0.5 block font-semibold">{c.title}</span>
                   </span>
-                )}
-                <span className="flex flex-wrap gap-2">
-                  {d.suspectIds.length ? d.suspectIds.map((id) => {
-                    const c = getCitizen(id);
-                    return c ? (
-                      <Link key={id} href={`/police/citizens/${id}`} className="rounded-md bg-raised px-2 py-0.5 text-text hover:bg-hover">
-                        {fullName(c)}
-                      </Link>
-                    ) : null;
-                  }) : <span className="text-text-3">Aucun suspect</span>}
-                </span>
-                <span className="ml-auto text-[12.5px] text-text-3">Mis à jour le {formatDateTime(d.updated)}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                  <StatusSelect kind="case" id={c.id} status={c.status} options={STATUS} />
+                </div>
+                <p className="flex-1 px-5 py-4 text-[13.5px] whitespace-pre-line text-text-2">{c.summary}</p>
+                <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3 text-[12.5px] text-text-3">
+                  {g && (
+                    <Badge>
+                      <span aria-hidden className="size-2 rounded-full" style={{ background: g.color }} />
+                      {g.name}
+                    </Badge>
+                  )}
+                  {c.citizen && <CitizenLink id={c.citizen} name={dir.citizenName(c.citizen)} />}
+                  <span className="ml-auto">Enquêteur : {c.lead ?? c.createdBy}</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="rounded-[var(--radius-lg)] border border-line bg-panel">
+          <Empty>Aucun dossier. Ouvrez le premier avec le bouton ci-dessus.</Empty>
+        </div>
+      )}
     </>
   );
 }

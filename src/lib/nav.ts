@@ -30,29 +30,39 @@ import {
   Megaphone,
 } from "lucide-react";
 
+export type NavAccess = "all" | "academy" | "metro" | "review" | "high";
+export type NavBadge = "incidents" | "review";
+
 export type NavItem = {
   label: string;
   href: string;
   icon: LucideIcon;
   /** Construite dans cette version. Les autres affichent « en construction ». */
   ready?: boolean;
+  /** Réservé à une partie des agents (sinon : celui du groupe). */
+  access?: NavAccess;
+  badge?: NavBadge;
 };
 
-export type NavGroup = { label: string; items: NavItem[] };
+export type NavGroup = { key: string; label: string; access: NavAccess; items: NavItem[] };
 
 export const NAV: NavGroup[] = [
   {
+    key: "terrain",
     label: "Terrain",
+    access: "all",
     items: [
       { label: "Tableau de bord", href: "/police/dashboard", icon: LayoutDashboard, ready: true },
-      { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true },
+      { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true, badge: "incidents" },
       { label: "Rapports d'arrestation", href: "/police/registry/arrest-reports", icon: FileText, ready: true },
       { label: "Citoyens", href: "/police/citizens", icon: Users, ready: true },
       { label: "Liaison EMS", href: "/police/liaison-ems", icon: HeartPulse, ready: true },
     ],
   },
   {
+    key: "registres",
     label: "Registres",
+    access: "all",
     items: [
       { label: "Véhicules", href: "/police/registry/vehicles", icon: Car, ready: true },
       { label: "Armes", href: "/police/registry/weapons", icon: Crosshair, ready: true },
@@ -61,32 +71,32 @@ export const NAV: NavGroup[] = [
       { label: "Dépositions", href: "/police/registry/depositions", icon: ScrollText, ready: true },
       { label: "Interrogatoires", href: "/police/registry/interrogations", icon: MessagesSquare, ready: true },
       { label: "Bracelets", href: "/police/registry/bracelets", icon: Watch, ready: true },
-      { label: "Photos preuves", href: "/police/registry/evidence", icon: Camera, ready: true },
-      { label: "Saisies", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
       { label: "Mandats", href: "/police/registry/warrants", icon: Gavel, ready: true },
+      { label: "Saisies", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
+      { label: "Photos preuves", href: "/police/registry/evidence", icon: Camera, ready: true },
     ],
   },
   {
-    label: "Ressources",
+    key: "outils",
+    label: "Outils",
+    access: "all",
     items: [
       { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
       { label: "Règlement intérieur", href: "/police/rules", icon: ClipboardList, ready: true },
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
-    ],
-  },
-  {
-    label: "Unité",
-    items: [
       { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
-      { label: "Command Staff", href: "/police/comptes", icon: KeyRound, ready: true },
-      { label: "Police Academy", href: "/police/academy", icon: GraduationCap, ready: true },
-      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true },
-      { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
-      { label: "Mises à jour", href: "/police/updates", icon: Megaphone, ready: true },
     ],
   },
   {
+    key: "academy",
+    label: "Police Academy",
+    access: "academy",
+    items: [{ label: "Candidatures et suivi", href: "/police/academy", icon: GraduationCap, ready: true }],
+  },
+  {
+    key: "metro",
     label: "Metro",
+    access: "metro",
     items: [
       { label: "Dossiers", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true },
       { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true },
@@ -95,13 +105,28 @@ export const NAV: NavGroup[] = [
       { label: "Carte de territoire", href: "/police/enquete/territoire", icon: Map, ready: true },
     ],
   },
+  {
+    key: "commandement",
+    label: "Commandement",
+    access: "review",
+    items: [
+      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
+      { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
+      { label: "Command Staff", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
+    ],
+  },
 ];
+
+/** Pages hors menu (ouvertes depuis le bas de la barre latérale). */
+export const EXTRA: NavItem[] = [
+  { label: "Mises à jour", href: "/police/updates", icon: Megaphone, ready: true },
+];
+
+export const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 
 export function findNavItem(pathname: string): NavItem | undefined {
   let best: NavItem | undefined;
-  for (const g of NAV)
-    for (const i of g.items)
-      if (pathname === i.href || pathname.startsWith(i.href + "/"))
-        if (!best || i.href.length > best.href.length) best = i;
+  for (const i of [...NAV.flatMap((g) => g.items), ...EXTRA])
+    if (isActive(pathname, i.href) && (!best || i.href.length > best.href.length)) best = i;
   return best;
 }

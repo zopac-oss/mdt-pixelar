@@ -15,7 +15,7 @@ export function Steps({ steps, current, label }: { steps: readonly string[]; cur
               <span
                 className={cn(
                   "grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold",
-                  done && "border-accent bg-accent text-white",
+                  done && "border-accent bg-accent text-on-accent",
                   now && "border-accent bg-accent-soft text-accent-ink ring-4 ring-accent-soft",
                   !done && !now && "border-line-strong text-text-3",
                 )}

@@ -59,8 +59,8 @@ function Timeline({ report }: { report: ArrestReport }) {
               <span
                 className={cn(
                   "grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold",
-                  isRefusal && "border-danger bg-danger text-white",
-                  !isRefusal && done && "border-accent bg-accent text-white",
+                  isRefusal && "border-danger bg-danger text-on-accent",
+                  !isRefusal && done && "border-accent bg-accent text-on-accent",
                   !isRefusal && current && "border-accent bg-accent-soft text-accent-ink ring-4 ring-accent-soft",
                   !isRefusal && !done && !current && "border-line-strong text-text-3",
                 )}

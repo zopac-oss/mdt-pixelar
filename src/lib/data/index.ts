@@ -226,3 +226,9 @@ export async function searchAll(query: string, limit = 10): Promise<SearchHit[]>
 
 export const listGroups = async () => (await list<GroupRecord>("group")).sort((a, b) => a.name.localeCompare(b.name, "fr"));
 export const listGroupPlaces = async () => (await list<GroupPlace>("group-place")).sort((a, b) => b.at.localeCompare(a.at));
+
+/** Registres simples (entreprises, preuves, drogues…), du plus récent au plus ancien. */
+export async function listSimple(kind: import("@/app/police/registry/simple").SimpleKind) {
+  const rows = await list<import("@/app/police/registry/simple").SimpleEntry>(kind);
+  return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}

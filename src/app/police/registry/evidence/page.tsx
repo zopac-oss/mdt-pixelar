@@ -1,35 +1,69 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/DemoNotice";
-import { Camera } from "lucide-react";
-import { evidence, formatDateTime, fullName, getAgent } from "@/lib/data/demo";
-import { Badge, PageHeader } from "@/components/ui";
-import { NoticeButton } from "@/components/NoticeButton";
+import { directory, formatDateTime, listReports, listSimple } from "@/lib/data";
+import { PageHeader } from "@/components/ui";
+import { DataTable } from "@/components/DataTable";
+import { CitizenLink } from "../_cells";
+import { EntryForm, StatusSelect } from "../EntryForm";
+import { citizenOptions } from "../options";
+import { SIMPLE } from "../simple";
 
 export const metadata: Metadata = { title: "Photos preuves" };
+const STATUS = SIMPLE.evidence.statuses;
 
-export default function EvidencePage() {
+export default async function EvidencePage() {
+  const [rows, dir, reports] = await Promise.all([listSimple("evidence"), directory(), listReports()]);
+  const byNumber = new Map(reports.map((r) => [r.number, r.id]));
   return (
     <>
-      <PageHeader title="Photos preuves" description="Les photos sont visibles seulement par les agents connectés." actions={<NoticeButton variant="primary">Ajouter des photos</NoticeButton>} />
-      <DemoNotice />
-      <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {evidence.map((p) => {
-          const a = getAgent(p.agentId);
-          return (
-            <li key={p.id} className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-panel">
-              <div className="relative grid aspect-[4/3] place-items-center bg-raised text-text-3">
-                <Camera aria-hidden className="size-7" />
-                <Badge className="absolute top-2.5 left-2.5">{p.tag}</Badge>
-              </div>
-              <div className="px-4 py-3">
-                <p className="truncate text-[13.5px] font-medium">{p.title}</p>
-                <p className="mt-0.5 truncate text-[12.5px] text-text-3">{p.linkedTo}</p>
-                <p className="mt-0.5 text-[12px] text-text-3">{a ? fullName(a) : "—"} · {formatDateTime(p.date)}</p>
-              </div>
-            </li>
-          );
+      <PageHeader title="Photos preuves" description="Chaque photo est reliée à un rapport ou à un citoyen. Une preuve fausse est invalidée, jamais effacée." />
+      <div className="mb-6 flex">
+        <EntryForm
+          kind="evidence"
+          button="Ajouter une preuve"
+          title="Nouvelle preuve"
+          citizens={citizenOptions(dir)}
+          fields={[
+            { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Arme retrouvée dans le coffre" },
+            { name: "url", label: "Lien de la photo", type: "text", required: true, placeholder: "https://…" },
+            { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
+            { name: "citizen", label: "Citoyen lié", type: "citizen" },
+            { name: "note", label: "Note", type: "textarea" },
+          ]}
+        />
+      </div>
+      <DataTable
+        searchPlaceholder="Titre, rapport ou citoyen"
+        filters={STATUS}
+        columns={[{ label: "Photo" }, { label: "Titre" }, { label: "Rapport" }, { label: "Citoyen" }, { label: "Ajoutée" }, { label: "Statut", align: "right" }]}
+        rows={rows.map((e) => {
+          const reportId = e.report ? byNumber.get(e.report) : undefined;
+          return {
+            id: e.id,
+            filter: e.status,
+            search: `${e.title} ${e.report ?? ""} ${e.citizen ? dir.citizenName(e.citizen) : ""}`,
+            cells: [
+              <details key="i" className="relative z-[1]">
+                <summary className="cursor-pointer list-none">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={e.url} alt={e.title ?? "Preuve"} className="h-10 w-14 rounded-sm border border-line object-cover" />
+                </summary>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={e.url} alt="" className="absolute top-12 left-0 z-10 w-[420px] max-w-none rounded-md border border-line-strong shadow-2xl" />
+              </details>,
+              <span key="t" className={e.status === "Invalidée" ? "text-text-3 line-through" : "font-medium"}>{e.title}</span>,
+              reportId ? (
+                <a key="r" href={`/police/registry/arrest-reports/${reportId}`} className="ident relative z-[1] text-accent-ink hover:underline">{e.report}</a>
+              ) : (
+                <span key="r" className="ident text-text-3">{e.report ?? "—"}</span>
+              ),
+              <CitizenLink key="c" id={e.citizen} name={e.citizen ? dir.citizenName(e.citizen) : undefined} />,
+              <span key="d" className="text-[12.5px] text-text-3">{formatDateTime(e.createdAt)}<br />{e.createdBy}</span>,
+              <StatusSelect key="s" kind="evidence" id={e.id} status={e.status} options={STATUS} />,
+            ],
+          };
         })}
-      </ul>
+        empty="Aucune preuve enregistrée."
+      />
     </>
   );
 }

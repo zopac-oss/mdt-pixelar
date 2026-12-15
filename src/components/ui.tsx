@@ -47,7 +47,10 @@ export function Panel({
     <section className={cn("rounded-[var(--radius-lg)] border border-line bg-panel", className)}>
       {title && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <h2 className="text-[14.5px] font-semibold">{title}</h2>
+          <h2 className="flex items-center gap-2.5 text-[14.5px] font-semibold">
+            <span aria-hidden className="size-[7px] shrink-0 bg-accent" />
+            {title}
+          </h2>
           {action}
         </div>
       )}

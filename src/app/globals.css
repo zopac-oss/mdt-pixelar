@@ -1,44 +1,46 @@
 @import "tailwindcss";
 
 /*
-  MDT PIXELAR WL — système visuel
-  Sombre : le MDT est ouvert en jeu, sur une tablette, souvent de nuit.
-  Neutres légèrement froids + un seul accent bleu. Les couleurs d'état
-  (vert, ambre, rouge) ne servent qu'à des états.
+  MDT PIXELAR WL — système visuel « Pixelar »
+  Bleu marine LSPD en fond, or d'insigne en accent : le MDT se reconnaît
+  au premier coup d'œil. Angles nets (des « pixels »), chiffres et
+  identifiants en mono, comme un terminal embarqué.
+  Les couleurs d'état (vert, orange, rouge) ne servent qu'à des états.
 */
 
 :root {
-  --bg: #0a0c0f;
-  --panel: #101318;
-  --raised: #161a20;
-  --hover: #1c2129;
-  --line: #222831;
-  --line-strong: #2e3540;
+  --bg: #080d17;
+  --panel: #0c1321;
+  --raised: #111a2c;
+  --hover: #162238;
+  --line: #1a2640;
+  --line-strong: #263652;
 
-  --text: #e9ecf0;
-  --text-2: #a4adb8;
-  --text-3: #7d8794;
+  --text: #e8edf6;
+  --text-2: #a5b1c6;
+  --text-3: #7c8aa3;
 
-  --accent: #4b8dff;
-  --accent-hover: #6a9fff;
-  --accent-soft: rgba(75, 141, 255, 0.14);
-  --accent-ink: #9cc0ff;
+  --accent: #f2b33d;
+  --accent-hover: #f7c460;
+  --accent-soft: rgba(242, 179, 61, 0.13);
+  --accent-ink: #ffd27a;
+  --on-accent: #1a1204;
 
   --ok: #3ecf8e;
   --ok-soft: rgba(62, 207, 142, 0.13);
-  --warn: #f5b947;
-  --warn-soft: rgba(245, 185, 71, 0.13);
+  --warn: #ff9a52;
+  --warn-soft: rgba(255, 154, 82, 0.13);
   --danger: #ff6b6b;
   --danger-soft: rgba(255, 107, 107, 0.13);
   --doj: #4fd1e0;
   --doj-soft: rgba(79, 209, 224, 0.12);
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --sidebar-w: 248px;
+  --sidebar-w: 252px;
   --topbar-h: 60px;
 }
 
@@ -56,6 +58,7 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
@@ -64,6 +67,10 @@
   --color-danger-soft: var(--danger-soft);
   --color-doj: var(--doj);
   --color-doj-soft: var(--doj-soft);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-lg);
+  --radius-2xl: var(--radius-lg);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -83,7 +90,7 @@ body {
 }
 
 ::selection {
-  background: rgba(75, 141, 255, 0.35);
+  background: rgba(242, 179, 61, 0.32);
   color: #fff;
 }
 
@@ -135,7 +142,8 @@ textarea {
 }
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
+  font-weight: 600;
 }
 .btn-primary:hover {
   background: var(--accent-hover);
@@ -183,4 +191,34 @@ textarea {
     opacity: 0;
     transform: translateY(12px);
   }
+}
+
+/* Étiquettes de terminal : groupes du menu, en-têtes de panneau */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* Identifiants (matricule, plaque, n° de rapport) */
+.ident {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Ouverture des groupes du menu : rapide, interrompable */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms var(--ease-out);
+}
+.fold[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.fold > * {
+  overflow: hidden;
 }

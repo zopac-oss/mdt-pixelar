@@ -1,36 +1,55 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/DemoNotice";
-import { companies, fullName, getCitizen } from "@/lib/data/demo";
+import { directory, listSimple, listVehicles } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { NoticeButton } from "@/components/NoticeButton";
-import { CitizenLink, Plate } from "../_cells";
+import { CitizenLink } from "../_cells";
+import { EntryForm, StatusSelect } from "../EntryForm";
+import { citizenOptions } from "../options";
+import { SECTORS, SIMPLE } from "../simple";
 
-export const metadata: Metadata = { title: "Entreprises" };
+export const metadata: Metadata = { title: "Registre des entreprises" };
+const STATUS = SIMPLE.company.statuses;
 
-export default function CompaniesPage() {
+export default async function CompaniesPage() {
+  const [rows, dir, vehicles] = await Promise.all([listSimple("company"), directory(), listVehicles()]);
   return (
     <>
-      <PageHeader title="Entreprises" description="Séparées des citoyens, avec leurs véhicules." actions={<NoticeButton variant="primary">Ajouter une entreprise</NoticeButton>} />
-      <DemoNotice />
+      <PageHeader title="Registre des entreprises" description="Les entreprises de la ville, séparées des citoyens, avec leur gérant." />
+      <div className="mb-6 flex">
+        <EntryForm
+          kind="company"
+          button="Créer l'entreprise"
+          title="Nouvelle entreprise"
+          citizens={citizenOptions(dir)}
+          fields={[
+            { name: "name", label: "Nom", type: "text", required: true, placeholder: "Ex. Bean Machine" },
+            { name: "sector", label: "Secteur", type: "select", options: SECTORS, required: true },
+            { name: "district", label: "Quartier", type: "text", placeholder: "Ex. Vinewood" },
+            { name: "citizen", label: "Gérant", type: "citizen" },
+            { name: "phone", label: "Téléphone", type: "text", placeholder: "555-0000" },
+            { name: "note", label: "Note", type: "textarea", placeholder: "Horaires, activité, remarques…" },
+          ]}
+        />
+      </div>
       <DataTable
-        searchPlaceholder="Nom, secteur ou gérant"
-        columns={[{ label: "Entreprise" }, { label: "Secteur" }, { label: "Quartier" }, { label: "Gérant" }, { label: "Employés", align: "right" }, { label: "Véhicules", align: "right" }]}
-        rows={companies.map((e) => {
-          const o = getCitizen(e.ownerId);
-          return {
-            id: e.id,
-            search: `${e.name} ${e.sector} ${e.district} ${o ? fullName(o) : ""}`,
-            cells: [
-              <span key="n" className="font-medium">{e.name}</span>,
-              e.sector,
-              e.district,
-              <CitizenLink key="o" id={e.ownerId} name={o ? fullName(o) : undefined} link={false} />,
-              <span key="e" className="tabular">{e.employees}</span>,
-              e.plates.length ? <span key="p" className="flex justify-end gap-1">{e.plates.map((p) => <Plate key={p}>{p}</Plate>)}</span> : <span key="p" className="text-text-3">—</span>,
-            ],
-          };
-        })}
+        searchPlaceholder="Nom, secteur, quartier ou gérant"
+        filters={STATUS}
+        columns={[{ label: "Entreprise" }, { label: "Secteur" }, { label: "Quartier" }, { label: "Gérant" }, { label: "Téléphone" }, { label: "Véhicules du gérant", align: "right" }, { label: "Statut", align: "right" }]}
+        rows={rows.map((e) => ({
+          id: e.id,
+          filter: e.status,
+          search: `${e.name} ${e.sector} ${e.district ?? ""} ${e.citizen ? dir.citizenName(e.citizen) : ""}`,
+          cells: [
+            <span key="n" className="font-medium">{e.name}</span>,
+            e.sector,
+            e.district ?? <span key="d" className="text-text-3">—</span>,
+            <CitizenLink key="o" id={e.citizen} name={e.citizen ? dir.citizenName(e.citizen) : undefined} />,
+            <span key="p" className="ident">{e.phone ?? "—"}</span>,
+            <span key="v" className="ident">{e.citizen ? vehicles.filter((v) => v.ownerId === e.citizen).length : 0}</span>,
+            <StatusSelect key="s" kind="company" id={e.id} status={e.status} options={STATUS} />,
+          ],
+        }))}
+        empty="Aucune entreprise enregistrée."
       />
     </>
   );

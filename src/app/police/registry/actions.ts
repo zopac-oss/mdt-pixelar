@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { get, list, newId, put, remove } from "@/lib/store";
+import { SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
 import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
 export type EntryState = { error?: string; ok?: string };
-export type RegisterKind = "vehicle" | "weapon" | "warrant" | "bracelet" | "statement";
+export type RegisterKind = "vehicle" | "weapon" | "warrant" | "bracelet" | "statement" | SimpleKind;
 
 const STATUSES: Record<RegisterKind, string[]> = {
+  ...(Object.fromEntries(Object.entries(SIMPLE).map(([k, v]) => [k, v.statuses])) as Record<SimpleKind, string[]>),
   vehicle: ["En règle", "Volé", "Recherché", "Fourrière"],
   weapon: ["Déclarée", "Saisie", "Volée"],
   warrant: ["Actif", "Exécuté", "Annulé"],
@@ -26,6 +28,27 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
   const now = nowIso();
   const owner = text(form, "citizen");
   if (owner && !(await citizenOk(owner))) return { error: "Ce citoyen n'existe pas." };
+
+  if (kind in SIMPLE) {
+    const spec = SIMPLE[kind as SimpleKind];
+    const entry: SimpleEntry = { id: newId(), status: spec.statuses[0], createdAt: now, createdBy: `${me.matricule} | ${me.firstName} ${me.lastName}` };
+    for (const [name, error] of Object.entries(spec.required)) {
+      const v = text(form, name);
+      if (!v) return { error };
+      entry[name] = v;
+    }
+    for (const name of spec.optional) entry[name] = text(form, name) || undefined;
+    for (const [name, f] of Object.entries(spec.formats ?? {})) {
+      const v = entry[name];
+      if (!v) continue;
+      const clean = f.clean ? f.clean(v) : v;
+      if (!f.re.test(clean)) return { error: f.error };
+      entry[name] = clean;
+    }
+    await put<SimpleEntry>(kind as SimpleKind, entry);
+    revalidatePath("/police", "layout");
+    return { ok: "Enregistré." };
+  }
 
   if (kind === "vehicle") {
     const plate = text(form, "plate").toUpperCase().replace(/\s+/g, "");
