@@ -1,0 +1,73 @@
+SUGGESTIONS MDT PIXELAR
+
+AJOUTER :
+
+- La détection des citoyens en double à l'encodage (même nom et même date de naissance), avec fusion des fiches.
+- Une version mobile et tablette.
+- Une recherche globale (citoyen, plaque, numéro de série, numéro de rapport), avec les résultats rangés par catégorie.
+- Une recherche et des filtres dans les incidents clôturés.
+- La fermeture automatique des incidents ouverts depuis plus de 24 h. Même règle pour les bracelets restés actifs au-delà de leur durée.
+- Sur les incidents actifs, la date ajoutée automatiquement au titre (ex. « 06/12/2026 - Fleeca LS Custom »).
+- Dans le champ « Informations » des incidents actifs :
+    - épingler les informations importantes en haut de la liste ;
+    - un champ « Personnes impliquées » : on recherche un citoyen et on choisit son rôle (Suspect, Otage, Victime, Témoin, Complice, Agent) ;
+    - relier chaque information à sa fiche (plaque -> fiche véhicule, otage ou braqueur -> dossier citoyen), en choisissant dans le registre plutôt qu'en tapant le nom ;
+    - un champ « Nombre » pour les braqueurs ou otages non identifiés ;
+    - un champ « Revendications » pour les demandes des braqueurs ou ravisseurs.
+- Un bouton « Rédiger le RA » sur l'incident actif, qui pré-remplit le titre, les agents présents, les personnes impliquées avec leur rôle et les photos. L'agent n'a plus qu'à écrire le déroulé et cocher les chefs.
+- En saisie libre du RA, des blocs automatiques à insérer dans le corps du rapport : Contexte de l'intervention, Unités intervenantes, Arrestation et droits demandés, Interrogatoire. Ils se mettent à jour en direct sans toucher au texte écrit autour.
+- Un historique en bas de chaque rapport d'arrestation, rempli automatiquement (création, modifications, chefs ajoutés ou retirés, validation), avec l'agent et l'heure.
+- Un registre des saisies, alimenté automatiquement par les objets saisis cochés dans le rapport (armes, drogues, objets). Une arme saisie passe au statut « Saisie » dans le registre des armes.
+- Un registre des mandats, affiché sur le dossier citoyen et sur la fiche véhicule.
+- Une fiche véhicule : propriétaire, volé ou recherché. Les plaques citées dans les rapports et les incidents renvoient vers cette fiche, et les véhicules achetés au PDM apparaissent dans le dossier citoyen.
+- Un registre des entreprises séparé des citoyens, avec les véhicules de chaque entreprise.
+- Une fiche par groupuscule, avec ses membres liés aux dossiers citoyens, son territoire sur la carte et ses drogues. La carte de territoire et la page Drogues s'alimentent depuis ces fiches.
+- Un champ « Rôle » (Témoin, Victime, Suspect) dans les dépositions.
+- Une fiche profil agent, accessible en cliquant sur son nom en bas de la barre latérale et depuis la page Effectifs. Elle contient :
+    - nom, prénom, matricule, grade, division(s), accréditations, formations validées, armes de dotation ;
+    - le parcours : date d'entrée, montées en grade avec leurs dates, passage Rookie -> Officer 1 -> Officer 2.
+- Le nombre d'agents actifs et suspendus en haut de la page Effectifs.
+- Un motif obligatoire pour toute suppression (arme, groupuscule, rapport...), gardé dans un journal consultable par l'état-major.
+- Un bouton « Exporter » (PNG ou PDF) sur la vue casier du dossier citoyen.
+- Une page « Mises à jour » qui liste les nouveautés du MDT, du plus récent au plus ancien, et s'ouvre une fois après chaque nouvelle version.
+
+
+MODIFIER :
+
+- La navigation, en 5 groupes :
+    - Terrain : Tableau de bord, Incidents actifs, Rapports d'arrestation, Citoyens, Liaison EMS ;
+    - Registres : Véhicules, Armes, Plaintes, Dépositions, Interrogatoires, Bracelets, Photos preuves, Saisies, Mandats ;
+    - Ressources : Code pénal (avec le calcul de peine intégré), Règlement intérieur, Plans opérationnels, Carte des positions ;
+    - Unité : Effectifs (organigramme, divisions et accréditations réunis), Police Academy (ressources, candidatures, suivi rookie), Vérification procédure, Rapports d'incident agents ;
+    - Metro : Dossiers, Groupuscules, Drogues, Carte de territoire.
+- Le dossier citoyen, en 4 sections :
+    - Identité : fiche, photo, notes, licences ;
+    - Judiciaire : casier, rapports d'arrestation, mandats, bracelets, prison fédérale ;
+    - Biens : véhicules, armes ;
+    - Déclarations : plaintes, dépositions, interrogatoires.
+- Le parcours du rapport d'arrestation : des statuts fixes affichés en frise en haut du rapport, au lieu de « Attente de jugement », « En attente » et « Traité par un validateur ». Les étapes sont Brouillon -> Soumis -> Validé ou Refusé -> Transmis DOJ -> Jugé -> Clôturé.
+    - Un rapport refusé revient à son auteur avec le motif, dans « Mes rapports à corriger » sur son tableau de bord.
+    - Le casier n'est alimenté qu'au statut « Jugé ».
+- Un rapport validé ou clôturé passe en lecture seule, et seul un gradé peut le rouvrir.
+- Le Code pénal : charger son contenu dans le MDT, synchronisé avec le document du serveur, au lieu de l'iframe Google Docs bloquée. Le calcul de peine utilise la même liste.
+- La saisie guidée, réservée aux rookies. La saisie libre reste accessible à tous via le rôle Discord, car un officier doit savoir rédiger un RA en entier.
+- Dans le rapport d'arrestation, placer les chefs d'inculpation avant l'aperçu.
+- Ne créer le brouillon d'un RA qu'à la première saisie, pas à l'ouverture, et réduire la fréquence de synchronisation.
+- Les listes Lead terrain, Lead négociateur, Procureurs et Juges : n'afficher que les personnes qui ont le rôle Discord correspondant.
+- Les photos (/api/uploads) : les protéger par la session ou par des liens temporaires.
+- La validation des rapports : vérifier l'accréditation côté serveur, pas seulement en masquant les boutons.
+- Des formats imposés : téléphone (555-XXXX), noms capitalisés, plaque (8 caractères en majuscules), taille et poids en nombres.
+- Des listes vides par défaut, sans valeur pré-sélectionnée (sexe, ethnie, type d'arme).
+- Les bracelets : bloquer un 2e bracelet actif sur la même personne.
+- Les dépositions du dossier citoyen : corriger l'affichage des emojis (« ðŸ" »).
+- Un seul nom pour EMS / SAMS.
+- Le niveau d'alerte du tableau de bord : afficher directement le bon niveau au lieu de « DEFCON 5 » puis « DEFCON 3 ».
+- L'organigramme : séparer grades et fonctions DOJ, renseigner fonction et unité, une seule langue pour les grades, corriger « Lieutnant ».
+
+
+SUPPRIMER :
+
+- Les pavés de compteurs du dossier citoyen, déjà présents en badges sur les onglets.
+- Les chiffres en double sur le tableau de bord (recherchés, attente de procédure, jugements).
+- La colonne « Type » du registre des bracelets.
+- Le toast « Modification validée » à l'ouverture de la Liaison EMS.

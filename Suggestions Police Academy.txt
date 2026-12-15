@@ -1,0 +1,48 @@
+SUGGESTIONS MDT PIXELAR - POLICE ACADEMY
+
+Objectif : centraliser dans le MDT tout ce qui se fait aujourd'hui sur les salons Discord de la Police Academy.
+
+
+AJOUTER :
+
+- Une page « Sessions » (une session = une promotion), qui devient le centre de la PA :
+    - créer une session avec son nom, son type (nord / sud), ses dates, ses formateurs et sa grille de critères ;
+    - un statut en frise : Candidatures ouvertes -> Entretiens -> Formation -> Notation -> Clôturée ;
+    - des archives pour les anciennes sessions.
+- Les candidatures rangées par session, avec des filtres (statut, groupe) et une recherche.
+- Sur la fiche candidat :
+    - les réponses au formulaire de candidature, en lecture seule ;
+    - « Contacté » et « Entretien fait », avec la date et le formateur ;
+    - un bouton « Convoquer » (date, heure, lieu) qui envoie un MP Discord au candidat ;
+    - une notation par critère, avec un commentaire par critère et la marque « Critère éliminatoire » ;
+    - un test final tiré d'une banque de questions ;
+    - un score final avec un seuil de réussite et un verdict automatique (Admissible / Non admissible) ;
+    - une décision « Admis » ou « Éliminé », avec un motif obligatoire.
+- À l'admission : rôle Discord Rookie donné automatiquement et fiche de suivi rookie créée.
+- Un appel par séance de session (remplace le salon « présence ») : le formateur coche les présents, et le taux de présence s'affiche sur la fiche du candidat.
+- Un tchat de session réservé aux formateurs de la session (remplace le salon « discussion »).
+- Dans le suivi rookie :
+    - une liste de critères tirée de la grille, avec pour chacun qui l'a validé et quand ;
+    - un référent et une progression en % ;
+    - un onglet « Notes » pour les retours des formateurs (remplace le salon « retour-rookie ») ;
+    - le nombre de rapports d'arrestation validés, compté automatiquement ;
+    - un bouton « Passer Officer » quand tout est validé : grade et rôle Discord mis à jour, étape ajoutée au parcours de la fiche profil agent.
+- La publication automatique des résultats sur Discord à la clôture d'une session (remplace le salon des résultats).
+- Un journal automatique de la PA (candidature acceptée, refusée, notée, critère validé), recopié sur Discord par webhook (remplace les salons « logs-candidature » et « logs-rapport-rookie »).
+- Une page « Paramètres » réservée aux responsables PA : questions du formulaire de candidature, banque de questions du test, grilles de critères réutilisables.
+
+
+MODIFIER :
+
+- Afficher le nom RP des candidats et des rookies au lieu du pseudo Discord.
+- Les candidatures : afficher les blocs « En-tête » et « Paragraphe » comme du texte, et non comme des questions « Non renseigné ».
+- Le suivi rookie : corriger le compteur « 0 rapport(s) » et l'écart entre les 21 rookies du menu et les 18 de l'organigramme.
+- Les ressources PA (documents, tenue, procédures) : regrouper dans les Ressources Academy ce qui est aujourd'hui dans les salons « documents » et « tenue ».
+- Sortir « Accréditations » de la Police Academy pour la mettre dans Effectifs.
+- Corriger « POLICE DEPARTEMENT » et les accents des pages Academy (« procedures », « VIDEOS », « elements », « GENERAL »).
+
+
+SUPPRIMER :
+
+- Les salons Discord remplacés par le MDT, une fois les fonctions en place : présence, discussion, documents, convocation-police-academy, tenue, candidature, retour-rookie, résultats, logs-candidature, logs-rapport-rookie, lien-pour-police-academy (le salon vocal « Réunion » reste).
+- La carte « Suivi Rookie » de l'Administration, en doublon avec la page de la Police Academy.

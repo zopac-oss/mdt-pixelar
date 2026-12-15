@@ -1,0 +1,144 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { ChargeCategory, ReportStatus } from "@/lib/data";
+import { cn } from "@/lib/cn";
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+  back,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  back?: { href: string; label: string };
+}) {
+  return (
+    <div className="mb-6">
+      {back && (
+        <Link href={back.href} className="mb-2 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
+          ← {back.label}
+        </Link>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[22px] font-semibold tracking-[-0.015em] text-balance">{title}</h1>
+          {description && <p className="mt-1 text-[13.5px] text-text-2">{description}</p>}
+        </div>
+        {actions && <div className="flex items-center gap-2">{actions}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Panel({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("rounded-[var(--radius-lg)] border border-line bg-panel", className)}>
+      {title && (
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+          <h2 className="text-[14.5px] font-semibold">{title}</h2>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+type Tone = "neutral" | "accent" | "ok" | "warn" | "danger" | "doj";
+
+const TONES: Record<Tone, string> = {
+  neutral: "bg-raised text-text-2 border-line-strong",
+  accent: "bg-accent-soft text-accent-ink border-transparent",
+  ok: "bg-ok-soft text-ok border-transparent",
+  warn: "bg-warn-soft text-warn border-transparent",
+  danger: "bg-danger-soft text-danger border-transparent",
+  doj: "bg-doj-soft text-doj border-transparent",
+};
+
+export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[12px] font-medium whitespace-nowrap",
+        TONES[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+const STATUS_TONE: Record<ReportStatus, Tone> = {
+  Brouillon: "neutral",
+  Soumis: "accent",
+  Validé: "ok",
+  Refusé: "danger",
+  "Transmis DOJ": "doj",
+  Jugé: "warn",
+  Clôturé: "neutral",
+};
+
+export function StatusBadge({ status }: { status: ReportStatus }) {
+  return (
+    <Badge tone={STATUS_TONE[status]}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      {status}
+    </Badge>
+  );
+}
+
+const CATEGORY_TONE: Record<ChargeCategory, Tone> = {
+  Contravention: "neutral",
+  "Délit mineur": "warn",
+  "Délit majeur": "danger",
+  Crime: "danger",
+};
+
+export function CategoryBadge({ category }: { category: ChargeCategory }) {
+  return <Badge tone={CATEGORY_TONE[category]}>{category}</Badge>;
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="px-5 py-8 text-center text-[13.5px] text-text-3">{children}</p>;
+}
+
+/** Ligne libellé / valeur des fiches. */
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-2.5">
+      <dt className="text-[13px] text-text-3">{label}</dt>
+      <dd className="text-right text-[13.5px] text-text">{children ?? <span className="text-text-3">Non renseigné</span>}</dd>
+    </div>
+  );
+}
+
+export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+  const initials = name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <span
+      aria-hidden
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
+      className="grid shrink-0 place-items-center rounded-full bg-raised font-semibold text-text-2 ring-1 ring-line-strong"
+    >
+      {initials}
+    </span>
+  );
+}

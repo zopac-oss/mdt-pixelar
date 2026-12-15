@@ -1,0 +1,54 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { searchAll, type SearchHit } from "@/lib/data";
+import { Empty, PageHeader, Panel } from "@/components/ui";
+import Loading from "../loading";
+
+export const metadata: Metadata = { title: "Recherche" };
+
+const ORDER: SearchHit["kind"][] = ["Citoyen", "Véhicule", "Arme", "Rapport"];
+
+export default function SearchPage({ searchParams }: PageProps<"/police/search">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Results searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Results({ searchParams }: Pick<PageProps<"/police/search">, "searchParams">) {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q : "";
+  const hits = searchAll(q, 200);
+  const groups = ORDER.map((k) => ({ kind: k, items: hits.filter((h) => h.kind === k) })).filter((g) => g.items.length);
+
+  return (
+    <>
+      <PageHeader
+        title={q ? `Résultats pour « ${q} »` : "Recherche"}
+        description={q ? `${hits.length} résultat${hits.length > 1 ? "s" : ""}` : "Tapez au moins 2 lettres dans la barre de recherche."}
+      />
+      {groups.length ? (
+        <div className="space-y-5">
+          {groups.map((g) => (
+            <Panel key={g.kind} title={`${g.kind}s`} action={<span className="tabular text-[12.5px] text-text-3">{g.items.length}</span>}>
+              <ul className="divide-y divide-line">
+                {g.items.map((h) => (
+                  <li key={h.kind + h.id}>
+                    <Link href={h.href} className="row-link flex items-center justify-between gap-4 px-5 py-3">
+                      <span className={g.kind === "Citoyen" || g.kind === "Rapport" ? "font-medium" : "font-mono"}>{h.title}</span>
+                      <span className="truncate text-[13px] text-text-3">{h.detail}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ))}
+        </div>
+      ) : (
+        q && <Panel><Empty>Aucun résultat pour « {q} ».</Empty></Panel>
+      )}
+    </>
+  );
+}
