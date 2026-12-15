@@ -36,7 +36,10 @@ export type Kind =
   | "pa-rookie"
   | "pa-settings"
   | "pa-template"
-  | "pa-question";
+  | "pa-question"
+  | "td-report"
+  | "td-infraction"
+  | "td-boot";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

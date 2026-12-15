@@ -18,6 +18,7 @@ async function RightsNav() {
   const pa = inDivision(me, "Police Academy");
   if (pa) access.push("academy");
   if (commands(me, "Police Academy")) access.push("pa-lead");
+  if (inDivision(me, "Traffic Division")) access.push("traffic");
   if (inDivision(me, "Metropolitan Division")) access.push("metro");
   if (review) access.push("review");
   if (high) access.push("high");

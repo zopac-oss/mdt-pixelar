@@ -32,9 +32,13 @@ import {
   ListChecks,
   FolderOpen,
   Scale,
+  Ban,
+  Flag,
+  Gauge,
+  TriangleAlert,
 } from "lucide-react";
 
-export type NavAccess = "all" | "academy" | "pa-lead" | "metro" | "review" | "high";
+export type NavAccess = "all" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -101,6 +105,17 @@ export const NAV: NavGroup[] = [
       { label: "Banque à questions", href: "/police/academy/questions", icon: MessageSquare, ready: true },
       { label: "Template critères", href: "/police/academy/criteres", icon: ListChecks, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
+    ],
+  },
+  {
+    key: "traffic",
+    label: "Traffic Division",
+    access: "traffic",
+    items: [
+      { label: "Accueil TD", href: "/police/traffic", icon: Gauge, ready: true },
+      { label: "Signaler un véhicule", href: "/police/traffic/signalement", icon: Flag, ready: true },
+      { label: "Véhicules en infraction", href: "/police/traffic/infractions", icon: TriangleAlert, ready: true },
+      { label: "Sabots", href: "/police/traffic/sabots", icon: Ban, ready: true },
     ],
   },
   {

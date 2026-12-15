@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { directory, formatDateTime, getCharge, listVehicles } from "@/lib/data";
+import { PageHeader, Panel } from "@/components/ui";
+import { ActionForm } from "@/components/ActionForm";
+import { Input, Select } from "@/components/form";
+import { DataTable } from "@/components/DataTable";
+import { CitizenLink, Plate } from "../../registry/_cells";
+import { AutoSubmitSelect } from "../../academy/AutoSubmit";
+import { addInfraction, setInfractionState } from "../actions";
+import { listInfractions } from "../data";
+import { INFRACTION_STATES, normPlate, ROAD_CHARGES } from "../model";
+import { PlateList } from "../Plates";
+import { PhotoInput } from "../PhotoInput";
+
+export const metadata: Metadata = { title: "Véhicules en infraction" };
+
+export default async function InfractionsPage() {
+  const [rows, vehicles, dir] = await Promise.all([listInfractions(), listVehicles(), directory()]);
+  const owner = (plate: string) => vehicles.find((v) => normPlate(v.plate) === plate)?.ownerId;
+  return (
+    <>
+      <PageHeader title="Véhicules en infraction" description="L'agent et l'heure sont remplis tout seuls. L'infraction apparaît aussi dans le registre des véhicules." />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <DataTable
+          searchPlaceholder="Plaque, infraction ou lieu"
+          filters={[...INFRACTION_STATES]}
+          columns={[{ label: "Date" }, { label: "Plaque" }, { label: "Propriétaire" }, { label: "Infraction" }, { label: "Lieu" }, { label: "Agent" }, { label: "État", align: "right" }]}
+          rows={rows.map((i) => {
+            const charge = getCharge(i.chargeCode);
+            const ownerId = owner(i.plate);
+            return {
+              id: i.id,
+              filter: i.state,
+              search: `${i.plate} ${charge?.label ?? ""} ${i.place} ${ownerId ? dir.citizenName(ownerId) : ""}`,
+              cells: [
+                <span key="d" className="ident text-[12.5px] text-text-2">{formatDateTime(i.at)}</span>,
+                <span key="p" className="flex items-center gap-2">
+                  <Plate>{i.plate}</Plate>
+                  {i.photo && (
+                    <a href={i.photo} target="_blank" rel="noreferrer" className="text-[12px] text-accent hover:underline">Photo</a>
+                  )}
+                </span>,
+                <CitizenLink key="o" id={ownerId} name={ownerId ? dir.citizenName(ownerId) : undefined} />,
+                <span key="c" className="text-[13px]">{charge ? `${charge.code} · ${charge.label}` : i.chargeCode}</span>,
+                <span key="l" className="text-[13px] text-text-2">{i.place}</span>,
+                <span key="a" className="text-[12.5px] text-text-3">{i.by}</span>,
+                <form key="s" action={setInfractionState}>
+                  <input type="hidden" name="id" value={i.id} />
+                  <AutoSubmitSelect label={`État de l'infraction ${i.plate}`} name="state" value={i.state} options={INFRACTION_STATES} placeholder="État" />
+                </form>,
+              ],
+            };
+          })}
+          empty="Aucune infraction enregistrée."
+        />
+        <Panel title="Ajouter une infraction">
+          <ActionForm action={addInfraction} submit="Ajouter" reset className="space-y-4 p-5">
+            <Input label="Plaque" name="plate" required list="td-plates" placeholder="Ex. 12ABC345" maxLength={9} autoComplete="off" className="font-mono uppercase" />
+            <PlateList />
+            <Select
+              label="Infraction"
+              name="charge"
+              required
+              options={ROAD_CHARGES.map((c) => ({ value: c.code, label: `${c.code} · ${c.label}` }))}
+            />
+            <Input label="Lieu" name="place" required placeholder="Ex. Vinewood Blvd" />
+            <Input label="Date et heure" name="at" type="datetime-local" hint="Vide : maintenant." />
+            <PhotoInput />
+          </ActionForm>
+        </Panel>
+      </div>
+    </>
+  );
+}
