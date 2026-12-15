@@ -195,9 +195,13 @@ function Identity({ c }: { c: Citizen }) {
           <Field label="Date de naissance">{formatDate(c.birthDate)}</Field>
           <Field label="Taille">{c.height ? `${c.height} cm` : undefined}</Field>
           <Field label="Poids">{c.weight ? `${c.weight} kg` : undefined}</Field>
+          <Field label="Ethnie">{c.ethnicity}</Field>
+          <Field label="Cheveux">{c.hairColor}</Field>
+          <Field label="Yeux">{c.eyeColor}</Field>
           <Field label="Téléphone">{c.phone}</Field>
           <Field label="Emploi">{c.job}</Field>
           <Field label="Adresse">{c.address}</Field>
+          <Field label="Appartenance">{c.affiliation}</Field>
         </dl>
       </Panel>
       <div className="space-y-5">

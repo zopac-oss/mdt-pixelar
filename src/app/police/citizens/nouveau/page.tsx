@@ -12,7 +12,7 @@ export default function NewCitizenPage() {
       <Link href="/police/citizens" className="mb-3 inline-flex text-[13px] text-text-3 transition-colors hover:text-text-2">
         ← Citoyens
       </Link>
-      <PageHeader title="Recenser un citoyen" description="Remplissez au moins le nom, le prénom, la date de naissance et le sexe." />
+      <PageHeader title="Recenser un citoyen" description="Collez la photo avec Ctrl+V, puis remplissez la fiche." />
       <CitizenForm licenses={LICENSES} />
     </>
   );

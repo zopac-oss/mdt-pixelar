@@ -7,11 +7,12 @@ import { cn } from "@/lib/cn";
 const control =
   "w-full rounded-md border border-line bg-raised px-3 text-[13.5px] text-text outline-none transition-colors duration-150 placeholder:text-text-3 hover:border-line-strong focus:border-accent focus:bg-panel disabled:opacity-50";
 
-function Label({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+function Label({ id, label, hint, required, children }: { id: string; label: string; hint?: string; required?: boolean; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-[13px] font-medium text-text-2">
         {label}
+        {required && <span aria-hidden className="text-danger"> *</span>}
       </label>
       {children}
       {hint && <p className="text-[12px] text-text-3">{hint}</p>}
@@ -22,7 +23,7 @@ function Label({ id, label, hint, children }: { id: string; label: string; hint?
 export function Input({ label, hint, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
   const id = useId();
   return (
-    <Label id={id} label={label} hint={hint}>
+    <Label id={id} label={label} hint={hint} required={props.required}>
       <input id={id} {...props} className={cn(control, "h-10", className)} />
     </Label>
   );
@@ -31,7 +32,7 @@ export function Input({ label, hint, className, ...props }: InputHTMLAttributes<
 export function Textarea({ label, hint, className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string }) {
   const id = useId();
   return (
-    <Label id={id} label={label} hint={hint}>
+    <Label id={id} label={label} hint={hint} required={props.required}>
       <textarea id={id} {...props} className={cn(control, "min-h-28 resize-y py-2.5 leading-relaxed", className)} />
     </Label>
   );
@@ -48,7 +49,7 @@ export function Select({
 }: SelectHTMLAttributes<HTMLSelectElement> & { label: string; hint?: string; options: string[]; placeholder?: string; allowEmpty?: boolean }) {
   const id = useId();
   return (
-    <Label id={id} label={label} hint={hint}>
+    <Label id={id} label={label} hint={hint} required={props.required}>
       <select id={id} {...props} className={cn(control, "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-8", className)}
         style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8794' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
       >

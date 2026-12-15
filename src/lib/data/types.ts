@@ -37,6 +37,11 @@ export type Citizen = {
   job?: string;
   height?: number;
   weight?: number;
+  ethnicity?: string;
+  hairColor?: string;
+  eyeColor?: string;
+  /** Gang, organisation… */
+  affiliation?: string;
   licenses: { label: string; valid: boolean }[];
   notes?: string;
   dangerous?: boolean;

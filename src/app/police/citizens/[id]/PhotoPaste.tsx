@@ -4,19 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { setCitizenPhoto } from "../actions";
-
-const MAX = 360; // côté le plus long, en pixels
-
-/** Réduit l'image collée et la convertit en JPEG léger. */
-async function shrink(file: Blob): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.82);
-}
+import { shrinkPhoto as shrink } from "../photo";
 
 /** Photo du citoyen : Ctrl+V n'importe où sur la fiche pour la poser ou la remplacer. */
 export function PhotoPaste({ id, name, photo }: { id: string; name: string; photo?: string }) {

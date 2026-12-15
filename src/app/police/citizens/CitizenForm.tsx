@@ -5,6 +5,8 @@ import { useActionState } from "react";
 import type { Citizen } from "@/lib/data/types";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { saveCitizen, type CitizenState } from "./actions";
+import { ETHNICITIES, JOBS } from "./options";
+import { PhotoField } from "./PhotoField";
 
 export function CitizenForm({ citizen, licenses }: { citizen?: Citizen; licenses: string[] }) {
   const [state, action] = useActionState<CitizenState, FormData>(saveCitizen, {});
@@ -15,47 +17,83 @@ export function CitizenForm({ citizen, licenses }: { citizen?: Citizen; licenses
     return l ? (l.valid ? "Valide" : "Suspendue") : "";
   };
 
+  // Un ancien emploi saisi à la main reste proposé
+  const jobs = citizen?.job && !JOBS.includes(citizen.job) ? [...JOBS, citizen.job] : JOBS;
+
   return (
     <form action={action} className="space-y-5">
       {citizen && <input type="hidden" name="id" value={citizen.id} />}
-      <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
-        <h2 className="mb-4 text-[14.5px] font-semibold">Identité</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Input label="Prénom" name="firstName" required defaultValue={val("firstName", citizen?.firstName)} autoFocus={!citizen} />
-          <Input label="Nom" name="lastName" required defaultValue={val("lastName", citizen?.lastName)} />
-          <Input label="Date de naissance" name="birthDate" type="date" required defaultValue={val("birthDate", citizen?.birthDate)} />
-          <Select label="Sexe" name="sex" required defaultValue={val("sex", citizen?.sex)} options={["Homme", "Femme"]} />
-          <Input label="Taille (cm)" name="height" type="number" min={100} max={250} defaultValue={val("height", citizen?.height)} />
-          <Input label="Poids (kg)" name="weight" type="number" min={30} max={300} defaultValue={val("weight", citizen?.weight)} />
-          <Input label="Téléphone" name="phone" defaultValue={val("phone", citizen?.phone)} placeholder="555-0000" />
-          <Input label="Emploi" name="job" defaultValue={val("job", citizen?.job)} />
-          <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
-        </div>
-      </section>
+      <p className="text-[13px] text-text-3">
+        Les champs marqués d&apos;un <span className="text-danger">*</span> sont obligatoires.
+      </p>
+      <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="lg:sticky lg:top-[calc(var(--topbar-h)+24px)] lg:self-start">
+          <PhotoField initial={citizen?.photo} required />
+        </aside>
 
-      <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
-        <h2 className="mb-4 text-[14.5px] font-semibold">Licences</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {licenses.map((l, i) => (
-            <Select key={l} label={l} name={`license${i}`} allowEmpty placeholder="Aucun" defaultValue={val(`license${i}`, lic(l))} options={["Valide", "Suspendue"]} />
-          ))}
-        </div>
-      </section>
+        <div className="space-y-5">
+          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Identité</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Input label="Nom" name="lastName" required defaultValue={val("lastName", citizen?.lastName)} autoFocus={!citizen} />
+              <Input label="Prénom" name="firstName" required defaultValue={val("firstName", citizen?.firstName)} />
+              <Input label="Date de naissance" name="birthDate" type="date" required defaultValue={val("birthDate", citizen?.birthDate)} />
+              <Select label="Sexe" name="sex" required defaultValue={val("sex", citizen?.sex)} options={["Homme", "Femme"]} />
+              <Select label="Ethnie" name="ethnicity" required defaultValue={val("ethnicity", citizen?.ethnicity)} options={ETHNICITIES} />
+            </div>
+          </section>
 
-      <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
-        <h2 className="mb-4 text-[14.5px] font-semibold">Notes</h2>
-        <Textarea label="Notes sur le citoyen" name="notes" defaultValue={val("notes", citizen?.notes)} placeholder="Signes distinctifs, habitudes, informations utiles…" />
-        <div className="mt-4">
-          <Checkbox label="Individu dangereux" name="dangerous" defaultChecked={v ? v.dangerous === "on" : !!citizen?.dangerous} />
-        </div>
-      </section>
+          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Signalement</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Input label="Taille (cm)" name="height" type="number" min={100} max={250} required placeholder="180" defaultValue={val("height", citizen?.height)} />
+              <Input label="Poids (kg)" name="weight" type="number" min={30} max={300} required placeholder="80" defaultValue={val("weight", citizen?.weight)} />
+              <Input label="Couleur des cheveux" name="hairColor" required defaultValue={val("hairColor", citizen?.hairColor)} />
+              <Input label="Couleur des yeux" name="eyeColor" defaultValue={val("eyeColor", citizen?.eyeColor)} />
+            </div>
+          </section>
 
-      <FormMessage state={state} />
-      <div className="flex gap-2">
-        <SubmitButton>{citizen ? "Enregistrer" : "Recenser le citoyen"}</SubmitButton>
-        <Link href={citizen ? `/police/citizens/${citizen.id}` : "/police/citizens"} className="btn btn-ghost h-10">
-          Annuler
-        </Link>
+          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Contact et domicile</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label="Téléphone" name="phone" type="tel" required pattern="555-?[0-9]{3,7}" title="Format 555-123456" placeholder="555-123456" defaultValue={val("phone", citizen?.phone)} />
+              <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
+            </div>
+          </section>
+
+          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Emploi et appartenance</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select label="Emploi" name="job" allowEmpty placeholder="Non renseigné" defaultValue={val("job", citizen?.job)} options={jobs} />
+              <Input label="Appartenance" name="affiliation" placeholder="Gang, organisation…" defaultValue={val("affiliation", citizen?.affiliation)} />
+            </div>
+          </section>
+
+          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Licences</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {licenses.map((l, i) => (
+                <Select key={l} label={l} name={`license${i}`} allowEmpty placeholder="Aucun" defaultValue={val(`license${i}`, lic(l))} options={["Valide", "Suspendue"]} />
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-[var(--radius-lg)] border border-line bg-panel p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Notes</h2>
+            <Textarea label="Notes sur le citoyen" name="notes" defaultValue={val("notes", citizen?.notes)} placeholder="Signes distinctifs, habitudes, informations utiles…" />
+            <div className="mt-4">
+              <Checkbox label="Individu dangereux" name="dangerous" defaultChecked={v ? v.dangerous === "on" : !!citizen?.dangerous} />
+            </div>
+          </section>
+
+          <FormMessage state={state} />
+          <div className="flex gap-2">
+            <SubmitButton>{citizen ? "Enregistrer" : "Recenser le citoyen"}</SubmitButton>
+            <Link href={citizen ? `/police/citizens/${citizen.id}` : "/police/citizens"} className="btn btn-ghost h-10">
+              Annuler
+            </Link>
+          </div>
+        </div>
       </div>
     </form>
   );
