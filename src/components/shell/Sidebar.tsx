@@ -41,10 +41,8 @@ export function Sidebar() {
       <Link href="/police/dashboard" className="flex h-[var(--topbar-h)] shrink-0 items-center gap-3 border-b border-line px-4">
         <Logo />
         <span className="leading-tight">
-          <span className="block text-[14px] font-semibold tracking-tight">
-            MDT <span className="text-accent">Pixelar</span>
-          </span>
-          <span className="label-mono block text-[10.5px]">LSPD · BCSO</span>
+          <span className="block text-[14px] font-semibold">MDT Pixelar</span>
+          <span className="block text-[12px] text-text-3">LSPD · BCSO</span>
         </span>
       </Link>
 
@@ -59,7 +57,7 @@ export function Sidebar() {
       </Suspense>
       <Link
         href="/police/updates"
-        className="ident flex h-8 shrink-0 items-center justify-between border-t border-line px-5 text-[11px] text-text-3 transition-colors duration-150 hover:text-accent-ink"
+        className="flex h-8 shrink-0 items-center justify-between border-t border-line px-5 text-[11.5px] text-text-3 transition-colors duration-150 hover:text-text-2"
       >
         <span>v{APP_VERSION}</span>
         <span>Mises à jour</span>

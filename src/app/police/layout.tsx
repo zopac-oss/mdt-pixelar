@@ -1,7 +1,5 @@
 import { Sidebar } from "@/components/shell/Sidebar";
 import { GlobalSearch } from "@/components/shell/GlobalSearch";
-import { Crumb } from "@/components/shell/Crumb";
-import { Suspense } from "react";
 
 export default function PoliceLayout({ children }: LayoutProps<"/police">) {
   return (
@@ -16,9 +14,7 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
 
       <div className="pl-[var(--sidebar-w)]">
         <header className="sticky top-0 z-20 grid h-[var(--topbar-h)] grid-cols-[1fr_minmax(0,560px)_1fr] items-center gap-4 border-b border-line bg-bg/90 px-8 backdrop-blur-md">
-          <Suspense fallback={<span aria-hidden />}>
-            <Crumb />
-          </Suspense>
+          <span aria-hidden />
           <GlobalSearch />
           <span aria-hidden />
         </header>

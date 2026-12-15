@@ -22,12 +22,12 @@ export async function UserCard() {
         href="/police/profil"
         className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-hover"
       >
-        <span className="ident grid size-8 shrink-0 place-items-center rounded-md border border-line-strong bg-raised text-[12px] font-semibold text-accent-ink">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">
           {initials.toUpperCase()}
         </span>
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-[13.5px] font-medium">
-            <span className="ident text-accent-ink">{me.matricule}</span> {me.firstName} {me.lastName}
+            {me.matricule} | {me.firstName} {me.lastName}
           </span>
           <span className="block truncate text-[12px] text-text-3">
             {me.grade} · {me.service}
