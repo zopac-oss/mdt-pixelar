@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, FilePen, MapPin, Siren, Users } from "lucide-react";
+import { ArrowRight, FilePen, MapPin, Siren, UserRoundSearch, Users } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview } from "@/lib/me";
-import { Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
+import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -26,13 +26,25 @@ export default async function Dashboard() {
     e.warrants.push(w);
     byCitizen.set(c.id, e);
   }
+  // Individus en attente de procédure : suspects et complices des incidents en cours sans RA envoyé
+  const waiting = incidents.flatMap((i) =>
+    i.people
+      .filter((p) => p.role === "Suspect" || p.role === "Complice")
+      .filter((p) => !reports.some((r) => r.incidentId === i.id && r.status !== "Brouillon" && r.citizenIds.includes(p.citizenId)))
+      .map((p) => {
+        const c = dir.citizen(p.citizenId);
+        return { key: `${i.id}:${p.citizenId}`, incident: i, role: p.role, citizen: c, name: c ? fullName(c) : (p.name ?? "Inconnu") };
+      }),
+  );
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date(await nowIso())));
+  const hello = hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
   const wanted = [...byCitizen.values()].sort((a, b) => Number(!!b.c.dangerous) - Number(!!a.c.dangerous) || b.warrants.length - a.warrants.length);
 
   return (
     <>
       <PageHeader
         title="Tableau de bord"
-        description="Ce qui demande votre attention pendant ce service."
+        description={`${hello} ${me.firstName}, voici ce qui demande votre attention pendant ce service.`}
         actions={
           <Link href="/police/registry/arrest-reports/nouveau" className="btn btn-primary">
             <FilePen aria-hidden className="size-4" />
@@ -202,6 +214,36 @@ export default async function Dashboard() {
               </ul>
             ) : (
               <Empty>Aucun rapport en attente de vérification.</Empty>
+            )}
+          </Panel>
+
+          <Panel
+            title={<span className="flex items-center gap-2"><UserRoundSearch aria-hidden className="size-4 text-warn" />Individus en attente de procédure</span>}
+            action={<Badge tone={waiting.length ? "warn" : "neutral"}>{waiting.length}</Badge>}
+          >
+            {waiting.length ? (
+              <ul className="divide-y divide-line">
+                {waiting.map((w) => (
+                  <li key={w.key} className="flex items-center gap-3 px-5 py-3">
+                    <Avatar name={w.name} photo={w.citizen?.photo} size={30} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
+                      <Link href={`/police/incidents/${w.incident.id}`} className="block truncate text-[12.5px] text-text-3 hover:text-text">
+                        {w.role} · {incidentTitle(w.incident, groups)}
+                      </Link>
+                    </span>
+                    {w.citizen ? (
+                      <Link href={`/police/registry/arrest-reports/nouveau?incident=${w.incident.id}&citizen=${w.citizen.id}`} className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12.5px] text-accent-ink hover:bg-hover">
+                        <FilePen aria-hidden className="size-3.5" /> RA
+                      </Link>
+                    ) : (
+                      <Badge tone="warn">Non recensé</Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Aucun suspect en attente : chaque suspect des incidents en cours a son RA.</Empty>
             )}
           </Panel>
 
