@@ -33,7 +33,7 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
+      <div key={active.id} role="tabpanel" className="fade-in" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
         {active.content}
       </div>
     </>
