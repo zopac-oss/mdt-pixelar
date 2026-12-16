@@ -57,7 +57,7 @@ export function InfoForm({ incident }: { incident: string }) {
       </div>
       <Textarea label="Information" name="text" className="min-h-20" placeholder="Ex. 3 braqueurs armés, 2 otages au sous-sol, demandent un hélicoptère." />
       <div className="flex flex-wrap items-center gap-4">
-        <Checkbox label="Épingler en information importante" name="pinned" />
+        <Checkbox label="Information importante" name="pinned" />
         <span className="ml-auto"><SubmitButton>Ajouter</SubmitButton></span>
       </div>
       <FormMessage state={state} />

@@ -10,7 +10,7 @@ import { isHighRank } from "@/lib/me";
 import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
 import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
 import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
-import { Pin, PinOff, TriangleAlert } from "lucide-react";
+import { Pin, PinOff } from "lucide-react";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
 import Loading from "../../loading";
@@ -56,6 +56,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   const gangs = incidentGangs(inc, groups);
   // Épinglées d'abord, puis les plus récentes
   const infos = [...(inc.infos ?? [])].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.time.localeCompare(a.time));
+  const important = infos.filter((n) => n.pinned);
+  const others = infos.filter((n) => !n.pinned);
   const photos = inc.photos ?? [];
 
   return (
@@ -105,22 +107,14 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
       </header>
 
       <div className="space-y-5">
-          <section aria-labelledby="infos-title" className="overflow-hidden rounded-xl border-2 border-warn/70 bg-warn-soft/25">
-            <header className="flex items-center gap-2 border-b border-warn/40 bg-warn-soft/50 px-5 py-3">
-              <TriangleAlert aria-hidden className="size-4.5 text-warn" />
-              <h2 id="infos-title" className="text-[14px] font-semibold tracking-wide text-warn uppercase">Informations importantes</h2>
-              <span className="tabular ml-auto text-[12.5px] text-text-3">{infos.length}</span>
-            </header>
-            {infos.length ? (
-              <ul className="divide-y divide-warn/20">
-                {infos.map((n) => (
-                  <li key={n.id} className={n.pinned ? "bg-warn-soft/40 px-5 py-3" : "px-5 py-3"}>
+          {important.length > 0 && (
+            <Panel title="Informations importantes" className="card-important" action={<span className="tabular text-[12.5px] text-text-3">{important.length}</span>}>
+              <ul className="divide-y divide-line">
+                {important.map((n) => (
+                  <li key={n.id} className="px-5 py-3">
                     <div className="flex items-start gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-[16px] leading-snug font-semibold">
-                          {infoHeadline(n)}
-                          {n.pinned && <Pin aria-label="Épinglée" className="ml-2 inline size-3.5 text-warn" />}
-                        </p>
+                        <p className="text-[15.5px] leading-snug font-semibold">{infoHeadline(n)}</p>
                         {n.text && <p className="mt-0.5 text-[13.5px] whitespace-pre-line text-text-2">{n.text}</p>}
                         <p className="mt-1 text-[12px] text-text-3">
                           {dir.agentName(n.agentId)} · {formatDateTime(n.time)}
@@ -130,8 +124,44 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                       <form action={togglePin}>
                         <input type="hidden" name="incident" value={inc.id} />
                         <input type="hidden" name="info" value={n.id} />
-                        <button type="submit" aria-label={n.pinned ? "Désépingler" : "Épingler"} title={n.pinned ? "Désépingler" : "Épingler"} className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
-                          {n.pinned ? <PinOff aria-hidden className="size-3.5" /> : <Pin aria-hidden className="size-3.5" />}
+                        <button type="submit" aria-label="Retirer des informations importantes" title="Retirer des informations importantes" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                          <PinOff aria-hidden className="size-3.5" />
+                        </button>
+                      </form>
+                      <form action={removeInfo}>
+                        <input type="hidden" name="incident" value={inc.id} />
+                        <input type="hidden" name="info" value={n.id} />
+                        <button type="submit" aria-label="Supprimer l'information" title="Supprimer" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                          <X aria-hidden className="size-3.5" />
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+
+          <Panel title="Informations" action={<span className="tabular text-[12.5px] text-text-3">{others.length}</span>}>
+            {open && <InfoForm incident={inc.id} />}
+            {others.length ? (
+              <ul className="divide-y divide-line">
+                {others.map((n) => (
+                  <li key={n.id} className="px-5 py-3">
+                    <div className="flex items-start gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[14px] leading-snug font-semibold">{infoHeadline(n)}</p>
+                        {n.text && <p className="mt-0.5 text-[13.5px] whitespace-pre-line text-text-2">{n.text}</p>}
+                        <p className="mt-1 text-[12px] text-text-3">
+                          {dir.agentName(n.agentId)} · {formatDateTime(n.time)}
+                          {n.plate && ` · Plaque ${n.plate}`}
+                        </p>
+                      </div>
+                      <form action={togglePin}>
+                        <input type="hidden" name="incident" value={inc.id} />
+                        <input type="hidden" name="info" value={n.id} />
+                        <button type="submit" aria-label="Mettre en information importante" title="Mettre en information importante" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                          <Pin aria-hidden className="size-3.5" />
                         </button>
                       </form>
                       <form action={removeInfo}>
@@ -146,18 +176,9 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-[13.5px] text-text-3">Aucune information pour l&apos;instant.</p>
+              <Empty>{important.length ? "Aucune autre information." : "Aucune information pour l'instant."}</Empty>
             )}
-            {open && (
-              <details className="group border-t border-warn/40" open={!infos.length}>
-                <summary className="cursor-pointer list-none px-5 py-3 text-[13px] font-medium text-warn hover:bg-warn-soft/40 [&::-webkit-details-marker]:hidden">
-                  <span className="group-open:hidden">+ Ajouter une information</span>
-                  <span className="hidden group-open:inline">Nouvelle information</span>
-                </summary>
-                <InfoForm incident={inc.id} />
-              </details>
-            )}
-          </section>
+          </Panel>
 
           <Panel title="Personnes impliquées">
             <ul className="divide-y divide-line">

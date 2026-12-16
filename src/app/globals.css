@@ -305,6 +305,12 @@ main .grid > * {
   border-radius: var(--radius-lg);
 }
 
+/* Bloc à faire ressortir (informations importantes d'un incident) : simple liseré jaune */
+.card.card-important {
+  border-color: rgba(245, 185, 71, 0.35);
+  border-left: 3px solid var(--warn);
+}
+
 /* Aperçu des pages A4 : réduites à l'écran, taille réelle à l'impression */
 .sheet-frame {
   zoom: 0.5;
