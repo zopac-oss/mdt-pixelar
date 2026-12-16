@@ -1,0 +1,159 @@
+/*
+  Aide de chaque page, affichée par la lampe de la barre du haut.
+  La première règle qui correspond à l'adresse gagne : les plus précises d'abord.
+*/
+export type PageHelp = { title: string; tips: string[] };
+
+const R: [RegExp, PageHelp][] = [
+  /* ---------- Terrain ---------- */
+  [/^\/police\/dashboard$/, { title: "Tableau de bord", tips: [
+    "Ce qui vous concerne pendant ce service : vos incidents, vos rapports en vérification ou refusés, les personnes recherchées.",
+    "Un rapport refusé affiche son motif : ouvrez-le, corrigez, puis soumettez-le de nouveau.",
+    "Ctrl + K pour chercher un citoyen, une plaque ou un rapport depuis n'importe quelle page.",
+  ] }],
+  [/^\/police\/incidents\/[^/]+$/, { title: "Incident actif", tips: [
+    "Arrivé sur place ? Cliquez « Je suis sur place » : vous apparaissez dans les agents de l'incident.",
+    "Ajoutez individus, véhicules et gangs. Une info cochée « Information importante » monte dans le bloc du haut.",
+    "Photos : clic, glisser-déposer ou Ctrl + V dans le bloc Photos.",
+    "« Rédiger son RA » sur une personne : le RA s'ouvre avec le titre de l'incident et la personne déjà remplis.",
+    "La page se met à jour toute seule toutes les 10 secondes.",
+  ] }],
+  [/^\/police\/incidents$/, { title: "Incidents actifs", tips: [
+    "Ouvrez un incident dès le début d'une intervention : les collègues le voient et le rejoignent.",
+    "Un clic sur un incident ouvre sa fiche. La liste se met à jour toute seule.",
+    "Clôturez l'incident à la fin de l'intervention, depuis sa fiche.",
+  ] }],
+  [/^\/police\/registry\/arrest-reports\/(nouveau|[^/]+\/modifier)$/, { title: "Rédiger un RA", tips: [
+    "Remplissez les onglets dans l'ordre : Agents et individus, Photos, Rapport et chefs, Objets saisis, Peine et DOJ.",
+    "La peine et l'amende se calculent toutes seules avec les chefs d'inculpation choisis.",
+    "Photos générales dans l'onglet Photos ; photo d'une arme ou d'un objet avec son bouton « Photo ».",
+    "Les fautes se corrigent en écrivant ; les mots douteux s'affichent sous le champ.",
+    "« Enregistrer le brouillon » pour finir plus tard, « Soumettre le rapport » quand tout est prêt (le récapitulatif dit ce qui manque).",
+  ] }],
+  [/^\/police\/registry\/arrest-reports\/[^/]+$/, { title: "Fiche du rapport", tips: [
+    "Les onglets reprennent le rapport : agents et individus, photos, rapport et chefs, objets saisis, peine, historique.",
+    "Brouillon ou refusé : « Modifier » pour corriger, puis soumettez de nouveau.",
+    "« Imprimer » donne le RA au format LSPD, à enregistrer en PDF.",
+    "L'historique garde chaque étape : qui a soumis, validé, refusé, ajouté une photo.",
+  ] }],
+  [/^\/police\/registry\/arrest-reports$/, { title: "Rapports d'arrestation", tips: [
+    "Tous les RA, avec leur statut : Brouillon, Soumis, Refusé, Transmis DOJ, Jugé, Clôturé.",
+    "Filtrez par statut, date ou agent, et cherchez par nom, numéro ou titre.",
+    "Le plus simple pour un nouveau RA : partir de l'incident, avec « Rédiger le RA ».",
+  ] }],
+  [/^\/police\/citizens\/nouveau$/, { title: "Recenser un citoyen", tips: [
+    "Les champs marqués d'une étoile sont obligatoires : nom, prénom, naissance, sexe, origine, taille et poids.",
+    "La photo se colle avec Ctrl + V.",
+  ] }],
+  [/^\/police\/citizens\/[^/]+\/(modifier)$/, { title: "Modifier le citoyen", tips: ["Corrigez l'identité ou les coordonnées, puis enregistrez."] }],
+  [/^\/police\/citizens\/[^/]+$/, { title: "Dossier citoyen", tips: [
+    "Tout sur la personne : identité, véhicules, armes, mandats, rapports, casier.",
+    "Photo : cliquez dessus ou faites Ctrl + V sur la page.",
+    "« Nouvelles actions » pour ajouter un véhicule, une arme, un mandat, ou « Mettre en Most wanted ».",
+    "« Imprimer le casier judiciaire » donne l'extrait au format LSPD.",
+  ] }],
+  [/^\/police\/citizens$/, { title: "Citoyens", tips: [
+    "Cherchez par nom, prénom, téléphone ou emploi ; « Mandat actif seulement » ne garde que les personnes recherchées.",
+    "« Recenser un citoyen » si la personne n'existe pas encore : vérifiez d'abord avec la recherche.",
+  ] }],
+  [/^\/police\/liaison-ems$/, { title: "Liaison EMS", tips: [
+    "Canal partagé avec les EMS : demandes d'audition, transferts, état des patients.",
+    "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Liez le patient concerné si besoin.",
+  ] }],
+
+  /* ---------- Registres ---------- */
+  [/^\/police\/registry\/warrants$/, { title: "Mandats", tips: [
+    "Un mandat actif s'affiche sur le dossier du citoyen et sur le tableau de bord.",
+    "Changez le statut dans la dernière colonne quand le mandat est exécuté ou levé.",
+  ] }],
+  [/^\/police\/registry\/prison$/, { title: "Prison fédérale", tips: ["« Incarcérer » pour une nouvelle entrée. Une personne ne peut pas être incarcérée deux fois en même temps."] }],
+  [/^\/police\/registry\/tickets$/, { title: "Tickets routiers", tips: ["« Écrire un ticket » : plaque ou citoyen, infraction, montant. Le statut se change dans la liste."] }],
+  [/^\/police\/registry\/(evidence|seizures)$/, { title: "Saisies et preuves", tips: [
+    "Les objets saisis des RA arrivent ici tout seuls.",
+    "« Ajouter une preuve » pour une photo ou un lien ; une preuve peut être archivée ou invalidée avec un motif.",
+  ] }],
+  [/^\/police\/registry\/vehicles$/, { title: "Véhicules", tips: ["Les plaques citées dans les rapports et les incidents renvoient ici. « Enregistrer un véhicule » pour en ajouter un."] }],
+  [/^\/police\/registry\/weapons$/, { title: "Registre des armes", tips: ["Armes déclarées, saisies ou volées. Les armes saisies d'un RA s'y ajoutent à la soumission."] }],
+  [/^\/police\/registry\/bracelets$/, { title: "Bracelets électroniques", tips: ["Une seule pose active par personne. Un bracelet arrivé à son terme se termine tout seul."] }],
+  [/^\/police\/registry\/companies$/, { title: "Entreprises", tips: ["Les entreprises de la ville, avec leur gérant. « Créer l'entreprise » pour en ajouter une."] }],
+  [/^\/police\/registry\/(complaints|depositions|interrogations)$/, { title: "Plaintes, dépositions, interrogatoires", tips: [
+    "Chaque déclaration garde l'auteur et la date, et s'imprime au format LSPD (bouton imprimer ou PDF).",
+  ] }],
+  [/^\/police\/registry\/convocations(\/[^/]+)?$/, { title: "Convocations", tips: ["« Écrire une convocation » : personne, date, lieu, motif. Elle s'imprime au format LSPD."] }],
+
+  /* ---------- Ressources ---------- */
+  [/^\/police\/penal-code$/, { title: "Code pénal", tips: [
+    "Cherchez un chef par son nom ou son code.",
+    "Cochez des chefs pour voir l'amende, la peine et la qualification ; « Tout décocher » pour recommencer.",
+  ] }],
+  [/^\/police\/organization(\/agents\/[^/]+)?$/, { title: "Effectifs", tips: ["Tous les agents par grade et division. Un clic sur un agent ouvre sa fiche et son parcours."] }],
+  [/^\/police\/(rules|plans)$/, { title: "Documents du service", tips: ["Les règles et la marche à suivre pour les interventions majeures."] }],
+  [/^\/police\/guide$/, { title: "Guide du MDT", tips: ["L'essentiel du MDT. Sur chaque page, cette lampe donne l'aide de la page ouverte."] }],
+
+  /* ---------- Police Academy ---------- */
+  [/^\/police\/academy\/rookies$/, { title: "Suivi rookie", tips: [
+    "Choisissez un rookie à gauche, puis cochez chaque critère validé : votre nom et la date restent notés.",
+    "Onglet Notes : laissez un retour, le rookie est prévenu.",
+    "Tous les critères validés : le CO de la Police Academy ou un Lieutenant et plus le passe Officer I.",
+  ] }],
+  [/^\/police\/academy(\/sessions\/[^/]+)?$/, { title: "Sessions PA", tips: [
+    "Créez une session (dates, formateurs, template de critères), puis ajoutez les candidats.",
+    "Chaque candidat se note avec la grille du template ; le résultat se calcule tout seul.",
+  ] }],
+  [/^\/police\/academy\/candidats\/[^/]+$/, { title: "Candidat", tips: ["Notez chaque critère de la grille. Un critère éliminatoire raté élimine le candidat."] }],
+  [/^\/police\/academy\/criteres$/, { title: "Template critères", tips: ["Les grilles de notation des sessions, avec leur seuil de réussite, et les critères du suivi rookie (un par ligne)."] }],
+  [/^\/police\/academy\/questions$/, { title: "Banque à questions", tips: ["Les questions des tests, avec la réponse attendue pour le test final."] }],
+  [/^\/police\/academy\/ressources$/, { title: "Ressources PA", tips: ["Documents de formation rangés par thème. « Ajouter un document » pour un lien ou un fichier."] }],
+
+  /* ---------- Traffic Division ---------- */
+  [/^\/police\/traffic$/, { title: "Traffic Division", tips: ["Les derniers véhicules signalés, infractions et sabots, avec un lien « Tout voir » pour chaque liste."] }],
+  [/^\/police\/traffic\/signalement$/, { title: "Signaler un véhicule", tips: ["Plaque, modèle, couleur, lieu et motif. Le signalement apparaît pour toute la division."] }],
+  [/^\/police\/traffic\/infractions$/, { title: "Véhicules en infraction", tips: ["« Ajouter une infraction » : plaque, infraction, lieu, date et photos."] }],
+  [/^\/police\/traffic\/sabots$/, { title: "Sabots", tips: ["« Poser un sabot » : plaque, lieu, motif. « Retirer » quand le véhicule est libéré."] }],
+
+  /* ---------- Metro ---------- */
+  [/^\/police\/enquete\/territoire$/, { title: "Territoire", tips: ["Carte de la ville : les zones des groupuscules. Glissez pour vous déplacer, molette pour zoomer."] }],
+  [/^\/police\/enquete\/groupuscules(\/[^/]+)?$/, { title: "Groupuscules", tips: ["Fiche de chaque groupe : membres, zones, lieux, drogues. Un gang actif peut être lié à un incident."] }],
+  [/^\/police\/enquete\/drogues$/, { title: "Drogues", tips: ["Les drogues connues, avec le groupe revendeur. Elles sont proposées dans les objets saisis du RA."] }],
+  [/^\/police\/enquete\/dossiers(-partages)?(\/.*)?$/, { title: "Dossiers d'enquête", tips: [
+    "Vous ne voyez que les dossiers auxquels vous avez accès. « Autoriser un agent » pour partager un dossier.",
+    "Un dossier peut être imprimé au format LSPD, et préparer une descente.",
+  ] }],
+  [/^\/police\/enquete\/interrogatoires$/, { title: "Interrogatoires", tips: ["Liez l'interrogatoire à un groupuscule ; il s'imprime en PDF au format LSPD."] }],
+  [/^\/police\/enquete(\/.*)?$/, { title: "Metro", tips: ["L'espace enquête de la Metropolitan Division : groupuscules, territoire, drogues, dossiers et interrogatoires."] }],
+
+  /* ---------- Command Staff ---------- */
+  [/^\/police\/procedure-verification$/, { title: "Vérification procédure", tips: [
+    "« Lire le rapport », puis validez-le ou « Refuser avec un motif » : l'auteur est prévenu par la cloche.",
+    "Un rapport avec un délit majeur ou un crime part au DOJ à la validation.",
+  ] }],
+  [/^\/police\/agent-incidents$/, { title: "Rapports d'incident agents", tips: ["Conflits entre agents : propos, comportement, insubordination. Réservé au Command Staff."] }],
+  [/^\/police\/comptes\/[^/]+$/, { title: "Fiche agent", tips: [
+    "Identité et grade, identifiant de connexion, rôles, divisions, formations et encadrement.",
+    "Changer l'identifiant met à jour tout ce qui cite l'agent (rapports, incidents…).",
+    "« Réinitialiser le mot de passe » : l'agent en choisira un nouveau à sa prochaine connexion.",
+  ] }],
+  [/^\/police\/comptes$/, { title: "Gestion des agents", tips: [
+    "Créez un compte sans mot de passe : l'agent le choisit à sa première connexion.",
+    "Un clic sur un agent ouvre sa fiche pour changer grade, rôles ou divisions.",
+  ] }],
+  [/^\/police\/sanctions$/, { title: "Convocations et sanctions", tips: ["« Convoquer ou sanctionner » : l'agent concerné est prévenu par la cloche."] }],
+  [/^\/police\/statistiques$/, { title: "Statistiques", tips: ["RA par agent, délai de vérification et rookies en retard (14 jours sans avoir tout validé)."] }],
+  [/^\/police\/journal$/, { title: "Journal des actions", tips: [
+    "Qui a supprimé, créé un compte, changé un grade ou un identifiant, et quand.",
+    "« Restaurer » remet une fiche ou un compte supprimé tel qu'il était. Rien n'est écrasé.",
+  ] }],
+  [/^\/police\/sauvegardes$/, { title: "Sauvegardes", tips: ["« Faire la sauvegarde du jour » avant un grand changement. Chaque copie se télécharge en JSON."] }],
+
+  /* ---------- Compte ---------- */
+  [/^\/police\/profil$/, { title: "Mon profil", tips: [
+    "Photo : clic ou Ctrl + V.",
+    "Choisissez la police de votre signature : elle apparaît sur les documents imprimés.",
+  ] }],
+  [/^\/police\/updates$/, { title: "Mises à jour", tips: ["Ce qui a changé dans le MDT, du plus récent au plus ancien."] }],
+];
+
+export function helpFor(pathname: string): PageHelp | null {
+  if (/\/imprimer(\/|$)|\/casier$/.test(pathname)) return null;
+  return R.find(([re]) => re.test(pathname))?.[1] ?? null;
+}

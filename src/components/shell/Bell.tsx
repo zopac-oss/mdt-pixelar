@@ -45,7 +45,7 @@ export function Bell({ items }: { items: Item[] }) {
         )}
       </button>
       {open && (
-        <div className="pop-in absolute top-full right-0 z-40 mt-2 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
+        <div className="pop-in absolute top-full right-0 z-40 mt-2 w-[min(360px,calc(100vw-24px))] max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--topbar-h)+4px)] max-sm:mt-0 max-sm:w-auto overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <p className="text-[13.5px] font-semibold">Notifications</p>
             {unread > 0 && (
