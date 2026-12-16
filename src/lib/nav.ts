@@ -33,7 +33,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, LifeBuoy } from "lucide-react";
+  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn } from "lucide-react";
 
 export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -88,11 +88,11 @@ export const NAV: NavGroup[] = [
     label: "Ressources",
     access: "all",
     items: [
-      { label: "Guide du MDT", href: "/police/guide", icon: LifeBuoy, ready: true },
       { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
       { label: "Règlement intérieur", href: "/police/rules", icon: ClipboardList, ready: true },
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
       { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
+      { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
     ],
   },
   {
@@ -104,7 +104,6 @@ export const NAV: NavGroup[] = [
       { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true },
       { label: "Banque à questions", href: "/police/academy/questions", icon: MessageSquare, ready: true },
       { label: "Template critères", href: "/police/academy/criteres", icon: ListChecks, ready: true },
-      { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
     ],
   },
   {

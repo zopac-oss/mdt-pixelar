@@ -89,7 +89,6 @@ const R: [RegExp, PageHelp][] = [
   ] }],
   [/^\/police\/organization(\/agents\/[^/]+)?$/, { title: "Effectifs", tips: ["Tous les agents par grade et division. Un clic sur un agent ouvre sa fiche et son parcours."] }],
   [/^\/police\/(rules|plans)$/, { title: "Documents du service", tips: ["Les règles et la marche à suivre pour les interventions majeures."] }],
-  [/^\/police\/guide$/, { title: "Guide du MDT", tips: ["L'essentiel du MDT. Sur chaque page, cette lampe donne l'aide de la page ouverte."] }],
 
   /* ---------- Police Academy ---------- */
   [/^\/police\/academy\/rookies$/, { title: "Suivi rookie", tips: [
@@ -104,7 +103,7 @@ const R: [RegExp, PageHelp][] = [
   [/^\/police\/academy\/candidats\/[^/]+$/, { title: "Candidat", tips: ["Notez chaque critère de la grille. Un critère éliminatoire raté élimine le candidat."] }],
   [/^\/police\/academy\/criteres$/, { title: "Template critères", tips: ["Les grilles de notation des sessions, avec leur seuil de réussite, et les critères du suivi rookie (un par ligne)."] }],
   [/^\/police\/academy\/questions$/, { title: "Banque à questions", tips: ["Les questions des tests, avec la réponse attendue pour le test final."] }],
-  [/^\/police\/academy\/ressources$/, { title: "Ressources PA", tips: ["Documents de formation rangés par thème. « Ajouter un document » pour un lien ou un fichier."] }],
+  [/^\/police\/academy\/ressources$/, { title: "Ressources PA", tips: ["Documents de formation rangés par thème, ouverts à tous les agents.", "La Police Academy ajoute et archive les documents (« Ajouter un document »)."] }],
 
   /* ---------- Traffic Division ---------- */
   [/^\/police\/traffic$/, { title: "Traffic Division", tips: ["Les derniers véhicules signalés, infractions et sabots, avec un lien « Tout voir » pour chaque liste."] }],

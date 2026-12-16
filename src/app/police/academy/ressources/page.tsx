@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { listSimple } from "@/lib/data";
+import { inDivision, requireMe } from "@/lib/me";
 import { Empty, PageHeader, Panel } from "@/components/ui";
 import { EntryForm, StatusSelect } from "../../registry/EntryForm";
 import { PA_DOC_CATEGORIES, SIMPLE } from "../../registry/simple";
@@ -8,12 +9,13 @@ import { PA_DOC_CATEGORIES, SIMPLE } from "../../registry/simple";
 export const metadata: Metadata = { title: "Ressources Police Academy" };
 
 export default async function PaResourcesPage() {
+  const pa = inDivision(await requireMe(), "Police Academy");
   const docs = (await listSimple("pa-doc")).filter((d) => d.status !== "Archivé");
   const cats = PA_DOC_CATEGORIES.filter((c) => docs.some((d) => d.category === c));
   return (
     <>
       <PageHeader title="Ressources Police Academy" description="Documents de formation, tenue, procédures et vidéos, rangés par thème." />
-      <div className="mb-6 flex">
+      {pa && <div className="mb-6 flex">
         <EntryForm
           kind="pa-doc"
           button="Ajouter un document"
@@ -26,7 +28,7 @@ export default async function PaResourcesPage() {
             { name: "note", label: "Description", type: "textarea" },
           ]}
         />
-      </div>
+      </div>}
       {cats.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
           {cats.map((cat) => (
@@ -42,7 +44,7 @@ export default async function PaResourcesPage() {
                       {d.note && <span className="mt-0.5 block text-[12.5px] text-text-2">{d.note}</span>}
                       <span className="mt-0.5 block text-[11.5px] text-text-3">Ajouté par {d.createdBy}</span>
                     </span>
-                    <StatusSelect kind="pa-doc" id={d.id} status={d.status} options={SIMPLE["pa-doc"].statuses} />
+                    {pa && <StatusSelect kind="pa-doc" id={d.id} status={d.status} options={SIMPLE["pa-doc"].statuses} />}
                   </li>
                 ))}
               </ul>
@@ -51,7 +53,7 @@ export default async function PaResourcesPage() {
         </div>
       ) : (
         <div className="card">
-          <Empty>Aucun document. Ajoutez le premier avec le bouton ci-dessus.</Empty>
+          <Empty>{pa ? "Aucun document. Ajoutez le premier avec le bouton ci-dessus." : "Aucun document pour l'instant."}</Empty>
         </div>
       )}
     </>

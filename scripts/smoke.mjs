@@ -27,7 +27,6 @@ const PAGES = [
   ["/police/comptes", "Gestion des agents"],
   ["/police/journal", "Journal des actions"],
   ["/police/statistiques", "Statistiques"],
-  ["/police/guide", "Guide du MDT"],
   ["/police/penal-code", "Code pénal"],
 ];
 
