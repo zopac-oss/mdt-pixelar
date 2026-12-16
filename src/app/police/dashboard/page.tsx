@@ -4,6 +4,9 @@ import { ArrowRight, FilePen, MapPin, Siren, UserRoundSearch, Users } from "luci
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview } from "@/lib/me";
+import { get } from "@/lib/store";
+import { NotePad } from "./NotePad";
+import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
@@ -11,6 +14,7 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
   const me = await requireMe();
   const [reports, incidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
+  const note = await get<DashNote>("dash-note", me.username);
   const mine = reports.filter((r) => r.authorId === me.username && (r.status === "Refusé" || r.status === "Brouillon"));
   const toCheck = canReview(me) ? reports.filter((r) => r.status === "Soumis") : [];
   const myIncidents = incidents.filter((i) => i.agentIds.includes(me.username) || i.leadId === me.username);
@@ -156,6 +160,10 @@ export default async function Dashboard() {
             )}
           </Panel>
 
+          <Panel title="Mes notes">
+            <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
+          </Panel>
+
           {mine.length > 0 && (
           <div id="reprendre" className="scroll-mt-24">
           <Panel title="Mes rapports à reprendre">
@@ -186,35 +194,6 @@ export default async function Dashboard() {
         </div>
 
         <div className="space-y-5">
-          {canReview(me) && (
-          <Panel
-            title="À vérifier"
-            action={<Badge tone="accent">{toCheck.length}</Badge>}
-          >
-            {toCheck.length ? (
-              <ul className="divide-y divide-line">
-                {toCheck.map((r) => {
-                  return (
-                    <li key={r.id}>
-                      <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-3.5">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
-                          <span className="block text-[12.5px] text-text-3">
-                            {r.number} · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
-                          </span>
-                        </span>
-                        <ArrowRight aria-hidden className="size-4 text-text-3" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <Empty>Aucun rapport en attente de vérification.</Empty>
-            )}
-          </Panel>
-          )}
-
           <Panel
             title={<span className="flex items-center gap-2"><UserRoundSearch aria-hidden className="size-4 text-warn" />Individus en attente de procédure</span>}
             action={<Badge tone={waiting.length ? "warn" : "neutral"}>{waiting.length}</Badge>}
@@ -244,6 +223,36 @@ export default async function Dashboard() {
               <Empty>Aucun suspect en attente : chaque suspect des incidents en cours a son RA.</Empty>
             )}
           </Panel>
+
+          {canReview(me) && (
+          <Panel
+            title="À vérifier"
+            action={<Badge tone="accent">{toCheck.length}</Badge>}
+          >
+            {toCheck.length ? (
+              <ul className="divide-y divide-line">
+                {toCheck.map((r) => {
+                  return (
+                    <li key={r.id}>
+                      <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-3.5">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                          <span className="block text-[12.5px] text-text-3">
+                            {r.number} · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
+                          </span>
+                        </span>
+                        <ArrowRight aria-hidden className="size-4 text-text-3" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <Empty>Aucun rapport en attente de vérification.</Empty>
+            )}
+          </Panel>
+          )}
+
 
         </div>
       </div>
