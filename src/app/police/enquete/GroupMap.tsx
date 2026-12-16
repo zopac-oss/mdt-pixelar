@@ -61,8 +61,8 @@ export function GroupMap({ groups, places, names }: { groups: G[]; places: Group
                 <g key={p.id}>
                   <title>{`${g.name} · ${p.kind}${p.note ? ` · ${p.note}` : ""}`}</title>
                   <circle cx={p.x} cy={p.y} r="2.6" fill={g.color} fillOpacity="0.22" />
-                  <circle cx={p.x} cy={p.y} r="1.6" fill={g.color} stroke="#0c1a26" strokeWidth="0.3" />
-                  <text x={p.x} y={p.y + 0.75} textAnchor="middle" fontSize="2" fontWeight="700" fill="#0c1a26" style={{ fontFamily: "var(--font-sans)" }}>
+                  <circle cx={p.x} cy={p.y} r="1.6" fill={g.color} stroke="#1c2b47" strokeWidth="0.3" />
+                  <text x={p.x} y={p.y + 0.75} textAnchor="middle" fontSize="2" fontWeight="700" fill="#1c2b47" style={{ fontFamily: "var(--font-sans)" }}>
                     {LETTER[p.kind]}
                   </text>
                 </g>

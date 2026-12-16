@@ -22,8 +22,8 @@ export function ProfileView({ p, actions, avatar, children }: { p: Profile; acti
   return (
     <>
       <header
-        className="relative mb-5 overflow-hidden rounded-[var(--radius-lg)] border border-[#26375f] p-5 sm:p-6"
-        style={{ background: "linear-gradient(120deg, #1b2a4e 0%, #15203a 55%, #111727 100%)" }}
+        className="relative mb-5 overflow-hidden rounded-[var(--radius-lg)] border border-[#2a3a5c] p-5 sm:p-6"
+        style={{ background: "linear-gradient(120deg, #1c2b47 0%, #162238 55%, #101828 100%)" }}
       >
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: GOLD }} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -38,7 +38,7 @@ export function ProfileView({ p, actions, avatar, children }: { p: Profile; acti
               {p.service === "BCSO" ? "Blaine County Sheriff's Office" : "Los Santos Police Department"}
             </p>
             <h1 className="mt-1 text-[24px] font-semibold tracking-[-0.015em] text-white">
-              <span className="tabular text-[#c9d3ea]">{p.matricule}</span> | {p.name}
+              <span className="tabular text-[#afc0df]">{p.matricule}</span> | {p.name}
             </h1>
             <p className="mt-0.5 text-[14px] font-medium text-[#e6cf86]">{p.grade}</p>
             {p.roles.length > 0 && (

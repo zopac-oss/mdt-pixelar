@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 import { signatureFamily } from "@/lib/signature";
 
-export const NAVY = "#1b2a4e";
+export const NAVY = "#1c2b47";
 export const GOLD = "#d4ad3a";
 
 export const SERVICE_NAMES: Record<string, string> = {
@@ -92,7 +92,7 @@ export function Cover({ service, number, kind, subject, form }: { service: strin
   );
 }
 
-export const coverClass = "cover-sheet !bg-[#1b2a4e] !px-0 !py-0";
+export const coverClass = "cover-sheet !bg-[#1c2b47] !px-0 !py-0";
 
 /** En-tête d'un document officiel : bande marine et or, sceau, titre, référence. */
 export function DocHeader({

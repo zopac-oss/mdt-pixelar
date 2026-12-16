@@ -21,10 +21,13 @@
   --text-2: #a4a7b0;
   --text-3: #7c808a;
 
-  --accent: #4b8dff;
-  --accent-hover: #6a9fff;
-  --accent-soft: rgba(75, 141, 255, 0.14);
-  --accent-ink: #9cc0ff;
+  /* Bleu LSPD #1c2b47 (hsl 219 43% 19%) : fonds pleins. Pour ce qui doit se lire sur fond
+     sombre (traits, points, texte), la même teinte éclaircie. Ancien bleu : #4b8dff. */
+  --lspd: #1c2b47;
+  --accent: #6d8cc5;
+  --accent-hover: #8ba3d0;
+  --accent-soft: #1c2b47;
+  --accent-ink: #afc0df;
   --on-accent: #ffffff;
 
   --ok: #3ecf8e;
@@ -91,7 +94,7 @@ body {
 }
 
 ::selection {
-  background: rgba(75, 141, 255, 0.35);
+  background: rgba(109, 140, 197, 0.35);
   color: #fff;
 }
 

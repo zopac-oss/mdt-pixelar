@@ -26,7 +26,7 @@ export type PaSession = {
 /** Groupes de formation : une couleur par groupe. */
 export const GROUPS = ["Bleu", "Rouge", "Vert", "Jaune", "Orange"] as const;
 export const GROUP_COLOR: Record<string, string> = {
-  Bleu: "#4b8dff",
+  Bleu: "#6d8cc5",
   Rouge: "#ff6b6b",
   Vert: "#3ecf8e",
   Jaune: "#f5d547",

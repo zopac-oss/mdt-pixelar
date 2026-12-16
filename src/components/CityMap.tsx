@@ -26,7 +26,7 @@ export function CityMap({ tint = {}, children, label }: { tint?: Record<string, 
           <path d="M5 0H0V5" fill="none" stroke="var(--line)" strokeWidth="0.2" />
         </pattern>
       </defs>
-      <rect width="100" height="130" fill="#0c1a26" />
+      <rect width="100" height="130" fill="#1c2b47" />
       <path
         d="M28 2 C46 0 62 4 70 14 C82 26 86 44 80 58 C76 70 90 80 88 96 C86 110 80 124 64 127 C46 130 24 124 10 112 C2 104 4 90 8 82 C14 70 18 60 20 46 C22 30 16 10 28 2Z"
         fill="var(--panel)"

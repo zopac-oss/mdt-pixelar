@@ -52,7 +52,7 @@ export function SignaturePicker({ name, current }: { name: string; current?: str
                 on ? "border-accent shadow-[0_0_0_2px_var(--accent)]" : "border-line hover:border-line-strong",
               )}
             >
-              <span className="block truncate text-[24px] leading-[40px] text-[#1b2a4e]" style={{ fontFamily: signatureFamily(f.id) }}>
+              <span className="block truncate text-[24px] leading-[40px] text-[#1c2b47]" style={{ fontFamily: signatureFamily(f.id) }}>
                 {name}
               </span>
               <span className="mt-1 flex items-center justify-between border-t border-[#e3e5ea] pt-1.5 text-[12px] text-[#555]">
