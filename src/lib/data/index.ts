@@ -259,31 +259,16 @@ export async function listFiles() {
 }
 export const getFile = (id: string) => get<MetroFile>("metro-file", id);
 
-/** Groupuscules, du A au Z. Une base vide reçoit le recensement de départ de la Metro. */
+/** Groupuscules, du A au Z. */
 export async function listGroups() {
-  let rows = await list<GroupRecord>("group");
-  // Recensement posé une fois (ids « g-… »), à côté des groupuscules déjà créés à la main
-  if (!rows.some((r) => r.id.startsWith("g-"))) {
-    const { SEED_GROUPS } = await import("./metro-seed");
-    const known = new Set(rows.map((r) => r.name.toLowerCase()));
-    const add = SEED_GROUPS.filter((g) => !known.has(g.name.toLowerCase()));
-    await Promise.all(add.map((g) => put("group", g)));
-    rows = [...rows, ...add];
-  }
+  const rows = await list<GroupRecord>("group");
   return rows.sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
 
 /** Drogues de la Metro (anciennes fiches du registre comprises), du A au Z. */
 export async function listDrugs(): Promise<import("./types").MetroDrug[]> {
   type Old = import("./types").MetroDrug & { family?: string; group?: string; note?: string };
-  let rows = await list<Old>("drug");
-  if (!rows.some((r) => r.id.startsWith("d-"))) {
-    const { SEED_DRUGS } = await import("./metro-seed");
-    const known = new Set(rows.map((r) => r.name.toLowerCase()));
-    const add = SEED_DRUGS.filter((d) => !known.has(d.name.toLowerCase()));
-    await Promise.all(add.map((d) => put("drug", d)));
-    rows = [...rows, ...add];
-  }
+  const rows = await list<Old>("drug");
   const groups = await list<GroupRecord>("group");
   return rows
     .map((r) => ({
