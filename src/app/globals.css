@@ -337,3 +337,9 @@ main .grid > * {
     break-inside: avoid;
   }
 }
+
+/* Barre de défilement fine (blocs qui défilent dans la page) */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}

@@ -6,6 +6,9 @@ import { fullName, listAgents } from "@/lib/data";
 import { agentProfile } from "@/lib/data/agent-view";
 import { getMe, isHighRank } from "@/lib/me";
 import { ProfileView } from "@/components/ProfileView";
+import { TRAININGS } from "@/lib/unit";
+import { canGiveTrainings } from "./access";
+import { DivisionsForm, TrainingsForm } from "./AgentAccess";
 
 const getAgent = async (id: string) => (await listAgents()).find((a) => a.id === id) ?? null;
 
@@ -19,6 +22,9 @@ export default async function AgentPage({ params }: PageProps<"/police/organizat
   const { id } = await params;
   const [a, me] = await Promise.all([getAgent(id), getMe()]);
   if (!a) notFound();
+  const self = me?.username === a.id;
+  const trainings = !self && canGiveTrainings(me);
+  const commands = self ? [] : (me?.commands ?? []);
   return (
     <>
       <BackLink href="/police/organization">Effectifs</BackLink>
@@ -32,7 +38,10 @@ export default async function AgentPage({ params }: PageProps<"/police/organizat
             </Link>
           )
         }
-      />
+      >
+        {commands.length > 0 && <DivisionsForm username={a.id} mine={commands} current={a.profile?.divisions ?? []} />}
+        {trainings && <TrainingsForm username={a.id} all={TRAININGS} current={a.profile?.trainings ?? []} />}
+      </ProfileView>
     </>
   );
 }
