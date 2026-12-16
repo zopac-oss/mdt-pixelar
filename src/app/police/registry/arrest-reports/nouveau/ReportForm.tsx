@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Crosshair, FileText, Minus, PackageOpen, Plus, Search, Users, X, type LucideIcon } from "lucide-react";
+import { Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { Badge, CategoryBadge, Panel } from "@/components/ui";
 import { FormMessage } from "@/components/form";
@@ -17,18 +17,15 @@ const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit ma
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} $`;
 
-/** Un groupe de blocs, avec le même nom que l'onglet de la fiche du rapport. */
-function Group({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="space-y-4">
-      <p className="flex h-8 w-fit items-center gap-2 rounded-full bg-raised px-3.5 text-[13px] font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]">
-        <Icon aria-hidden className="size-3.5" />
-        {title}
-      </p>
-      {children}
-    </section>
-  );
-}
+/** Mêmes onglets que la fiche du rapport (sans l'historique, qui n'existe qu'après l'envoi). */
+const TABS = [
+  ["intervenants", "Agents et individus", Users],
+  ["photos", "Photos", Images],
+  ["rapport", "Rapport et chefs", FileText],
+  ["saisies", "Objets saisis", PackageOpen],
+  ["doj", "Peine et DOJ", Scale],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 /** Choisir des personnes dans le registre au lieu de taper leur nom. */
 function Picker({ label, options, selected, onChange }: { label: string; options: Option[]; selected: string[]; onChange: (ids: string[]) => void }) {
@@ -172,6 +169,7 @@ export function ReportForm({
     return inc ? linkIncident(RA_TEMPLATE, inc) : RA_TEMPLATE;
   });
   const [nothing, setNothing] = useState(false);
+  const [tab, setTab] = useState<Tab>("intervenants");
   const [seized, setSeized] = useState<{ item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[]>(prefill.seized ?? []);
   const [weapons, setWeapons] = useState<SeizedWeapon[]>(prefill.weapons ?? []);
   const [armed, setArmed] = useState((prefill.weapons ?? []).length > 0);
@@ -202,18 +200,41 @@ export function ReportForm({
   const missing = [!title.trim() && "un titre", !people.length && "un individu", !chosen.length && "un chef d'inculpation", !facts.trim() && "le rapport", armed && weapons.some((w) => !w.type) && "le type de chaque arme"].filter(Boolean) as string[];
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-5">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{prefill.number ? `Modifier le rapport ${prefill.number}` : "Nouveau rapport d'arrestation"}</h1>
-          {prefill.incidentTitle && (
-            <p className="mt-1 text-[13.5px] text-text-2">
-              Pré-rempli depuis l&apos;incident <span className="text-text">{prefill.incidentTitle}</span>.
-            </p>
-          )}
-        </div>
+    <>
+    <div>
+      <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{prefill.number ? `Modifier le rapport ${prefill.number}` : "Nouveau rapport d'arrestation"}</h1>
+      {prefill.incidentTitle && (
+        <p className="mt-1 text-[13.5px] text-text-2">
+          Pré-rempli depuis l&apos;incident <span className="text-text">{prefill.incidentTitle}</span>.
+        </p>
+      )}
+    </div>
 
-        <Group icon={Users} title="Agents et individus">
+    <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
+      {TABS.map(([key, label, Icon]) => {
+        const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : 0;
+        return (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-current={tab === key ? "page" : undefined}
+            className={cn(
+              "flex h-8 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors duration-150",
+              tab === key ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:text-text",
+            )}
+          >
+            <Icon aria-hidden className="size-3.5" />
+            {label}
+            {!!count && <span className="tabular text-[11.5px] text-text-3">{count}</span>}
+          </button>
+        );
+      })}
+    </nav>
+
+    <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-5">
+        <div hidden={tab !== "intervenants"} className="space-y-5">
           <Panel title="Intervention">
             <div className="px-5 pb-5">
             <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-title">Titre du rapport</label>
@@ -251,9 +272,15 @@ export function ReportForm({
               </div>
             </Panel>
           </div>
-        </Group>
+        </div>
 
-        <Group icon={FileText} title="Rapport et chefs">
+        <div hidden={tab !== "photos"}>
+          <Panel title="Photos du rapport" icon={Images}>
+            <p className="px-5 pb-5 text-[13.5px] text-text-3">Les photos s&apos;ajoutent sur la fiche du rapport, une fois le brouillon enregistré ou le rapport soumis.</p>
+          </Panel>
+        </div>
+
+        <div hidden={tab !== "rapport"} className="space-y-5">
           <Panel title="Rapport" action={<button type="button" onClick={() => setFacts(linkIncident(RA_TEMPLATE, linkable.find((i) => i.id === incidentId) ?? null))} className="text-[12.5px] text-text-3 hover:text-text">Remettre le modèle</button>}>
             <div className="px-5 pb-5">
             <textarea
@@ -343,9 +370,9 @@ export function ReportForm({
             </ul>
             </div>
           </Panel>
-        </Group>
+        </div>
 
-        <Group icon={PackageOpen} title="Objets saisis">
+        <div hidden={tab !== "saisies"} className="space-y-5">
           <Panel title="Armes saisies" icon={Crosshair} action={<span className="text-[12.5px] text-text-3">Vont dans le registre des armes</span>}>
             <div className="px-5 pb-5">
             <div className="mb-3 flex items-center gap-3">
@@ -450,7 +477,25 @@ export function ReportForm({
             )}
             </div>
           </Panel>
-        </Group>
+        </div>
+
+        <div hidden={tab !== "doj"}>
+          <Panel title="Peine" icon={Scale} action={totals.category && <CategoryBadge category={totals.category} />}>
+            <div className="grid gap-px bg-line sm:grid-cols-2">
+              <div className="bg-panel px-5 py-4">
+                <p className="text-[12.5px] text-text-3">Calculée par le code pénal</p>
+                <p className="tabular mt-0.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{money(totals.fine)}</p>
+                <p className="tabular mt-1 text-[13.5px] text-text-2">{totals.minutes} min de cellule</p>
+              </div>
+              <div className="bg-panel px-5 py-4">
+                <p className="text-[12.5px] text-text-3">Fixée par le DOJ</p>
+                <p className="mt-1.5 text-[13.5px] text-text-2">
+                  {toDoj ? "Le rapport sera transmis au DOJ à la validation." : "Pas de passage devant le DOJ : la peine du code pénal s'applique."}
+                </p>
+              </div>
+            </div>
+          </Panel>
+        </div>
       </div>
 
       <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
@@ -499,5 +544,6 @@ export function ReportForm({
         </div>
       </aside>
     </div>
+    </>
   );
 }
