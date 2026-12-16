@@ -31,14 +31,14 @@ function Fields({ drug, groups, close }: { drug?: MetroDrug; groups: { id: strin
         </label>
         <label>
           <span className={lbl}>Catégorie</span>
-          <select name="category" defaultValue={drug?.category ?? ""} className={field}>
+          <select key={drug?.category ?? ""} name="category" defaultValue={drug?.category ?? ""} className={field}>
             <option value="">— Aucune —</option>
             {DRUG_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
         <label>
           <span className={lbl}>Groupuscule</span>
-          <select name="group" defaultValue={drug?.groupId ?? ""} className={field}>
+          <select key={drug?.groupId ?? ""} name="group" defaultValue={drug?.groupId ?? ""} className={field}>
             <option value="">— Inconnu —</option>
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>

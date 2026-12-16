@@ -24,6 +24,7 @@ export function GroupCell({ statement, groupId, groups }: { statement: string; g
       )}
       {/* Le menu invisible couvre l'étiquette : un clic l'ouvre, le choix enregistre */}
       <select
+        key={groupId ?? ""}
         name="group"
         defaultValue={groupId ?? ""}
         aria-label="Groupuscule lié"

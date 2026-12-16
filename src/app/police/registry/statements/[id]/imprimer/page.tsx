@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ageAt, directory, formatDate, formatDateTime, fullName, listGroups, listStatements } from "@/lib/data";
+import { get } from "@/lib/store";
+import type { AgentProfile } from "@/lib/unit";
+import type { Statement } from "@/lib/data/types";
+import { BackLink } from "@/components/ui";
+import { PrintViewer } from "@/components/print/PrintViewer";
+import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, Sheet, Signature } from "@/components/print/Sheet";
+
+const TITLES: Record<Statement["kind"], string> = {
+  Interrogatoire: "Rapport d'interrogatoire",
+  Déposition: "Procès-verbal de déposition",
+  Plainte: "Procès-verbal de plainte",
+};
+const BACK: Record<Statement["kind"], string> = {
+  Interrogatoire: "/police/registry/interrogations",
+  Déposition: "/police/registry/depositions",
+  Plainte: "/police/registry/complaints",
+};
+
+async function load(id: string) {
+  const [all, dir] = await Promise.all([listStatements(), directory()]);
+  const s = all.find((x) => x.id === id);
+  return { s, dir, c: s ? dir.citizen(s.citizenId) : undefined };
+}
+
+export async function generateMetadata({ params }: PageProps<"/police/registry/statements/[id]/imprimer">): Promise<Metadata> {
+  const { s, c } = await load((await params).id);
+  return { title: { absolute: s ? `${TITLES[s.kind]}${c ? ` - ${fullName(c)}` : ""}` : "Document introuvable" } };
+}
+
+/** Impression (ou PDF) d'un interrogatoire, d'une déposition ou d'une plainte. */
+export default async function PrintStatementPage({ params, searchParams }: PageProps<"/police/registry/statements/[id]/imprimer">) {
+  const { id } = await params;
+  const from = String((await searchParams).retour ?? "");
+  const [{ s, dir, c }, groups] = await Promise.all([load(id), listGroups()]);
+  if (!s) notFound();
+  const agent = dir.agent(s.agentId);
+  const profile = agent ? await get<AgentProfile>("agent", s.agentId) : null;
+  const group = groups.find((g) => g.id === s.groupId);
+  const title = TITLES[s.kind];
+  const name = c ? fullName(c) : "Citoyen supprimé";
+  const reference = `${s.kind === "Interrogatoire" ? "INT" : s.kind === "Déposition" ? "DEP" : "PLT"}-${s.id.slice(0, 8).toUpperCase()}`;
+  const service = agent?.service ?? "LSPD";
+  return (
+    <>
+      <BackLink href={from.startsWith("/police/") ? from : BACK[s.kind]} className="no-print">{s.kind === "Interrogatoire" ? "Interrogatoires" : s.kind === "Déposition" ? "Dépositions" : "Plaintes"}</BackLink>
+      <PrintViewer fileName={`${title} - ${name}`} title={`Imprimer : ${title.toLowerCase()}`} pages={["le document"]} description="Identité, déroulement et déclaration, signés par l'agent.">
+        <Sheet label="le document">
+          <DocHeader service={service} title={title} reference={reference} date={formatDate(s.date)} />
+          <DocBody>
+            <Block title={s.kind === "Plainte" ? "Plaignant" : "Personne entendue"}>
+              <div className="flex gap-4">
+                <IdPhoto src={c?.photo} />
+                <div className="grid flex-1 grid-cols-3 gap-x-4 gap-y-2.5">
+                  <Item label="Nom et prénom">{name}</Item>
+                  <Item label="Date de naissance">{c ? `${formatDate(c.birthDate)} (${ageAt(c.birthDate, s.date)} ans)` : undefined}</Item>
+                  <Item label="Sexe">{c?.sex}</Item>
+                  <Item label="Téléphone">{c?.phone}</Item>
+                  <Item label="Profession">{c?.job}</Item>
+                  <Item label="Adresse">{c?.address}</Item>
+                </div>
+              </div>
+            </Block>
+            <Block title="Déroulement">
+              <div className="grid grid-cols-3 gap-x-4 gap-y-2.5">
+                <Item label="Date et heure">{formatDateTime(s.date)}</Item>
+                <Item label="Agent">{dir.agentName(s.agentId)}</Item>
+                <Item label={s.kind === "Plainte" ? "Type" : "Qualité"}>{s.role ?? s.kind}</Item>
+                {group && <Item label="Groupuscule lié">{group.name}</Item>}
+              </div>
+            </Block>
+            <Block title={s.kind === "Interrogatoire" ? "Motif et déclaration" : "Déclaration"} long>
+              <p className="text-[11px] leading-relaxed whitespace-pre-line">{s.summary}</p>
+            </Block>
+            <div className="flex gap-4 py-6">
+              <Signature label="Signature de l'agent" name={agent ? fullName(agent) : undefined} date={formatDate(s.date)} font={profile?.signatureFont} />
+              <Signature label={s.kind === "Plainte" ? "Signature du plaignant" : "Signature de la personne entendue"} />
+            </div>
+          </DocBody>
+          <DocFooter service={service} reference={reference} />
+        </Sheet>
+      </PrintViewer>
+    </>
+  );
+}

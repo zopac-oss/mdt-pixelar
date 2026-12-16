@@ -200,7 +200,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 return (
                   <label key={name} className="block space-y-1.5">
                     <span className="block text-[13px] font-medium text-text-2">{label}</span>
-                    <select name={name} defaultValue={value ?? ""} disabled={!open} className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent disabled:opacity-60">
+                    <select key={value ?? ""} name={name} defaultValue={value ?? ""} disabled={!open} className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent disabled:opacity-60">
                       <option value="">{people.length ? "Non choisi" : "Aucun agent formé"}</option>
                       {people.map((a) => (
                         <option key={a.id} value={a.id}>{a.matricule} | {fullName(a)}</option>

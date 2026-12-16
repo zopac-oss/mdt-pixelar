@@ -207,6 +207,8 @@ export type MetroFile = {
   links?: Record<string, { by: string; at: string }>;
   /** Lien public en lecture seule (/p/dossier/<jeton>). */
   publicToken?: string;
+  /** Dossier d'enquête et de descente (formulaire imprimable de la Metro). */
+  raid?: { fields: Record<string, string>; updatedAt: string; updatedBy: string };
   createdAt: string;
   createdBy: string;
 };

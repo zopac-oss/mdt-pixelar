@@ -795,6 +795,7 @@ async function ReportView({
                                 {role}
                               </span>
                               <select
+                                key={value ?? ""}
                                 name={name}
                                 defaultValue={value ?? ""}
                                 className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"

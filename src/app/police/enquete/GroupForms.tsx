@@ -43,14 +43,14 @@ function GroupFields({ group, close }: { group?: GroupRecord; close: () => void 
       <div className="grid gap-3 sm:grid-cols-2">
         <label>
           <span className={lbl}>Type</span>
-          <select name="type" defaultValue={group?.type ?? ""} className={field}>
+          <select key={group?.type ?? ""} name="type" defaultValue={group?.type ?? ""} className={field}>
             <option value="">— Aucun —</option>
             {GROUP_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>
         <label>
           <span className={lbl}>Statut</span>
-          <select name="status" defaultValue={group?.status ?? "Actif"} className={field}>
+          <select key={group?.status ?? ""} name="status" defaultValue={group?.status ?? "Actif"} className={field}>
             {GROUP_STATUS.map((t) => <option key={t}>{t}</option>)}
           </select>
         </label>

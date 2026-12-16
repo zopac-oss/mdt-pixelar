@@ -122,6 +122,7 @@ export function StatusSelect({ kind, id, status, options }: { kind: RegisterKind
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
       <select
+        key={status}
         name="status"
         defaultValue={status}
         aria-label="Changer le statut"

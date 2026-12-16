@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Printer } from "lucide-react";
 import { directory, formatDateTime, listStatements } from "@/lib/data";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
@@ -33,6 +35,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
           { label: "Résumé", className: "max-w-[420px]" },
           { label: "Agent" },
           { label: "Date", align: "right" as const },
+          { label: "", className: "w-10" },
         ]}
         rows={rows.map((s) => ({
           id: s.id,
@@ -44,6 +47,9 @@ export async function StatementRegister({ kind, title, description, action }: { 
             <span key="s" className="line-clamp-2">{s.summary}</span>,
             dir.agentName(s.agentId),
             <span key="d" className="tabular whitespace-nowrap">{formatDateTime(s.date)}</span>,
+            <Link key="p" href={`/police/registry/statements/${s.id}/imprimer`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+              <Printer aria-hidden className="size-4" />
+            </Link>,
           ],
         }))}
         empty="Aucune entrée pour le moment."

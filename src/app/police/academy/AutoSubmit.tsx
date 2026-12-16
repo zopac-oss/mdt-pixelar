@@ -4,6 +4,7 @@
 export function AutoSubmitSelect({ label, name, value, options, placeholder }: { label: string; name: string; value?: string; options: readonly string[]; placeholder: string }) {
   return (
     <select
+      key={value ?? ""}
       aria-label={label}
       name={name}
       defaultValue={value ?? ""}

@@ -48,7 +48,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
           <form action={setSessionStatus} className="flex items-center gap-2">
             <input type="hidden" name="id" value={session.id} />
             <label className="sr-only" htmlFor="status">Statut de la session</label>
-            <select id="status" name="status" defaultValue={session.status} className="h-9 rounded-md border border-line bg-raised px-3 text-[13px] outline-none focus:border-accent">
+            <select key={session.status} id="status" name="status" defaultValue={session.status} className="h-9 rounded-md border border-line bg-raised px-3 text-[13px] outline-none focus:border-accent">
               {SESSION_STEPS.map((s) => <option key={s}>{s}</option>)}
             </select>
             <button type="submit" className="btn btn-ghost h-9">Changer le statut</button>

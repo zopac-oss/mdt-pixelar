@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, FileText, Folder, Lock, MessageSquare, Settings2, TriangleAlert, UserMinus, X } from "lucide-react";
+import { ArrowUpRight, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, TriangleAlert, UserMinus, X } from "lucide-react";
 import { directory, formatDateTime, fullName, getFile, listGroups, listIncidents, listSimple, listStatements } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { getMe, isHighRank } from "@/lib/me";
@@ -85,7 +85,10 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           </p>
           {file.summary && <p className="mt-2 max-w-3xl text-[13.5px] whitespace-pre-line text-text-2">{file.summary}</p>}
         </div>
-        <div className="flex items-start gap-2">
+        <div className="flex flex-wrap items-start gap-2">
+          <Link href={`/police/enquete/dossiers/${file.id}/descente`} className="btn btn-primary">
+            <FileSignature aria-hidden className="size-4" /> Dossier de descente
+          </Link>
           {owner && (
             <Modal title="Accès au dossier" subtitle={file.name} triggerClass="btn btn-ghost" trigger={<><Settings2 aria-hidden className="size-4" /> Accès</>}>
               <AccessForm file={file.id} status={file.status} confidential={file.confidential} agents={dir.agents.filter((a) => !file.allowed.includes(a.id) && a.id !== file.createdBy).map((a) => ({ id: a.id, name: `${a.matricule} | ${fullName(a)}` }))} />

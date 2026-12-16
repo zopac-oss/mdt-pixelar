@@ -162,3 +162,22 @@ export async function revokePublicLink(form: FormData) {
   f.publicToken = undefined;
   await save(f);
 }
+
+/** Enregistre le dossier d'enquête et de descente (formulaire de la Metro). */
+export async function saveRaid(_: FileState, form: FormData): Promise<FileState> {
+  const { me, f } = await load(form);
+  if (!f) return { error: "Dossier introuvable." };
+  const { RAID_KEYS } = await import("./raid");
+  const fields: Record<string, string> = {};
+  for (const k of RAID_KEYS) {
+    const v = k.type === "check" ? (form.get(k.key) === "on" ? "X" : "") : text(form, k.key).slice(0, k.type === "area" ? 6000 : 200);
+    if (v) fields[k.key] = v;
+  }
+  for (const k of ["title", "target", "date"]) {
+    const v = text(form, k).slice(0, 120);
+    if (v) fields[k] = v;
+  }
+  f.raid = { fields, updatedAt: nowIso(), updatedBy: me.username };
+  await save(f);
+  return { ok: "Dossier de descente enregistré." };
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { MessageSquare, Printer } from "lucide-react";
 import { directory, formatDateTime, listGroups, listStatements } from "@/lib/data";
 import { DataTable } from "@/components/DataTable";
 import { MetroTitle } from "../MetroTitle";
@@ -16,7 +17,7 @@ export default async function InterrogationsPage() {
       <MetroTitle icon={MessageSquare} title="Interrogatoires" count={rows.length} />
       <DataTable
         searchPlaceholder="Rechercher par individu, motif..."
-        columns={[{ label: "Individu" }, { label: "Motif" }, { label: "Date" }, { label: "Groupe" }, { label: "", className: "w-12" }]}
+        columns={[{ label: "Individu" }, { label: "Motif" }, { label: "Date" }, { label: "Groupe" }, { label: "", className: "w-20" }]}
         rows={rows.map((s) => {
           const who = dir.citizenName(s.citizenId);
           const g = groups.find((x) => x.id === s.groupId);
@@ -28,7 +29,12 @@ export default async function InterrogationsPage() {
               <span key="m" className="block max-w-[420px] truncate text-text-2" title={s.summary}>{s.summary}</span>,
               <span key="d" className="tabular whitespace-nowrap text-text-2">{formatDateTime(s.date)}</span>,
               <GroupCell key="g" statement={s.id} groupId={s.groupId} groups={options} />,
-              <ViewStatement key="v" title={`Interrogatoire de ${who}`} meta={`${formatDateTime(s.date)} · ${dir.agentName(s.agentId)}`} text={s.summary} />,
+              <div key="v" className="flex justify-end gap-0.5">
+                <ViewStatement title={`Interrogatoire de ${who}`} meta={`${formatDateTime(s.date)} · ${dir.agentName(s.agentId)}`} text={s.summary} />
+                <Link href={`/police/registry/statements/${s.id}/imprimer?retour=/police/enquete/interrogatoires`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                  <Printer aria-hidden className="size-4" />
+                </Link>
+              </div>,
             ],
           };
         })}
