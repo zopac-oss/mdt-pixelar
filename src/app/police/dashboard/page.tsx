@@ -99,7 +99,7 @@ export default async function Dashboard() {
           <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {wanted.slice(0, 8).map(({ c, warrants: ws }) => (
               <li key={c.id}>
-                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="card flex items-center gap-3 p-2.5 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-danger/40">
+                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="card flex items-center gap-3 p-2.5">
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-raised">
                     {c.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
