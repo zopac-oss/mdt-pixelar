@@ -1,30 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fullName, listAgents, type Agent } from "@/lib/data";
-import { RANK_ORDER } from "@/lib/accounts";
 import { DIVISIONS, MENTORING, ROLE_HINTS, ROLES, TRAININGS } from "@/lib/unit";
-import { Avatar, Badge, Empty, PageHeader, Panel } from "@/components/ui";
+import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { Tabs } from "@/components/Tabs";
+import { OrgChart } from "./OrgChart";
 
 export const metadata: Metadata = { title: "Effectifs" };
-
-/** Du plus haut au plus bas. */
-const RANKS = RANK_ORDER;
-
-function AgentChip({ a }: { a: Agent }) {
-  const roles = a.profile?.roles ?? [];
-  return (
-    <Link href={`/police/organization/agents/${a.id}`} className="flex items-center gap-3 rounded-[var(--radius)] border border-line bg-raised px-3 py-2.5 transition-[transform,background-color] duration-150 hover:-translate-y-0.5 hover:bg-hover">
-      <Avatar name={fullName(a)} photo={a.profile?.photo} size={32} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-medium">{a.matricule} | {fullName(a)}</span>
-        <span className="block truncate text-[12px] text-text-3">{[a.service, ...roles].join(" · ")}</span>
-      </span>
-      {a.status === "Suspendu" && <Badge tone="danger">Suspendu</Badge>}
-    </Link>
-  );
-}
 
 function PeopleList({ people, badge }: { people: Agent[]; badge?: (a: Agent) => string | null }) {
   if (!people.length) return <Empty>Personne pour l&apos;instant.</Empty>;
@@ -53,25 +36,7 @@ export default async function OrganizationPage() {
   const active = agents.filter((a) => a.status === "Actif").length;
   const has = (key: "roles" | "divisions" | "trainings" | "mentoring", v: string) => agents.filter((a) => a.profile?.[key].includes(v));
 
-  const chart = (
-    <div className="space-y-6">
-      {RANKS.map((rank) => {
-        const list = agents.filter((a) => a.grade === rank);
-        if (!list.length) return null;
-        return (
-          <section key={rank}>
-            <h2 className="mb-2.5 flex items-center gap-2 text-[13.5px] font-semibold">
-              {rank}
-              <span className="tabular text-[12px] font-normal text-text-3">{list.length}</span>
-            </h2>
-            <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-              {list.map((a) => <li key={a.id}><AgentChip a={a} /></li>)}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
+  const chart = <OrgChart agents={agents} />;
 
   const roles = (
     <div className="grid gap-5 lg:grid-cols-3">
