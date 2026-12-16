@@ -2,9 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAccount, deleteAccount, findAccount, GRADES, resetPassword, updateAccount } from "@/lib/accounts";
+import { createAccount, deleteAccount, findAccount, GRADES, renameAccount, resetPassword, updateAccount } from "@/lib/accounts";
+import { startSession } from "@/lib/auth";
 import { getMe, inDivision, isHighRank, nowIso } from "@/lib/me";
-import { get, put, remove } from "@/lib/store";
+import { get, put, remove, renameAgentRefs } from "@/lib/store";
 import { DIVISIONS, emptyProfile, MENTORING, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
 import type { FormState } from "@/app/(auth)/actions";
 
@@ -80,6 +81,10 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
   if (!id.firstName || !id.lastName || !id.matricule) return { error: "Le prénom, le nom et le matricule sont obligatoires." };
   if (!GRADES.includes(id.grade)) return { error: "Choisissez le grade." };
   if (id.service !== "LSPD" && id.service !== "BCSO") return { error: "Choisissez le service." };
+  const newName = String(form.get("newUsername") ?? username).trim().toLowerCase();
+  if (newName !== username && !/^[a-z0-9._-]{1,24}$/.test(newName))
+    return { error: "L'identifiant : 1 à 24 caractères, lettres, chiffres, point ou tiret." };
+  if (newName !== username && (await findAccount(newName))) return { error: `L'identifiant « ${newName} » est déjà pris.` };
 
   const old = (await get<AgentProfile>("agent", username)) ?? emptyProfile(username);
   const divisions = pick(form, "divisions", DIVISIONS);
@@ -109,6 +114,21 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
 
   await updateAccount(username, id);
   await put("agent", next);
+
+  if (newName !== username) {
+    if (!(await renameAccount(username, newName))) return { error: `L'identifiant « ${newName} » est déjà pris.` };
+    await renameAgentRefs(username, newName);
+    const moved = (await get<AgentProfile>("agent", newName)) ?? emptyProfile(newName);
+    moved.history = [...(moved.history ?? []), { at, by: me.username === username ? newName : me.username, text: `Identifiant : ${username} → ${newName}` }];
+    await put("agent", moved);
+    // Son propre identifiant : la session suit, sinon on serait déconnecté
+    if (username === me.username) {
+      const acc2 = await findAccount(newName);
+      if (acc2) await startSession(acc2);
+    }
+    done();
+    redirect(`/police/comptes/${encodeURIComponent(newName)}`);
+  }
   done();
   return { ok: changes.length ? `Enregistré : ${changes.length} changement${changes.length > 1 ? "s" : ""}.` : "Enregistré." };
 }

@@ -214,6 +214,25 @@ export async function updateAccount(username: string, f: Pick<AccountRow, "first
     grade = ${f.grade}, service = ${f.service} WHERE username = ${username}`;
 }
 
+/** Change l'identifiant de connexion. Renvoie false si le nouveau est déjà pris. */
+export async function renameAccount(from: string, to: string): Promise<boolean> {
+  if (!url) {
+    const m = memory();
+    const acc = m.get(from);
+    if (!acc || m.has(to)) return false;
+    m.delete(from);
+    m.set(to, { ...acc, username: to });
+    return true;
+  }
+  const { sql, ready } = db();
+  await ready;
+  const taken = await sql`SELECT 1 FROM agents WHERE username = ${to}`;
+  if (taken.length) return false;
+  const rows = await sql`UPDATE agents SET username = ${to} WHERE username = ${from} RETURNING username`;
+  if (rows.length) await sql`UPDATE agents SET created_by = ${to} WHERE created_by = ${from}`;
+  return rows.length > 0;
+}
+
 export async function deleteAccount(username: string) {
   if (!url) {
     memory().delete(username);

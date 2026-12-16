@@ -36,7 +36,8 @@ export function AgentEditor({ account, profile, lists, self }: { account: Accoun
     <form action={action} className="space-y-5">
       <input type="hidden" name="username" value={account.username} />
       <Section title="Identité et grade">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Input label="Identifiant" name="newUsername" required defaultValue={account.username} hint="Sert à se connecter" autoComplete="off" spellCheck={false} />
           <Input label="Prénom RP" name="firstName" required defaultValue={account.firstName} />
           <Input label="Nom RP" name="lastName" required defaultValue={account.lastName} />
           <Input label="Matricule" name="matricule" required defaultValue={account.matricule} />

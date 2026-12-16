@@ -121,6 +121,70 @@ export async function remove(kind: Kind, id: string) {
   await sql`DELETE FROM records WHERE kind = ${kind} AND id = ${id}`;
 }
 
+/** Champs des fiches qui gardent l'identifiant d'un agent. */
+const AGENT_KEYS = new Set([
+  "by", "createdBy", "updatedBy", "issuedBy", "authorId", "agentId", "agentIds", "agent", "agents",
+  "leadId", "negotiatorId", "prosecutor", "judge", "lawyer", "trainers", "referent", "reviewer", "reviewerId",
+]);
+/** Fiches dont l'id est l'identifiant de l'agent. */
+const KEYED_BY_AGENT: Kind[] = ["agent", "pa-rookie"];
+
+function swap(value: unknown, from: string, to: string, key = ""): { v: unknown; hit: boolean } {
+  if (typeof value === "string") return AGENT_KEYS.has(key) && value === from ? { v: to, hit: true } : { v: value, hit: false };
+  if (Array.isArray(value)) {
+    let hit = false;
+    const v = value.map((x) => {
+      const r = swap(x, from, to, typeof x === "string" ? key : "");
+      hit ||= r.hit;
+      return r.v;
+    });
+    return { v, hit };
+  }
+  if (value && typeof value === "object") {
+    let hit = false;
+    const v: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(value)) {
+      const r = swap(x, from, to, k);
+      hit ||= r.hit;
+      v[k] = r.v;
+    }
+    return { v, hit };
+  }
+  return { v: value, hit: false };
+}
+
+/** Un agent change d'identifiant : toutes les fiches qui le citent suivent. */
+export async function renameAgentRefs(from: string, to: string) {
+  if (!url) {
+    for (const [kind, m] of g.__mdtRecords ?? []) {
+      for (const [id, data] of [...m]) {
+        const r = swap(data, from, to);
+        const moved = KEYED_BY_AGENT.includes(kind as Kind) && id === from;
+        if (!r.hit && !moved) continue;
+        const v = (moved ? { ...(r.v as object), id: to } : r.v) as unknown;
+        if (moved) m.delete(id);
+        m.set(moved ? to : id, v);
+      }
+    }
+    return;
+  }
+  const { sql, ready } = db();
+  await ready;
+  const rows = (await sql`SELECT kind, id, data FROM records WHERE data::text LIKE ${"%" + JSON.stringify(from) + "%"} OR id = ${from}`) as { kind: Kind; id: string; data: unknown }[];
+  for (const row of rows) {
+    const r = swap(row.data, from, to);
+    const moved = KEYED_BY_AGENT.includes(row.kind) && row.id === from;
+    if (!r.hit && !moved) continue;
+    if (moved) {
+      await sql`INSERT INTO records (kind, id, data) VALUES (${row.kind}, ${to}, ${JSON.stringify({ ...(r.v as object), id: to })}::jsonb)
+        ON CONFLICT (kind, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+      await sql`DELETE FROM records WHERE kind = ${row.kind} AND id = ${from}`;
+    } else {
+      await sql`UPDATE records SET data = ${JSON.stringify(r.v)}::jsonb, updated_at = now() WHERE kind = ${row.kind} AND id = ${row.id}`;
+    }
+  }
+}
+
 /** Compteur qui ne revient jamais en arrière (numéros de rapport). */
 export async function nextNumber(name: string): Promise<number> {
   if (!url) {
