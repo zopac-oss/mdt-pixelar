@@ -93,7 +93,7 @@ export function RaidForm({ file, values, defaults, autos }: { file: string; valu
         </section>
       ))}
 
-      <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-bg/95 py-3 backdrop-blur">
+      <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-bg py-3">
         <FormMessage state={state} />
         <div className="ml-auto">
           <SubmitButton>Enregistrer le dossier</SubmitButton>

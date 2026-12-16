@@ -130,7 +130,7 @@ export function GlobalSearch() {
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="h-11 w-full rounded-full border border-line bg-panel/85 pr-4 pl-10 sm:pr-16 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md text-[13.5px] text-text placeholder:text-text-3 transition-colors duration-150 outline-none hover:border-line-strong focus:border-accent focus:bg-panel [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-full border border-line bg-panel pr-4 pl-10 sm:pr-16 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)] text-[13.5px] text-text placeholder:text-text-3 transition-colors duration-150 outline-none hover:border-line-strong focus:border-accent focus:bg-panel [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd className="pointer-events-none absolute hidden sm:block top-1/2 right-3.5 -translate-y-1/2 rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] text-text-3">
           Ctrl K

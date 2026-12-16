@@ -26,7 +26,7 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
             <GlobalSearch />
           </div>
           <div className="flex shrink-0 justify-end">
-            <div className="flex h-11 items-center rounded-full border border-line bg-panel/85 p-1 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md">
+            <div className="flex h-11 items-center rounded-full border border-line bg-panel p-1 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)]">
               <Suspense fallback={<UserCardSkeleton />}>
                 <UserCard />
               </Suspense>
