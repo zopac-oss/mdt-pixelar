@@ -1,8 +1,9 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { inDivision, isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
-import { get, list, newId, put, remove } from "@/lib/store";
+import { get, list, newId, put } from "@/lib/store";
 import { DRUG_CATEGORIES, GROUP_STATUS, GROUP_TYPES, type Citizen, type GroupRecord, type GroupZone, type MetroDrug, type Statement } from "@/lib/data/types";
 
 /** Réservé à la Metropolitan Division, vérifié ici et pas seulement dans le menu. */
@@ -55,8 +56,8 @@ export async function saveGroup(_: GroupState, form: FormData): Promise<GroupSta
 export async function deleteGroup(form: FormData) {
   await requireMe();
   const id = text(form, "group");
-  await remove("group", id);
-  for (const z of await list<GroupZone>("group-zone")) if (z.groupId === id) await remove("group-zone", z.id);
+  await trash("group", id, "Groupuscule supprimé", (g) => String(g.name ?? id));
+  for (const z of await list<GroupZone>("group-zone")) if (z.groupId === id) await trash("group-zone", z.id, "Zone de groupuscule supprimée", (d) => String(d.name ?? d.label ?? "Zone"));
   done();
 }
 
@@ -106,7 +107,7 @@ export async function saveZone(groupId: string, points: [number, number][], name
 
 export async function removeZone(form: FormData) {
   await requireMe();
-  await remove("group-zone", text(form, "zone"));
+  await trash("group-zone", text(form, "zone"), "Zone de groupuscule supprimée", (z) => String(z.name ?? z.label ?? "Zone"));
   done();
 }
 
@@ -142,7 +143,7 @@ export async function saveDrug(_: GroupState, form: FormData): Promise<GroupStat
 export async function deleteDrug(form: FormData) {
   const me = await requireMe();
   if (!isHighRank(me) && !inDivision(me, "Metropolitan Division")) return;
-  await remove("drug", text(form, "drug"));
+  await trash("drug", text(form, "drug"), "Drogue supprimée", (d) => String(d.name ?? ""));
   done();
 }
 

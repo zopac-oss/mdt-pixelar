@@ -1,5 +1,6 @@
 "use server";
 
+import { logAction } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { findAccount, updateAccount } from "@/lib/accounts";
 import { commands, inDivision, isHighRank, isOfficer, nowIso, requireMe, text, type Me } from "@/lib/me";
@@ -372,5 +373,6 @@ export async function promoteRookie(id: string): Promise<ActionState> {
     ...profile,
     history: [...(profile.history ?? []), { at: nowIso(), by: sign(me), text: "Grade : Rookie → Officer I (fin du suivi rookie)" }],
   });
+  await logAction("Rookie passé Officer I", `${acc.matricule} | ${acc.firstName} ${acc.lastName}`, { href: `/police/comptes/${encodeURIComponent(id)}` });
   return done(`${acc.firstName} ${acc.lastName} passe Officer I.`);
 }

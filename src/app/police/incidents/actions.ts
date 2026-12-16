@@ -1,10 +1,11 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
 import { listAgents } from "@/lib/data";
-import { get, list, newId, put, remove } from "@/lib/store";
+import { get, list, newId, put } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
 import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
 import { incidentGangs } from "@/lib/data/incident-title";
@@ -240,7 +241,7 @@ export async function closeIncident(form: FormData) {
 export async function deleteIncident(form: FormData) {
   const { me, inc } = await load(form);
   if (!inc || !isHighRank(me)) return;
-  await remove("incident", inc.id);
+  await trash("incident", inc.id, "Incident supprimé", (i) => String(i.title ?? inc.id));
   revalidatePath("/police", "layout");
   redirect("/police/incidents");
 }

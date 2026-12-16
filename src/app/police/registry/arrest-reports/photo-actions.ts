@@ -1,8 +1,9 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
-import { get, newId, put, remove } from "@/lib/store";
+import { get, newId, put } from "@/lib/store";
 import type { ArrestReport, ReportPhoto } from "@/lib/data/types";
 import { photoError } from "../../citizens/photo";
 
@@ -47,7 +48,7 @@ export async function deleteReportPhoto(form: FormData): Promise<{ error?: strin
   const p = await get<ReportPhoto>("ra-photo", text(form, "photo"));
   if (!p) return {};
   if (p.by !== me.username && !canReview(me) && !isHighRank(me)) return { error: "Vous ne pouvez retirer que vos photos." };
-  await remove("ra-photo", p.id);
+  await trash("ra-photo", p.id, "Photo de rapport retirée", () => `Rapport ${p.reportId}${p.caption ? ` · ${p.caption}` : ""}`);
   const r = await get<ArrestReport>("report", p.reportId);
   if (r) await put("report", { ...r, history: [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Photo retirée", note: p.caption }] });
   revalidatePath(`/police/registry/arrest-reports/${p.reportId}`);

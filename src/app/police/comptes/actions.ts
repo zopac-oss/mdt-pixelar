@@ -1,5 +1,6 @@
 "use server";
 
+import { logAction } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createAccount, deleteAccount, findAccount, GRADES, renameAccount, resetPassword, updateAccount } from "@/lib/accounts";
@@ -46,6 +47,7 @@ export async function addAccount(_: FormState, form: FormData): Promise<FormStat
 
   const created = await createAccount({ ...fields, service: fields.service, createdBy: me.username });
   if (!created) return { error: `L'identifiant « ${fields.username} » est déjà pris.`, fields };
+  await logAction("Compte créé", `${fields.matricule} | ${fields.firstName} ${fields.lastName} (${fields.username}) · ${fields.grade}`, { href: `/police/comptes/${encodeURIComponent(fields.username)}` });
   await put<AgentProfile>("agent", {
     ...emptyProfile(fields.username),
     history: [{ at: nowIso(), by: me.username, text: `Compte créé · ${fields.grade}` }],
@@ -114,10 +116,12 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
 
   await updateAccount(username, id);
   await put("agent", next);
+  if (changes.length) await logAction("Agent modifié", `${id.matricule} | ${id.firstName} ${id.lastName} : ${changes.join(" ; ")}`, { href: `/police/comptes/${encodeURIComponent(username)}` });
 
   if (newName !== username) {
     if (!(await renameAccount(username, newName))) return { error: `L'identifiant « ${newName} » est déjà pris.` };
     await renameAgentRefs(username, newName);
+    await logAction("Identifiant changé", `${id.matricule} | ${id.firstName} ${id.lastName} : ${username} → ${newName}`, { href: `/police/comptes/${encodeURIComponent(newName)}` });
     const moved = (await get<AgentProfile>("agent", newName)) ?? emptyProfile(newName);
     moved.history = [...(moved.history ?? []), { at, by: me.username === username ? newName : me.username, text: `Identifiant : ${username} → ${newName}` }];
     await put("agent", moved);
@@ -138,6 +142,7 @@ export async function resetAccountPassword(form: FormData) {
   const username = String(form.get("username") ?? "");
   if (!me || !username) return;
   await resetPassword(username);
+  await logAction("Mot de passe réinitialisé", username, { href: `/police/comptes/${encodeURIComponent(username)}` });
   done();
 }
 
@@ -145,6 +150,12 @@ export async function removeAccount(form: FormData) {
   const me = await manager();
   const username = String(form.get("username") ?? "");
   if (!me || !username || username === me.username) return;
+  const acc = await findAccount(username);
+  if (!acc) return;
+  const { passwordHash: _pw, ...account } = acc;
+  void _pw;
+  const profile = await get<AgentProfile>("agent", username);
+  await logAction("Compte supprimé", `${acc.matricule} | ${acc.firstName} ${acc.lastName} (${username}) · ${acc.grade}`, { kind: "agent", data: profile ?? undefined, account });
   await deleteAccount(username);
   await remove("agent", username);
   done();

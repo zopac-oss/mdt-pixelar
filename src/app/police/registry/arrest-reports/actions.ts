@@ -1,11 +1,12 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { isNothing, SEIZURE_KINDS } from "@/lib/data/seizure";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
 import { listAgents } from "@/lib/data";
-import { get, list, newId, nextNumber, put, remove } from "@/lib/store";
+import { get, list, newId, nextNumber, put } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
 import type { ArrestReport, ChargeCategory, Weapon } from "@/lib/data/types";
 import { splitWeaponType, WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
@@ -204,7 +205,7 @@ export async function deleteReport(form: FormData) {
   if (!r) return;
   const ownDraft = r.authorId === me.username && (r.status === "Brouillon" || r.status === "Refusé");
   if (!ownDraft && !isHighRank(me)) return;
-  await remove("report", r.id);
+  await trash("report", r.id, "Rapport d'arrestation supprimé", () => `${r.number} · ${r.title}`);
   revalidatePath("/police", "layout");
   redirect("/police/registry/arrest-reports");
 }

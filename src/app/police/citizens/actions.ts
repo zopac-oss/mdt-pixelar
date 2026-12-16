@@ -1,9 +1,10 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
-import { get, newId, put, remove } from "@/lib/store";
+import { get, newId, put } from "@/lib/store";
 import type { Citizen } from "@/lib/data/types";
 import { LICENSES } from "./licenses";
 import { ETHNICITIES } from "./options";
@@ -78,7 +79,7 @@ export async function deleteCitizen(form: FormData) {
   const me = await requireMe();
   if (!isHighRank(me)) return;
   const id = text(form, "id");
-  if (id) await remove("citizen", id);
+  if (id) await trash("citizen", id, "Dossier citoyen supprimé", (c) => `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim());
   revalidatePath("/police", "layout");
   redirect("/police/citizens");
 }

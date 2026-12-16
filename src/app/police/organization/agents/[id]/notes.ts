@@ -1,8 +1,9 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { getMe, isHighRank, nowIso, text } from "@/lib/me";
-import { list, newId, put, remove } from "@/lib/store";
+import { list, newId, put } from "@/lib/store";
 
 export type AgentNote = { id: string; agentId: string; text: string; by: string; at: string };
 export type NoteState = { ok?: string; error?: string };
@@ -32,6 +33,6 @@ export async function addAgentNote(_: NoteState, form: FormData): Promise<NoteSt
 export async function removeAgentNote(form: FormData) {
   const agentId = text(form, "agent");
   if (!(await allowed(agentId))) return;
-  await remove("agent-note", text(form, "id"));
+  await trash("agent-note", text(form, "id"), "Note d'agent supprimée", (n) => `Agent ${agentId} : ${String(n.text ?? "").slice(0, 80)}`);
   revalidatePath(`/police/organization/agents/${agentId}`);
 }

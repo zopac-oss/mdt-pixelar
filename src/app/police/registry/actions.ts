@@ -1,5 +1,6 @@
 "use server";
 
+import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 
@@ -11,7 +12,7 @@ function allowed(me: Me, kind: RegisterKind) {
   if (kind === "agent-incident") return isHighRank(me);
   return true;
 }
-import { get, list, newId, put, remove } from "@/lib/store";
+import { get, list, newId, put } from "@/lib/store";
 import { prisonEnd, SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
 import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
@@ -136,6 +137,6 @@ export async function deleteEntry(form: FormData) {
   if (!isHighRank(me)) return;
   const kind = text(form, "kind") as RegisterKind;
   if (!(kind in STATUSES) || kind === "evidence") return;
-  await remove(kind, text(form, "id"));
+  await trash(kind, text(form, "id"), "Fiche de registre supprimée", (e) => [kind, e.plate, e.name, e.agent, e.type, e.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
   revalidatePath("/police", "layout");
 }
