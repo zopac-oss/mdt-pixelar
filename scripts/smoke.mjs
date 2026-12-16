@@ -26,7 +26,6 @@ const PAGES = [
   ["/police/academy/rookies", "Suivi rookie"],
   ["/police/comptes", "Gestion des agents"],
   ["/police/journal", "Journal des actions"],
-  ["/police/sauvegardes", "Sauvegardes"],
   ["/police/statistiques", "Statistiques"],
   ["/police/guide", "Guide du MDT"],
   ["/police/penal-code", "Code pénal"],

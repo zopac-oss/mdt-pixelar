@@ -33,7 +33,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, DatabaseBackup, ChartColumn, LifeBuoy } from "lucide-react";
+  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, LifeBuoy } from "lucide-react";
 
 export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -144,7 +144,6 @@ export const NAV: NavGroup[] = [
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },
       { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true, access: "high" },
       { label: "Journal des actions", href: "/police/journal", icon: History, ready: true, access: "high" },
-      { label: "Sauvegardes", href: "/police/sauvegardes", icon: DatabaseBackup, ready: true, access: "high" },
     ],
   },
 ];

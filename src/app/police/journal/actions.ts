@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAccount, findAccount, type Service } from "@/lib/accounts";
 import { logAction, type AuditEntry } from "@/lib/audit";
 import { isHighRank, nowIso, requireMe } from "@/lib/me";
-import { get, makeBackup, put } from "@/lib/store";
+import { get, put } from "@/lib/store";
 import type { ActionState } from "@/components/ActionForm";
 
 /** Remet en place une fiche ou un compte supprimé, tel qu'il était au moment de la suppression. */
@@ -30,14 +30,4 @@ export async function restoreEntry(id: string, _: ActionState, form: FormData): 
   await logAction("Restauré depuis le journal", entry.target);
   revalidatePath("/police", "layout");
   return { ok: entry.account ? "Compte recréé. L'agent choisira un nouveau mot de passe à sa prochaine connexion." : "Fiche restaurée." };
-}
-
-export async function backupNow(_: ActionState, form: FormData): Promise<ActionState> {
-  void form;
-  const me = await requireMe();
-  if (!isHighRank(me)) return { error: "Réservé au Command Staff et aux Lieutenants et plus." };
-  const b = await makeBackup();
-  await logAction("Sauvegarde faite à la main", `${b.records} fiches`);
-  revalidatePath("/police/sauvegardes");
-  return { ok: `Sauvegarde du jour enregistrée : ${b.records} fiches.` };
 }

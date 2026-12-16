@@ -143,7 +143,6 @@ const R: [RegExp, PageHelp][] = [
     "Qui a supprimé, créé un compte, changé un grade ou un identifiant, et quand.",
     "« Restaurer » remet une fiche ou un compte supprimé tel qu'il était. Rien n'est écrasé.",
   ] }],
-  [/^\/police\/sauvegardes$/, { title: "Sauvegardes", tips: ["« Faire la sauvegarde du jour » avant un grand changement. Chaque copie se télécharge en JSON."] }],
 
   /* ---------- Compte ---------- */
   [/^\/police\/profil$/, { title: "Mon profil", tips: [
