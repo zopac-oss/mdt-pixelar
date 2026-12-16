@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilePen, MapPin } from "lucide-react";
-import { directory, formatDateTime, fullName, getIncident, listGroups, listReports, type IncidentRole } from "@/lib/data";
+import { directory, formatDateTime, fullName, getIncident, listGroups, listReports, type IncidentInfo, type IncidentRole } from "@/lib/data";
 import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
 import { GangSelect } from "../GangSelect";
 import { getMe, withRole } from "@/lib/me";
@@ -10,7 +10,7 @@ import { isHighRank } from "@/lib/me";
 import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
 import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
 import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
-import { Pin, PinOff } from "lucide-react";
+import { Pin, PinOff, TriangleAlert } from "lucide-react";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
 import Loading from "../../loading";
@@ -27,6 +27,14 @@ export default function IncidentPage({ params }: PageProps<"/police/incidents/[i
       <IncidentView params={params} />
     </Suspense>
   );
+}
+
+// « 3 braqueurs », « 1 otage », « Négociation · 2 »…
+const PEOPLE: Partial<Record<IncidentInfo["kind"], string>> = { Braqueur: "braqueur", Otage: "otage" };
+function infoHeadline(n: IncidentInfo) {
+  const word = PEOPLE[n.kind];
+  if (word) return n.count ? `${n.count} ${word}${n.count > 1 ? "s" : ""}` : `${n.kind}s`;
+  return n.count ? `${n.kind} · ${n.count}` : n.kind;
 }
 
 const ROLE_TONE: Record<IncidentRole, "danger" | "warn" | "neutral"> = {
@@ -97,20 +105,26 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
       </header>
 
       <div className="space-y-5">
-          <Panel title="Informations importantes" action={<span className="tabular text-[12.5px] text-text-3">{infos.length}</span>}>
-            {open && <InfoForm incident={inc.id} />}
+          <section aria-labelledby="infos-title" className="overflow-hidden rounded-xl border-2 border-warn/70 bg-warn-soft/25">
+            <header className="flex items-center gap-2 border-b border-warn/40 bg-warn-soft/50 px-5 py-3">
+              <TriangleAlert aria-hidden className="size-4.5 text-warn" />
+              <h2 id="infos-title" className="text-[14px] font-semibold tracking-wide text-warn uppercase">Informations importantes</h2>
+              <span className="tabular ml-auto text-[12.5px] text-text-3">{infos.length}</span>
+            </header>
             {infos.length ? (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-warn/20">
                 {infos.map((n) => (
                   <li key={n.id} className={n.pinned ? "bg-warn-soft/40 px-5 py-3" : "px-5 py-3"}>
                     <div className="flex items-start gap-3">
-                      <Badge tone={n.kind === "Négociation" ? "warn" : n.kind === "Otage" || n.kind === "Braqueur" ? "danger" : "neutral"}>{n.kind}</Badge>
                       <div className="min-w-0 flex-1">
-                        {n.text && <p className="text-[13.5px] whitespace-pre-line">{n.text}</p>}
+                        <p className="text-[16px] leading-snug font-semibold">
+                          {infoHeadline(n)}
+                          {n.pinned && <Pin aria-label="Épinglée" className="ml-2 inline size-3.5 text-warn" />}
+                        </p>
+                        {n.text && <p className="mt-0.5 text-[13.5px] whitespace-pre-line text-text-2">{n.text}</p>}
                         <p className="mt-1 text-[12px] text-text-3">
                           {dir.agentName(n.agentId)} · {formatDateTime(n.time)}
                           {n.plate && ` · Plaque ${n.plate}`}
-                          {n.count && ` · ${n.count} personne${n.count > 1 ? "s" : ""}`}
                         </p>
                       </div>
                       <form action={togglePin}>
@@ -132,9 +146,18 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 ))}
               </ul>
             ) : (
-              <Empty>Aucune information pour l&apos;instant.</Empty>
+              <p className="px-5 py-4 text-[13.5px] text-text-3">Aucune information pour l&apos;instant.</p>
             )}
-          </Panel>
+            {open && (
+              <details className="group border-t border-warn/40" open={!infos.length}>
+                <summary className="cursor-pointer list-none px-5 py-3 text-[13px] font-medium text-warn hover:bg-warn-soft/40 [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">+ Ajouter une information</span>
+                  <span className="hidden group-open:inline">Nouvelle information</span>
+                </summary>
+                <InfoForm incident={inc.id} />
+              </details>
+            )}
+          </section>
 
           <Panel title="Personnes impliquées">
             <ul className="divide-y divide-line">
