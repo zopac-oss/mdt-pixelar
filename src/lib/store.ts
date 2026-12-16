@@ -49,7 +49,8 @@ export type Kind =
   | "ra-photo"
   | "audit"
   | "notice"
-  | "dash-note";
+  | "dash-note"
+  | "agent-seen";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
@@ -130,7 +131,7 @@ const AGENT_KEYS = new Set([
   "leadId", "negotiatorId", "prosecutor", "judge", "lawyer", "trainers", "referent", "reviewer", "reviewerId",
 ]);
 /** Fiches dont l'id est l'identifiant de l'agent. */
-const KEYED_BY_AGENT: Kind[] = ["dash-note", "agent", "pa-rookie"];
+const KEYED_BY_AGENT: Kind[] = ["dash-note", "agent-seen", "agent", "pa-rookie"];
 
 function swap(value: unknown, from: string, to: string, key = ""): { v: unknown; hit: boolean } {
   if (typeof value === "string") return AGENT_KEYS.has(key) && value === from ? { v: to, hit: true } : { v: value, hit: false };

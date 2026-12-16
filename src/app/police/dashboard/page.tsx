@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, FilePen, MapPin, Siren, UserRoundSearch, Users } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Clock, FilePen, FileText, MapPin, NotebookPen, RotateCcw, Siren, UserRoundSearch, Users } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview } from "@/lib/me";
-import { get } from "@/lib/store";
+import { get, list } from "@/lib/store";
+import type { Seen } from "@/lib/seen";
 import { NotePad } from "./NotePad";
 import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
@@ -14,10 +15,15 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
   const me = await requireMe();
   const [reports, incidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
-  const note = await get<DashNote>("dash-note", me.username);
+  const [note, seen] = await Promise.all([get<DashNote>("dash-note", me.username), list<Seen>("agent-seen")]);
+  const nowMs = Date.parse(await nowIso());
+  const online = seen.filter((x) => nowMs - Date.parse(x.at) < 3600000).length;
+  const since = (iso: string) => {
+    const m = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 60000));
+    return m < 60 ? `depuis ${m} min` : `depuis ${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`;
+  };
   const mine = reports.filter((r) => r.authorId === me.username && (r.status === "Refusé" || r.status === "Brouillon"));
   const toCheck = canReview(me) ? reports.filter((r) => r.status === "Soumis") : [];
-  const myIncidents = incidents.filter((i) => i.agentIds.includes(me.username) || i.leadId === me.username);
   const weekAgo = new Date(await nowIso()).getTime() - 7 * 86400000;
   const myWeek = reports.filter((r) => r.authorId === me.username && r.status !== "Brouillon" && new Date(r.createdAt).getTime() > weekAgo);
   const myWaiting = reports.filter((r) => r.authorId === me.username && r.status === "Soumis");
@@ -72,10 +78,10 @@ export default async function Dashboard() {
             </span>
           </span>
         </Link>
-        <Stat label="Mes incidents" value={myIncidents.length} href="/police/incidents" />
-        <Stat label="Rapports (7 j)" value={myWeek.length} href="/police/registry/arrest-reports" />
-        <Stat label="En vérification" value={myWaiting.length} href="/police/registry/arrest-reports" />
-        <Stat label="À reprendre" value={mine.length} href={mine.length ? "#reprendre" : "/police/registry/arrest-reports"} tone={mine.some((r) => r.status === "Refusé") ? "danger" : undefined} />
+        <Stat label="Incidents en cours" value={incidents.length} href="/police/incidents" />
+        <Stat label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
+        <Stat label="Agents en ligne (1 h)" value={online} href="/police/organization" />
+        <Stat label="Mes rapports (7 j)" value={myWeek.length} href="/police/registry/arrest-reports" />
       </section>
 
       {/* Most wanted : bande compacte, les plus dangereux d'abord ; une simple ligne si personne */}
@@ -122,6 +128,7 @@ export default async function Dashboard() {
           <Panel
             className="h-full"
             title="Incidents en cours"
+            icon={Siren}
             action={
               <Link href="/police/incidents" className="text-[13px] text-accent-ink hover:underline underline-offset-4">
                 Tous les incidents
@@ -136,18 +143,17 @@ export default async function Dashboard() {
                   return (
                     <li key={i.id}>
                       <Link href={`/police/incidents/${i.id}`} className="row-link flex items-center gap-4 px-5 py-4">
-                        <span className="relative grid size-9 shrink-0 place-items-center rounded-lg bg-danger-soft">
-                          <span className="size-2 rounded-full bg-danger" />
-                        </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{incidentTitle(i, groups)}</span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px] text-text-3">
                             <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{i.location}</span>
                             <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agents</span>
                             <span>Lead terrain : {dir.agentName(i.leadId)}</span>
+                            <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{since(i.openedAt)}</span>
                           </span>
                         </span>
-                        <span className="flex shrink-0 gap-1.5">
+                        <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                          {(i.agentIds.includes(me.username) || i.leadId === me.username) && <Badge tone="accent">J&apos;y suis</Badge>}
                           {suspects > 0 && <Badge tone="danger">{suspects} suspect{suspects > 1 ? "s" : ""}</Badge>}
                           {hostages > 0 && <Badge tone="warn">{hostages} otage{hostages > 1 ? "s" : ""}</Badge>}
                         </span>
@@ -164,6 +170,7 @@ export default async function Dashboard() {
   <Panel
             className="h-full"
             title="À vérifier"
+            icon={ClipboardCheck}
             action={<Badge tone="accent">{toCheck.length}</Badge>}
           >
             {toCheck.length ? (
@@ -189,7 +196,7 @@ export default async function Dashboard() {
             )}
           </Panel>
           ) : (
-            <Panel title="Mes rapports en vérification" className="h-full" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
+            <Panel title="Mes rapports en vérification" icon={FileText} className="h-full" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
               {myWaiting.length ? (
                 <ul className="divide-y divide-line">
                   {myWaiting.map((r) => (
@@ -211,7 +218,8 @@ export default async function Dashboard() {
           )}
           <Panel
             className="h-full"
-            title={<span className="flex items-center gap-2"><UserRoundSearch aria-hidden className="size-4 text-warn" />Individus en attente de procédure</span>}
+            title="Individus en attente de procédure"
+            icon={UserRoundSearch}
             action={<Badge tone={waiting.length ? "warn" : "neutral"}>{waiting.length}</Badge>}
           >
             {waiting.length ? (
@@ -239,12 +247,12 @@ export default async function Dashboard() {
               <Empty>Aucun suspect en attente : chaque suspect des incidents en cours a son RA.</Empty>
             )}
           </Panel>
-          <Panel title="Mes notes" className="h-full">
+          <Panel title="Mes notes" icon={NotebookPen} className="h-full">
             <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
           </Panel>
           {mine.length > 0 && (
           <div id="reprendre" className="scroll-mt-24 lg:col-span-2">
-          <Panel title="Mes rapports à reprendre">
+          <Panel title="Mes rapports à reprendre" icon={RotateCcw}>
             {(
               <ul className="divide-y divide-line">
                 {mine.map((r) => (

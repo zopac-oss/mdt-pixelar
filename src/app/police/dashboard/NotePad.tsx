@@ -37,7 +37,7 @@ export function NotePad({ initial, updatedAt }: { initial: string; updatedAt?: s
         id="dash-note"
         value={text}
         maxLength={20000}
-        rows={6}
+        rows={5}
         placeholder="Plaques à surveiller, noms entendus, choses à faire pendant le service…"
         onChange={(e) => {
           const v = e.target.value;
@@ -47,7 +47,7 @@ export function NotePad({ initial, updatedAt }: { initial: string; updatedAt?: s
           timer.current = setTimeout(() => save(v), 1000);
         }}
         onBlur={() => save(text)}
-        className="min-h-36 w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 text-[13.5px] leading-relaxed text-text outline-none transition-colors duration-150 placeholder:text-text-3 hover:border-line-strong focus:border-accent focus:bg-panel"
+        className="h-32 w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 text-[13.5px] leading-relaxed text-text outline-none transition-colors duration-150 placeholder:text-text-3 hover:border-line-strong focus:border-accent focus:bg-panel"
       />
       <p aria-live="polite" className={`mt-1.5 text-[12px] ${state === "error" ? "text-danger" : "text-text-3"}`}>
         {label} · visible de vous seul

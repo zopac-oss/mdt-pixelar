@@ -154,13 +154,14 @@ textarea {
   transform: scale(0.97);
 }
 /* Action principale : pastille claire, comme une touche de tablette */
+/* Bouton principal en bleu vif (avant : blanc #f2f3f5) */
 .btn-primary {
-  background: #f2f3f5;
-  color: #0b0c0f;
+  background: #2563eb;
+  color: #ffffff;
   font-weight: 600;
 }
 .btn-primary:hover {
-  background: #ffffff;
+  background: #1d4ed8;
 }
 .btn-ghost {
   border: 1px solid var(--line-strong);

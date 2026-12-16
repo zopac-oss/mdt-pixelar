@@ -1,4 +1,5 @@
 import "server-only";
+import { markSeen } from "@/lib/seen";
 import { redirect } from "next/navigation";
 import { getSession, type Session } from "./auth";
 import { canManageAccounts, currentGrade, findAccount } from "./accounts";
@@ -32,6 +33,7 @@ export async function getMe(): Promise<Me | null> {
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
   if (!me) redirect("/connexion");
+  markSeen(me.username);
   return me;
 }
 
