@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx eslint src
+      - name: Build
+        run: npm run build
+      - run: npx tsc --noEmit
+      - name: Pages clés
+        run: |
+          # Site lancé sans base de données : il démarre vide, en mémoire
+          export AUTH_SECRET="ci-$(openssl rand -hex 24)"
+          npx next start -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/connexion && break; sleep 1; done
+          BASE_URL=http://localhost:3000 node scripts/smoke.mjs || (cat server.log; exit 1)

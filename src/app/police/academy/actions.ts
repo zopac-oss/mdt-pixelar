@@ -1,5 +1,6 @@
 "use server";
 
+import { notify, notifyLabel } from "@/lib/notify";
 import { logAction } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { findAccount, updateAccount } from "@/lib/accounts";
@@ -344,7 +345,12 @@ export async function setRookieFile(id: string, _: ActionState, form: FormData):
   const file = await getRookieFile(id);
   const sessionId = text(form, "sessionId");
   if (sessionId && !(await get<PaSession>("pa-session", sessionId))) return { error: "Session introuvable." };
-  await put("pa-rookie", { ...file, referent: text(form, "referent") || undefined, sessionId: sessionId || undefined });
+  const referent = text(form, "referent") || undefined;
+  await put("pa-rookie", { ...file, referent, sessionId: sessionId || undefined });
+  if (referent && referent !== file.referent) {
+    const rk = await findAccount(id);
+    await notifyLabel(referent, `Tu es le formateur référent de ${rk ? `${rk.firstName} ${rk.lastName}` : "un rookie"}.`, `/police/academy/rookies?id=${encodeURIComponent(id)}`);
+  }
   return done("Fiche rookie enregistrée.");
 }
 
@@ -355,6 +361,7 @@ export async function addRookieNote(id: string, _: ActionState, form: FormData):
   if (!note) return { error: "Écrivez le retour." };
   const file = await getRookieFile(id);
   await put("pa-rookie", { ...file, notes: [...file.notes, { text: note, at: nowIso(), by: sign(me) }] });
+  await notify(id, `Nouveau retour de ${me.firstName} ${me.lastName} sur ton suivi rookie.`);
   return done("Retour ajouté.");
 }
 
@@ -373,6 +380,7 @@ export async function promoteRookie(id: string): Promise<ActionState> {
     ...profile,
     history: [...(profile.history ?? []), { at: nowIso(), by: sign(me), text: "Grade : Rookie → Officer I (fin du suivi rookie)" }],
   });
+  await notify(id, "Félicitations : tu passes Officer I.");
   await logAction("Rookie passé Officer I", `${acc.matricule} | ${acc.firstName} ${acc.lastName}`, { href: `/police/comptes/${encodeURIComponent(id)}` });
   return done(`${acc.firstName} ${acc.lastName} passe Officer I.`);
 }

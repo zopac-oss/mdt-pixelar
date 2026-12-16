@@ -1,5 +1,6 @@
 "use server";
 
+import { notify } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { isNothing, SEIZURE_KINDS } from "@/lib/data/seizure";
@@ -141,6 +142,7 @@ export async function validateReport(form: FormData) {
   r.status = doj ? "Transmis DOJ" : "Clôturé";
   r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis au DOJ" : "Validé et clôturé" }];
   await put("report", r);
+  await notify(r.authorId, `Ton rapport ${r.number} est validé${doj ? " et transmis au DOJ" : ""}.`, `/police/registry/arrest-reports/${r.id}`);
   done(r.id);
 }
 
@@ -155,6 +157,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   r.refusalReason = reason;
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Refusé", note: reason }];
   await put("report", r);
+  await notify(r.authorId, `Ton rapport ${r.number} est refusé : ${reason}`, `/police/registry/arrest-reports/${r.id}`);
   done(r.id);
   return {};
 }

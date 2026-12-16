@@ -2,6 +2,8 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { getMe } from "@/lib/me";
 import { signOut } from "@/app/(auth)/actions";
+import { myNotices } from "@/lib/notify";
+import { Bell } from "./Bell";
 
 export function UserCardSkeleton() {
   return (
@@ -17,8 +19,10 @@ export async function UserCard() {
   const me = await getMe();
   if (!me) return <UserCardSkeleton />;
   const initials = (me.firstName[0] ?? "") + (me.lastName[0] ?? "");
+  const notices = await myNotices(me.username);
   return (
     <span className="flex items-center gap-1">
+      <Bell items={notices.map((n) => ({ id: n.id, at: n.at, text: n.text, href: n.href, read: !!n.readAt }))} />
       <Link href="/police/profil" className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1 transition-colors duration-150 hover:bg-hover">
         {me.photo ? (
           // eslint-disable-next-line @next/next/no-img-element

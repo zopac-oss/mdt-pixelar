@@ -47,7 +47,8 @@ export type Kind =
   | "ticket"
   | "prison"
   | "ra-photo"
-  | "audit";
+  | "audit"
+  | "notice";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

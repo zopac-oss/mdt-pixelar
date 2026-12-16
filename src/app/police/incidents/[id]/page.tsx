@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/police/incidents/
 export default function IncidentPage({ params }: PageProps<"/police/incidents/[id]">) {
   return (
     <Suspense fallback={<Loading />}>
+      <LiveRefresh seconds={10} />
       <IncidentView params={params} />
     </Suspense>
   );

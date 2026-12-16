@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { MapPin, Users } from "lucide-react";
@@ -16,6 +17,7 @@ export default async function IncidentsPage() {
 
   return (
     <>
+      <LiveRefresh seconds={20} />
       <PageHeader
         title="Incidents actifs"
         description="Un incident ouvert depuis plus de 24 h est clôturé automatiquement."

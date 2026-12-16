@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import { Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
+import { Camera, Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { Badge, CategoryBadge, Panel } from "@/components/ui";
 import { FormMessage } from "@/components/form";
@@ -101,6 +101,66 @@ export type ReportPrefill = {
 };
 
 type IncidentOption = { id: string; title: string; location: string };
+
+/** Photos d'une arme ou d'un objet saisi, choisies avant l'enregistrement. */
+function RowPhotos({ label, shots, onChange }: { label: string; shots: string[]; onChange: (s: string[]) => void }) {
+  const file = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const take = async (files: File[]) => {
+    const images = imagesOf(files).slice(0, 6);
+    if (!images.length) return;
+    setBusy(true);
+    const added: string[] = [];
+    for (const f of images) {
+      try {
+        added.push(await shrinkPhoto(f, 1280, 0.8));
+      } catch {}
+    }
+    setBusy(false);
+    onChange([...shots, ...added].slice(0, 6));
+  };
+  return (
+    <span className="flex items-center gap-1.5">
+      {shots.map((src, i) => (
+        <span key={i} className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={`${label}, photo ${i + 1}`} className="size-9 rounded-md border border-line object-cover" />
+          <button type="button" aria-label={`Retirer la photo ${i + 1} (${label})`} onClick={() => onChange(shots.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 grid size-4.5 place-items-center rounded-full border border-line-strong bg-panel text-text-2 hover:text-text">
+            <X aria-hidden className="size-3" />
+          </button>
+        </span>
+      ))}
+      <button type="button" onClick={() => file.current?.click()} aria-label={`Ajouter une photo (${label})`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line px-2.5 text-[12.5px] text-text-2 hover:bg-hover hover:text-text">
+        <Camera aria-hidden className="size-4" />
+        {busy ? "…" : shots.length ? "+" : "Photo"}
+      </button>
+      <input
+        ref={file}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          void take([...(e.target.files ?? [])]);
+          e.target.value = "";
+        }}
+      />
+    </span>
+  );
+}
+
+/** Retire la ligne i des photos par ligne (« weapon:2 ») et décale les suivantes. */
+function dropRow(map: Record<string, string[]>, prefix: string, i: number) {
+  const out: Record<string, string[]> = {};
+  for (const [k, v] of Object.entries(map)) {
+    const [p, n] = k.split(":");
+    const idx = Number(n);
+    if (p !== prefix) out[k] = v;
+    else if (idx < i) out[k] = v;
+    else if (idx > i) out[`${p}:${idx - 1}`] = v;
+  }
+  return out;
+}
 
 /* ---------- Brouillon gardé dans le navigateur pendant la rédaction ---------- */
 
@@ -267,6 +327,8 @@ export function ReportForm({
 }) {
   const router = useRouter();
   const [shots, setShots] = useState<string[]>([]);
+  const [rowShots, setRowShots] = useState<Record<string, string[]>>({});
+  const setRow = (key: string, list: string[]) => setRowShots((m) => ({ ...m, [key]: list }));
   // Sans photo : enregistrement normal. Avec photos : on enregistre, on envoie les photos une à une, puis on ouvre le rapport.
   const key = draftKey(prefill);
   const [state, action] = useActionState<ReportState, FormData>(async (prev, fd) => {
@@ -284,14 +346,32 @@ export function ReportForm({
       if (r.error && kept) try { localStorage.setItem(key, kept); } catch {}
       return r;
     };
-    if (!shots.length) return putBack(await saveReport(prev, fd));
+    // Lignes réellement envoyées (lues dans le formulaire, pour ne pas dépendre de l'état plus bas)
+    const sent = (() => {
+      try {
+        const p = JSON.parse(String(fd.get("payload") ?? "{}")) as { weapons?: unknown[]; seized?: unknown[] };
+        return { weapons: p.weapons?.length ?? 0, seized: p.seized?.length ?? 0 };
+      } catch {
+        return { weapons: 0, seized: 0 };
+      }
+    })();
+    // Photos à envoyer : générales, puis par arme et par objet encore présents dans le rapport
+    const uploads = [
+      ...shots.map((src) => ({ target: "general", src })),
+      ...Object.entries(rowShots).flatMap(([target, list]) => {
+        const [p, n] = target.split(":");
+        const keep = Number(n) < (p === "weapon" ? sent.weapons : sent.seized);
+        return keep ? list.map((src) => ({ target, src })) : [];
+      }),
+    ];
+    if (!uploads.length) return putBack(await saveReport(prev, fd));
     fd.set("stay", "1");
     const res = await saveReport(prev, fd);
     if (res.error || !res.id) return putBack(res);
-    for (const src of shots) {
+    for (const { target, src } of uploads) {
       const p = new FormData();
       p.set("id", res.id);
-      p.set("target", "general");
+      p.set("target", target);
       p.set("src", src);
       const r = await addReportPhoto(p);
       if (r.error) {
@@ -422,7 +502,7 @@ export function ReportForm({
 
     <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
       {TABS.map(([key, label, Icon]) => {
-        const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length : 0;
+        const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length + Object.values(rowShots).reduce((n, l) => n + l.length, 0) : 0;
         return (
           <button
             key={key}
@@ -621,7 +701,8 @@ export function ReportForm({
                         Utilisée :
                         <YesNo label={`Arme ${i + 1} utilisée`} value={w.used} onChange={(v) => setWeapon(i, { used: v })} />
                       </span>
-                      <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => setWeapons((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                      <RowPhotos label={`arme ${i + 1}`} shots={rowShots[`weapon:${i}`] ?? []} onChange={(l) => setRow(`weapon:${i}`, l)} />
+                      <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => { if (weapons.length > 1) { setWeapons((l) => l.filter((_, j) => j !== i)); setRowShots((m) => dropRow(m, "weapon", i)); } }} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                         <X aria-hidden className="size-4" />
                       </button>
                     </li>
@@ -667,7 +748,8 @@ export function ReportForm({
                     </select>
                     <input aria-label="Objet" list={s.category === "Drogue" ? "seized-drugs" : undefined} value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder={s.category === "Drogue" ? "Nom de la drogue" : s.category === "Argent" ? "Ex. Argent sale" : "Objet saisi"} className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
                     <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
-                    <button type="button" aria-label="Retirer cet objet" onClick={() => setSeized((l) => l.filter((_, j) => j !== i))} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                    <RowPhotos label={s.item || `objet ${i + 1}`} shots={rowShots[`seized:${i}`] ?? []} onChange={(l) => setRow(`seized:${i}`, l)} />
+                    <button type="button" aria-label="Retirer cet objet" onClick={() => { setSeized((l) => l.filter((_, j) => j !== i)); setRowShots((m) => dropRow(m, "seized", i)); }} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                       <X aria-hidden className="size-4" />
                     </button>
                   </li>

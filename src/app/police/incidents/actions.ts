@@ -1,5 +1,6 @@
 "use server";
 
+import { notify } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -181,8 +182,12 @@ export async function setLeads(form: FormData) {
     const id = text(form, name);
     return id && withRole(agents, role).some((a) => a.id === id) ? id : "";
   };
+  const before = { lead: inc.leadId, neg: inc.negotiatorId };
   inc.leadId = pick("lead", "Lead Terrain");
   inc.negotiatorId = pick("negotiator", "Lead Négociation") || undefined;
+  const href = `/police/incidents/${inc.id}`;
+  if (inc.leadId && inc.leadId !== before.lead) await notify(inc.leadId, `Tu es lead terrain sur l'incident « ${inc.title} ».`, href);
+  if (inc.negotiatorId && inc.negotiatorId !== before.neg) await notify(inc.negotiatorId, `Tu es lead négociateur sur l'incident « ${inc.title} ».`, href);
   for (const id of [inc.leadId, inc.negotiatorId]) if (id && !inc.agentIds.includes(id)) inc.agentIds.push(id);
   await save(inc);
 }

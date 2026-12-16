@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyLabel } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
@@ -75,6 +76,7 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
       return { ok: shots.length > 1 ? `${shots.length} preuves enregistrées.` : "Enregistré." };
     }
     await put<SimpleEntry>(kind as SimpleKind, entry);
+    if (kind === "sanction") await notifyLabel(entry.agent, `${entry.type ?? "Convocation"} : ${entry.reason ?? ""}${entry.date ? ` (${entry.date}${entry.place ? `, ${entry.place}` : ""})` : ""}`.slice(0, 200));
     revalidatePath("/police", "layout");
     return { ok: "Enregistré." };
   }

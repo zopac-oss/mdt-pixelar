@@ -13,14 +13,42 @@ const MDT_WORDS = [
 ];
 
 let ready: Promise<Hunspell> | null = null;
+
+const DICT_VERSION = "fr-1";
+/**
+  Dictionnaire : version compressée (5 fois plus légère), gardée dans le cache du navigateur
+  après le premier chargement. Retombe sur le fichier normal si besoin.
+*/
+async function loadDict(name: string): Promise<ArrayBuffer> {
+  const url = `/dict/${name}.gz?v=${DICT_VERSION}`;
+  let store: Cache | null = null;
+  try {
+    store = await caches.open("mdt-dictionnaire");
+  } catch {}
+  try {
+    let res = (await store?.match(url)) ?? null;
+    if (!res) {
+      res = await fetch(url);
+      if (!res.ok) throw new Error(String(res.status));
+      await store?.put(url, res.clone()).catch(() => {});
+    }
+    const buf = await res.arrayBuffer();
+    const b = new Uint8Array(buf);
+    // Déjà décompressé par le navigateur ? Sinon on décompresse ici.
+    if (b[0] !== 0x1f || b[1] !== 0x8b) return buf;
+    return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  } catch {
+    return (await fetch(`/dict/${name}`)).arrayBuffer();
+  }
+}
 const cache = new Map<string, string[] | null>();
 
 function boot(extra: string[]) {
   ready ??= (async () => {
     const [factory, aff, dic] = await Promise.all([
       loadModule(),
-      fetch("/dict/fr.aff").then((r) => r.arrayBuffer()),
-      fetch("/dict/fr.dic").then((r) => r.arrayBuffer()),
+      loadDict("fr.aff"),
+      loadDict("fr.dic"),
     ]);
     const h = factory.create(factory.mountBuffer(new Uint8Array(aff), "fr.aff"), factory.mountBuffer(new Uint8Array(dic), "fr.dic")) as Hunspell;
     for (const w of [...MDT_WORDS, ...extra]) h.addWord(w);
