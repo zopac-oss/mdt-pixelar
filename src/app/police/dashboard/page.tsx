@@ -117,9 +117,10 @@ export default async function Dashboard() {
         )}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="space-y-5">
+      {/* Grille 2 × 2 : en haut les incidents et (vérificateurs) À vérifier, en bas les individus et les notes */}
+      <div className="grid gap-5 lg:grid-cols-2">
           <Panel
+            className="h-full"
             title="Incidents en cours"
             action={
               <Link href="/police/incidents" className="text-[13px] text-accent-ink hover:underline underline-offset-4">
@@ -159,42 +160,57 @@ export default async function Dashboard() {
               <Empty>Aucun incident en cours.</Empty>
             )}
           </Panel>
-
-          <Panel title="Mes notes">
-            <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
-          </Panel>
-
-          {mine.length > 0 && (
-          <div id="reprendre" className="scroll-mt-24">
-          <Panel title="Mes rapports à reprendre">
-            {(
+          {canReview(me) ? (
+  <Panel
+            className="h-full"
+            title="À vérifier"
+            action={<Badge tone="accent">{toCheck.length}</Badge>}
+          >
+            {toCheck.length ? (
               <ul className="divide-y divide-line">
-                {mine.map((r) => (
-                  <li key={r.id}>
-                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-[12.5px] text-text-3">{r.number}</span>
-                        <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
-                        <StatusBadge status={r.status} />
-                      </div>
-                      {r.refusalReason && (
-                        <p className="mt-2 rounded-md bg-danger-soft px-3 py-2 text-[13px] text-text">
-                          <span className="font-medium text-danger">Motif du refus : </span>
-                          {r.refusalReason}
-                        </p>
-                      )}
-                    </Link>
-                  </li>
-                ))}
+                {toCheck.map((r) => {
+                  return (
+                    <li key={r.id}>
+                      <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-3.5">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                          <span className="block text-[12.5px] text-text-3">
+                            {r.number} · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
+                          </span>
+                        </span>
+                        <ArrowRight aria-hidden className="size-4 text-text-3" />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
+            ) : (
+              <Empty>Aucun rapport en attente de vérification.</Empty>
             )}
           </Panel>
-          </div>
+          ) : (
+            <Panel title="Mes rapports en vérification" className="h-full" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
+              {myWaiting.length ? (
+                <ul className="divide-y divide-line">
+                  {myWaiting.map((r) => (
+                    <li key={r.id}>
+                      <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-3.5">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                          <span className="block text-[12.5px] text-text-3">{r.number} · envoyé le {formatDateTime(r.createdAt)}</span>
+                        </span>
+                        <ArrowRight aria-hidden className="size-4 text-text-3" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty>Aucun rapport en attente de vérification.</Empty>
+              )}
+            </Panel>
           )}
-        </div>
-
-        <div className="space-y-5">
           <Panel
+            className="h-full"
             title={<span className="flex items-center gap-2"><UserRoundSearch aria-hidden className="size-4 text-warn" />Individus en attente de procédure</span>}
             action={<Badge tone={waiting.length ? "warn" : "neutral"}>{waiting.length}</Badge>}
           >
@@ -223,38 +239,36 @@ export default async function Dashboard() {
               <Empty>Aucun suspect en attente : chaque suspect des incidents en cours a son RA.</Empty>
             )}
           </Panel>
-
-          {canReview(me) && (
-          <Panel
-            title="À vérifier"
-            action={<Badge tone="accent">{toCheck.length}</Badge>}
-          >
-            {toCheck.length ? (
+          <Panel title="Mes notes" className="h-full">
+            <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
+          </Panel>
+          {mine.length > 0 && (
+          <div id="reprendre" className="scroll-mt-24 lg:col-span-2">
+          <Panel title="Mes rapports à reprendre">
+            {(
               <ul className="divide-y divide-line">
-                {toCheck.map((r) => {
-                  return (
-                    <li key={r.id}>
-                      <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-3.5">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
-                          <span className="block text-[12.5px] text-text-3">
-                            {r.number} · {dir.agentName(r.authorId)} · {formatDateTime(r.createdAt)}
-                          </span>
-                        </span>
-                        <ArrowRight aria-hidden className="size-4 text-text-3" />
-                      </Link>
-                    </li>
-                  );
-                })}
+                {mine.map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-[12.5px] text-text-3">{r.number}</span>
+                        <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
+                        <StatusBadge status={r.status} />
+                      </div>
+                      {r.refusalReason && (
+                        <p className="mt-2 rounded-md bg-danger-soft px-3 py-2 text-[13px] text-text">
+                          <span className="font-medium text-danger">Motif du refus : </span>
+                          {r.refusalReason}
+                        </p>
+                      )}
+                    </Link>
+                  </li>
+                ))}
               </ul>
-            ) : (
-              <Empty>Aucun rapport en attente de vérification.</Empty>
             )}
           </Panel>
+          </div>
           )}
-
-
-        </div>
       </div>
     </>
   );
