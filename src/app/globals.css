@@ -10,12 +10,14 @@
 :root {
   /* Fonds teintés du bleu LSPD (#1c2b47). Anciens gris : bg #0b0c0f, panel #131418,
      raised #1a1b20, hover #202127, line #222329, line-strong #2e2f37 */
-  --bg: #090d16;
-  --panel: #101828;
-  --raised: #1c2b47;
-  --hover: #22345a;
-  --line: #1b2740;
-  --line-strong: #2a3a5c;
+  /* Bleu marine plus franc (proche de mdt.pixelar.fr). Avant : bg #090d16, panel #101828,
+     raised #1c2b47, hover #22345a, line #1b2740, line-strong #2a3a5c */
+  --bg: #070d1a;
+  --panel: #0f1830;
+  --raised: #172645;
+  --hover: #1d3054;
+  --line: #1c2a47;
+  --line-strong: #2b3d64;
 
   --text: #eceef2;
   --text-2: #a4a7b0;
@@ -24,10 +26,11 @@
   /* Bleu LSPD #1c2b47 (hsl 219 43% 19%) : fonds pleins. Pour ce qui doit se lire sur fond
      sombre (traits, points, texte), la même teinte éclaircie. Ancien bleu : #4b8dff. */
   --lspd: #1c2b47;
-  --accent: #6d8cc5;
-  --accent-hover: #8ba3d0;
-  --accent-soft: #1c2b47;
-  --accent-ink: #afc0df;
+  /* Accent bleu vif. Avant : #6d8cc5 / #8ba3d0 / #1c2b47 / #afc0df */
+  --accent: #5b9cff;
+  --accent-hover: #86b6ff;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-ink: #9cc3ff;
   --on-accent: #ffffff;
 
   --ok: #3ecf8e;
@@ -96,7 +99,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(1200px 600px at 70% -10%, rgba(255, 255, 255, 0.035), transparent 60%);
+  background: radial-gradient(1200px 600px at 70% -10%, rgba(59, 130, 246, 0.07), transparent 60%);
 }
 
 ::selection {

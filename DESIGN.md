@@ -35,7 +35,7 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 
 ## Règles visuelles
 
-- Sombre, simple, un seul accent : le bleu LSPD `#1c2b47` (fonds pleins) et sa version claire `#6d8cc5` (texte, traits, focus sur fond sombre).
+- Sombre, simple, un seul accent : fonds bleu marine (`#070d1a`, panneaux `#0f1830`) et bleu vif `#5b9cff` (texte, traits, focus) ; le bleu LSPD `#1c2b47` reste pour les documents imprimés.
 - Vert, ambre et rouge servent uniquement à des états (validé, à vérifier, danger). Pas de violet.
 - Police Geist (sans et mono). Chiffres alignés avec la classe `tabular`.
 - Rayons 8 / 12 / 16 px. Cartes : classe `card`. Boutons : `btn` + `btn-primary`, `btn-ghost` ou `btn-danger`.
