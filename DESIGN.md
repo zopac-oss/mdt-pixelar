@@ -55,6 +55,58 @@ Cloner le dépôt, l'ouvrir dans Claude Code et donner une consigne du type :
 
 Pour copier un écran précis, nommer sa page, par exemple `src/app/police/incidents/[id]/page.tsx` pour un incident actif.
 
+## Garder sa propre base de données
+
+L'interface ne parle jamais directement à la base. Toutes les données passent par **un seul fichier** :
+`src/lib/store.ts`, avec cinq fonctions :
+
+| Fonction | Rôle |
+| --- | --- |
+| `list(kind)` | toutes les fiches d'un type (ex. tous les citoyens) |
+| `get(kind, id)` | une fiche |
+| `put(kind, objet)` | crée ou met à jour une fiche |
+| `remove(kind, id)` | supprime une fiche |
+| `nextNumber(nom)` | compteur qui ne recule jamais (numéros de rapport) |
+
+Les comptes des agents (connexion, grades) sont à part, dans `src/lib/accounts.ts`.
+
+Pour brancher l'interface sur une base existante, il suffit donc de **réécrire ces deux fichiers** : chaque `kind` va
+lire et écrire dans la bonne table de la base existante, et convertit ses lignes dans la forme attendue par l'interface.
+Les pages, formulaires et composants n'ont pas à changer.
+
+La forme attendue de chaque fiche est décrite par un type TypeScript :
+
+| `kind` | Type attendu | Fichier |
+| --- | --- | --- |
+| `citizen` | `Citizen` | `src/lib/data/types.ts` |
+| `report` (rapports d'arrestation) | `ArrestReport` | `src/lib/data/types.ts` |
+| `ra-photo` | `ReportPhoto` | `src/lib/data/types.ts` |
+| `incident` | `Incident` (avec `IncidentInfo`) | `src/lib/data/types.ts` |
+| `vehicle`, `weapon`, `warrant`, `bracelet` | `Vehicle`, `Weapon`, `Warrant`, `Bracelet` | `src/lib/data/types.ts` |
+| `statement` (plaintes, dépositions, interrogatoires) | `Statement` | `src/lib/data/types.ts` |
+| `group`, `group-zone`, `group-place`, `drug`, `metro-file` | `GroupRecord`, `GroupZone`, `GroupPlace`, `MetroDrug`, `MetroFile` | `src/lib/data/types.ts` |
+| `summons`, `prison`, `ticket`, `evidence`, `company`, `sanction`, `agent-incident`, `ems-message`, `case`, `pa-doc` | `SimpleEntry` (registres simples, champs décrits dans `SIMPLE`) | `src/app/police/registry/simple.ts` |
+| `agent` (profil agent : divisions, formations, signature…) | `AgentProfile` | `src/lib/unit.ts` |
+| `pa-session`, `pa-candidate`, `pa-rookie`, `pa-…` (Police Academy), `td-…` (Traffic Division), `agent-note` | types déclarés à côté de leur page | `src/app/police/academy/`, `src/app/police/traffic/`, `src/app/police/organization/agents/[id]/notes.ts` |
+
+Méthode conseillée :
+1. Lister les tables de la base existante et les associer à chaque `kind`.
+2. Pour chaque `kind`, écrire deux petites fonctions : ligne de la base → objet du MDT, et objet du MDT → ligne de la base.
+   Un champ que la base n'a pas peut rester vide (la plupart sont facultatifs, marqués `?` dans les types).
+3. Faire appeler ces fonctions par `list`, `get`, `put` et `remove` dans `store.ts`.
+4. Faire de même pour les comptes dans `accounts.ts` (identifiant, nom, matricule, grade, service, mot de passe haché).
+5. Tester page par page, en commençant par Citoyens, puis Rapports d'arrestation et Incidents.
+
+Consigne à donner à Claude pour cette partie :
+
+> Lis DESIGN.md, src/lib/store.ts, src/lib/accounts.ts et src/lib/data/types.ts.
+> Ma base de données est <type de base, ex. MySQL> et voici son schéma : <coller le schéma ou les CREATE TABLE>.
+> Réécris store.ts et accounts.ts pour que chaque `kind` lise et écrive dans mes tables, avec des fonctions de conversion
+> vers les types du MDT. Ne change pas les pages ni les composants. Dis-moi quels champs du MDT n'ont pas d'équivalent dans ma base.
+
+Le serveur de jeu peut aussi écrire dans la même base (par exemple les amendes ou la prison) : tant que les conversions
+sont dans `store.ts`, l'interface affiche ces données comme les autres.
+
 ## Licences
 
 Le dictionnaire français (`public/dict/`) est sous licence MPL 2.0 (voir `public/dict/LICENCE-fr.txt`).
