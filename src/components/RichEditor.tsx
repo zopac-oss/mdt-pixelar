@@ -1,0 +1,240 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Code2,
+  Highlighter,
+  ImagePlus,
+  Indent,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Outdent,
+  Palette,
+  Redo2,
+  RemoveFormatting,
+  Strikethrough,
+  Underline,
+  Undo2,
+} from "lucide-react";
+import { cn } from "@/lib/cn";
+import { shrinkPhoto } from "@/app/police/citizens/photo";
+
+/* L'éditeur s'appuie sur execCommand : ancien mais toujours pris en charge par les navigateurs, et sans dépendance. */
+const run = (cmd: string, value?: string) => document.execCommand(cmd, false, value);
+
+/** Retire scripts et gestionnaires d'événements avant d'afficher du HTML saisi à la main (le serveur nettoie aussi). */
+const strip = (html: string) =>
+  html
+    .replace(/<(script|style|iframe|object|embed)[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<(script|iframe|object|embed)[^>]*>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/javascript:/gi, "");
+
+const STYLES = [
+  { label: "Paragraphe", tag: "P" },
+  { label: "Titre 1", tag: "H1" },
+  { label: "Titre 2", tag: "H2" },
+  { label: "Titre 3", tag: "H3" },
+  { label: "Citation", tag: "BLOCKQUOTE" },
+  { label: "Code", tag: "PRE" },
+];
+const SIZES = [
+  { label: "Petit", value: "2" },
+  { label: "Normal", value: "3" },
+  { label: "Grand", value: "5" },
+  { label: "Très grand", value: "6" },
+];
+
+function Tool({ label, onClick, children, active }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      // Garde la sélection dans la zone de texte
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className="grid size-8 place-items-center rounded text-text-2 hover:bg-hover hover:text-text aria-pressed:bg-raised aria-pressed:text-text"
+    >
+      {children}
+    </button>
+  );
+}
+const Sep = () => <span aria-hidden className="mx-0.5 h-5 w-px bg-line" />;
+const ico = "size-4";
+
+/**
+ * Éditeur de texte riche : le HTML part dans un champ caché `name`.
+ * Le serveur le nettoie avant de l'enregistrer.
+ */
+export function RichEditor({ name, placeholder, minHeight = 260 }: { name: string; placeholder?: string; minHeight?: number }) {
+  const area = useRef<HTMLDivElement>(null);
+  const hidden = useRef<HTMLInputElement>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState(false);
+  const [source, setSource] = useState("");
+  const [empty, setEmpty] = useState(true);
+
+  const sync = () => {
+    const html = code ? source : (area.current?.innerHTML ?? "");
+    if (hidden.current) hidden.current.value = html;
+    setEmpty(!code && !area.current?.textContent?.trim() && !area.current?.querySelector("img,hr"));
+  };
+
+  // Le formulaire remis à zéro vide aussi l'éditeur
+  useEffect(() => {
+    const form = hidden.current?.form;
+    if (!form) return;
+    const reset = () => {
+      if (area.current) area.current.innerHTML = "";
+      setCode(false);
+      setSource("");
+      setEmpty(true);
+    };
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, []);
+
+  const act = (cmd: string, value?: string) => {
+    area.current?.focus();
+    run(cmd, value);
+    sync();
+  };
+
+  const toggleCode = () => {
+    if (code) {
+      if (area.current) area.current.innerHTML = strip(source);
+      setCode(false);
+      setTimeout(sync);
+    } else {
+      setSource(area.current?.innerHTML ?? "");
+      setCode(true);
+    }
+  };
+
+  const addImage = async (f?: File) => {
+    if (!f) return;
+    const data = await shrinkPhoto(f, 1000);
+    act("insertImage", data);
+  };
+
+  return (
+    <div className="overflow-hidden rounded-md border border-line bg-raised focus-within:border-accent">
+      <input ref={hidden} type="hidden" name={name} />
+      <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap items-center gap-0.5 border-b border-line bg-panel px-1.5 py-1">
+        <Tool label="Annuler" onClick={() => act("undo")}><Undo2 className={ico} /></Tool>
+        <Tool label="Rétablir" onClick={() => act("redo")}><Redo2 className={ico} /></Tool>
+        <Sep />
+        <select
+          aria-label="Style"
+          defaultValue=""
+          onChange={(e) => {
+            act("formatBlock", e.target.value);
+            e.target.value = "";
+          }}
+          className="h-8 rounded border-0 bg-transparent px-1.5 text-[12.5px] text-text-2 outline-none hover:bg-hover"
+        >
+          <option value="" disabled>Style</option>
+          {STYLES.map((s) => <option key={s.tag} value={s.tag}>{s.label}</option>)}
+        </select>
+        <Sep />
+        <Tool label="Gras" onClick={() => act("bold")}><Bold className={ico} /></Tool>
+        <Tool label="Italique" onClick={() => act("italic")}><Italic className={ico} /></Tool>
+        <Tool label="Souligné" onClick={() => act("underline")}><Underline className={ico} /></Tool>
+        <Tool label="Barré" onClick={() => act("strikeThrough")}><Strikethrough className={ico} /></Tool>
+        <Sep />
+        <Tool label="Liste à puces" onClick={() => act("insertUnorderedList")}><List className={ico} /></Tool>
+        <Tool label="Liste numérotée" onClick={() => act("insertOrderedList")}><ListOrdered className={ico} /></Tool>
+        <Tool label="Diminuer le retrait" onClick={() => act("outdent")}><Outdent className={ico} /></Tool>
+        <Tool label="Augmenter le retrait" onClick={() => act("indent")}><Indent className={ico} /></Tool>
+        <Sep />
+        <Tool label="Aligner à gauche" onClick={() => act("justifyLeft")}><AlignLeft className={ico} /></Tool>
+        <Tool label="Centrer" onClick={() => act("justifyCenter")}><AlignCenter className={ico} /></Tool>
+        <Tool label="Aligner à droite" onClick={() => act("justifyRight")}><AlignRight className={ico} /></Tool>
+        <Tool label="Justifier" onClick={() => act("justifyFull")}><AlignJustify className={ico} /></Tool>
+        <Sep />
+        <label title="Couleur du texte" className="relative grid size-8 cursor-pointer place-items-center rounded text-text-2 hover:bg-hover hover:text-text">
+          <Palette aria-hidden className={ico} />
+          <input type="color" aria-label="Couleur du texte" defaultValue="#ffffff" onMouseDown={() => area.current?.focus()} onChange={(e) => act("foreColor", e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
+        </label>
+        <label title="Surlignage" className="relative grid size-8 cursor-pointer place-items-center rounded text-text-2 hover:bg-hover hover:text-text">
+          <Highlighter aria-hidden className={ico} />
+          <input type="color" aria-label="Couleur de surlignage" defaultValue="#f5b947" onChange={(e) => act("hiliteColor", e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
+        </label>
+        <select
+          aria-label="Taille"
+          defaultValue=""
+          onChange={(e) => {
+            act("fontSize", e.target.value);
+            e.target.value = "";
+          }}
+          className="h-8 rounded border-0 bg-transparent px-1.5 text-[12.5px] text-text-2 outline-none hover:bg-hover"
+        >
+          <option value="" disabled>Taille</option>
+          {SIZES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>
+        <Sep />
+        <Tool
+          label="Lien"
+          onClick={() => {
+            const url = window.prompt("Adresse du lien (https://...)");
+            if (url && /^https?:\/\//i.test(url)) act("createLink", url);
+          }}
+        >
+          <Link2 className={ico} />
+        </Tool>
+        <Tool label="Image" onClick={() => file.current?.click()}><ImagePlus className={ico} /></Tool>
+        <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { addImage(e.target.files?.[0]); e.target.value = ""; }} />
+        <Tool label="Ligne de séparation" onClick={() => act("insertHorizontalRule")}><Minus className={ico} /></Tool>
+        <Tool label="Effacer la mise en forme" onClick={() => act("removeFormat")}><RemoveFormatting className={ico} /></Tool>
+        <Tool label="Code HTML" onClick={toggleCode} active={code}><Code2 className={ico} /></Tool>
+      </div>
+      <div className="relative">
+        {code ? (
+          <textarea
+            aria-label="Code HTML du document"
+            value={source}
+            onChange={(e) => {
+              setSource(e.target.value);
+              if (hidden.current) hidden.current.value = e.target.value;
+            }}
+            style={{ minHeight }}
+            className="block w-full resize-y bg-transparent px-3 py-2.5 font-mono text-[12.5px] outline-none"
+          />
+        ) : (
+          <>
+            {empty && placeholder && <p aria-hidden className="pointer-events-none absolute top-2.5 left-3 text-[13.5px] text-text-3">{placeholder}</p>}
+            <div
+              ref={area}
+              role="textbox"
+              aria-multiline="true"
+              aria-label="Contenu du document"
+              contentEditable
+              suppressContentEditableWarning
+              onInput={sync}
+              onBlur={sync}
+              onPaste={(e) => {
+                const img = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
+                if (img) {
+                  e.preventDefault();
+                  addImage(img);
+                }
+              }}
+              style={{ minHeight }}
+              className={cn("rich max-h-[50vh] overflow-y-auto px-3 py-2.5 text-[13.5px] leading-relaxed outline-none")}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

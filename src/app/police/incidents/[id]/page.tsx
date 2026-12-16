@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilePen, MapPin } from "lucide-react";
-import { directory, formatDateTime, fullName, getIncident, listReports, type IncidentRole } from "@/lib/data";
+import { directory, formatDateTime, fullName, getIncident, listGroups, listReports, type IncidentRole } from "@/lib/data";
+import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
+import { GangSelect } from "../GangSelect";
 import { getMe, withRole } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
-import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, setGang } from "../actions";
+import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang } from "../actions";
 import { ClaimForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
@@ -13,8 +15,8 @@ import Loading from "../../loading";
 
 export async function generateMetadata({ params }: PageProps<"/police/incidents/[id]">) {
   const { id } = await params;
-  const i = await getIncident(id);
-  return { title: i ? i.title : "Incident introuvable" };
+  const [i, groups] = await Promise.all([getIncident(id), listGroups()]);
+  return { title: i ? incidentTitle(i, groups) : "Incident introuvable" };
 }
 
 export default function IncidentPage({ params }: PageProps<"/police/incidents/[id]">) {
@@ -35,12 +37,13 @@ const ROLE_TONE: Record<IncidentRole, "danger" | "warn" | "neutral"> = {
 
 async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">, "params">) {
   const { id } = await params;
-  const [inc, dir, me, reports] = await Promise.all([getIncident(id), directory(), getMe(), listReports()]);
+  const [inc, dir, me, reports, groups] = await Promise.all([getIncident(id), directory(), getMe(), listReports(), listGroups()]);
   if (!inc) notFound();
   const claims = inc.claims ?? [];
   const open = !inc.closedAt;
   const here = !!me && inc.agentIds.includes(me.username);
   const involved = new Set(inc.people.map((p) => p.citizenId));
+  const gangs = incidentGangs(inc, groups);
 
   return (
     <>
@@ -51,7 +54,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           <div className="flex items-center gap-2">
             {open ? <Badge tone="danger"><span className="size-1.5 rounded-full bg-current" />En cours</Badge> : <Badge>Clôturé</Badge>}
           </div>
-          <h1 className="mt-2 text-[22px] font-semibold tracking-[-0.015em] text-balance">{inc.title}</h1>
+          <h1 className="mt-2 text-[22px] font-semibold tracking-[-0.015em] text-balance">{incidentTitle(inc, groups)}</h1>
           <p className="mt-1 flex flex-wrap gap-x-4 text-[13.5px] text-text-2">
             <span className="inline-flex items-center gap-1.5"><MapPin aria-hidden className="size-4 text-text-3" />{inc.location}</span>
             <span>Ouvert le {formatDateTime(inc.openedAt)}</span>
@@ -211,14 +214,29 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           </Panel>
 
           <Panel title="Gang impliqué">
-            <form action={setGang} className="flex items-end gap-2 p-5">
-              <input type="hidden" name="incident" value={inc.id} />
-              <label className="flex-1 space-y-1.5">
-                <span className="block text-[13px] font-medium text-text-2">Nom du gang</span>
-                <input name="gang" defaultValue={inc.gang ?? ""} placeholder="Aucun identifié" className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
-              </label>
-              <button type="submit" className="btn btn-ghost h-10">Enregistrer</button>
-            </form>
+            <div className="space-y-3 p-5">
+              {gangs.length > 0 ? (
+                <ul className="space-y-1.5">
+                  {gangs.map((g) => (
+                    <li key={g.id} className="flex items-center gap-2.5 rounded-md border border-line bg-raised/50 px-3 py-2">
+                      <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-1 ring-white/15" style={{ background: g.color }} />
+                      <Link href={`/police/enquete/groupuscules/${g.id}`} className="min-w-0 flex-1 truncate text-[13.5px] font-medium hover:underline">{g.name}</Link>
+                      {g.type && <span className="text-[12px] text-text-3">{g.type}</span>}
+                      <form action={removeGang}>
+                        <input type="hidden" name="incident" value={inc.id} />
+                        <input type="hidden" name="gang" value={g.id} />
+                        <button type="submit" aria-label={`Retirer ${g.name}`} title="Retirer" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                          <X aria-hidden className="size-3.5" />
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[13px] text-text-3">{inc.gang ? `Ancienne saisie : ${inc.gang}` : "Aucun gang identifié."}</p>
+              )}
+              <GangSelect incident={inc.id} groups={groups.filter((g) => !gangs.some((x) => x.id === g.id)).map((g) => ({ id: g.id, label: g.type ? `${g.name} (${g.type})` : g.name }))} />
+            </div>
           </Panel>
 
           <Panel title="Agents présents">

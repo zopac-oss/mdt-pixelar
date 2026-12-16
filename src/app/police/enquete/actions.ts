@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { GROUP_COLORS } from "./colors";
 import { inDivision, isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
+import { get, list, newId, put, remove } from "@/lib/store";
+import { DRUG_CATEGORIES, GROUP_STATUS, GROUP_TYPES, type Citizen, type GroupRecord, type GroupZone, type MetroDrug, type Statement } from "@/lib/data/types";
 
 /** Réservé à la Metropolitan Division, vérifié ici et pas seulement dans le menu. */
 async function requireMe() {
@@ -10,46 +11,56 @@ async function requireMe() {
   if (!inDivision(me, "Metropolitan Division")) throw new Error("Réservé à la Metropolitan Division.");
   return me;
 }
-import { get, list, newId, put, remove } from "@/lib/store";
-import { GROUP_STATUS, GROUP_TYPES, PLACE_KINDS, type Citizen, type GroupPlace, type GroupRecord, type PlaceKind } from "@/lib/data/types";
 
 export type GroupState = { error?: string; ok?: string };
 
 const done = () => revalidatePath("/police", "layout");
+const hex = (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : "#ef4444");
+
+/* ---------- Groupuscules ---------- */
 
 export async function saveGroup(_: GroupState, form: FormData): Promise<GroupState> {
   const me = await requireMe();
   const id = text(form, "id");
   const name = text(form, "name");
   if (!name) return { error: "Donnez un nom au groupuscule." };
-  const type = text(form, "type") as GroupRecord["type"] & string;
-  if (!GROUP_TYPES.includes(type as never)) return { error: "Choisissez le type." };
-  const status = text(form, "status") as GroupRecord["status"] & string;
-  if (!GROUP_STATUS.includes(status as never)) return { error: "Choisissez le statut." };
-  const color = GROUP_COLORS.includes(text(form, "color")) ? text(form, "color") : GROUP_COLORS[0];
+  const type = text(form, "type");
+  if (type && !GROUP_TYPES.includes(type as never)) return { error: "Type inconnu." };
+  const status = text(form, "status") || "Actif";
+  if (!GROUP_STATUS.includes(status as never)) return { error: "Statut inconnu." };
   const existing = id ? await get<GroupRecord>("group", id) : null;
   if (id && !existing) return { error: "Ce groupuscule n'existe plus." };
+  // Alias séparés par des virgules
+  const aka = text(form, "aka").split(",").map((x) => x.trim()).filter(Boolean).join(", ");
   const group: GroupRecord = {
     members: [],
     createdAt: nowIso(),
     createdBy: me.username,
+    activity: "",
+    drugs: [],
     ...existing,
     id: existing?.id ?? newId(),
-    name,
-    color,
-    zone: text(form, "zone") || undefined,
-    type,
-    status,
-    aka: text(form, "aka") || undefined,
+    name: name.slice(0, 80),
+    color: hex(text(form, "color")),
+    type: (type || undefined) as GroupRecord["type"],
+    status: status as GroupRecord["status"],
+    aka: aka || undefined,
     description: text(form, "description") || undefined,
-    activity: existing?.activity ?? "",
-    drugs: existing?.drugs ?? [],
   };
   await put("group", group);
   done();
-  return { ok: existing ? "Fiche mise à jour." : `Fiche « ${name} » créée.` };
+  return { ok: existing ? "Groupuscule modifié." : `Groupuscule « ${group.name} » créé.` };
 }
 
+export async function deleteGroup(form: FormData) {
+  await requireMe();
+  const id = text(form, "group");
+  await remove("group", id);
+  for (const z of await list<GroupZone>("group-zone")) if (z.groupId === id) await remove("group-zone", z.id);
+  done();
+}
+
+/** Personne impliquée dans un groupuscule (citoyen recensé). */
 export async function addMember(_: GroupState, form: FormData): Promise<GroupState> {
   await requireMe();
   const g = await get<GroupRecord>("group", text(form, "group"));
@@ -59,7 +70,7 @@ export async function addMember(_: GroupState, form: FormData): Promise<GroupSta
   g.members = [...g.members.filter((m) => m.citizenId !== citizenId), { citizenId, rank: text(form, "rank") || "Membre" }];
   await put("group", g);
   done();
-  return { ok: "Membre ajouté." };
+  return { ok: "Personne ajoutée." };
 }
 
 export async function removeMember(form: FormData) {
@@ -71,33 +82,76 @@ export async function removeMember(form: FormData) {
   done();
 }
 
-export async function deleteGroup(form: FormData) {
+/* ---------- Carte de territoire : zones ---------- */
+
+export async function saveZone(groupId: string, points: [number, number][], name: string): Promise<GroupState> {
   const me = await requireMe();
-  if (!isHighRank(me)) return;
-  const id = text(form, "group");
-  await remove("group", id);
-  for (const p of await list<GroupPlace>("group-place")) if (p.groupId === id) await remove("group-place", p.id);
+  if (!(await get<GroupRecord>("group", groupId))) return { error: "Choisissez le gang." };
+  const ok = points.length >= 3 && points.every(([x, y]) => x >= 0 && x <= 100 && y >= 0 && y <= 130);
+  if (!ok) return { error: "Placez au moins 3 points sur la carte." };
+  const zone: GroupZone = {
+    id: newId(),
+    groupId,
+    name: name.trim().slice(0, 60) || undefined,
+    points: points.slice(0, 40).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]),
+    at: nowIso(),
+    by: me.username,
+  };
+  await put("group-zone", zone);
   done();
+  return { ok: "Zone ajoutée." };
 }
 
-/** Pose un lieu sur la carte des groupuscules. */
-export async function addPlace(_: GroupState, form: FormData): Promise<GroupState> {
-  const me = await requireMe();
-  const groupId = text(form, "group");
-  if (!groupId || !(await get<GroupRecord>("group", groupId))) return { error: "Choisissez le groupuscule." };
-  const kind = text(form, "kind") as PlaceKind;
-  if (!PLACE_KINDS.includes(kind)) return { error: "Choisissez le type de lieu." };
-  const x = Number(text(form, "x"));
-  const y = Number(text(form, "y"));
-  if (!(x >= 0 && x <= 100 && y >= 0 && y <= 130)) return { error: "Cliquez sur la carte pour placer le lieu." };
-  const place: GroupPlace = { id: newId(), groupId, kind, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, note: text(form, "note") || undefined, at: nowIso(), by: me.username };
-  await put("group-place", place);
-  done();
-  return { ok: "Lieu ajouté sur la carte." };
-}
-
-export async function removePlace(form: FormData) {
+export async function removeZone(form: FormData) {
   await requireMe();
-  await remove("group-place", text(form, "place"));
+  await remove("group-zone", text(form, "zone"));
+  done();
+}
+
+/* ---------- Drogues ---------- */
+
+export async function saveDrug(_: GroupState, form: FormData): Promise<GroupState> {
+  const me = await requireMe();
+  const id = text(form, "id");
+  const name = text(form, "name");
+  if (!name) return { error: "Indiquez le nom de la drogue." };
+  const category = text(form, "category");
+  if (category && !DRUG_CATEGORIES.includes(category as never)) return { error: "Catégorie inconnue." };
+  const groupId = text(form, "group");
+  if (groupId && !(await get<GroupRecord>("group", groupId))) return { error: "Groupuscule introuvable." };
+  const existing = id ? await get<MetroDrug>("drug", id) : null;
+  const drug: MetroDrug = {
+    id: existing?.id ?? newId(),
+    name: name.slice(0, 60),
+    category: category || undefined,
+    groupId: groupId || undefined,
+    seller: text(form, "seller") || undefined,
+    territory: text(form, "territory") || undefined,
+    description: text(form, "description") || undefined,
+    notes: text(form, "notes") || undefined,
+    createdAt: existing?.createdAt ?? nowIso(),
+    createdBy: existing?.createdBy ?? me.username,
+  };
+  await put("drug", drug);
+  done();
+  return { ok: existing ? "Drogue modifiée." : `Drogue « ${drug.name} » créée.` };
+}
+
+export async function deleteDrug(form: FormData) {
+  const me = await requireMe();
+  if (!isHighRank(me) && !inDivision(me, "Metropolitan Division")) return;
+  await remove("drug", text(form, "drug"));
+  done();
+}
+
+/* ---------- Interrogatoires : groupuscule lié ---------- */
+
+export async function linkStatementGroup(form: FormData) {
+  await requireMe();
+  const s = await get<Statement>("statement", text(form, "statement"));
+  if (!s) return;
+  const groupId = text(form, "group");
+  if (groupId && !(await get<GroupRecord>("group", groupId))) return;
+  await put("statement", { ...s, groupId: groupId || undefined });
   done();
 }

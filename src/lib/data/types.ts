@@ -116,7 +116,10 @@ export type Incident = {
   people: { citizenId: string; role: IncidentRole }[];
   infos?: IncidentInfo[];
   claims?: { id: string; text: string; state: "Demandé" | "Accepté" | "Refusé" }[];
+  /** Ancien champ texte (un seul gang). */
   gang?: string;
+  /** Groupuscules impliqués (ids) : ils s'affichent dans le titre. */
+  gangs?: string[];
 };
 
 export type IncidentInfo = {
@@ -173,6 +176,8 @@ export type Statement = {
   summary: string;
   date: string;
   agentId: string;
+  /** Groupuscule lié (page Interrogatoires de la Metro). */
+  groupId?: string;
 };
 
 /* Metro : dossiers d'enquête */
@@ -184,16 +189,24 @@ export type MetroFile = {
   name: string;
   type: (typeof FILE_TYPES)[number];
   status: "Ouvert" | "Clos";
+  /** Couleur du dossier (icône), choisie à la création. */
+  color?: string;
   /** Confidentiel : seuls les agents autorisés (et le Command Staff) le voient. */
   confidential: boolean;
   allowed: string[];
   summary?: string;
   groupId?: string;
-  members: { citizenId: string; note?: string; by: string; at: string }[];
-  documents: { id: string; title: string; text: string; by: string; at: string }[];
+  /** `photo` : photo propre au dossier pour ce membre. */
+  members: { citizenId: string; note?: string; by: string; at: string; photo?: string }[];
+  /** `html` : document mis en forme (éditeur), `text` : ancien texte brut. */
+  documents: { id: string; title: string; text: string; html?: string; category?: string; by: string; at: string }[];
   photos: { id: string; data: string; caption?: string; by: string; at: string }[];
   incidentIds: string[];
   statementIds: string[];
+  /** Qui a lié chaque incident ou interrogatoire, et quand. */
+  links?: Record<string, { by: string; at: string }>;
+  /** Lien public en lecture seule (/p/dossier/<jeton>). */
+  publicToken?: string;
   createdAt: string;
   createdBy: string;
 };
@@ -202,7 +215,7 @@ export type MetroFile = {
 
 export type GroupDanger = "Faible" | "Moyen" | "Élevé";
 
-export const GROUP_TYPES = ["Gang", "MC", "Cartel", "Organisation", "Autre"] as const;
+export const GROUP_TYPES = ["Gang", "MC", "Cartel", "Milice", "Crew", "Mafia", "Organisation", "Autre"] as const;
 export const GROUP_STATUS = ["Actif", "Démantelé"] as const;
 
 export type GroupRecord = {
@@ -220,6 +233,31 @@ export type GroupRecord = {
   danger?: GroupDanger;
   members: { citizenId: string; rank: string }[];
   drugs: string[];
+  createdAt: string;
+  createdBy: string;
+};
+
+/** Zone d'un groupuscule sur la carte de territoire : un polygone (repère 100 × 130). */
+export type GroupZone = {
+  id: string;
+  groupId: string;
+  name?: string;
+  points: [number, number][];
+  at: string;
+  by: string;
+};
+
+/** Drogue recensée par la Metro. */
+export const DRUG_CATEGORIES = ["Stimulant", "Dépresseur", "Hallucinogène", "Opioïde", "Cannabis", "Synthétique", "Autre"] as const;
+export type MetroDrug = {
+  id: string;
+  name: string;
+  category?: string;
+  groupId?: string;
+  seller?: string;
+  territory?: string;
+  description?: string;
+  notes?: string;
   createdAt: string;
   createdBy: string;
 };

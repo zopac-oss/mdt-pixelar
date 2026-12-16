@@ -25,6 +25,7 @@ export type Kind =
   | "agent"
   | "group"
   | "group-place"
+  | "group-zone"
   | "agent-incident"
   | "drug"
   | "case"

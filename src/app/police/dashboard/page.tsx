@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, FilePen, MapPin, Siren, Users } from "lucide-react";
-import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
+import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
+import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview } from "@/lib/me";
 import { Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 
 export default async function Dashboard() {
   const me = await requireMe();
-  const [reports, incidents, warrants, dir] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory()]);
+  const [reports, incidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
   const mine = reports.filter((r) => r.authorId === me.username && (r.status === "Refusé" || r.status === "Brouillon"));
   const toCheck = canReview(me) ? reports.filter((r) => r.status === "Soumis") : [];
   const myIncidents = incidents.filter((i) => i.agentIds.includes(me.username) || i.leadId === me.username);
@@ -128,7 +129,7 @@ export default async function Dashboard() {
                           <span className="size-2 rounded-full bg-danger" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{i.title}</span>
+                          <span className="block truncate font-medium">{incidentTitle(i, groups)}</span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px] text-text-3">
                             <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{i.location}</span>
                             <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agents</span>

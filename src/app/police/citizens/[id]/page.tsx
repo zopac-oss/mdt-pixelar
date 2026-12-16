@@ -16,6 +16,7 @@ import {
   getCitizen,
   isOnRecord,
   listBracelets,
+  listGroups,
   listIncidents,
   listReports,
   listStatements,
@@ -36,6 +37,7 @@ import {
   type Weapon,
 } from "@/lib/data";
 import { getMe } from "@/lib/me";
+import { incidentTitle } from "@/lib/data/incident-title";
 import { isHighRank } from "@/lib/me";
 import { deleteCitizen } from "../actions";
 import { Pencil, Trash2 } from "lucide-react";
@@ -75,15 +77,16 @@ async function CitizenView({
   if (!c) notFound();
   const tab: TabId = TABS.some((t) => t.id === sp.tab) ? (sp.tab as TabId) : "identite";
 
-  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me, allSummons, allTickets, allPrison] = await Promise.all([
+  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me, allSummons, allTickets, allPrison, groups] = await Promise.all([
     listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getMe(),
-    listSimple("summons"), listSimple("ticket"), listSimple("prison"),
+    listSimple("summons"), listSimple("ticket"), listSimple("prison"), listGroups(),
   ]);
   const data: CitizenData = {
     reports: allReports.filter((r) => r.citizenIds.includes(c.id)),
     incidents: allIncidents.flatMap((i) => {
       const role = i.people.find((p) => p.citizenId === c.id)?.role;
-      return role ? [{ incident: i, role }] : [];
+      // Copie d'affichage : le titre porte les gangs impliqués
+      return role ? [{ incident: { ...i, title: incidentTitle(i, groups) }, role }] : [];
     }),
     warrants: allWarrants.filter((w) => w.citizenId === c.id),
     bracelets: allBracelets.filter((b) => b.citizenId === c.id),

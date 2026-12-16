@@ -25,7 +25,7 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
   },
   evidence: {
     required: { title: "Donnez un titre à la preuve.", url: "Ajoutez au moins une photo." },
-    optional: ["report", "citizen", "note"],
+    optional: ["report", "citizen", "group", "note"],
     statuses: ["Valide", "Archivée", "Invalidée"],
     formats: {
       // Une photo ajoutée dans le MDT (JPEG réduit, 700 Ko au plus) ; les anciennes preuves gardent leur lien https.

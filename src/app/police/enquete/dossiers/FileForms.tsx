@@ -1,186 +1,212 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ImagePlus, Plus } from "lucide-react";
-import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
-import { FILE_TYPES } from "@/lib/data/types";
-import { shrinkPhoto } from "../../citizens/photo";
-import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
-import { addFileDocument, addFileMember, addFilePhoto, createFile, linkFileItem, setFileAccess, type FileState } from "./actions";
+import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Check, Copy, Globe, Plus, Search } from "lucide-react";
+import { Checkbox, FormMessage, Select, SubmitButton } from "@/components/form";
+import { Modal, ModalActions } from "@/components/Modal";
+import { CitizenCombo } from "@/components/CitizenCombo";
+import { RichEditor } from "@/components/RichEditor";
+import { addFileDocument, addFileMember, createFile, linkFileItem, makePublicLink, setFileAccess, type FileState } from "./actions";
+import { area, field, lbl } from "../GroupForms";
 
 type Option = { id: string; name: string };
 
-function useReset(state: FileState) {
+/** Bouton « Nouveau dossier » : fenêtre « Nouveau dossier libre ». */
+export function NewFileForm() {
+  return (
+    <Modal title="Nouveau dossier libre" trigger={<><Plus aria-hidden className="size-4" /> Nouveau dossier</>}>
+      {(close) => <NewFileFields close={close} />}
+    </Modal>
+  );
+}
+function NewFileFields({ close }: { close: () => void }) {
+  const [state, action] = useActionState<FileState, FormData>(createFile, {});
+  return (
+    <form action={action} className="space-y-4">
+      <label className="block">
+        <span className={lbl}>Titre</span>
+        <input name="name" required placeholder="Ex: Trafic nord, surveillance docks..." className={field} />
+      </label>
+      <label className="block">
+        <span className={lbl}>Description</span>
+        <textarea name="summary" placeholder="Contexte, piste principale, zone..." className={area} />
+      </label>
+      <label className="flex items-center gap-3">
+        <span className={lbl + " mb-0"}>Couleur</span>
+        <input type="color" name="color" defaultValue="#f59e0b" className="h-9 w-14 cursor-pointer rounded-md border border-line bg-raised p-1" />
+      </label>
+      <FormMessage state={state} />
+      <ModalActions onCancel={close}>
+        <SubmitButton>Créer</SubmitButton>
+      </ModalActions>
+    </form>
+  );
+}
+
+/** « Rechercher un citoyen à ajouter... » : le choix ajoute directement le membre. */
+export function MemberSearch({ file, citizens }: { file: string; citizens: Option[] }) {
+  const [state, action] = useActionState<FileState, FormData>(addFileMember, {});
+  const form = useRef<HTMLFormElement>(null);
+  const pick = useRef<HTMLInputElement>(null);
+  return (
+    <form ref={form} action={action}>
+      <input type="hidden" name="file" value={file} />
+      <input ref={pick} type="hidden" name="citizen" />
+      <CitizenCombo
+        label="Ajouter un membre"
+        hideLabel
+        name="_"
+        citizens={citizens}
+        placeholder="Rechercher un citoyen à ajouter..."
+        onPick={(c) => {
+          if (pick.current) pick.current.value = c.id;
+          form.current?.requestSubmit();
+        }}
+      />
+      {state.error && <p className="mt-2 text-[12.5px] text-danger">{state.error}</p>}
+    </form>
+  );
+}
+
+/** « Nouveau document » : titre, catégorie et éditeur de texte riche. */
+export function DocumentForm({ file, fileName }: { file: string; fileName: string }) {
+  return (
+    <Modal title="Nouveau document" subtitle={`Dossier : ${fileName}`} width={860} trigger={<><Plus aria-hidden className="size-4" /> Nouveau document</>}>
+      {(close) => <DocumentFields file={file} close={close} />}
+    </Modal>
+  );
+}
+function DocumentFields({ file, close }: { file: string; close: () => void }) {
+  const [state, action] = useActionState<FileState, FormData>(addFileDocument, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state.ok) ref.current?.reset();
-  }, [state]);
-  return ref;
-}
-
-const field = "h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent";
-
-export function NewFileForm({ groups }: { groups: Option[] }) {
-  const [open, setOpen] = useState(false);
-  const [state, action] = useActionState<FileState, FormData>(createFile, {});
-  if (!open)
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
-        <Plus aria-hidden className="size-4" />
-        Nouveau dossier
-      </button>
-    );
+    if (state.ok) {
+      ref.current?.reset();
+      close();
+    }
+  }, [state, close]);
   return (
-    <form action={action} className="w-full space-y-4 card p-5">
-      <h2 className="text-[14.5px] font-semibold">Nouveau dossier</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Input label="Nom" name="name" required autoFocus placeholder="Ex. Ballas de Grove Street" />
-        <Select label="Type" name="type" required defaultValue="" options={[...FILE_TYPES]} />
-        <label className="block space-y-1.5">
-          <span className="block text-[13px] font-medium text-text-2">Groupuscule lié</span>
-          <select name="group" defaultValue="" className={field}>
-            <option value="">Aucun</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>{g.name}</option>
-            ))}
-          </select>
+    <form ref={ref} action={action} className="space-y-4">
+      <input type="hidden" name="file" value={file} />
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_240px]">
+        <label>
+          <span className={lbl}>Titre</span>
+          <input name="title" required placeholder="Nom du document…" className={field} />
+        </label>
+        <label>
+          <span className={lbl}>Catégorie</span>
+          <input name="category" defaultValue="Document libre" className={field} />
         </label>
       </div>
-      <Textarea label="Résumé" name="summary" placeholder="Ce que l'on sait, ce que l'on cherche." />
-      <Checkbox label="Confidentiel : visible seulement par les agents autorisés" name="confidential" />
+      <RichEditor name="html" placeholder="Rédigez le document HTML du dossier..." />
       <FormMessage state={state} />
-      <div className="flex gap-2">
-        <SubmitButton>Créer le dossier</SubmitButton>
-        <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost h-10">Annuler</button>
+      <ModalActions onCancel={close}>
+        <SubmitButton>Créer le document</SubmitButton>
+      </ModalActions>
+    </form>
+  );
+}
+
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Liste filtrable d'incidents ou d'interrogatoires, avec + pour lier chaque ligne. */
+export function LinkPicker({ file, what, items, placeholder, empty }: { file: string; what: "incident" | "statement"; items: { id: string; title: string; sub?: string }[]; placeholder: string; empty: string }) {
+  const [q, setQ] = useState("");
+  const shown = useMemo(() => {
+    const words = norm(q).split(/\s+/).filter(Boolean);
+    return items.filter((i) => words.every((w) => norm(`${i.title} ${i.sub ?? ""}`).includes(w)));
+  }, [q, items]);
+  return (
+    <div className="rounded-[var(--radius)] border border-line">
+      <div className="relative border-b border-line">
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="h-10 w-full bg-transparent pr-3 pl-9 text-[13.5px] outline-none placeholder:text-text-3" />
       </div>
-    </form>
-  );
-}
-
-export function MemberForm({ file, citizens }: { file: string; citizens: Option[] }) {
-  const [state, action] = useActionState<FileState, FormData>(addFileMember, {});
-  const ref = useReset(state);
-  return (
-    <form ref={ref} action={action} className="grid gap-3 border-b border-line p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-      <input type="hidden" name="file" value={file} />
-      <label className="block space-y-1.5">
-        <span className="block text-[13px] font-medium text-text-2">Citoyen</span>
-        <input name="citizen-search" list="file-citizens" placeholder="Rechercher un citoyen…" className={field} onChange={(e) => {
-          const hit = citizens.find((c) => c.name === e.target.value);
-          (e.target.form?.elements.namedItem("citizen") as HTMLInputElement).value = hit?.id ?? "";
-        }} />
-        <input type="hidden" name="citizen" />
-        <datalist id="file-citizens">
-          {citizens.map((c) => (
-            <option key={c.id} value={c.name} />
-          ))}
-        </datalist>
-      </label>
-      <Input label="Rôle ou note" name="note" placeholder="Ex. Chef, revendeur" />
-      <SubmitButton>Ajouter</SubmitButton>
-      <div className="sm:col-span-3"><FormMessage state={state} /></div>
-    </form>
-  );
-}
-
-export function DocumentForm({ file }: { file: string }) {
-  const [state, action] = useActionState<FileState, FormData>(addFileDocument, {});
-  const ref = useReset(state);
-  return (
-    <form ref={ref} action={action} className="space-y-3 border-b border-line p-5">
-      <input type="hidden" name="file" value={file} />
-      <Input label="Titre" name="title" required placeholder="Ex. Filature du 12/03" />
-      <Textarea label="Contenu" name="text" required />
-      <FormMessage state={state} />
-      <SubmitButton>Ajouter le document</SubmitButton>
-    </form>
-  );
-}
-
-export function PhotoForm({ file }: { file: string }) {
-  const [caption, setCaption] = useState("");
-  const [msg, setMsg] = useState<FileState>({});
-  const [pending, start] = useTransition();
-  const zone = useRef<HTMLDivElement>(null);
-  const send = (files: File[]) => {
-    const images = imagesOf(files);
-    if (!images.length) return setMsg({ error: "Aucune image dans la sélection." });
-    start(async () => {
-      let added = 0;
-      for (const img of images) {
-        try {
-          const res = await addFilePhoto(file, await shrinkPhoto(img), caption);
-          if (res.error) return setMsg(res);
-          added++;
-        } catch {
-          return setMsg({ error: "Une image est illisible." });
-        }
-      }
-      setMsg({ ok: added > 1 ? `${added} photos ajoutées.` : "Photo ajoutée." });
-      setCaption("");
-    });
-  };
-  usePhotoPaste(zone, send);
-  return (
-    <div
-      ref={zone}
-      data-photo-zone="main"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault();
-        send([...e.dataTransfer.files]);
-      }}
-      className="flex flex-wrap items-end gap-3 border-b border-line p-5"
-    >
-      <label className="min-w-48 flex-1 space-y-1.5">
-        <span className="block text-[13px] font-medium text-text-2">Légende (facultatif)</span>
-        <input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Ex. QG, entrée nord" className={field} />
-      </label>
-      <label className={`btn btn-ghost h-10 cursor-pointer ${pending ? "opacity-60" : ""}`}>
-        <ImagePlus aria-hidden className="size-4" />
-        {pending ? "Envoi…" : "Ajouter des photos"}
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          className="sr-only"
-          onChange={(e) => {
-            send([...(e.target.files ?? [])]);
-            e.target.value = "";
-          }}
-        />
-      </label>
-      <p className="w-full text-[12px] text-text-3">Un ou plusieurs fichiers, glisser les images ici, ou Ctrl+V. La légende s&apos;applique à toutes.</p>
-      <div className="w-full"><FormMessage state={msg} /></div>
+      <ul className="scroll-thin max-h-56 divide-y divide-line overflow-y-auto">
+        {shown.length ? (
+          shown.map((i) => (
+            <li key={i.id} className="flex items-center gap-3 px-3 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px]">{i.title}</p>
+                {i.sub && <p className="truncate text-[12px] text-text-3">{i.sub}</p>}
+              </div>
+              <form action={linkFileItem}>
+                <input type="hidden" name="file" value={file} />
+                <input type="hidden" name="what" value={what} />
+                <input type="hidden" name="item" value={i.id} />
+                <button type="submit" aria-label={`Lier ${i.title}`} title="Lier au dossier" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-accent-ink">
+                  <Plus aria-hidden className="size-4" />
+                </button>
+              </form>
+            </li>
+          ))
+        ) : (
+          <li className="px-3 py-3 text-[12.5px] text-text-3">{empty}</li>
+        )}
+      </ul>
     </div>
   );
 }
 
-export function LinkForm({ file, what, options }: { file: string; what: "incident" | "statement"; options: Option[] }) {
-  const [state, action] = useActionState<FileState, FormData>(linkFileItem, {});
+/** Copie un texte (titre d'incident, lien). */
+export function CopyButton({ value, label = "Copier" }: { value: string; label?: string }) {
+  const [done, setDone] = useState(false);
   return (
-    <form action={action} className="flex flex-wrap items-end gap-3 border-b border-line p-5">
-      <input type="hidden" name="file" value={file} />
-      <input type="hidden" name="what" value={what} />
-      <label className="min-w-56 flex-1 space-y-1.5">
-        <span className="block text-[13px] font-medium text-text-2">{what === "incident" ? "Incident" : "Interrogatoire"}</span>
-        <select name="item" required defaultValue="" className={field}>
-          <option value="" disabled>{options.length ? "Choisir…" : "Rien à ajouter"}</option>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>{o.name}</option>
-          ))}
-        </select>
-      </label>
-      <SubmitButton>Ajouter</SubmitButton>
-      <div className="w-full"><FormMessage state={state} /></div>
-    </form>
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={async () => {
+        await navigator.clipboard.writeText(value);
+        setDone(true);
+        setTimeout(() => setDone(false), 1500);
+      }}
+      className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text"
+    >
+      {done ? <Check aria-hidden className="size-3.5 text-ok" /> : <Copy aria-hidden className="size-3.5" />}
+    </button>
   );
 }
 
+/** « Générer un lien public » : crée le lien de lecture seule puis le copie. */
+export function PublicLinkButton({ file, token }: { file: string; token?: string }) {
+  const [link, setLink] = useState(token ? `/p/dossier/${token}` : "");
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [pending, start] = useTransition();
+  const full = link && typeof window !== "undefined" ? window.location.origin + link : link;
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await makePublicLink(file);
+            if (res.error || !res.token) return setError(res.error ?? "Lien impossible.");
+            const url = `${window.location.origin}/p/dossier/${res.token}`;
+            setLink(`/p/dossier/${res.token}`);
+            await navigator.clipboard.writeText(url).catch(() => {});
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          })
+        }
+        className="btn btn-ghost"
+      >
+        {copied ? <Check aria-hidden className="size-4 text-ok" /> : <Globe aria-hidden className="size-4" />}
+        {copied ? "Lien copié" : link ? "Copier le lien public" : "Générer un lien public"}
+      </button>
+      {full && <span className="max-w-[320px] truncate text-[11.5px] text-text-3" title={full}>{full}</span>}
+      {error && <span className="text-[12px] text-danger">{error}</span>}
+    </div>
+  );
+}
+
+/** Statut, confidentialité et agents autorisés. */
 export function AccessForm({ file, status, confidential, agents }: { file: string; status: string; confidential: boolean; agents: Option[] }) {
   const [state, action] = useActionState<FileState, FormData>(setFileAccess, {});
   return (
-    <form action={action} className="space-y-3 p-5">
+    <form action={action} className="space-y-3">
       <input type="hidden" name="file" value={file} />
       <Select label="Statut" name="status" defaultValue={status} options={["Ouvert", "Clos"]} />
       <Checkbox label="Confidentiel" name="confidential" defaultChecked={confidential} />
@@ -188,9 +214,7 @@ export function AccessForm({ file, status, confidential, agents }: { file: strin
         <span className="block text-[13px] font-medium text-text-2">Autoriser un agent</span>
         <select name="agent" defaultValue="" className={field}>
           <option value="">Personne de plus</option>
-          {agents.map((a) => (
-            <option key={a.id} value={a.id}>{a.name}</option>
-          ))}
+          {agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
       </label>
       <FormMessage state={state} />

@@ -258,7 +258,43 @@ export async function listFiles() {
 }
 export const getFile = (id: string) => get<MetroFile>("metro-file", id);
 
-export const listGroups = async () => (await list<GroupRecord>("group")).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+/** Groupuscules, du A au Z. Une base vide reçoit le recensement de départ de la Metro. */
+export async function listGroups() {
+  let rows = await list<GroupRecord>("group");
+  // Recensement posé une fois (ids « g-… »), à côté des groupuscules déjà créés à la main
+  if (!rows.some((r) => r.id.startsWith("g-"))) {
+    const { SEED_GROUPS } = await import("./metro-seed");
+    const known = new Set(rows.map((r) => r.name.toLowerCase()));
+    const add = SEED_GROUPS.filter((g) => !known.has(g.name.toLowerCase()));
+    await Promise.all(add.map((g) => put("group", g)));
+    rows = [...rows, ...add];
+  }
+  return rows.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}
+
+/** Drogues de la Metro (anciennes fiches du registre comprises), du A au Z. */
+export async function listDrugs(): Promise<import("./types").MetroDrug[]> {
+  type Old = import("./types").MetroDrug & { family?: string; group?: string; note?: string };
+  let rows = await list<Old>("drug");
+  if (!rows.some((r) => r.id.startsWith("d-"))) {
+    const { SEED_DRUGS } = await import("./metro-seed");
+    const known = new Set(rows.map((r) => r.name.toLowerCase()));
+    const add = SEED_DRUGS.filter((d) => !known.has(d.name.toLowerCase()));
+    await Promise.all(add.map((d) => put("drug", d)));
+    rows = [...rows, ...add];
+  }
+  const groups = await list<GroupRecord>("group");
+  return rows
+    .map((r) => ({
+      ...r,
+      category: r.category ?? r.family,
+      groupId: r.groupId ?? groups.find((g) => g.name === r.group)?.id,
+      notes: r.notes ?? r.note,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}
+
+export const listZones = async () => list<import("./types").GroupZone>("group-zone");
 export const listGroupPlaces = async () => (await list<GroupPlace>("group-place")).sort((a, b) => b.at.localeCompare(a.at));
 
 /** Registres simples (entreprises, preuves, drogues…), du plus récent au plus ancien. */

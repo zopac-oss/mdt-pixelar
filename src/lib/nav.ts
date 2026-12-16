@@ -34,7 +34,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert, CalendarClock, Receipt, Landmark } from "lucide-react";
+  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark } from "lucide-react";
 
 export type NavAccess = "all" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -124,10 +124,14 @@ export const NAV: NavGroup[] = [
     label: "Metro",
     access: "metro",
     items: [
-      { label: "Dossiers", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true },
+      { label: "Accueil", href: "/police/enquete", icon: LayoutDashboard, ready: true },
+      { label: "Bureau personnel", href: "/police/enquete/bureau", icon: NotebookPen, ready: true },
+      { label: "Membres", href: "/police/enquete/membres", icon: Users, ready: true },
+      { label: "Dossiers d'enquête", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true },
       { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true },
       { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true },
       { label: "Carte de territoire", href: "/police/enquete/positions", icon: Map, ready: true },
+      { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true },
     ],
   },
   {

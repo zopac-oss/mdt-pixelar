@@ -19,12 +19,17 @@ export function CitizenCombo({
   citizens,
   placeholder = "Tapez un nom…",
   emptyText = "Aucun citoyen trouvé.",
+  onPick,
+  hideLabel,
 }: {
   label: string;
   name: string;
   citizens: Citizen[];
   placeholder?: string;
   emptyText?: string;
+  /** Recherche « pour ajouter » : appelé au choix, le champ se vide ensuite. */
+  onPick?: (c: Citizen) => void;
+  hideLabel?: boolean;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -35,12 +40,13 @@ export function CitizenCombo({
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
 
+  const adding = !!onPick;
   const matches = useMemo(() => {
     const q = norm(query);
-    if (!q) return citizens.slice(0, 8);
+    if (!q) return adding ? [] : citizens.slice(0, 8);
     const words = q.split(/\s+/);
     return citizens.filter((c) => words.every((w) => norm(c.name).includes(w))).slice(0, 8);
-  }, [query, citizens]);
+  }, [query, citizens, adding]);
 
   // Le formulaire est vidé après un ajout : on vide aussi ce champ
   useEffect(() => {
@@ -56,6 +62,12 @@ export function CitizenCombo({
   }, []);
 
   const choose = (c: Citizen) => {
+    if (onPick) {
+      onPick(c);
+      setQuery("");
+      setOpen(false);
+      return;
+    }
     setPicked(c);
     setQuery("");
     setOpen(false);
@@ -77,7 +89,7 @@ export function CitizenCombo({
 
   return (
     <div ref={box} className="relative block space-y-1.5">
-      <label htmlFor={id} className="block text-[13px] font-medium text-text-2">{label}</label>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "block text-[13px] font-medium text-text-2"}>{label}</label>
       <input type="hidden" name={name} value={picked?.id ?? ""} />
       {picked ? (
         <div className="flex h-10 items-center gap-2 rounded-md border border-accent bg-accent-soft px-3 text-[13.5px]">
@@ -118,7 +130,7 @@ export function CitizenCombo({
           className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
         />
       )}
-      {open && !picked && (
+      {open && !picked && (!onPick || query.trim()) && (
         <ul id={listId} role="listbox" className="pop-in absolute top-full right-0 left-0 z-40 mt-1 max-h-64 overflow-y-auto rounded-lg border border-line-strong bg-panel py-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
           {matches.length ? (
             matches.map((c, i) => (

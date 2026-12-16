@@ -1,94 +1,109 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { Pencil, Plus } from "lucide-react";
-import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
+import { FormMessage } from "@/components/form";
+import { Modal, ModalActions } from "@/components/Modal";
+import { CitizenCombo } from "@/components/CitizenCombo";
 import { GROUP_STATUS, GROUP_TYPES, type GroupRecord } from "@/lib/data/types";
 import { addMember, saveGroup, type GroupState } from "./actions";
-import { GROUP_COLORS } from "./colors";
 
-function useReset(state: GroupState) {
+export const field = "h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent";
+export const area = "min-h-24 w-full rounded-md border border-line bg-raised px-3 py-2.5 text-[13.5px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent";
+export const lbl = "mb-1.5 block text-[12px] font-medium tracking-wide text-text-2 uppercase";
+
+/** Ferme la fenêtre après un enregistrement réussi. */
+function useCloseOnOk(state: GroupState, close: () => void, reset?: boolean) {
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state.ok) ref.current?.reset();
-  }, [state]);
+    if (state.ok) {
+      if (reset) ref.current?.reset();
+      close();
+    }
+  }, [state, close, reset]);
   return ref;
 }
 
-/** Créer une fiche, ou modifier une fiche existante. */
-export function GroupForm({ group, zones }: { group?: GroupRecord; zones: string[] }) {
-  const [open, setOpen] = useState(false);
+function GroupFields({ group, close }: { group?: GroupRecord; close: () => void }) {
   const [state, action] = useActionState<GroupState, FormData>(saveGroup, {});
-  // Après un enregistrement réussi, on referme le formulaire.
-  const [seen, setSeen] = useState(state);
-  if (state !== seen) {
-    setSeen(state);
-    if (state.ok) setOpen(false);
-  }
-
-  if (!open)
-    return group ? (
-      <button type="button" onClick={() => setOpen(true)} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text" aria-label={`Modifier ${group.name}`} title="Modifier">
-        <Pencil aria-hidden className="size-4" />
-      </button>
-    ) : (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
-        <Plus aria-hidden className="size-4" />
-        Nouveau groupuscule
-      </button>
-    );
-
+  const ref = useCloseOnOk(state, close, !group);
   return (
-    <form action={action} className={group ? "w-full space-y-4 border-t border-line p-5" : "mb-6 w-full space-y-4 card p-5"}>
+    <form ref={ref} action={action} className="space-y-4">
       {group && <input type="hidden" name="id" value={group.id} />}
-      {!group && <h2 className="text-[14.5px] font-semibold">Nouveau groupuscule</h2>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Input label="Nom" name="name" required defaultValue={group?.name} autoFocus />
-        <Select label="Type" name="type" required defaultValue={group?.type ?? ""} options={[...GROUP_TYPES]} />
-        <Select label="Statut" name="status" required defaultValue={group?.status ?? "Actif"} options={[...GROUP_STATUS]} />
-        <Input label="Alias (aka)" name="aka" defaultValue={group?.aka} placeholder="Ex. BBK" />
-        <Select label="Quartier principal" name="zone" allowEmpty placeholder="Aucun" defaultValue={group?.zone ?? ""} options={zones} />
+      <div className="flex items-end gap-3">
+        <label className="min-w-0 flex-1">
+          <span className={lbl}>Nom *</span>
+          <input name="name" required defaultValue={group?.name} placeholder="Nom du groupuscule" className={field} />
+        </label>
+        <label>
+          <span className={lbl}>Couleur</span>
+          <input type="color" name="color" defaultValue={group?.color ?? "#ef4444"} className="h-10 w-14 cursor-pointer rounded-md border border-line bg-raised p-1" />
+        </label>
       </div>
-      <Textarea label="Description" name="description" defaultValue={group?.description} placeholder="Ex. Cartel de type hispanique orienté mercenaire." />
-      <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium text-text-2">Couleur sur la carte</legend>
-        <div className="flex flex-wrap gap-2">
-          {GROUP_COLORS.map((c, i) => (
-            <label key={c} className="cursor-pointer">
-              <input type="radio" name="color" value={c} defaultChecked={group ? group.color === c : i === 0} className="peer sr-only" />
-              <span className="block size-7 rounded-full border-2 border-transparent ring-offset-2 ring-offset-panel peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent" style={{ background: c }} />
-              <span className="sr-only">Couleur {i + 1}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>
+          <span className={lbl}>Type</span>
+          <select name="type" defaultValue={group?.type ?? ""} className={field}>
+            <option value="">— Aucun —</option>
+            {GROUP_TYPES.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+        <label>
+          <span className={lbl}>Statut</span>
+          <select name="status" defaultValue={group?.status ?? "Actif"} className={field}>
+            {GROUP_STATUS.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+      </div>
+      <label className="block">
+        <span className={lbl}>Alias (séparés par des virgules)</span>
+        <input name="aka" defaultValue={group?.aka} placeholder="ex: Los Santos Familia, LSF" className={field} />
+      </label>
+      <label className="block">
+        <span className={lbl}>Description</span>
+        <textarea name="description" defaultValue={group?.description} placeholder="Description de l'organisation..." className={area} />
+      </label>
       <FormMessage state={state} />
-      <div className="flex gap-2">
-        <SubmitButton>{group ? "Enregistrer" : "Créer la fiche"}</SubmitButton>
-        <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost h-10">Annuler</button>
-      </div>
+      <ModalActions onCancel={close}>
+        <button type="submit" className="btn btn-primary">{group ? "Enregistrer" : "Créer"}</button>
+      </ModalActions>
     </form>
   );
 }
 
+/** « Nouveau groupuscule » ou crayon de modification, dans une fenêtre. */
+export function GroupForm({ group }: { group?: GroupRecord }) {
+  return group ? (
+    <Modal title="Modifier le groupuscule" triggerLabel={`Modifier ${group.name}`} triggerClass="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text" trigger={<Pencil aria-hidden className="size-4" />}>
+      {(close) => <GroupFields group={group} close={close} />}
+    </Modal>
+  ) : (
+    <Modal title="Nouveau groupuscule" trigger={<><Plus aria-hidden className="size-4" /> Nouveau groupuscule</>}>
+      {(close) => <GroupFields close={close} />}
+    </Modal>
+  );
+}
+
+/** « Personnes impliquées » : on tape un nom, on choisit, la personne est ajoutée. */
 export function MemberForm({ group, citizens }: { group: string; citizens: { id: string; name: string }[] }) {
   const [state, action] = useActionState<GroupState, FormData>(addMember, {});
-  const ref = useReset(state);
+  const form = useRef<HTMLFormElement>(null);
+  const pick = useRef<HTMLInputElement>(null);
   return (
-    <form ref={ref} action={action} className="mt-3 flex flex-wrap items-end gap-2">
+    <form ref={form} action={action}>
       <input type="hidden" name="group" value={group} />
-      <label className="min-w-40 flex-1 space-y-1.5">
-        <span className="block text-[12.5px] text-text-3">Ajouter un membre</span>
-        <select name="citizen" required defaultValue="" className="h-9 w-full rounded-md border border-line bg-raised px-2.5 text-[13px] outline-none focus:border-accent">
-          <option value="" disabled>{citizens.length ? "Citoyen…" : "Aucun citoyen à ajouter"}</option>
-          {citizens.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </label>
-      <input name="rank" placeholder="Rang (ex. Chef)" aria-label="Rang" className="h-9 w-32 rounded-md border border-line bg-raised px-2.5 text-[13px] outline-none placeholder:text-text-3 focus:border-accent" />
-      <button type="submit" className="btn btn-ghost h-9">Ajouter</button>
-      {state.error && <p className="w-full text-[12.5px] text-danger">{state.error}</p>}
+      <input ref={pick} type="hidden" name="citizen" />
+      <CitizenCombo
+        label="Personnes impliquées"
+        name="_"
+        citizens={citizens}
+        placeholder="Nom ou prénom"
+        onPick={(c) => {
+          if (pick.current) pick.current.value = c.id;
+          form.current?.requestSubmit();
+        }}
+      />
+      {state.error && <p className="mt-2 text-[12.5px] text-danger">{state.error}</p>}
     </form>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { directory, formatDateTime, listReports, listSimple } from "@/lib/data";
+import { directory, formatDateTime, listGroups, listReports, listSimple } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { CitizenLink } from "../_cells";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Photos preuves" };
 const STATUS = SIMPLE.evidence.statuses;
 
 export default async function EvidencePage() {
-  const [rows, dir, reports] = await Promise.all([listSimple("evidence"), directory(), listReports()]);
+  const [rows, dir, reports, groups] = await Promise.all([listSimple("evidence"), directory(), listReports(), listGroups()]);
   const byNumber = new Map(reports.map((r) => [r.number, r.id]));
   return (
     <>
@@ -27,6 +27,8 @@ export default async function EvidencePage() {
             { name: "url", label: "Photos", type: "photos", required: true },
             { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
             { name: "citizen", label: "Citoyen lié", type: "citizen" },
+            // Une preuve liée à un groupuscule apparaît dans l'onglet Photos de ses dossiers d'enquête
+            { name: "group", label: "Groupuscule lié", type: "select", options: groups.map((g) => g.name) },
             { name: "note", label: "Note", type: "textarea" },
           ]}
         />

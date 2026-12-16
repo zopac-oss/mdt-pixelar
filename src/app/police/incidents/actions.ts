@@ -6,7 +6,8 @@ import { isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
 import { listAgents } from "@/lib/data";
 import { get, list, newId, put, remove } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
-import type { Citizen, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
+import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
+import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
 import type { AgentProfile } from "@/lib/unit";
 
@@ -172,10 +173,27 @@ export async function setClaim(form: FormData) {
   await save(inc);
 }
 
-export async function setGang(form: FormData) {
+/** Gangs impliqués : plusieurs possibles, ils s'affichent dans le titre de l'incident. */
+export async function addGang(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
-  inc.gang = text(form, "gang") || undefined;
+  const id = text(form, "gang");
+  if (!id || !(await get<GroupRecord>("group", id))) return;
+  const groups = await list<GroupRecord>("group");
+  // L'ancien champ texte passe dans la liste au premier ajout
+  const current = inc.gangs ?? incidentGangs(inc, groups).map((g) => g.id);
+  inc.gangs = [...new Set([...current, id])];
+  inc.gang = undefined;
+  await save(inc);
+}
+
+export async function removeGang(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  const groups = await list<GroupRecord>("group");
+  const current = inc.gangs ?? incidentGangs(inc, groups).map((g) => g.id);
+  inc.gangs = current.filter((g) => g !== text(form, "gang"));
+  inc.gang = undefined;
   await save(inc);
 }
 

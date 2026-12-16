@@ -1,11 +1,13 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { inDivision, isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
 import { canOpenFile } from "./model";
 import { get, newId, put } from "@/lib/store";
-import { FILE_TYPES, type Citizen, type Incident, type MetroFile, type Statement } from "@/lib/data/types";
+import { sanitizeHtml, htmlText } from "@/lib/html";
+import type { Citizen, Incident, MetroFile, Statement } from "@/lib/data/types";
 import { photoError } from "../../citizens/photo";
 
 export type FileState = { error?: string; ok?: string };
@@ -16,38 +18,40 @@ async function requireMe() {
   return me;
 }
 
-async function load(form: FormData) {
+async function loadId(id: string) {
   const me = await requireMe();
-  const f = await get<MetroFile>("metro-file", text(form, "file"));
+  const f = await get<MetroFile>("metro-file", id);
   if (!f || !canOpenFile(me, f)) return { me, f: null };
   return { me, f };
 }
+const load = (form: FormData) => loadId(text(form, "file"));
 
 async function save(f: MetroFile) {
   await put("metro-file", f);
-  revalidatePath("/police/enquete/dossiers", "layout");
+  revalidatePath("/police/enquete", "layout");
 }
 
+/** « Nouveau dossier libre » : titre, description, couleur. */
 export async function createFile(_: FileState, form: FormData): Promise<FileState> {
   const me = await requireMe();
   const name = text(form, "name");
-  if (!name) return { error: "Donnez un nom au dossier." };
-  const type = text(form, "type") as MetroFile["type"];
-  if (!FILE_TYPES.includes(type)) return { error: "Choisissez le type." };
+  if (!name) return { error: "Donnez un titre au dossier." };
+  const color = text(form, "color");
   const f: MetroFile = {
     id: newId(),
     name: name.slice(0, 80),
-    type,
+    type: "Autre",
     status: "Ouvert",
-    confidential: form.get("confidential") === "on",
+    color: /^#[0-9a-f]{6}$/i.test(color) ? color : "#f59e0b",
+    confidential: false,
     allowed: [],
     summary: text(form, "summary") || undefined,
-    groupId: text(form, "group") || undefined,
     members: [],
     documents: [],
     photos: [],
     incidentIds: [],
     statementIds: [],
+    links: {},
     createdAt: nowIso(),
     createdBy: me.username,
   };
@@ -55,53 +59,62 @@ export async function createFile(_: FileState, form: FormData): Promise<FileStat
   redirect(`/police/enquete/dossiers/${f.id}`);
 }
 
+/** Membre ajouté depuis la recherche « Rechercher un citoyen à ajouter... ». */
 export async function addFileMember(_: FileState, form: FormData): Promise<FileState> {
   const { me, f } = await load(form);
   if (!f) return { error: "Dossier introuvable." };
   const citizenId = text(form, "citizen");
   if (!citizenId || !(await get<Citizen>("citizen", citizenId))) return { error: "Choisissez un citoyen recensé." };
-  f.members = [...f.members.filter((m) => m.citizenId !== citizenId), { citizenId, note: text(form, "note") || undefined, by: me.username, at: nowIso() }];
+  if (f.members.some((m) => m.citizenId === citizenId)) return { error: "Déjà dans le dossier." };
+  f.members = [...f.members, { citizenId, by: me.username, at: nowIso() }];
   await save(f);
   return { ok: "Membre ajouté." };
 }
 
+/** Photo propre à un membre du dossier (vide : la photo est supprimée). */
+export async function setMemberPhoto(fileId: string, citizenId: string, data: string): Promise<FileState> {
+  const { f } = await loadId(fileId);
+  if (!f) return { error: "Dossier introuvable." };
+  if (data) {
+    const bad = photoError(data);
+    if (bad) return { error: bad };
+  }
+  f.members = f.members.map((m) => (m.citizenId === citizenId ? { ...m, photo: data || undefined } : m));
+  await save(f);
+  return { ok: data ? "Photo ajoutée." : "Photo supprimée." };
+}
+
+/** Document mis en forme (HTML nettoyé). */
 export async function addFileDocument(_: FileState, form: FormData): Promise<FileState> {
   const { me, f } = await load(form);
   if (!f) return { error: "Dossier introuvable." };
   const title = text(form, "title");
-  const body = text(form, "text");
-  if (!title || !body) return { error: "Titre et contenu obligatoires." };
-  f.documents = [{ id: newId(), title: title.slice(0, 120), text: body.slice(0, 8000), by: me.username, at: nowIso() }, ...f.documents];
+  const html = sanitizeHtml(String(form.get("html") ?? ""));
+  if (!title) return { error: "Donnez un titre au document." };
+  if (!htmlText(html) && !/<img/.test(html)) return { error: "Le document est vide." };
+  f.documents = [
+    { id: newId(), title: title.slice(0, 120), category: text(form, "category").slice(0, 60) || "Document libre", text: htmlText(html).slice(0, 2000), html, by: me.username, at: nowIso() },
+    ...f.documents,
+  ];
   await save(f);
-  return { ok: "Document ajouté." };
+  return { ok: "Document créé." };
 }
 
-export async function addFilePhoto(id: string, data: string, caption: string): Promise<FileState> {
-  const me = await requireMe();
-  const f = await get<MetroFile>("metro-file", id);
-  if (!f || !canOpenFile(me, f)) return { error: "Dossier introuvable." };
-  const bad = photoError(data);
-  if (bad) return { error: bad };
-  if (f.photos.length >= 40) return { error: "40 photos au plus par dossier." };
-  f.photos = [{ id: newId(), data, caption: caption.trim().slice(0, 120) || undefined, by: me.username, at: nowIso() }, ...f.photos];
-  await save(f);
-  return { ok: "Photo ajoutée." };
-}
-
-export async function linkFileItem(_: FileState, form: FormData): Promise<FileState> {
-  const { f } = await load(form);
-  if (!f) return { error: "Dossier introuvable." };
+/** Lie un incident ou un interrogatoire, en gardant qui l'a ajouté. */
+export async function linkFileItem(form: FormData) {
+  const { me, f } = await load(form);
+  if (!f) return;
   const what = text(form, "what");
   const id = text(form, "item");
   if (what === "incident") {
-    if (!(await get<Incident>("incident", id))) return { error: "Choisissez un incident." };
+    if (!(await get<Incident>("incident", id))) return;
     f.incidentIds = [...new Set([id, ...f.incidentIds])];
   } else {
-    if (!(await get<Statement>("statement", id))) return { error: "Choisissez un interrogatoire." };
+    if (!(await get<Statement>("statement", id))) return;
     f.statementIds = [...new Set([id, ...f.statementIds])];
   }
+  f.links = { ...f.links, [id]: { by: me.username, at: nowIso() } };
   await save(f);
-  return { ok: "Ajouté au dossier." };
 }
 
 /** Retire un membre, un document, une photo ou un lien. */
@@ -129,4 +142,23 @@ export async function setFileAccess(_: FileState, form: FormData): Promise<FileS
   if (agent) f.allowed = [...new Set([...f.allowed, agent])];
   await save(f);
   return { ok: "Accès enregistré." };
+}
+
+/** « Générer un lien public » : un jeton de lecture seule, créé une fois. */
+export async function makePublicLink(fileId: string): Promise<{ token?: string; error?: string }> {
+  const { me, f } = await loadId(fileId);
+  if (!f) return { error: "Dossier introuvable." };
+  if (f.confidential && f.createdBy !== me.username && !isHighRank(me)) return { error: "Un dossier confidentiel n'est partagé que par son auteur ou le Command Staff." };
+  if (!f.publicToken) {
+    f.publicToken = randomBytes(18).toString("base64url");
+    await save(f);
+  }
+  return { token: f.publicToken };
+}
+
+export async function revokePublicLink(form: FormData) {
+  const { me, f } = await load(form);
+  if (!f || (f.createdBy !== me.username && !isHighRank(me))) return;
+  f.publicToken = undefined;
+  await save(f);
 }
