@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { isNothing, SEIZURE_KINDS } from "@/lib/data/seizure";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
 import { listAgents } from "@/lib/data";
@@ -18,7 +19,7 @@ type Draft = {
   agentIds: string[];
   charges: { code: string; count: number }[];
   facts: string;
-  seized: { item: string; qty: string }[];
+  seized: { item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[];
   weapons?: SeizedWeapon[];
   incidentId?: string;
 };
@@ -68,7 +69,13 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
       .filter((c) => charges.some((x) => x.code === c.code) && c.count > 0)
       .map((c) => ({ code: c.code, count: Math.min(99, Math.floor(c.count)) })),
     facts: String(d.facts ?? "").slice(0, 20000),
-    seized: (d.seized ?? []).filter((s) => String(s.item ?? "").trim()).map((s) => ({ item: String(s.item).trim(), qty: String(s.qty ?? "").trim() })),
+    seized: (d.seized ?? [])
+      .filter((s) => String(s.item ?? "").trim() && !isNothing(String(s.item)))
+      .map((s) => ({
+        item: String(s.item).trim(),
+        qty: String(s.qty ?? "").trim(),
+        category: (SEIZURE_KINDS as readonly string[]).includes(String(s.category)) ? (s.category as "Drogue" | "Argent" | "Objet") : undefined,
+      })),
     weapons: (d.weapons ?? [])
       .filter((w) => WEAPON_TYPES.includes(String(w.type)))
       .slice(0, 20)

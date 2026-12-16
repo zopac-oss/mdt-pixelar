@@ -76,7 +76,8 @@ export type ArrestReport = {
   incidentId?: string;
   refusalReason?: string;
   facts?: string;
-  seized?: { item: string; qty: string }[];
+  /** Objets saisis : drogue, argent ou objet (les armes sont à part). */
+  seized?: { item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[];
   /** Armes saisies (ajoutées au registre des armes). */
   weapons?: { type: string; serial: string; used: boolean }[];
   history?: { at: string; by: string; action: string; note?: string }[];

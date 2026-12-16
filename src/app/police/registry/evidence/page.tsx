@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { directory, formatDateTime, listGroups, listReports, listSimple } from "@/lib/data";
-import { PageHeader } from "@/components/ui";
+import { directory, formatDateTime, listGroups, listReports, listSimple, nowIso } from "@/lib/data";
+import { requireMe } from "@/lib/me";
+import { Badge, PageHeader } from "@/components/ui";
+import { EvidenceActions } from "./EvidenceActions";
+import { EVIDENCE_LOCK_MS, evidenceLocked, evidenceLog } from "./model";
+import { SeizureTabs } from "../SeizureTabs";
 import { DataTable } from "@/components/DataTable";
 import { CitizenLink } from "../_cells";
-import { EntryForm, StatusSelect } from "../EntryForm";
+import { EntryForm } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { SIMPLE } from "../simple";
 
@@ -11,11 +15,12 @@ export const metadata: Metadata = { title: "Photos preuves" };
 const STATUS = SIMPLE.evidence.statuses;
 
 export default async function EvidencePage() {
-  const [rows, dir, reports, groups] = await Promise.all([listSimple("evidence"), directory(), listReports(), listGroups()]);
+  const [rows, dir, reports, groups, me, now] = await Promise.all([listSimple("evidence"), directory(), listReports(), listGroups(), requireMe(), nowIso()]);
   const byNumber = new Map(reports.map((r) => [r.number, r.id]));
   return (
     <>
-      <PageHeader title="Photos preuves" description="Chaque photo est reliée à un rapport ou à un citoyen. Une preuve fausse est invalidée, jamais effacée." />
+      <PageHeader title="Saisies & preuves" description="Chaque photo est reliée à un rapport ou à un citoyen. Une preuve fausse est invalidée, jamais effacée." />
+      <SeizureTabs current="evidence" />
       <div className="mb-6 flex">
         <EntryForm
           kind="evidence"
@@ -41,6 +46,7 @@ export default async function EvidencePage() {
           const reportId = e.report ? byNumber.get(e.report) : undefined;
           return {
             id: e.id,
+            agent: dir.agentName(e.createdBy),
             filter: e.status,
             search: `${e.title} ${e.report ?? ""} ${e.citizen ? dir.citizenName(e.citizen) : ""}`,
             cells: [
@@ -59,8 +65,23 @@ export default async function EvidencePage() {
                 <span key="r" className="ident text-text-3">{e.report ?? "—"}</span>
               ),
               <CitizenLink key="c" id={e.citizen} name={e.citizen ? dir.citizenName(e.citizen) : undefined} />,
-              <span key="d" className="text-[12.5px] text-text-3">{formatDateTime(e.createdAt)}<br />{e.createdBy}</span>,
-              <StatusSelect key="s" kind="evidence" id={e.id} status={e.status} options={STATUS} />,
+              <span key="d" className="text-[12.5px] text-text-3">{formatDateTime(e.createdAt)}<br />{dir.agentName(e.createdBy)}</span>,
+              <div key="s" className="flex items-center justify-end gap-2">
+                <Badge tone={e.status === "Invalidée" ? "danger" : e.status === "Archivée" ? "neutral" : "ok"}>{e.status}</Badge>
+                <EvidenceActions
+                  id={e.id}
+                  title={e.title ?? "Preuve"}
+                  note={e.note}
+                  status={e.status}
+                  mine={e.createdBy === me.username}
+                  locked={evidenceLocked(e, now)}
+                  until={formatDateTime(new Date(new Date(e.createdAt).getTime() + EVIDENCE_LOCK_MS).toISOString())}
+                  trail={[
+                    { label: "Déposée", who: dir.agentName(e.createdBy), when: formatDateTime(e.createdAt) },
+                    ...evidenceLog(e).map((x) => ({ label: x.kind, who: dir.agentName(x.by), when: formatDateTime(x.at), reason: x.reason })),
+                  ]}
+                />
+              </div>,
             ],
           };
         })}

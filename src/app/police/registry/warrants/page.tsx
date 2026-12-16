@@ -30,6 +30,7 @@ export default async function WarrantsPage() {
         columns={[{ label: "Citoyen" }, { label: "Motif" }, { label: "Émis par" }, { label: "Date" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
         rows={rows.map((w) => ({
           id: w.id,
+          agent: dir.agentName(w.issuedBy),
           filter: w.status,
           search: `${dir.citizenName(w.citizenId)} ${w.reason}`,
           cells: [

@@ -39,6 +39,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
         ]}
         rows={rows.map((s) => ({
           id: s.id,
+          agent: dir.agentName(s.agentId),
           filter: s.role,
           search: `${dir.citizenName(s.citizenId)} ${dir.agentName(s.agentId)} ${s.summary}`,
           cells: [

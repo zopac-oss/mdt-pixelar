@@ -11,7 +11,6 @@ import {
   ScrollText,
   MessagesSquare,
   Watch,
-  Camera,
   PackageOpen,
   Gavel,
   Building2,
@@ -81,8 +80,7 @@ export const NAV: NavGroup[] = [
       { label: "Bracelets", href: "/police/registry/bracelets", icon: Watch, ready: true },
       { label: "Prison fédérale", href: "/police/registry/prison", icon: Landmark, ready: true },
       { label: "Mandats", href: "/police/registry/warrants", icon: Gavel, ready: true },
-      { label: "Saisies", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
-      { label: "Photos preuves", href: "/police/registry/evidence", icon: Camera, ready: true },
+      { label: "Saisies & preuves", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
     ],
   },
   {
@@ -152,7 +150,10 @@ export const EXTRA: NavItem[] = [
   { label: "Mises à jour", href: "/police/updates", icon: Megaphone, ready: true },
 ];
 
-export const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
+/** Pages regroupées sous un même lien du menu (onglets d'une même page). */
+const SAME: Record<string, string[]> = { "/police/registry/seizures": ["/police/registry/evidence"] };
+const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
+export const isActive = (pathname: string, href: string) => under(pathname, href) || (SAME[href] ?? []).some((h) => under(pathname, h));
 
 export function findNavItem(pathname: string): NavItem | undefined {
   let best: NavItem | undefined;

@@ -121,6 +121,8 @@ export async function setEntryStatus(form: FormData) {
   const me = await requireMe();
   const kind = text(form, "kind") as RegisterKind;
   if (!allowed(me, kind)) return;
+  // Les preuves passent par l'archivage ou l'invalidation (avec motif), jamais par ce menu
+  if (kind === "evidence") return;
   const status = text(form, "status");
   if (!STATUSES[kind]?.includes(status)) return;
   const item = await get<{ id: string; status: string }>(kind, text(form, "id"));
@@ -133,7 +135,7 @@ export async function deleteEntry(form: FormData) {
   const me = await requireMe();
   if (!isHighRank(me)) return;
   const kind = text(form, "kind") as RegisterKind;
-  if (!(kind in STATUSES)) return;
+  if (!(kind in STATUSES) || kind === "evidence") return;
   await remove(kind, text(form, "id"));
   revalidatePath("/police", "layout");
 }

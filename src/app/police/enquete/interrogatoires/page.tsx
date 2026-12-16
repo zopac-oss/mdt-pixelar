@@ -23,6 +23,7 @@ export default async function InterrogationsPage() {
           const g = groups.find((x) => x.id === s.groupId);
           return {
             id: s.id,
+            agent: dir.agentName(s.agentId),
             search: `${who} ${s.summary} ${g?.name ?? ""}`,
             cells: [
               <span key="i" className="font-medium">{who}</span>,

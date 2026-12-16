@@ -95,7 +95,7 @@ export type ReportPrefill = {
   agentIds: string[];
   charges?: { code: string; count: number }[];
   facts?: string;
-  seized?: { item: string; qty: string }[];
+  seized?: { item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[];
   weapons?: SeizedWeapon[];
 };
 
@@ -143,12 +143,15 @@ export function ReportForm({
   agents,
   charges,
   incidents,
+  drugs = [],
 }: {
   prefill: ReportPrefill;
   citizens: Option[];
   agents: Option[];
   charges: Charge[];
   incidents: IncidentOption[];
+  /** Noms de la page Drogues, proposés dans les objets saisis. */
+  drugs?: string[];
 }) {
   const [state, action] = useActionState<ReportState, FormData>(saveReport, {});
   const [title, setTitle] = useState(prefill.title);
@@ -168,7 +171,8 @@ export function ReportForm({
     const inc = linkable.find((i) => i.id === prefill.incidentId);
     return inc ? linkIncident(RA_TEMPLATE, inc) : RA_TEMPLATE;
   });
-  const [seized, setSeized] = useState<{ item: string; qty: string }[]>(prefill.seized ?? []);
+  const [nothing, setNothing] = useState(false);
+  const [seized, setSeized] = useState<{ item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[]>(prefill.seized ?? []);
   const [weapons, setWeapons] = useState<SeizedWeapon[]>(prefill.weapons ?? []);
   const [armed, setArmed] = useState((prefill.weapons ?? []).length > 0);
   const setWeapon = (i: number, patch: Partial<SeizedWeapon>) => setWeapons((l) => l.map((w, j) => (j === i ? { ...w, ...patch } : w)));
@@ -347,12 +351,36 @@ export function ReportForm({
               </button>
             </div>
           )}
-          <p className="mb-2 text-[13px] text-text-2">Autres objets (drogue, argent, objets)</p>
-          {seized.length > 0 && (
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[13px] text-text-2">Autres saisies (drogue, argent, objets)</p>
+            <label className="flex items-center gap-2 text-[13px] text-text-2">
+              <input
+                type="checkbox"
+                checked={nothing}
+                onChange={(e) => {
+                  setNothing(e.target.checked);
+                  if (e.target.checked) setSeized([]);
+                }}
+                className="accent-[var(--accent)]"
+              />
+              Rien à saisir
+            </label>
+          </div>
+          {!nothing && seized.length > 0 && (
             <ul className="mb-3 space-y-2">
               {seized.map((s, i) => (
                 <li key={i} className="flex flex-wrap gap-2">
-                  <input aria-label="Objet" value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder="Objet, arme (n° de série) ou drogue" className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                  <select
+                    aria-label="Catégorie"
+                    value={s.category ?? "Objet"}
+                    onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, category: e.target.value as "Drogue" | "Argent" | "Objet" } : x)))}
+                    className="h-9 rounded-md border border-line bg-raised px-2 text-[13.5px] outline-none focus:border-accent"
+                  >
+                    <option>Drogue</option>
+                    <option>Argent</option>
+                    <option>Objet</option>
+                  </select>
+                  <input aria-label="Objet" list={s.category === "Drogue" ? "seized-drugs" : undefined} value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder={s.category === "Drogue" ? "Nom de la drogue" : s.category === "Argent" ? "Ex. Argent sale" : "Objet saisi"} className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
                   <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
                   <button type="button" aria-label="Retirer cet objet" onClick={() => setSeized((l) => l.filter((_, j) => j !== i))} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                     <X aria-hidden className="size-4" />
@@ -361,10 +389,17 @@ export function ReportForm({
               ))}
             </ul>
           )}
-          <button type="button" onClick={() => setSeized((l) => [...l, { item: "", qty: "" }])} className="btn btn-ghost h-9">
-            <Plus aria-hidden className="size-4" />
-            Ajouter un objet saisi
-          </button>
+          <datalist id="seized-drugs">
+            {drugs.map((d) => (
+              <option key={d} value={d} />
+            ))}
+          </datalist>
+          {!nothing && (
+            <button type="button" onClick={() => setSeized((l) => [...l, { item: "", qty: "", category: "Objet" }])} className="btn btn-ghost h-9">
+              <Plus aria-hidden className="size-4" />
+              Ajouter un objet saisi
+            </button>
+          )}
         </Section>
       </div>
 

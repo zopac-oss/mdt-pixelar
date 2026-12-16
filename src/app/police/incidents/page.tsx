@@ -13,6 +13,10 @@ export default async function IncidentsPage() {
   const [all, dir, groups] = await Promise.all([listIncidents(), directory(), listGroups()]);
   const active = all.filter((i) => !i.closedAt);
   const closed = all.filter((i) => i.closedAt);
+  // Filtre « Lieu » : les 6 lieux les plus fréquents des incidents clôturés
+  const counts = new Map<string, number>();
+  for (const i of closed) if (i.location) counts.set(i.location, (counts.get(i.location) ?? 0) + 1);
+  const topPlaces = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p]) => p);
 
   return (
     <>
@@ -64,11 +68,14 @@ export default async function IncidentsPage() {
       <h2 className="mb-3 text-[15px] font-semibold">Incidents clôturés</h2>
       <DataTable
         searchPlaceholder="Titre, lieu ou agent"
+        filters={topPlaces}
         columns={[{ label: "Incident" }, { label: "Lieu" }, { label: "Lead" }, { label: "Personnes" }, { label: "Clôturé le", align: "right" }]}
         rows={closed.map((i) => {
           return {
             id: i.id,
             href: `/police/incidents/${i.id}`,
+            filter: i.location,
+            agent: dir.agentName(i.leadId),
             search: `${incidentTitle(i, groups)} ${i.location} ${dir.agentName(i.leadId)}`,
             cells: [
               <span key="t" className="font-medium">{incidentTitle(i, groups)}</span>,

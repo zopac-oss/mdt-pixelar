@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { findAccount, updateAccount } from "@/lib/accounts";
 import { commands, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, list, newId, put, remove } from "@/lib/store";
-import { getCitizen } from "@/lib/data";
+import { fullName, getCitizen } from "@/lib/data";
 import { emptyProfile, type AgentProfile } from "@/lib/unit";
 import type { ActionState } from "@/components/ActionForm";
 import { getCandidate, getPaSession, getRookieFile, listCandidates, listQuestions, listTemplates, paSettings, templateOf } from "./data";
@@ -110,7 +110,7 @@ export async function addCandidate(sessionId: string, _: ActionState, form: Form
   const citizen = await getCitizen(text(form, "citizenId"));
   if (!citizen) return { error: "Choisissez le candidat parmi les citoyens recensés." };
   const already = (await listCandidates()).some((c) => c.sessionId === sessionId && c.citizenId === citizen.id);
-  if (already) return { error: `${citizen.firstName} ${citizen.lastName} est déjà dans cette session.` };
+  if (already) return { error: `${fullName(citizen)} est déjà dans cette session.` };
   const discord = text(form, "discord");
   if (!discord) return { error: "Indiquez le pseudo Discord, pour le contacter." };
   const questions = (await listQuestions()).filter((q) => q.kind === "Formulaire");
@@ -127,7 +127,7 @@ export async function addCandidate(sessionId: string, _: ActionState, form: Form
     createdAt: nowIso(),
     createdBy: sign(me),
   });
-  return done(`${citizen.firstName} ${citizen.lastName} ajouté à la session.`);
+  return done(`${fullName(citizen)} ajouté à la session.`);
 }
 
 export async function editAnswers(id: string, _: ActionState, form: FormData): Promise<ActionState> {

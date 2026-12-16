@@ -28,6 +28,7 @@ export default async function PrisonPage() {
           const status = e.status === "Incarcéré" && end <= now ? "Libéré" : e.status;
           return {
             id: e.id,
+            agent: dir.agentName(e.createdBy),
             filter: status,
             search: `${dir.citizenName(e.citizen ?? "")} ${e.reason} ${e.report ?? ""}`,
             cells: [

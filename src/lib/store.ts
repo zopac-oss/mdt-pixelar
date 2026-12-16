@@ -11,6 +11,7 @@ import { connection } from "next/server";
 import { neon } from "@neondatabase/serverless";
 
 export type Kind =
+  | "agent-note"
   | "citizen"
   | "report"
   | "incident"

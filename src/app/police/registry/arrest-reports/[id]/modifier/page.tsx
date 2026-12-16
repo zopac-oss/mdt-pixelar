@@ -1,7 +1,7 @@
 import { BackLink } from "@/components/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { activeIncidents, directory, getIncident, getReport, listCharges } from "@/lib/data";
+import { activeIncidents, directory, getIncident, getReport, listCharges, listDrugs } from "@/lib/data";
 import { ReportForm } from "../../nouveau/ReportForm";
 import { options } from "../../nouveau/options";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Modifier le rapport" };
 
 export default async function EditReportPage({ params }: PageProps<"/police/registry/arrest-reports/[id]/modifier">) {
   const { id } = await params;
-  const [r, dir, open] = await Promise.all([getReport(id), directory(), activeIncidents()]);
+  const [r, dir, open, drugs] = await Promise.all([getReport(id), directory(), activeIncidents(), listDrugs()]);
   if (!r) notFound();
   const linked = r.incidentId ? await getIncident(r.incidentId) : null;
   return (
@@ -20,6 +20,7 @@ export default async function EditReportPage({ params }: PageProps<"/police/regi
         {...options(dir)}
         charges={listCharges()}
         incidents={open.map((i) => ({ id: i.id, title: i.title, location: i.location }))}
+        drugs={drugs.map((d) => d.name)}
       />
     </>
   );

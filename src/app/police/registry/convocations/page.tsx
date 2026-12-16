@@ -27,6 +27,7 @@ export default async function SummonsPage() {
         columns={[{ label: "Citoyen" }, { label: "Motif" }, { label: "Rendez-vous" }, { label: "Lieu" }, { label: "Par" }, { label: "" }, { label: "Statut", align: "right" }]}
         rows={rows.map((e) => ({
           id: e.id,
+          agent: dir.agentName(e.createdBy),
           filter: e.status,
           search: `${dir.citizenName(e.citizen ?? "")} ${e.reason} ${e.place}`,
           cells: [

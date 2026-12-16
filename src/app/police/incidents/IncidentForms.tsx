@@ -29,7 +29,12 @@ export function OpenIncidentForm() {
       <h2 className="mb-4 text-[14.5px] font-semibold">Nouvel incident</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Titre" name="title" required autoFocus placeholder="Ex. Braquage de la Fleeca" hint="La date est ajoutée toute seule." />
-        <Input label="Lieu" name="location" required placeholder="Ex. Legion Square" />
+        <Input label="Lieu" name="location" required placeholder="Choisir ou écrire un lieu" list="incident-places" autoComplete="off" />
+        <datalist id="incident-places">
+          {PLACES.map((p) => (
+            <option key={p} value={p} />
+          ))}
+        </datalist>
       </div>
       <div className="mt-4">
         <FormMessage state={state} />
@@ -44,6 +49,14 @@ export function OpenIncidentForm() {
 
 // Les personnes et les véhicules ont leurs propres blocs plus bas
 const KINDS = ["Braqueur", "Otage", "Négociation", "Résumé", "Autre"];
+
+/** Lieux courants proposés à la création (la saisie libre reste possible). */
+const PLACES = [
+  "Fleeca - Legion Square", "Fleeca - Alta", "Fleeca - Burton", "Fleeca - Rockford Hills", "Fleeca - Great Ocean Highway", "Fleeca - Harmony",
+  "Pacific Standard", "Paleto Bank", "Vangelico - Rockford Hills", "Humane Labs", "Union Depository",
+  "Supérette - Grove Street", "Supérette - Strawberry", "Supérette - Little Seoul", "Supérette - Mirror Park", "Supérette - Vinewood", "Supérette - Sandy Shores", "Supérette - Paleto Bay",
+  "Ammu-Nation", "Bijouterie", "Legion Square", "Mission Row", "Vinewood", "Sandy Shores", "Paleto Bay", "Port de Los Santos", "Aéroport de Los Santos",
+];
 
 export function InfoForm({ incident }: { incident: string }) {
   const [state, action] = useActionState<IncidentState, FormData>(addInfo, {});

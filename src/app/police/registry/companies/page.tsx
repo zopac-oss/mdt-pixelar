@@ -37,6 +37,7 @@ export default async function CompaniesPage() {
         columns={[{ label: "Entreprise" }, { label: "Secteur" }, { label: "Quartier" }, { label: "Gérant" }, { label: "Téléphone" }, { label: "Véhicules du gérant", align: "right" }, { label: "Statut", align: "right" }]}
         rows={rows.map((e) => ({
           id: e.id,
+          agent: dir.agentName(e.createdBy),
           filter: e.status,
           search: `${e.name} ${e.sector} ${e.district ?? ""} ${e.citizen ? dir.citizenName(e.citizen) : ""}`,
           cells: [

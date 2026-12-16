@@ -36,6 +36,7 @@ async function Sanctions() {
         columns={[{ label: "Date" }, { label: "Agent" }, { label: "Type" }, { label: "Motif" }, { label: "Par" }, { label: "Statut", align: "right" }]}
         rows={rows.map((r) => ({
           id: r.id,
+          agent: dir.agentName(r.createdBy),
           filter: r.status,
           search: `${r.agent} ${r.type} ${r.reason}`,
           cells: [

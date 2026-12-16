@@ -1,0 +1,37 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getMe, isHighRank, nowIso, text } from "@/lib/me";
+import { list, newId, put, remove } from "@/lib/store";
+
+export type AgentNote = { id: string; agentId: string; text: string; by: string; at: string };
+export type NoteState = { ok?: string; error?: string };
+
+/** Notes internes : Command staff seulement, et jamais sur son propre profil. */
+async function allowed(agentId: string) {
+  const me = await getMe();
+  return me && isHighRank(me) && me.username !== agentId ? me : null;
+}
+
+export async function listAgentNotes(agentId: string): Promise<AgentNote[]> {
+  if (!(await allowed(agentId))) return [];
+  return (await list<AgentNote>("agent-note")).filter((n) => n.agentId === agentId).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export async function addAgentNote(_: NoteState, form: FormData): Promise<NoteState> {
+  const agentId = text(form, "agent");
+  const me = await allowed(agentId);
+  if (!me) return { error: "Action réservée au Command staff." };
+  const body = text(form, "text");
+  if (!body) return { error: "Écrivez la note." };
+  await put("agent-note", { id: newId(), agentId, text: body.slice(0, 2000), by: me.username, at: await nowIso() });
+  revalidatePath(`/police/organization/agents/${agentId}`);
+  return { ok: "Note ajoutée." };
+}
+
+export async function removeAgentNote(form: FormData) {
+  const agentId = text(form, "agent");
+  if (!(await allowed(agentId))) return;
+  await remove("agent-note", text(form, "id"));
+  revalidatePath(`/police/organization/agents/${agentId}`);
+}

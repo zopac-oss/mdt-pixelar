@@ -27,6 +27,7 @@ export default async function TicketsPage() {
           const ch = getCharge(e.charge ?? "");
           return {
             id: e.id,
+            agent: dir.agentName(e.createdBy),
             filter: e.status,
             search: `${dir.citizenName(e.citizen ?? "")} ${ch?.label ?? ""} ${e.plate ?? ""} ${e.place}`,
             cells: [

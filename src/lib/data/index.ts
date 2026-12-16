@@ -30,7 +30,8 @@ import type {
 export * from "./types";
 export * from "./format";
 
-export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
+import { fullName } from "./name";
+export { fullName };
 
 /** Heure du serveur, lue seulement au moment de la requête. */
 export async function nowIso() {

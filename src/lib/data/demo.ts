@@ -14,7 +14,7 @@ export const demoGroup = (id: string) => groups.find((g) => g.id === id);
 
 /* Mêmes noms que dans src/lib/data, pour les pages de démonstration. */
 export { formatDate, formatDateTime, formatMoney } from "./format";
-export const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
+export { fullName } from "./name";
 export const getAgent = demoAgent;
 export const getCitizen = demoCitizen;
 export const getGroup = demoGroup;

@@ -30,6 +30,7 @@ export default async function InfractionsPage() {
             const ownerId = owner(i.plate);
             return {
               id: i.id,
+              agent: dir.agentName(i.by),
               filter: i.state,
               search: `${i.plate} ${charge?.label ?? ""} ${i.place} ${ownerId ? dir.citizenName(ownerId) : ""}`,
               cells: [
