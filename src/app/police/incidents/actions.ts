@@ -54,11 +54,11 @@ export async function addInfo(_: IncidentState, form: FormData): Promise<Inciden
   const { me, inc } = await load(form);
   if (!inc) return { error: "Cet incident n'existe plus." };
   if (inc.closedAt) return { error: "L'incident est clôturé." };
-  const kind = text(form, "kind") as IncidentInfo["kind"];
+  const picked = text(form, "kind") as IncidentInfo["kind"];
+  const kind: IncidentInfo["kind"] = KINDS.includes(picked) ? picked : "Autre";
   const body = text(form, "text");
-  if (!KINDS.includes(kind)) return { error: "Choisissez le type d'information." };
-  if (!body) return { error: "Écrivez l'information." };
   const count = Number(text(form, "count"));
+  if (!body && !picked && !(count > 0)) return { error: "Remplissez au moins un champ." };
   inc.infos = [
     ...(inc.infos ?? []),
     {

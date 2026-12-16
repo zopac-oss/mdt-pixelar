@@ -106,7 +106,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                     <div className="flex items-start gap-3">
                       <Badge tone={n.kind === "Négociation" ? "warn" : n.kind === "Otage" || n.kind === "Braqueur" ? "danger" : "neutral"}>{n.kind}</Badge>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13.5px] whitespace-pre-line">{n.text}</p>
+                        {n.text && <p className="text-[13.5px] whitespace-pre-line">{n.text}</p>}
                         <p className="mt-1 text-[12px] text-text-3">
                           {dir.agentName(n.agentId)} · {formatDateTime(n.time)}
                           {n.plate && ` · Plaque ${n.plate}`}

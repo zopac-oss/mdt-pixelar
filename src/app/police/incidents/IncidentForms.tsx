@@ -52,10 +52,10 @@ export function InfoForm({ incident }: { incident: string }) {
     <form ref={ref} action={action} className="space-y-3 border-b border-line p-5">
       <input type="hidden" name="incident" value={incident} />
       <div className="grid grid-cols-[1fr_96px] gap-3">
-        <Select label="Type" name="kind" required defaultValue="" options={KINDS} />
+        <Select label="Type" name="kind" defaultValue="" allowEmpty options={KINDS} />
         <Input label="Nombre" name="count" type="number" min={1} placeholder="—" />
       </div>
-      <Textarea label="Information" name="text" required className="min-h-20" placeholder="Ex. 3 braqueurs armés, 2 otages au sous-sol, demandent un hélicoptère." />
+      <Textarea label="Information" name="text" className="min-h-20" placeholder="Ex. 3 braqueurs armés, 2 otages au sous-sol, demandent un hélicoptère." />
       <div className="flex flex-wrap items-center gap-4">
         <Checkbox label="Épingler en information importante" name="pinned" />
         <span className="ml-auto"><SubmitButton>Ajouter</SubmitButton></span>
