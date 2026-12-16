@@ -230,21 +230,7 @@ textarea {
   opacity: 1;
 }
 
-/* Changement de page : le contenu arrive en fondu, à peine remonté (court, pour rester vif) */
-.page-enter > * {
-  animation: page-in 240ms var(--ease-out) both;
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-/* Squelette : n'apparaît qu'après 160 ms, puis respire doucement */
-.loading-enter {
-  animation: fade-in 200ms ease 160ms both;
-}
+/* Changement de page : affichage immédiat, sans fondu ni délai (demandé : aucun temps entre le clic et la page) */
 .skeleton {
   background: linear-gradient(90deg, var(--panel) 0%, var(--raised) 50%, var(--panel) 100%);
   background-size: 200% 100%;
@@ -261,7 +247,7 @@ textarea {
 
 /* Onglets : le nouveau contenu arrive en fondu */
 .fade-in {
-  animation: fade-in 180ms var(--ease-out) both;
+  animation: fade-in 120ms var(--ease-out) both;
 }
 @keyframes fade-in {
   from {
