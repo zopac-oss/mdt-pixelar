@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createAccount, deleteAccount, findAccount, GRADES, resetPassword, updateAccount } from "@/lib/accounts";
-import { getMe, isHighRank, nowIso } from "@/lib/me";
+import { getMe, inDivision, isHighRank, nowIso } from "@/lib/me";
 import { get, put, remove } from "@/lib/store";
 import { DIVISIONS, emptyProfile, MENTORING, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
 import type { FormState } from "@/app/(auth)/actions";
@@ -22,8 +22,11 @@ async function manager() {
 const done = () => revalidatePath("/police", "layout");
 
 export async function addAccount(_: FormState, form: FormData): Promise<FormState> {
-  const me = await manager();
-  if (!me) return { error: "Seuls le Command Staff et les Lieutenants et plus peuvent créer des comptes." };
+  // Gradés : tous les grades. Agents de la Police Academy : comptes Rookie seulement.
+  const viewer = await getMe();
+  const high = isHighRank(viewer);
+  const me = high || inDivision(viewer, "Police Academy") ? viewer : null;
+  if (!me) return { error: "Seuls le Command Staff, les Lieutenants et plus, et la Police Academy (comptes Rookie) peuvent créer des comptes." };
   const fields = {
     username: String(form.get("username") ?? "").trim().toLowerCase(),
     firstName: capitalize(String(form.get("firstName") ?? "")),
@@ -37,6 +40,7 @@ export async function addAccount(_: FormState, form: FormData): Promise<FormStat
   if (!fields.firstName || !fields.lastName) return { error: "Indiquez le prénom et le nom RP.", fields };
   if (!fields.matricule) return { error: "Indiquez le matricule.", fields };
   if (!GRADES.includes(fields.grade)) return { error: "Choisissez le grade.", fields };
+  if (!high && fields.grade !== "Rookie") return { error: "La Police Academy ne peut créer que des comptes Rookie.", fields };
   if (fields.service !== "LSPD" && fields.service !== "BCSO") return { error: "Choisissez le service.", fields };
 
   const created = await createAccount({ ...fields, service: fields.service, createdBy: me.username });

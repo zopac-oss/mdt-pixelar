@@ -2,7 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { formatDateTime, listAgents, listReports } from "@/lib/data";
-import { commands, isHighRank, requireMe } from "@/lib/me";
+import { commands, inDivision, isHighRank, requireMe } from "@/lib/me";
+import { UserPlus } from "lucide-react";
+import { Modal } from "@/components/Modal";
+import { AccountForm } from "@/app/police/comptes/AccountForm";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { Select, Textarea } from "@/components/form";
@@ -36,7 +39,26 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
 
   return (
     <>
-      <PageHeader title="Suivi rookie" description={`${rookies.length} rookie${rookies.length > 1 ? "s" : ""} en formation. Chaque critère validé garde le nom du formateur et la date.`} />
+      <PageHeader
+        title="Suivi rookie"
+        description={`${rookies.length} rookie${rookies.length > 1 ? "s" : ""} en formation. Chaque critère validé garde le nom du formateur et la date.`}
+        actions={
+          (inDivision(me, "Police Academy") || isHighRank(me)) && (
+            <Modal
+              title="Nouveau compte rookie"
+              subtitle="Le compte est créé au grade Rookie. Il choisira son mot de passe à sa première connexion."
+              trigger={
+                <>
+                  <UserPlus aria-hidden className="size-4" />
+                  Nouveau compte rookie
+                </>
+              }
+            >
+              <AccountForm grades={["Rookie"]} bare />
+            </Modal>
+          )
+        }
+      />
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <RookieList
           current={agent?.id}
