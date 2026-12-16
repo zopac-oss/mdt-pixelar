@@ -45,8 +45,9 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
 
   return (
     <div className="space-y-0.5">
-      {NAV.filter((g) => allowed(g.access)).map((group) => {
-        const items = group.items.filter((i) => !i.access || allowed(i.access));
+      {NAV.map((group) => {
+        // Une page peut avoir sa propre règle : le groupe s'affiche dès qu'une de ses pages est permise
+        const items = group.items.filter((i) => allowed(i.access ?? group.access));
         if (!items.length) return null;
         const here = items.some((i) => i.href === current);
         const expanded = here || open.includes(group.key);

@@ -35,7 +35,7 @@ import {
   Gauge,
   TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark } from "lucide-react";
 
-export type NavAccess = "all" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
+export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -99,7 +99,7 @@ export const NAV: NavGroup[] = [
     label: "Police Academy",
     access: "academy",
     items: [
-      { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true },
+      { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true, access: "officer" },
       { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true },
       { label: "Banque à questions", href: "/police/academy/questions", icon: MessageSquare, ready: true },
       { label: "Template critères", href: "/police/academy/criteres", icon: ListChecks, ready: true },

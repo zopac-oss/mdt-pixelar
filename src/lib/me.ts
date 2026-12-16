@@ -36,6 +36,9 @@ export async function requireMe(): Promise<Me> {
 }
 
 /** Lieutenant et plus, ou Command Staff : gère les comptes, supprime, juge. */
+/** Officer I et plus (tout grade sauf Rookie). */
+export const isOfficer = (me: Me | null) => !!me && me.grade !== "Rookie";
+
 export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
 
 /** Seul le rôle « Vérification procédure » valide, refuse et modifie les rapports d'arrestation. */

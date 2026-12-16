@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { findAccount, updateAccount } from "@/lib/accounts";
-import { commands, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { commands, inDivision, isHighRank, isOfficer, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, list, newId, put, remove } from "@/lib/store";
 import { fullName, getCitizen } from "@/lib/data";
 import { emptyProfile, type AgentProfile } from "@/lib/unit";
@@ -37,6 +37,12 @@ async function paLead() {
   return commands(me, "Police Academy") ? me : null;
 }
 const DENIED = { error: "Réservé aux membres de la Police Academy." };
+/** Suivi rookie : tous les Officers et plus. */
+async function officer() {
+  const me = await requireMe();
+  return isOfficer(me) ? me : null;
+}
+const OFFICERS_ONLY = { error: "Réservé aux Officers et plus." };
 const LEAD_ONLY = { error: "Réservé au Commanding Officer de la Police Academy." };
 
 /* ---------- Sessions ---------- */
@@ -320,7 +326,7 @@ export async function deleteQuestion(form: FormData) {
 /* ---------- Suivi rookie ---------- */
 
 export async function toggleRookieCheck(form: FormData) {
-  const me = await paMember();
+  const me = await officer();
   if (!me) return;
   const file = await getRookieFile(text(form, "id"));
   const check = text(form, "check");
@@ -333,7 +339,7 @@ export async function toggleRookieCheck(form: FormData) {
 }
 
 export async function setRookieFile(id: string, _: ActionState, form: FormData): Promise<ActionState> {
-  if (!(await paMember())) return DENIED;
+  if (!(await officer())) return OFFICERS_ONLY;
   const file = await getRookieFile(id);
   const sessionId = text(form, "sessionId");
   if (sessionId && !(await get<PaSession>("pa-session", sessionId))) return { error: "Session introuvable." };
@@ -342,8 +348,8 @@ export async function setRookieFile(id: string, _: ActionState, form: FormData):
 }
 
 export async function addRookieNote(id: string, _: ActionState, form: FormData): Promise<ActionState> {
-  const me = await paMember();
-  if (!me) return DENIED;
+  const me = await officer();
+  if (!me) return OFFICERS_ONLY;
   const note = text(form, "note");
   if (!note) return { error: "Écrivez le retour." };
   const file = await getRookieFile(id);

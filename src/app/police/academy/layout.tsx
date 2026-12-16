@@ -1,10 +1,4 @@
-import { Suspense } from "react";
-import { Gate } from "@/components/Gate";
-
+/** Pas de contrôle ici : chaque partie a sa règle (PA pour la plupart, Officers et plus pour le suivi rookie). */
 export default function AcademyLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <Suspense fallback={null}>
-      <Gate rule={{ division: "Police Academy" }}>{children}</Gate>
-    </Suspense>
-  );
+  return children;
 }

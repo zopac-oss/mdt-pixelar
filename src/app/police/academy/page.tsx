@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaGate } from "./PaGate";
 import type { Metadata } from "next";
 import { Archive, Plus } from "lucide-react";
 import { listAgents } from "@/lib/data";
@@ -12,7 +13,15 @@ import { isArchived } from "./model";
 
 export const metadata: Metadata = { title: "Sessions P.A" };
 
-export default async function SessionsPage({ searchParams }: PageProps<"/police/academy">) {
+export default function Page(props: PageProps<"/police/academy">) {
+  return (
+    <PaGate>
+      <SessionsPage {...props} />
+    </PaGate>
+  );
+}
+
+async function SessionsPage({ searchParams }: PageProps<"/police/academy">) {
   const archives = (await searchParams).archives === "1";
   const [sessions, candidates, agents, templates] = await Promise.all([listPaSessions(), listCandidates(), listAgents(), listTemplates()]);
   const trainers = agents.filter((a) => a.profile?.divisions.includes("Police Academy"));

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveNav, NavList, type NavRights } from "./NavList";
 import { Logo } from "./Logo";
-import { canReview, commands, getMe, inDivision, isHighRank } from "@/lib/me";
+import { canReview, commands, getMe, inDivision, isHighRank, isOfficer } from "@/lib/me";
 import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
 
@@ -14,6 +14,7 @@ async function RightsNav() {
   const access: NavAccess[] = [];
   const pa = inDivision(me, "Police Academy");
   if (pa) access.push("academy");
+  if (isOfficer(me)) access.push("officer");
   if (commands(me, "Police Academy")) access.push("pa-lead");
   if (inDivision(me, "Traffic Division")) access.push("traffic");
   if (inDivision(me, "Metropolitan Division")) access.push("metro");

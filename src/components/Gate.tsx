@@ -1,17 +1,18 @@
 import { Lock } from "lucide-react";
-import { canReview, getMe, inDivision, isHighRank } from "@/lib/me";
+import { canReview, getMe, inDivision, isHighRank, isOfficer } from "@/lib/me";
 
-export type GateRule = { division: string } | "review" | "high";
+export type GateRule = { division: string } | "review" | "high" | "officer";
 
 const MESSAGES = {
   review: "Cette partie est réservée au rôle Vérification procédure.",
   high: "Cette partie est réservée au Command Staff et aux Lieutenants et plus.",
+  officer: "Cette partie est réservée aux Officers et plus.",
 };
 
 /** Bloque une partie du MDT côté serveur, pas seulement dans le menu. */
 export async function Gate({ rule, children }: { rule: GateRule; children: React.ReactNode }) {
   const me = await getMe();
-  const ok = rule === "review" ? canReview(me) : rule === "high" ? isHighRank(me) : inDivision(me, rule.division);
+  const ok = rule === "review" ? canReview(me) : rule === "high" ? isHighRank(me) : rule === "officer" ? isOfficer(me) : inDivision(me, rule.division);
   if (ok) return children;
   return (
     <div className="mx-auto mt-16 max-w-[460px] card p-7 text-center">
