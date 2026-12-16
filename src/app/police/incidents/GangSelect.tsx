@@ -1,24 +1,29 @@
 "use client";
 
 import { useRef } from "react";
+import { CitizenCombo } from "@/components/CitizenCombo";
 import { addGang } from "./actions";
 
-/** « — Ajouter un gang — » : le choix enregistre aussitôt. */
+/** On tape le nom du groupe, on le choisit dans la liste : il est ajouté aussitôt. */
 export function GangSelect({ incident, groups }: { incident: string; groups: { id: string; label: string }[] }) {
   const form = useRef<HTMLFormElement>(null);
+  const pick = useRef<HTMLInputElement>(null);
   return (
     <form ref={form} action={addGang}>
       <input type="hidden" name="incident" value={incident} />
-      <select
-        name="gang"
-        defaultValue=""
-        aria-label="Ajouter un gang"
-        onChange={() => form.current?.requestSubmit()}
-        className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
-      >
-        <option value="">— Ajouter un gang —</option>
-        {groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
-      </select>
+      <input ref={pick} type="hidden" name="gang" />
+      <CitizenCombo
+        label="Ajouter un gang"
+        hideLabel
+        name="_"
+        citizens={groups.map((g) => ({ id: g.id, name: g.label }))}
+        placeholder="Tapez le nom du groupe…"
+        emptyText="Aucun groupe actif trouvé."
+        onPick={(g) => {
+          if (pick.current) pick.current.value = g.id;
+          form.current?.requestSubmit();
+        }}
+      />
     </form>
   );
 }

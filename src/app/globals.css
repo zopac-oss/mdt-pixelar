@@ -407,3 +407,11 @@ main .grid > * {
 .rich font[size="2"] { font-size: 0.85em; }
 .rich font[size="5"] { font-size: 1.3em; }
 .rich font[size="6"] { font-size: 1.6em; }
+
+/* Carte GTA V (Leaflet) : fond océan et boutons au thème sombre */
+.leaflet-container.gta-map { background: #163a5f; font-family: inherit; }
+.gta-map .leaflet-bar { border: 1px solid var(--line-strong); box-shadow: none; }
+.gta-map .leaflet-bar a { background: var(--panel); color: var(--text); border-color: var(--line); }
+.gta-map .leaflet-bar a:hover { background: var(--hover); }
+.gta-map .leaflet-bar a.leaflet-disabled { background: var(--panel); color: var(--text-3); }
+.gta-map .leaflet-tooltip { background: var(--panel); color: var(--text); border-color: var(--line-strong); }

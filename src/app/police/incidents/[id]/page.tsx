@@ -7,8 +7,9 @@ import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
 import { GangSelect } from "../GangSelect";
 import { getMe, withRole } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
-import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang } from "../actions";
-import { ClaimForm, PersonForm, VehicleForm } from "../IncidentForms";
+import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
+import { ClaimForm, IncidentPhotoForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
+import { Pin, PinOff } from "lucide-react";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
 import Loading from "../../loading";
@@ -44,6 +45,9 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   const here = !!me && inc.agentIds.includes(me.username);
   const involved = new Set(inc.people.map((p) => p.citizenId));
   const gangs = incidentGangs(inc, groups);
+  // Épinglées d'abord, puis les plus récentes
+  const infos = [...(inc.infos ?? [])].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.time.localeCompare(a.time));
+  const photos = inc.photos ?? [];
 
   return (
     <>
@@ -92,6 +96,45 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
       </header>
 
       <div className="space-y-5">
+          <Panel title="Informations importantes" action={<span className="tabular text-[12.5px] text-text-3">{infos.length}</span>}>
+            {open && <InfoForm incident={inc.id} />}
+            {infos.length ? (
+              <ul className="divide-y divide-line">
+                {infos.map((n) => (
+                  <li key={n.id} className={n.pinned ? "bg-warn-soft/40 px-5 py-3" : "px-5 py-3"}>
+                    <div className="flex items-start gap-3">
+                      <Badge tone={n.kind === "Négociation" ? "warn" : n.kind === "Otage" || n.kind === "Braqueur" ? "danger" : "neutral"}>{n.kind}</Badge>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13.5px] whitespace-pre-line">{n.text}</p>
+                        <p className="mt-1 text-[12px] text-text-3">
+                          {dir.agentName(n.agentId)} · {formatDateTime(n.time)}
+                          {n.plate && ` · Plaque ${n.plate}`}
+                          {n.count && ` · ${n.count} personne${n.count > 1 ? "s" : ""}`}
+                        </p>
+                      </div>
+                      <form action={togglePin}>
+                        <input type="hidden" name="incident" value={inc.id} />
+                        <input type="hidden" name="info" value={n.id} />
+                        <button type="submit" aria-label={n.pinned ? "Désépingler" : "Épingler"} title={n.pinned ? "Désépingler" : "Épingler"} className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                          {n.pinned ? <PinOff aria-hidden className="size-3.5" /> : <Pin aria-hidden className="size-3.5" />}
+                        </button>
+                      </form>
+                      <form action={removeInfo}>
+                        <input type="hidden" name="incident" value={inc.id} />
+                        <input type="hidden" name="info" value={n.id} />
+                        <button type="submit" aria-label="Supprimer l'information" title="Supprimer" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                          <X aria-hidden className="size-3.5" />
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Aucune information pour l&apos;instant.</Empty>
+            )}
+          </Panel>
+
           <Panel title="Personnes impliquées">
             <ul className="divide-y divide-line">
               {inc.people.map((p) => {
@@ -159,6 +202,34 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
               <Empty>Aucun véhicule.</Empty>
             )}
             {open && <VehicleForm incident={inc.id} citizens={dir.citizens.map((c) => ({ id: c.id, name: fullName(c) }))} />}
+          </Panel>
+
+          <Panel title="Photos" action={<span className="tabular text-[12.5px] text-text-3">{photos.length}</span>}>
+            {photos.length ? (
+              <ul className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 lg:grid-cols-4">
+                {photos.map((p) => (
+                  <li key={p.id} className="overflow-hidden rounded-[var(--radius)] border border-line">
+                    <a href={p.data} target="_blank" rel="noreferrer">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={p.data} alt={p.caption ?? "Photo de l'incident"} className="aspect-[4/3] w-full object-cover" />
+                    </a>
+                    <div className="flex items-center gap-1 px-2.5 py-1.5">
+                      <span className="min-w-0 flex-1 truncate text-[12px] text-text-2">{p.caption ?? dir.agentName(p.by)}</span>
+                      <form action={removeIncidentPhoto}>
+                        <input type="hidden" name="incident" value={inc.id} />
+                        <input type="hidden" name="photo" value={p.id} />
+                        <button type="submit" aria-label="Supprimer la photo" title="Supprimer" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                          <Trash2 aria-hidden className="size-3.5" />
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Aucune photo.</Empty>
+            )}
+            <IncidentPhotoForm incident={inc.id} />
           </Panel>
 
           <Panel title="Revendications">
@@ -235,7 +306,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
               ) : (
                 <p className="text-[13px] text-text-3">{inc.gang ? `Ancienne saisie : ${inc.gang}` : "Aucun gang identifié."}</p>
               )}
-              <GangSelect incident={inc.id} groups={groups.filter((g) => !gangs.some((x) => x.id === g.id)).map((g) => ({ id: g.id, label: g.type ? `${g.name} (${g.type})` : g.name }))} />
+              <GangSelect incident={inc.id} groups={groups.filter((g) => (g.status ?? "Actif") === "Actif" && !gangs.some((x) => x.id === g.id)).map((g) => ({ id: g.id, label: g.type ? `${g.name} (${g.type})` : g.name }))} />
             </div>
           </Panel>
 

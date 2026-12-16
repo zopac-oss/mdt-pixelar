@@ -21,3 +21,21 @@ export function Plate({ children }: { children: string }) {
     </span>
   );
 }
+
+/** Bouton d'impression d'une entrée de registre (PDF). */
+export function PrintLink({ href }: { href: string }) {
+  return (
+    <a href={href} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="ml-auto grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+      <PrinterIcon />
+    </a>
+  );
+}
+function PrinterIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+      <path d="M6 9V2h12v7" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="8" />
+    </svg>
+  );
+}

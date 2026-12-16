@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { directory, formatDateTime, listWarrants } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { CitizenLink } from "../_cells";
+import { CitizenLink, PrintLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { warrantFields } from "../specs";
@@ -27,7 +27,7 @@ export default async function WarrantsPage() {
       <DataTable
         searchPlaceholder="Citoyen ou motif"
         filters={STATUS}
-        columns={[{ label: "Citoyen" }, { label: "Motif" }, { label: "Émis par" }, { label: "Date" }, { label: "Statut", align: "right" }]}
+        columns={[{ label: "Citoyen" }, { label: "Motif" }, { label: "Émis par" }, { label: "Date" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
         rows={rows.map((w) => ({
           id: w.id,
           filter: w.status,
@@ -38,6 +38,7 @@ export default async function WarrantsPage() {
             w.issuedBy,
             <span key="d" className="tabular whitespace-nowrap">{formatDateTime(w.issuedAt)}</span>,
             <StatusSelect key="s" kind="warrant" id={w.id} status={w.status} options={STATUS} />,
+            <PrintLink key="p" href={`/police/registry/imprimer/warrant/${w.id}`} />,
           ],
         }))}
         empty="Aucun mandat."

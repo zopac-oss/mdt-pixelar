@@ -87,13 +87,15 @@ export async function removeMember(form: FormData) {
 export async function saveZone(groupId: string, points: [number, number][], name: string): Promise<GroupState> {
   const me = await requireMe();
   if (!(await get<GroupRecord>("group", groupId))) return { error: "Choisissez le gang." };
-  const ok = points.length >= 3 && points.every(([x, y]) => x >= 0 && x <= 100 && y >= 0 && y <= 130);
+  // Points [lat, lng] de la carte GTA V : de -384 à 0 en hauteur, de 0 à 256 en largeur
+  const ok = points.length >= 3 && points.every(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= -384 && lat <= 0 && lng >= 0 && lng <= 256);
   if (!ok) return { error: "Placez au moins 3 points sur la carte." };
   const zone: GroupZone = {
     id: newId(),
     groupId,
+    map: "gta",
     name: name.trim().slice(0, 60) || undefined,
-    points: points.slice(0, 40).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]),
+    points: points.slice(0, 60).map(([lat, lng]) => [Math.round(lat * 100) / 100, Math.round(lng * 100) / 100]),
     at: nowIso(),
     by: me.username,
   };

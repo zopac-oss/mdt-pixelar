@@ -8,13 +8,10 @@ const TONES = {
   ok: "text-ok bg-ok-soft",
 };
 
-/** Titre des pages Metro : icône, titre, compteur, actions à droite. */
-export function MetroTitle({ icon: Icon, title, count, tone = "accent", description, actions }: { icon: LucideIcon; title: string; count?: number; tone?: keyof typeof TONES; description?: string; actions?: React.ReactNode }) {
+/** Titre des pages Metro : titre, compteur, actions à droite (sans icône). */
+export function MetroTitle({ title, count, tone = "accent", description, actions }: { icon?: LucideIcon; title: string; count?: number; tone?: keyof typeof TONES; description?: string; actions?: React.ReactNode }) {
   return (
     <header className="mb-5 flex flex-wrap items-center gap-3">
-      <span className={cn("grid size-9 place-items-center rounded-lg", TONES[tone])}>
-        <Icon aria-hidden className="size-[18px]" />
-      </span>
       <div className="min-w-0 flex-1">
         <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">
           {title}

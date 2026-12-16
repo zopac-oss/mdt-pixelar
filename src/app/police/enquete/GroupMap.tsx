@@ -1,12 +1,15 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Layers, Minus, Plus, Trash2, X } from "lucide-react";
-import { CityMap } from "@/components/CityMap";
+import dynamic from "next/dynamic";
+import { Layers, Plus, Trash2, X } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import type { GroupRecord, GroupZone } from "@/lib/data/types";
 import { removeZone, saveGroup, saveZone, deleteGroup, type GroupState } from "./actions";
 import { GroupForm, field } from "./GroupForms";
+
+// La carte GTA V (Leaflet) ne tourne que dans le navigateur
+const GtaMap = dynamic(() => import("./GtaMap").then((m) => m.GtaMap), { ssr: false, loading: () => <div className="grid h-full min-h-[60vh] place-items-center text-[13px] text-text-3">Chargement de la carte…</div> });
 
 const plural = (n: number) => `${n} zone${n > 1 ? "s" : ""}`;
 
@@ -52,9 +55,10 @@ function GangManager({ groups, count }: { groups: GroupRecord[]; count: (id: str
 }
 
 /** Carte de territoire : légende des gangs, zones dessinées (polygones), ajout d'une zone point par point. */
-export function GroupMap({ groups, zones, initial }: { groups: GroupRecord[]; zones: GroupZone[]; initial?: string }) {
+export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[]; zones: GroupZone[]; initial?: string }) {
+  // Seules les zones tracées sur la carte GTA V (les anciennes étaient sur le plan dessiné)
+  const zones = useMemo(() => all.filter((z) => z.map === "gta"), [all]);
   const [filter, setFilter] = useState(initial ?? "");
-  const [zoom, setZoom] = useState(1);
   const [drawing, setDrawing] = useState(false);
   const [points, setPoints] = useState<[number, number][]>([]);
   const [gang, setGang] = useState(initial ?? "");
@@ -65,19 +69,6 @@ export function GroupMap({ groups, zones, initial }: { groups: GroupRecord[]; zo
   const byId = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
   const count = (id: string) => zones.filter((z) => z.groupId === id).length;
   const shown = zones.filter((z) => byId.has(z.groupId) && (!filter || z.groupId === filter));
-
-  function pick(e: React.MouseEvent<HTMLDivElement>) {
-    if (!drawing) return;
-    const svg = e.currentTarget.querySelector("svg");
-    const ctm = svg?.getScreenCTM();
-    if (!svg || !ctm) return;
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX;
-    pt.y = e.clientY;
-    const p = pt.matrixTransform(ctm.inverse());
-    if (p.x < 0 || p.x > 100 || p.y < 0 || p.y > 130) return;
-    setPoints((list) => [...list, [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]]);
-  }
 
   const cancel = () => {
     setDrawing(false);
@@ -167,31 +158,17 @@ export function GroupMap({ groups, zones, initial }: { groups: GroupRecord[]; zo
         </div>
       </aside>
 
-      <div className="card relative min-h-[60vh] overflow-hidden">
-        <div className="absolute top-3 left-3 z-10 flex flex-col overflow-hidden rounded-md border border-line-strong bg-panel">
-          <button type="button" onClick={() => setZoom((z) => Math.min(4, z + 0.5))} disabled={zoom >= 4} aria-label="Zoom avant" className="grid size-8 place-items-center hover:bg-hover disabled:opacity-40"><Plus aria-hidden className="size-4" /></button>
-          <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1} aria-label="Zoom arrière" className="grid size-8 place-items-center border-t border-line hover:bg-hover disabled:opacity-40"><Minus aria-hidden className="size-4" /></button>
-        </div>
-        <div className="scroll-thin absolute inset-0 overflow-auto">
-          <div onClick={pick} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} className={drawing ? "cursor-crosshair p-3" : "p-3"}>
-            <CityMap label="Carte de territoire des gangs">
-              {shown.map((z) => {
-                const g = byId.get(z.groupId)!;
-                return (
-                  <polygon key={z.id} points={z.points.map((p) => p.join(",")).join(" ")} fill={g.color} fillOpacity={0.35} stroke={g.color} strokeWidth={0.4}>
-                    <title>{z.name ? `${z.name} · ${g.name}` : g.name}</title>
-                  </polygon>
-                );
-              })}
-              {drawing && points.length > 0 && (
-                <g>
-                  <polygon points={points.map((p) => p.join(",")).join(" ")} fill={drawColor} fillOpacity={0.25} stroke={drawColor} strokeWidth={0.4} strokeDasharray="1 0.6" />
-                  {points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={0.9} fill={drawColor} stroke="#000" strokeWidth={0.2} />)}
-                </g>
-              )}
-            </CityMap>
-          </div>
-        </div>
+      <div className="card overflow-hidden p-1.5">
+        <GtaMap
+          zones={shown.map((z) => {
+            const g = byId.get(z.groupId)!;
+            return { id: z.id, color: g.color, label: z.name ? `${z.name} · ${g.name}` : g.name, points: z.points };
+          })}
+          draft={points}
+          draftColor={drawColor}
+          drawing={drawing}
+          onPoint={(p) => setPoints((list) => [...list, p])}
+        />
       </div>
     </div>
   );

@@ -120,11 +120,13 @@ export type Incident = {
   gang?: string;
   /** Groupuscules impliqués (ids) : ils s'affichent dans le titre. */
   gangs?: string[];
+  /** Photos prises sur place (JPEG réduits). */
+  photos?: { id: string; data: string; caption?: string; by: string; at: string }[];
 };
 
 export type IncidentInfo = {
   id: string;
-  kind: "Résumé" | "Otage" | "Braqueur" | "Véhicule" | "Victime" | "Témoin" | "Complice" | "Autre";
+  kind: "Résumé" | "Négociation" | "Otage" | "Braqueur" | "Véhicule" | "Victime" | "Témoin" | "Complice" | "Autre";
   text: string;
   agentId: string;
   time: string;
@@ -239,10 +241,11 @@ export type GroupRecord = {
   createdBy: string;
 };
 
-/** Zone d'un groupuscule sur la carte de territoire : un polygone (repère 100 × 130). */
+/** Zone d'un groupuscule : un polygone sur la carte GTA V (`map: "gta"`, repère 256 × 384). */
 export type GroupZone = {
   id: string;
   groupId: string;
+  map?: "gta";
   name?: string;
   points: [number, number][];
   at: string;

@@ -9,12 +9,13 @@ import { formatDate } from "@/lib/data/format";
 import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
 import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
+import { photoError } from "../citizens/photo";
 import type { AgentProfile } from "@/lib/unit";
 
 export type IncidentState = { error?: string; ok?: string };
 
 const ROLES: IncidentRole[] = ["Suspect", "Complice", "Otage", "Victime", "Témoin"];
-const KINDS: IncidentInfo["kind"][] = ["Résumé", "Otage", "Braqueur", "Véhicule", "Victime", "Témoin", "Complice", "Autre"];
+const KINDS: IncidentInfo["kind"][] = ["Résumé", "Négociation", "Otage", "Braqueur", "Véhicule", "Victime", "Témoin", "Complice", "Autre"];
 
 async function load(form: FormData) {
   const me = await requireMe();
@@ -74,6 +75,38 @@ export async function addInfo(_: IncidentState, form: FormData): Promise<Inciden
   if (!inc.agentIds.includes(me.username)) inc.agentIds.push(me.username);
   await save(inc);
   return { ok: "Information ajoutée." };
+}
+
+export async function removeInfo(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  inc.infos = (inc.infos ?? []).filter((n) => n.id !== text(form, "info"));
+  await save(inc);
+}
+
+/** Photos de l'incident : plusieurs à la fois, fichier ou Ctrl+V. */
+export async function addIncidentPhotos(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  const me = await requireMe();
+  const photos = form.getAll("photos").map(String).filter(Boolean);
+  if (!photos.length) return { error: "Ajoutez au moins une photo." };
+  for (const p of photos) {
+    const bad = photoError(p, 700_000);
+    if (bad) return { error: bad };
+  }
+  const now = nowIso();
+  const caption = text(form, "caption").slice(0, 120) || undefined;
+  inc.photos = [...(inc.photos ?? []), ...photos.map((data) => ({ id: newId(), data, caption, by: me.username, at: now }))].slice(-60);
+  await save(inc);
+  return { ok: photos.length > 1 ? `${photos.length} photos ajoutées.` : "Photo ajoutée." };
+}
+
+export async function removeIncidentPhoto(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  inc.photos = (inc.photos ?? []).filter((p) => p.id !== text(form, "photo"));
+  await save(inc);
 }
 
 export async function togglePin(form: FormData) {

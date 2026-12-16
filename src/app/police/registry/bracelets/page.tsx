@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { directory, formatDateTime, listBracelets, nowIso } from "@/lib/data";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { CitizenLink } from "../_cells";
+import { CitizenLink, PrintLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { braceletFields } from "../specs";
@@ -26,7 +26,7 @@ export default async function BraceletsPage() {
       <DataTable
         searchPlaceholder="Citoyen"
         filters={["Actif", "Terminé"]}
-        columns={[{ label: "Citoyen" }, { label: "Début" }, { label: "Fin" }, { label: "Statut", align: "right" }]}
+        columns={[{ label: "Citoyen" }, { label: "Début" }, { label: "Fin" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
         rows={rows.map((b) => {
           const status = b.status === "Actif" && b.endsAt > now ? "Actif" : "Terminé";
           return {
@@ -42,6 +42,7 @@ export default async function BraceletsPage() {
               ) : (
                 <Badge key="b" tone="neutral">Terminé</Badge>
               ),
+              <PrintLink key="p" href={`/police/registry/imprimer/bracelet/${b.id}`} />,
             ],
           };
         })}

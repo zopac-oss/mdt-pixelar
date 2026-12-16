@@ -65,12 +65,12 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
     <>
       <BackLink href="/police/enquete/dossiers">Retour aux dossiers</BackLink>
       <header className="mb-5 flex flex-wrap items-start gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-raised">
-          <Folder aria-hidden className="size-5" style={{ color: file.color ?? "#f59e0b" }} />
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[22px] font-semibold tracking-tight">{file.name}</h1>
+            <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">
+              <span aria-hidden className="size-3 rounded-full" style={{ background: file.color ?? "#f59e0b" }} />
+              {file.name}
+            </h1>
             {type && <Badge>{type}</Badge>}
             {file.confidential && <Badge tone="warn">Confidentiel</Badge>}
             {file.status === "Clos" && <Badge>Clos</Badge>}

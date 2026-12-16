@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { directory, formatDateTime, listSimple, nowIso } from "@/lib/data";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { CitizenLink } from "../_cells";
+import { CitizenLink, PrintLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { prisonEnd, SIMPLE } from "../simple";
@@ -22,7 +22,7 @@ export default async function PrisonPage() {
       <DataTable
         searchPlaceholder="Détenu, motif ou rapport"
         filters={STATUS}
-        columns={[{ label: "Détenu" }, { label: "Motif" }, { label: "Rapport" }, { label: "Entrée" }, { label: "Sortie prévue" }, { label: "Statut", align: "right" }]}
+        columns={[{ label: "Détenu" }, { label: "Motif" }, { label: "Rapport" }, { label: "Entrée" }, { label: "Sortie prévue" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
         rows={rows.map((e) => {
           const end = prisonEnd(e);
           const status = e.status === "Incarcéré" && end <= now ? "Libéré" : e.status;
@@ -41,6 +41,7 @@ export default async function PrisonPage() {
               ) : (
                 <Badge key="b" tone={status === "Évadé" ? "danger" : "neutral"}>{status}</Badge>
               ),
+              <PrintLink key="p" href={`/police/registry/imprimer/prison/${e.id}`} />,
             ],
           };
         })}
