@@ -8,7 +8,8 @@ import { GangSelect } from "../GangSelect";
 import { getMe, withRole } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
 import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
-import { ClaimForm, IncidentPhotoForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
+import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
+import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Pin, PinOff } from "lucide-react";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
@@ -206,7 +207,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
 
           <Panel title="Photos" action={<span className="tabular text-[12.5px] text-text-3">{photos.length}</span>}>
             {photos.length ? (
-              <ul className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 lg:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-3 px-5 pt-5 sm:grid-cols-3 lg:grid-cols-4">
                 {photos.map((p) => (
                   <li key={p.id} className="overflow-hidden rounded-[var(--radius)] border border-line">
                     <a href={p.data} target="_blank" rel="noreferrer">
@@ -226,10 +227,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                   </li>
                 ))}
               </ul>
-            ) : (
-              <Empty>Aucune photo.</Empty>
-            )}
-            <IncidentPhotoForm incident={inc.id} />
+            ) : null}
+            <IncidentPhotoDrop incident={inc.id} empty={!photos.length} />
           </Panel>
 
           <Panel title="Revendications">

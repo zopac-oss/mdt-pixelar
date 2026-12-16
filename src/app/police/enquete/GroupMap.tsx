@@ -34,7 +34,7 @@ function GangManager({ groups, count }: { groups: GroupRecord[]; count: (id: str
         </div>
         {state.error && <p className="mt-2 text-[12.5px] text-danger">{state.error}</p>}
       </form>
-      <ul className="scroll-thin mt-4 max-h-[52vh] divide-y divide-line overflow-y-auto rounded-[var(--radius)] border border-line">
+      <ul className="scroll-thin mt-4 max-h-[30vh] lg:max-h-[52vh] divide-y divide-line overflow-y-auto rounded-[var(--radius)] border border-line">
         {groups.map((g) => (
           <li key={g.id} className="flex items-center gap-3 px-3 py-2">
             <span aria-hidden className="size-3.5 shrink-0 rounded-sm ring-1 ring-white/15" style={{ background: g.color }} />
@@ -86,7 +86,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
 
   return (
     <div className="grid gap-4 lg:h-[calc(100dvh-112px)] lg:grid-cols-[290px_minmax(0,1fr)]">
-      <aside className="card flex max-h-[80vh] min-h-0 flex-col overflow-hidden lg:max-h-none">
+      <aside className="card order-2 flex max-h-[80vh] min-h-0 flex-col overflow-hidden lg:order-none lg:max-h-none">
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
           <h2 className="flex-1 text-[15px] font-semibold">Metro</h2>
           <Modal title="Gestion des gangs (INV)" width={560} triggerClass="btn btn-ghost h-8 px-3 text-[12.5px]" trigger={<><Layers aria-hidden className="size-3.5" /> Gangs</>}>
@@ -158,7 +158,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
         </div>
       </aside>
 
-      <div className="card overflow-hidden p-1.5">
+      <div className="card order-1 h-[65dvh] overflow-hidden p-1.5 lg:order-none lg:h-auto">
         <GtaMap
           zones={shown.map((z) => {
             const g = byId.get(z.groupId)!;

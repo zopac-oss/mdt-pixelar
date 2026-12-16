@@ -82,7 +82,7 @@ export function GtaMap({ zones, draft, draftColor, drawing, onPoint }: { zones: 
   }, [drawing]);
 
   return (
-    <div className="relative h-full min-h-[60vh] overflow-hidden rounded-[var(--radius)]">
+    <div className="relative h-full min-h-[50dvh] overflow-hidden rounded-[var(--radius)]">
       <div ref={box} className="gta-map absolute inset-0" />
       <div className="absolute top-3 right-3 z-[500] flex overflow-hidden rounded-md border border-line-strong bg-panel text-[12.5px]">
         {(["satellite", "atlas"] as const).map((s) => (

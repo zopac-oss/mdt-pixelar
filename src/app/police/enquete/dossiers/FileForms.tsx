@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+
+const noop = () => () => {};
 import { Check, Copy, Globe, Plus, Search } from "lucide-react";
 import { Checkbox, FormMessage, Select, SubmitButton } from "@/components/form";
 import { Modal, ModalActions } from "@/components/Modal";
@@ -174,7 +176,9 @@ export function PublicLinkButton({ file, token }: { file: string; token?: string
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
-  const full = link && typeof window !== "undefined" ? window.location.origin + link : link;
+  // L'adresse complète n'est connue que dans le navigateur (évite l'écart avec le rendu serveur)
+  const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
+  const full = link ? origin + link : link;
   return (
     <div className="flex flex-col items-end gap-1">
       <button

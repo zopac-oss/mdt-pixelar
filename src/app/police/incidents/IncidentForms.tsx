@@ -4,8 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { CitizenCombo } from "@/components/CitizenCombo";
-import { PhotoInput } from "@/components/PhotoInput";
-import { addClaim, addIncidentPhotos, addInfo, addPerson, addVehicle, openIncident, type IncidentState } from "./actions";
+import { addClaim, addInfo, addPerson, addVehicle, openIncident, type IncidentState } from "./actions";
 
 function useResetOnOk(state: IncidentState) {
   const ref = useRef<HTMLFormElement>(null);
@@ -43,7 +42,8 @@ export function OpenIncidentForm() {
   );
 }
 
-const KINDS = ["Négociation", "Résumé", "Braqueur", "Otage", "Véhicule", "Victime", "Témoin", "Complice", "Autre"];
+// Les personnes et les véhicules ont leurs propres blocs plus bas
+const KINDS = ["Braqueur", "Otage", "Négociation", "Résumé", "Autre"];
 
 export function InfoForm({ incident }: { incident: string }) {
   const [state, action] = useActionState<IncidentState, FormData>(addInfo, {});
@@ -52,35 +52,13 @@ export function InfoForm({ incident }: { incident: string }) {
     <form ref={ref} action={action} className="space-y-3 border-b border-line p-5">
       <input type="hidden" name="incident" value={incident} />
       <div className="grid grid-cols-[1fr_96px] gap-3">
-        <div className="col-span-2">
-          <Select label="Type" name="kind" required defaultValue="" options={KINDS} />
-        </div>
-        <Input label="Plaque" name="plate" placeholder="Si véhicule" />
+        <Select label="Type" name="kind" required defaultValue="" options={KINDS} />
         <Input label="Nombre" name="count" type="number" min={1} placeholder="—" />
       </div>
-      <Textarea label="Information" name="text" required className="min-h-20" placeholder="Ce qui a été dit en négociation, ce que vous voyez ou apprenez sur place." />
+      <Textarea label="Information" name="text" required className="min-h-20" placeholder="Ex. 3 braqueurs armés, 2 otages au sous-sol, demandent un hélicoptère." />
       <div className="flex flex-wrap items-center gap-4">
         <Checkbox label="Épingler en information importante" name="pinned" />
         <span className="ml-auto"><SubmitButton>Ajouter</SubmitButton></span>
-      </div>
-      <FormMessage state={state} />
-    </form>
-  );
-}
-
-/** Ajout de photos à l'incident (plusieurs, fichier ou Ctrl+V). */
-export function IncidentPhotoForm({ incident }: { incident: string }) {
-  const [state, action] = useActionState<IncidentState, FormData>(addIncidentPhotos, {});
-  const ref = useResetOnOk(state);
-  return (
-    <form ref={ref} action={action} className="space-y-3 border-t border-line p-5">
-      <input type="hidden" name="incident" value={incident} />
-      <PhotoInput label="Ajouter des photos" name="photos" max={10} side={1280} required />
-      <div className="flex items-end gap-3">
-        <div className="flex-1">
-          <Input label="Légende" name="caption" placeholder="Facultatif" />
-        </div>
-        <SubmitButton>Ajouter</SubmitButton>
       </div>
       <FormMessage state={state} />
     </form>
