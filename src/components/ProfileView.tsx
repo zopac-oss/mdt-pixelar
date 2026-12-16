@@ -29,7 +29,8 @@ export function ProfileView({ p, actions, avatar, children }: { p: Profile; acti
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/lspd.png" alt="" aria-hidden className="pointer-events-none absolute -right-10 -bottom-16 size-[260px] opacity-[0.09] select-none" />
         <div className="relative flex flex-wrap items-center gap-5">
-          <div className="rounded-full p-[3px]" style={{ background: GOLD }}>
+          {/* Cercle or sur la photo seule (pas sur le bouton « Retirer ») */}
+          <div className="self-start [&_.avatar]:!ring-[3px] [&_.avatar]:!ring-[#d4ad3a]">
             {avatar ?? <Avatar name={p.name} photo={p.photo} size={72} />}
           </div>
           <div className="min-w-0 flex-1">

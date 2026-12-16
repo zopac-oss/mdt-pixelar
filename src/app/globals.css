@@ -8,12 +8,14 @@
 */
 
 :root {
-  --bg: #0b0c0f;
-  --panel: #131418;
-  --raised: #1a1b20;
-  --hover: #202127;
-  --line: #222329;
-  --line-strong: #2e2f37;
+  /* Fonds teintés du bleu LSPD (#1c2b47). Anciens gris : bg #0b0c0f, panel #131418,
+     raised #1a1b20, hover #202127, line #222329, line-strong #2e2f37 */
+  --bg: #090d16;
+  --panel: #101828;
+  --raised: #1c2b47;
+  --hover: #22345a;
+  --line: #1b2740;
+  --line-strong: #2a3a5c;
 
   --text: #eceef2;
   --text-2: #a4a7b0;

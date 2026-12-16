@@ -137,7 +137,7 @@ export function Avatar({ name, size = 36, photo }: { name: string; size?: number
   if (photo)
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={photo} alt="" aria-hidden style={{ width: size, height: size }} className="shrink-0 rounded-full object-cover ring-1 ring-line-strong" />
+      <img src={photo} alt="" aria-hidden style={{ width: size, height: size }} className="avatar shrink-0 rounded-full object-cover ring-1 ring-line-strong" />
     );
   const initials = name
     .split(" ")
@@ -149,7 +149,7 @@ export function Avatar({ name, size = 36, photo }: { name: string; size?: number
     <span
       aria-hidden
       style={{ width: size, height: size, fontSize: size * 0.36 }}
-      className="grid shrink-0 place-items-center rounded-full bg-raised font-semibold text-text-2 ring-1 ring-line-strong"
+      className="avatar grid shrink-0 place-items-center rounded-full bg-raised font-semibold text-text-2 ring-1 ring-line-strong"
     >
       {initials}
     </span>
