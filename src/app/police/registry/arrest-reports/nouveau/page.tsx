@@ -1,6 +1,7 @@
 import { BackLink } from "@/components/ui";
 import type { Metadata } from "next";
-import { activeIncidents, directory, getIncident, listCharges, listDrugs } from "@/lib/data";
+import { activeIncidents, directory, fullName, getIncident, listCharges, listDrugs, listGroups } from "@/lib/data";
+import { incidentTitle } from "@/lib/data/incident-title";
 import { options } from "./options";
 import { requireMe } from "@/lib/me";
 import { ReportForm, type ReportPrefill } from "./ReportForm";
@@ -10,15 +11,18 @@ export const metadata: Metadata = { title: "Nouveau rapport" };
 export default async function NewReportPage({ searchParams }: PageProps<"/police/registry/arrest-reports/nouveau">) {
   const sp = await searchParams;
   const me = await requireMe();
-  const [dir, inc, open, drugs] = await Promise.all([directory(), typeof sp.incident === "string" ? getIncident(sp.incident) : null, activeIncidents(), listDrugs()]);
-  const citizenId = typeof sp.citizen === "string" && dir.citizen(sp.citizen) ? sp.citizen : undefined;
+  const [dir, inc, open, drugs, groups] = await Promise.all([directory(), typeof sp.incident === "string" ? getIncident(sp.incident) : null, activeIncidents(), listDrugs(), listGroups()]);
+  const person = typeof sp.citizen === "string" ? dir.citizen(sp.citizen) : undefined;
+  const citizenId = person ? person.id : undefined;
+  // Titre affiché de l'incident (date, gangs, motif), suivi de la personne quand le RA est rédigé pour elle
+  const title = inc ? incidentTitle(inc, groups) + (person ? ` - ${fullName(person)}` : "") : "";
 
   // « Rédiger le RA » depuis un incident : titre, agents et personnes pré-remplis
   const prefill: ReportPrefill = inc
     ? {
         incidentId: inc.id,
-        incidentTitle: inc.title,
-        title: inc.title,
+        incidentTitle: incidentTitle(inc, groups),
+        title,
         citizenIds: citizenId ? [citizenId] : inc.people.filter((p) => p.role === "Suspect" || p.role === "Complice").map((p) => p.citizenId),
         agentIds: [...new Set([me.username, ...inc.agentIds])],
       }

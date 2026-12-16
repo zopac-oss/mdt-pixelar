@@ -1,12 +1,16 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { Badge, CategoryBadge, Panel } from "@/components/ui";
 import { FormMessage } from "@/components/form";
 import { saveReport, type ReportState } from "../actions";
+import { addReportPhoto } from "../photo-actions";
+import { shrinkPhoto } from "@/app/police/citizens/photo";
+import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
 import { linkIncident, RA_TEMPLATE } from "./ra-template";
 import { cn } from "@/lib/cn";
@@ -98,6 +102,87 @@ export type ReportPrefill = {
 
 type IncidentOption = { id: string; title: string; location: string };
 
+/** Photos du rapport choisies avant l'enregistrement : clic, glisser-déposer ou Ctrl+V. */
+function PendingPhotos({ shots, onChange }: { shots: string[]; onChange: React.Dispatch<React.SetStateAction<string[]>> }) {
+  const box = useRef<HTMLDivElement>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const take = async (files: File[]) => {
+    const images = imagesOf(files).slice(0, 20);
+    if (!images.length) return setError("Aucune image dans la sélection.");
+    const added: string[] = [];
+    for (const f of images) {
+      try {
+        added.push(await shrinkPhoto(f, 1280, 0.8));
+      } catch {
+        return setError("Une image est illisible.");
+      }
+    }
+    setError(undefined);
+    onChange((prev) => [...prev, ...added].slice(0, 20));
+  };
+  usePhotoPaste(box, (f) => void take(f));
+
+  return (
+    <div className="space-y-4 px-5 pb-5">
+      <div
+        ref={box}
+        role="button"
+        tabIndex={0}
+        aria-label="Ajouter des photos"
+        data-photo-zone
+        onClick={() => file.current?.click()}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), file.current?.click())}
+        onDragOver={(e) => (e.preventDefault(), setOver(true))}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          void take([...e.dataTransfer.files]);
+        }}
+        className={cn(
+          "grid cursor-pointer place-items-center rounded-[var(--radius)] border border-dashed border-line-strong px-4 text-center transition-colors hover:bg-hover",
+          shots.length ? "py-5" : "py-10",
+          over && "border-accent bg-accent-soft",
+        )}
+      >
+        <div>
+          <p className="text-[13.5px] text-text-2">{shots.length ? "Ajouter des photos" : "Aucune photo"}</p>
+          <p className="mt-1 text-[12px] text-text-3">Choisir des fichiers, glisser ou Ctrl+V</p>
+        </div>
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            void take([...(e.target.files ?? [])]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      {error && <p className="text-[12.5px] text-danger">{error}</p>}
+      {shots.length > 0 && (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
+          {shots.map((src, i) => (
+            <li key={i} className="relative overflow-hidden rounded-lg border border-line bg-raised">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={`Photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" />
+              <button type="button" aria-label={`Retirer la photo ${i + 1}`} onClick={() => onChange((prev) => prev.filter((_, j) => j !== i))} className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-md bg-bg/80 text-text-2 hover:text-text">
+                <X aria-hidden className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {shots.length > 0 && <p className="text-[12px] text-text-3">Les photos sont envoyées avec le rapport, au brouillon ou à la soumission.</p>}
+    </div>
+  );
+}
+
 /** Bouton Oui / Non. */
 function YesNo({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -150,7 +235,28 @@ export function ReportForm({
   /** Noms de la page Drogues, proposés dans les objets saisis. */
   drugs?: string[];
 }) {
-  const [state, action] = useActionState<ReportState, FormData>(saveReport, {});
+  const router = useRouter();
+  const [shots, setShots] = useState<string[]>([]);
+  // Sans photo : enregistrement normal. Avec photos : on enregistre, on envoie les photos une à une, puis on ouvre le rapport.
+  const [state, action] = useActionState<ReportState, FormData>(async (prev, fd) => {
+    if (!shots.length) return saveReport(prev, fd);
+    fd.set("stay", "1");
+    const res = await saveReport(prev, fd);
+    if (res.error || !res.id) return res;
+    for (const src of shots) {
+      const p = new FormData();
+      p.set("id", res.id);
+      p.set("target", "general");
+      p.set("src", src);
+      const r = await addReportPhoto(p);
+      if (r.error) {
+        router.push(`/police/registry/arrest-reports/${res.id}?vue=photos`);
+        return { error: `Rapport enregistré, mais une photo n'a pas pu être envoyée : ${r.error}` };
+      }
+    }
+    router.push(`/police/registry/arrest-reports/${res.id}`);
+    return {};
+  }, {});
   const [title, setTitle] = useState(prefill.title);
   const [people, setPeople] = useState(prefill.citizenIds);
   const [crew, setCrew] = useState(prefill.agentIds);
@@ -212,7 +318,7 @@ export function ReportForm({
 
     <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
       {TABS.map(([key, label, Icon]) => {
-        const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : 0;
+        const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length : 0;
         return (
           <button
             key={key}
@@ -276,7 +382,7 @@ export function ReportForm({
 
         <div hidden={tab !== "photos"}>
           <Panel title="Photos du rapport" icon={Images}>
-            <p className="px-5 pb-5 text-[13.5px] text-text-3">Les photos s&apos;ajoutent sur la fiche du rapport, une fois le brouillon enregistré ou le rapport soumis.</p>
+            <PendingPhotos shots={shots} onChange={setShots} />
           </Panel>
         </div>
 

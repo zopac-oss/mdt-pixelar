@@ -10,7 +10,7 @@ import { charges } from "@/lib/data/penal-code";
 import type { ArrestReport, ChargeCategory, Weapon } from "@/lib/data/types";
 import { splitWeaponType, WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
 
-export type ReportState = { error?: string };
+export type ReportState = { error?: string; id?: string };
 
 type Draft = {
   id?: string;
@@ -117,6 +117,11 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
   };
   await put("report", report);
   if (report.status !== "Brouillon") await registerWeapons(report);
+  // Des photos attendent d'être envoyées : le formulaire les envoie puis ouvre le rapport lui-même
+  if (form.get("stay") === "1") {
+    revalidatePath("/police", "layout");
+    return { id: report.id };
+  }
   done(report.id);
   return {};
 }
