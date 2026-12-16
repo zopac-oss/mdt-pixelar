@@ -2,9 +2,9 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Minus, Plus, Search, X } from "lucide-react";
+import { Crosshair, FileText, Minus, PackageOpen, Plus, Search, Users, X, type LucideIcon } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
-import { Badge, CategoryBadge } from "@/components/ui";
+import { Badge, CategoryBadge, Panel } from "@/components/ui";
 import { FormMessage } from "@/components/form";
 import { saveReport, type ReportState } from "../actions";
 import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
@@ -17,15 +17,15 @@ const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit ma
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} $`;
 
-function Section({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+/** Un groupe de blocs, avec le même nom que l'onglet de la fiche du rapport. */
+function Group({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
-    <section className="card">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-3.5">
-        <span className="tabular grid size-6 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text-2">{n}</span>
-        <h2 className="flex-1 text-[14.5px] font-semibold">{title}</h2>
-        {aside}
-      </div>
-      <div className="p-5">{children}</div>
+    <section aria-label={title} className="space-y-4">
+      <p className="flex h-8 w-fit items-center gap-2 rounded-full bg-raised px-3.5 text-[13px] font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]">
+        <Icon aria-hidden className="size-3.5" />
+        {title}
+      </p>
+      {children}
     </section>
   );
 }
@@ -213,194 +213,244 @@ export function ReportForm({
           )}
         </div>
 
-        <Section n={1} title="Intervention">
-          <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-title">Titre du rapport</label>
-          <input
-            id="ra-title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ex. Braquage de la supérette de Grove Street"
-            className="mb-5 h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
-          />
-          <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-incident">Incident actif lié</label>
-          <select
-            id="ra-incident"
-            value={incidentId}
-            onChange={(e) => pickIncident(e.target.value)}
-            className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
-          >
-            <option value="">Aucun incident actif</option>
-            {linkable.map((i) => (
-              <option key={i.id} value={i.id}>{i.title}{i.location ? ` · ${i.location}` : ""}</option>
-            ))}
-          </select>
-          <p className="mt-1.5 text-[12px] text-text-3">L&apos;incident choisi s&apos;écrit dans le corps du rapport.</p>
-        </Section>
-
-        <Section n={2} title="Individus arrêtés">
-          <Picker label="Rechercher un citoyen" options={citizens} selected={people} onChange={setPeople} />
-        </Section>
-
-        <Section n={3} title="Agents présents">
-          <Picker label="Rechercher un agent" options={agents} selected={crew} onChange={setCrew} />
-        </Section>
-
-        <Section
-          n={4}
-          title="Chefs d'inculpation"
-          aside={totals.category && <CategoryBadge category={totals.category} />}
-        >
-          <div className="relative mb-3">
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
+        <Group icon={Users} title="Agents et individus">
+          <Panel title="Intervention">
+            <div className="px-5 pb-5">
+            <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-title">Titre du rapport</label>
             <input
-              aria-label="Rechercher dans le code pénal"
-              value={chargeQuery}
-              onChange={(e) => setChargeQuery(e.target.value)}
-              placeholder="Rechercher dans le code pénal"
-              className="h-10 w-full rounded-md border border-line bg-raised pr-3 pl-9 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
+              id="ra-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex. Braquage de la supérette de Grove Street"
+              className="mb-5 h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
             />
+            <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-incident">Incident actif lié</label>
+            <select
+              id="ra-incident"
+              value={incidentId}
+              onChange={(e) => pickIncident(e.target.value)}
+              className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+            >
+              <option value="">Aucun incident actif</option>
+              {linkable.map((i) => (
+                <option key={i.id} value={i.id}>{i.title}{i.location ? ` · ${i.location}` : ""}</option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-[12px] text-text-3">L&apos;incident choisi s&apos;écrit dans le corps du rapport.</p>
+            </div>
+          </Panel>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Panel title="Individus">
+              <div className="px-5 pb-5">
+                <Picker label="Rechercher un citoyen" options={citizens} selected={people} onChange={setPeople} />
+              </div>
+            </Panel>
+            <Panel title="Agents présents">
+              <div className="px-5 pb-5">
+                <Picker label="Rechercher un agent" options={agents} selected={crew} onChange={setCrew} />
+              </div>
+            </Panel>
           </div>
-          <ul className="max-h-[320px] divide-y divide-line overflow-y-auto rounded-[var(--radius)] border border-line">
-            {list.map((c) => {
-              const n = picked[c.code] ?? 0;
-              return (
-                <li key={c.code} className={cn("flex items-center gap-3 px-3 py-2", n > 0 && "bg-accent-soft")}>
-                  <span className="w-12 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13.5px]">{c.label}</span>
-                    {c.note && <span className="block text-[12px] text-text-3">{c.note}</span>}
-                  </span>
-                  <CategoryBadge category={c.category} />
-                  <span className="tabular hidden w-32 text-right text-[12.5px] whitespace-nowrap text-text-3 sm:block">{c.minutes} min · {money(c.fine)}</span>
-                  <span className="flex items-center gap-1">
-                    {n > 0 && (
-                      <>
-                        <button type="button" aria-label={`Retirer un ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n - 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
-                          <Minus aria-hidden className="size-3.5" />
-                        </button>
-                        <span className="tabular w-5 text-center text-[13px] font-semibold">{n}</span>
-                      </>
-                    )}
-                    <button type="button" aria-label={`Ajouter ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n + 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
-                      <Plus aria-hidden className="size-3.5" />
-                    </button>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
+        </Group>
 
-        <Section n={5} title="Rapport" aside={<button type="button" onClick={() => setFacts(linkIncident(RA_TEMPLATE, linkable.find((i) => i.id === incidentId) ?? null))} className="text-[12.5px] text-text-3 hover:text-text">Remettre le modèle</button>}>
-          <textarea
-            aria-label="Rapport"
-            value={facts}
-            onChange={(e) => setFacts(e.target.value)}
-            spellCheck
-            className="min-h-[560px] w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
-          />
-          <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque X. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
-        </Section>
-
-        <Section n={6} title="Objets saisis" aside={<span className="text-[12.5px] text-text-3">Les armes vont dans le registre des armes</span>}>
-          <div className="mb-3 flex items-center gap-3">
-            <span className="text-[13px] text-text-2">Arme(s) saisie(s)</span>
-            <YesNo
-              label="Arme(s) saisie(s)"
-              value={armed}
-              onChange={(v) => {
-                setArmed(v);
-                setWeapons(v ? (weapons.length ? weapons : [newWeapon()]) : []);
-              }}
+        <Group icon={FileText} title="Rapport et chefs">
+          <Panel title="Rapport" action={<button type="button" onClick={() => setFacts(linkIncident(RA_TEMPLATE, linkable.find((i) => i.id === incidentId) ?? null))} className="text-[12.5px] text-text-3 hover:text-text">Remettre le modèle</button>}>
+            <div className="px-5 pb-5">
+            <textarea
+              aria-label="Rapport"
+              value={facts}
+              onChange={(e) => setFacts(e.target.value)}
+              spellCheck
+              className="min-h-[560px] w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
             />
-          </div>
-          {armed && (
-            <div className="mb-5">
-              <ul className="space-y-2">
-                {weapons.map((w, i) => (
-                  <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius)] border border-line bg-raised/50 px-3 py-2">
-                    <span className="tabular w-5 text-[13px] font-semibold text-accent">{i + 1}.</span>
-                    <select
-                      aria-label={`Type de l'arme ${i + 1}`}
-                      value={w.type}
-                      onChange={(e) => setWeapon(i, { type: e.target.value })}
-                      className="h-9 min-w-[220px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
-                    >
-                      <option value="">- Type d&apos;arme -</option>
-                      {WEAPON_TYPES.map((t) => (
-                        <option key={t} value={t}>{t}</option>
-                      ))}
-                    </select>
-                    <label className="flex items-center gap-2 text-[13px] text-text-2">
-                      N° série :
-                      <input value={w.serial} onChange={(e) => setWeapon(i, { serial: e.target.value })} placeholder="Ex: 123456" className="h-9 w-32 rounded-md border border-line bg-raised px-3 font-mono text-[13px] outline-none placeholder:text-text-3 focus:border-accent" />
-                    </label>
-                    <span className="flex items-center gap-2 text-[13px] text-text-2">
-                      Utilisée :
-                      <YesNo label={`Arme ${i + 1} utilisée`} value={w.used} onChange={(v) => setWeapon(i, { used: v })} />
+            <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque X. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
+            </div>
+          </Panel>
+
+          <Panel title="Chefs d'inculpation" action={totals.category && <CategoryBadge category={totals.category} />}>
+            {chosen.length > 0 && (
+              <table className="w-full text-left text-[13.5px]">
+                <thead>
+                  <tr className="border-b border-line text-[12.5px] text-text-3">
+                    <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
+                    <th scope="col" className="py-2.5 font-medium">Catégorie</th>
+                    <th scope="col" className="py-2.5 text-right font-medium">Amende</th>
+                    <th scope="col" className="py-2.5 pr-5 text-right font-medium">Peine</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {chosen.map((c) => (
+                    <tr key={c.code}>
+                      <td className="py-3 pl-5">
+                        {picked[c.code] > 1 && <span className="text-text-3">{picked[c.code]} × </span>}
+                        {c.label}
+                      </td>
+                      <td className="py-3"><CategoryBadge category={c.category} /></td>
+                      <td className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
+                      <td className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t border-line-strong font-semibold">
+                    <td className="py-3 pl-5" colSpan={2}>Total</td>
+                    <td className="tabular py-3 text-right">{money(totals.fine)}</td>
+                    <td className="tabular py-3 pr-5 text-right">{totals.minutes} min</td>
+                  </tr>
+                </tfoot>
+              </table>
+            )}
+            <div className={cn("px-5 pb-5", chosen.length > 0 && "border-t border-line pt-4")}>
+              <p className="mb-2 text-[13px] font-medium text-text-2">{chosen.length ? "Ajouter un chef d'inculpation" : "Choisir les chefs d'inculpation"}</p>
+            <div className="relative mb-3">
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
+              <input
+                aria-label="Rechercher dans le code pénal"
+                value={chargeQuery}
+                onChange={(e) => setChargeQuery(e.target.value)}
+                placeholder="Rechercher dans le code pénal"
+                className="h-10 w-full rounded-md border border-line bg-raised pr-3 pl-9 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
+              />
+            </div>
+            <ul className="max-h-[320px] divide-y divide-line overflow-y-auto rounded-[var(--radius)] border border-line">
+              {list.map((c) => {
+                const n = picked[c.code] ?? 0;
+                return (
+                  <li key={c.code} className={cn("flex items-center gap-3 px-3 py-2", n > 0 && "bg-accent-soft")}>
+                    <span className="w-12 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px]">{c.label}</span>
+                      {c.note && <span className="block text-[12px] text-text-3">{c.note}</span>}
                     </span>
-                    <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => setWeapons((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                    <CategoryBadge category={c.category} />
+                    <span className="tabular hidden w-32 text-right text-[12.5px] whitespace-nowrap text-text-3 sm:block">{c.minutes} min · {money(c.fine)}</span>
+                    <span className="flex items-center gap-1">
+                      {n > 0 && (
+                        <>
+                          <button type="button" aria-label={`Retirer un ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n - 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
+                            <Minus aria-hidden className="size-3.5" />
+                          </button>
+                          <span className="tabular w-5 text-center text-[13px] font-semibold">{n}</span>
+                        </>
+                      )}
+                      <button type="button" aria-label={`Ajouter ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n + 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
+                        <Plus aria-hidden className="size-3.5" />
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            </div>
+          </Panel>
+        </Group>
+
+        <Group icon={PackageOpen} title="Objets saisis">
+          <Panel title="Armes saisies" icon={Crosshair} action={<span className="text-[12.5px] text-text-3">Vont dans le registre des armes</span>}>
+            <div className="px-5 pb-5">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="text-[13px] text-text-2">Arme(s) saisie(s)</span>
+              <YesNo
+                label="Arme(s) saisie(s)"
+                value={armed}
+                onChange={(v) => {
+                  setArmed(v);
+                  setWeapons(v ? (weapons.length ? weapons : [newWeapon()]) : []);
+                }}
+              />
+            </div>
+            {armed && (
+              <div className="mb-5">
+                <ul className="space-y-2">
+                  {weapons.map((w, i) => (
+                    <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius)] border border-line bg-raised/50 px-3 py-2">
+                      <span className="tabular w-5 text-[13px] font-semibold text-accent">{i + 1}.</span>
+                      <select
+                        aria-label={`Type de l'arme ${i + 1}`}
+                        value={w.type}
+                        onChange={(e) => setWeapon(i, { type: e.target.value })}
+                        className="h-9 min-w-[220px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+                      >
+                        <option value="">- Type d&apos;arme -</option>
+                        {WEAPON_TYPES.map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <label className="flex items-center gap-2 text-[13px] text-text-2">
+                        N° série :
+                        <input value={w.serial} onChange={(e) => setWeapon(i, { serial: e.target.value })} placeholder="Ex: 123456" className="h-9 w-32 rounded-md border border-line bg-raised px-3 font-mono text-[13px] outline-none placeholder:text-text-3 focus:border-accent" />
+                      </label>
+                      <span className="flex items-center gap-2 text-[13px] text-text-2">
+                        Utilisée :
+                        <YesNo label={`Arme ${i + 1} utilisée`} value={w.used} onChange={(v) => setWeapon(i, { used: v })} />
+                      </span>
+                      <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => setWeapons((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                        <X aria-hidden className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={() => setWeapons((l) => [...l, newWeapon()])} className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
+                  <Plus aria-hidden className="size-4" />
+                  Ajouter une arme
+                </button>
+              </div>
+            )}
+            </div>
+          </Panel>
+
+          <Panel title="Autres objets saisis" icon={PackageOpen} action={
+                  <label className="flex items-center gap-2 text-[13px] text-text-2">
+                    <input
+                      type="checkbox"
+                      checked={nothing}
+                      onChange={(e) => {
+                        setNothing(e.target.checked);
+                        if (e.target.checked) setSeized([]);
+                      }}
+                      className="accent-[var(--accent)]"
+                    />
+                    Rien à saisir
+                  </label>
+          }>
+            <div className="px-5 pb-5">
+            {!nothing && seized.length > 0 && (
+              <ul className="mb-3 space-y-2">
+                {seized.map((s, i) => (
+                  <li key={i} className="flex flex-wrap gap-2">
+                    <select
+                      aria-label="Catégorie"
+                      value={s.category ?? "Objet"}
+                      onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, category: e.target.value as "Drogue" | "Argent" | "Objet" } : x)))}
+                      className="h-9 rounded-md border border-line bg-raised px-2 text-[13.5px] outline-none focus:border-accent"
+                    >
+                      <option>Drogue</option>
+                      <option>Argent</option>
+                      <option>Objet</option>
+                    </select>
+                    <input aria-label="Objet" list={s.category === "Drogue" ? "seized-drugs" : undefined} value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder={s.category === "Drogue" ? "Nom de la drogue" : s.category === "Argent" ? "Ex. Argent sale" : "Objet saisi"} className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                    <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                    <button type="button" aria-label="Retirer cet objet" onClick={() => setSeized((l) => l.filter((_, j) => j !== i))} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                       <X aria-hidden className="size-4" />
                     </button>
                   </li>
                 ))}
               </ul>
-              <button type="button" onClick={() => setWeapons((l) => [...l, newWeapon()])} className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
-                <Plus aria-hidden className="size-4" />
-                Ajouter une arme
-              </button>
-            </div>
-          )}
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[13px] text-text-2">Autres saisies (drogue, argent, objets)</p>
-            <label className="flex items-center gap-2 text-[13px] text-text-2">
-              <input
-                type="checkbox"
-                checked={nothing}
-                onChange={(e) => {
-                  setNothing(e.target.checked);
-                  if (e.target.checked) setSeized([]);
-                }}
-                className="accent-[var(--accent)]"
-              />
-              Rien à saisir
-            </label>
-          </div>
-          {!nothing && seized.length > 0 && (
-            <ul className="mb-3 space-y-2">
-              {seized.map((s, i) => (
-                <li key={i} className="flex flex-wrap gap-2">
-                  <select
-                    aria-label="Catégorie"
-                    value={s.category ?? "Objet"}
-                    onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, category: e.target.value as "Drogue" | "Argent" | "Objet" } : x)))}
-                    className="h-9 rounded-md border border-line bg-raised px-2 text-[13.5px] outline-none focus:border-accent"
-                  >
-                    <option>Drogue</option>
-                    <option>Argent</option>
-                    <option>Objet</option>
-                  </select>
-                  <input aria-label="Objet" list={s.category === "Drogue" ? "seized-drugs" : undefined} value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder={s.category === "Drogue" ? "Nom de la drogue" : s.category === "Argent" ? "Ex. Argent sale" : "Objet saisi"} className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
-                  <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
-                  <button type="button" aria-label="Retirer cet objet" onClick={() => setSeized((l) => l.filter((_, j) => j !== i))} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
-                    <X aria-hidden className="size-4" />
-                  </button>
-                </li>
+            )}
+            <datalist id="seized-drugs">
+              {drugs.map((d) => (
+                <option key={d} value={d} />
               ))}
-            </ul>
-          )}
-          <datalist id="seized-drugs">
-            {drugs.map((d) => (
-              <option key={d} value={d} />
-            ))}
-          </datalist>
-          {!nothing && (
-            <button type="button" onClick={() => setSeized((l) => [...l, { item: "", qty: "", category: "Objet" }])} className="btn btn-ghost h-9">
-              <Plus aria-hidden className="size-4" />
-              Ajouter un objet saisi
-            </button>
-          )}
-        </Section>
+            </datalist>
+            {!nothing && (
+              <button type="button" onClick={() => setSeized((l) => [...l, { item: "", qty: "", category: "Objet" }])} className="btn btn-ghost h-9">
+                <Plus aria-hidden className="size-4" />
+                Ajouter un objet saisi
+              </button>
+            )}
+            </div>
+          </Panel>
+        </Group>
       </div>
 
       <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
