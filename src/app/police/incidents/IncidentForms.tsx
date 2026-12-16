@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
+import { CitizenCombo } from "@/components/CitizenCombo";
 import { addClaim, addInfo, addPerson, addVehicle, openIncident, type IncidentState } from "./actions";
 
 function useResetOnOk(state: IncidentState) {
@@ -72,15 +73,12 @@ export function PersonForm({ incident, citizens, total }: { incident: string; ci
   return (
     <form ref={ref} action={action} className="space-y-3 border-t border-line p-5">
       <input type="hidden" name="incident" value={incident} />
-      <label className="block space-y-1.5">
-        <span className="block text-[13px] font-medium text-text-2">Citoyen</span>
-        <select name="citizen" required defaultValue="" className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
-          <option value="" disabled>{citizens.length ? "Choisir un citoyen recensé…" : total ? "Tous les citoyens sont ajoutés" : "Aucun citoyen recensé"}</option>
-          {citizens.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </label>
+      <CitizenCombo
+        label="Citoyen"
+        name="citizen"
+        citizens={citizens}
+        placeholder={citizens.length ? "Tapez le nom du citoyen…" : total ? "Tous les citoyens sont ajoutés" : "Aucun citoyen recensé"}
+      />
       <div className="flex items-end gap-3">
         <div className="flex-1">
           <Select label="Rôle" name="role" required defaultValue="" options={["Suspect", "Complice", "Otage", "Victime", "Témoin"]} />
@@ -101,15 +99,7 @@ export function VehicleForm({ incident, citizens }: { incident: string; citizens
       <Input label="Plaque" name="plate" required maxLength={9} placeholder="12ABC345" className="font-mono uppercase" />
       <Input label="Modèle" name="model" required placeholder="Ex. Sultan RS" />
       <Input label="Couleur" name="color" />
-      <label className="block space-y-1.5">
-        <span className="block text-[13px] font-medium text-text-2">Propriétaire</span>
-        <select name="owner" defaultValue="" className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
-          <option value="">Inconnu</option>
-          {citizens.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-      </label>
+      <CitizenCombo label="Propriétaire" name="owner" citizens={citizens} placeholder="Nom du propriétaire (vide : inconnu)" />
       <SubmitButton>Ajouter</SubmitButton>
       <div className="sm:col-span-2 lg:col-span-5"><FormMessage state={state} /></div>
     </form>
