@@ -16,6 +16,7 @@ const R: [RegExp, PageHelp][] = [
     "Ajoutez individus, véhicules et gangs. Une info cochée « Information importante » monte dans le bloc du haut.",
     "Photos : clic, glisser-déposer ou Ctrl + V dans le bloc Photos.",
     "« Rédiger son RA » sur une personne : le RA s'ouvre avec le titre de l'incident et la personne déjà remplis.",
+    "Personne pas encore recensée : écrivez son nom ou une description dans « Ou personne non recensée » ; quand sa fiche existe, ajoutez-la et la ligne est remplacée.",
     "La page se met à jour toute seule toutes les 10 secondes.",
   ] }],
   [/^\/police\/incidents$/, { title: "Incidents actifs", tips: [

@@ -114,7 +114,8 @@ export type Incident = {
   agentIds: string[];
   /** Véhicules liés (ajoutés aussi au registre des véhicules). */
   vehicles?: { plate: string; model: string; color?: string; ownerId?: string }[];
-  people: { citizenId: string; role: IncidentRole }[];
+  /** Personne non recensée : citizenId commence par « x: » et name porte son nom. */
+  people: { citizenId: string; role: IncidentRole; name?: string }[];
   infos?: IncidentInfo[];
   claims?: { id: string; text: string; state: "Demandé" | "Accepté" | "Refusé" }[];
   /** Ancien champ texte (un seul gang). */

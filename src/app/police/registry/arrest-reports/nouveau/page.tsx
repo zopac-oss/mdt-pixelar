@@ -23,7 +23,7 @@ export default async function NewReportPage({ searchParams }: PageProps<"/police
         incidentId: inc.id,
         incidentTitle: incidentTitle(inc, groups),
         title,
-        citizenIds: citizenId ? [citizenId] : inc.people.filter((p) => p.role === "Suspect" || p.role === "Complice").map((p) => p.citizenId),
+        citizenIds: citizenId ? [citizenId] : inc.people.filter((p) => (p.role === "Suspect" || p.role === "Complice") && !p.citizenId.startsWith("x:")).map((p) => p.citizenId),
         agentIds: [...new Set([me.username, ...inc.agentIds])],
       }
     : { title: "", citizenIds: citizenId ? [citizenId] : [], agentIds: [me.username] };

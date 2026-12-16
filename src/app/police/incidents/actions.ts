@@ -123,10 +123,18 @@ export async function addPerson(_: IncidentState, form: FormData): Promise<Incid
   const { inc } = await load(form);
   if (!inc) return { error: "Cet incident n'existe plus." };
   const citizenId = text(form, "citizen");
+  const unknown = text(form, "unknown").replace(/\s+/g, " ").slice(0, 80);
   const role = text(form, "role") as IncidentRole;
-  if (!citizenId || !(await get<Citizen>("citizen", citizenId))) return { error: "Choisissez un citoyen recensé." };
   if (!ROLES.includes(role)) return { error: "Choisissez son rôle." };
-  inc.people = [...inc.people.filter((p) => p.citizenId !== citizenId), { citizenId, role }];
+  if (citizenId) {
+    const c = await get<Citizen>("citizen", citizenId);
+    if (!c) return { error: "Citoyen introuvable." };
+    // Une fois recensée, la personne remplace sa ligne « non recensé » du même nom
+    const same = (n?: string) => n?.toLowerCase() === `${c.firstName} ${c.lastName}`.toLowerCase() || n?.toLowerCase() === `${c.lastName} ${c.firstName}`.toLowerCase();
+    inc.people = [...inc.people.filter((p) => p.citizenId !== citizenId && !(p.citizenId.startsWith("x:") && same(p.name))), { citizenId, role }];
+  } else if (unknown) {
+    inc.people = [...inc.people, { citizenId: `x:${newId()}`, role, name: unknown }];
+  } else return { error: "Choisissez un citoyen, ou écrivez le nom ou la description de la personne non recensée." };
   await save(inc);
   return { ok: "Personne ajoutée." };
 }

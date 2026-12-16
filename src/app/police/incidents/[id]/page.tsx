@@ -2,7 +2,7 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FilePen, MapPin } from "lucide-react";
+import { FilePen, MapPin, UserPlus } from "lucide-react";
 import { directory, formatDateTime, fullName, getIncident, listGroups, listReports, type IncidentInfo, type IncidentRole } from "@/lib/data";
 import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
 import { GangSelect } from "../GangSelect";
@@ -186,7 +186,35 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             <ul className="divide-y divide-line">
               {inc.people.map((p) => {
                 const c = dir.citizen(p.citizenId);
-                if (!c) return null;
+                if (!c) {
+                  if (!p.name) return null;
+                  return (
+                    <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
+                      <span className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-5">
+                        <Avatar name={p.name} size={30} />
+                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{p.name}</span>
+                        <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
+                      </span>
+                      <span className="flex items-center gap-1.5 pl-5 sm:pl-3">
+                        <Badge tone="warn">Non recensé</Badge>
+                        {open && (
+                          <Link href="/police/citizens/nouveau" className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12.5px] text-accent hover:bg-hover">
+                            <UserPlus aria-hidden className="size-3.5" /> Recenser
+                          </Link>
+                        )}
+                      </span>
+                      {open && (
+                        <form action={removePerson} className="pr-3 pl-1">
+                          <input type="hidden" name="incident" value={inc.id} />
+                          <input type="hidden" name="citizen" value={p.citizenId} />
+                          <button type="submit" aria-label={`Retirer ${p.name}`} className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                            <X aria-hidden className="size-3.5" />
+                          </button>
+                        </form>
+                      )}
+                    </li>
+                  );
+                }
                 const ras = reports.filter((r) => r.incidentId === inc.id && r.citizenIds.includes(c.id));
                 return (
                   <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
