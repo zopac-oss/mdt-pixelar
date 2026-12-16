@@ -19,7 +19,7 @@ async function Backups() {
     <>
       <PageHeader
         title="Sauvegardes"
-        description="Chaque nuit, toutes les fiches et les comptes sont copiés (sans les photos ni les mots de passe). Les 7 derniers jours sont gardés."
+        description="Copie de toutes les fiches et des comptes (sans les photos ni les mots de passe), faite à la main. Une copie par jour, les 7 derniers jours sont gardés."
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Panel title="Copies gardées">
@@ -41,7 +41,7 @@ async function Backups() {
               ))}
             </ul>
           ) : (
-            <Empty>Aucune sauvegarde pour l&apos;instant. La première se fera cette nuit, ou maintenant avec le bouton.</Empty>
+            <Empty>Aucune sauvegarde pour l&apos;instant. Faites-en une avec le bouton.</Empty>
           )}
         </Panel>
         <Panel title="Sauvegarder maintenant">

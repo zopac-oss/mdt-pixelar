@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { Camera, Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
@@ -162,35 +162,6 @@ function dropRow(map: Record<string, string[]>, prefix: string, i: number) {
   return out;
 }
 
-/* ---------- Brouillon gardé dans le navigateur pendant la rédaction ---------- */
-
-type LocalDraft = {
-  at: string;
-  title: string;
-  people: string[];
-  crew: string[];
-  picked: Record<string, number>;
-  incidentId: string;
-  facts: string;
-  nothing: boolean;
-  seized: { item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[];
-  weapons: SeizedWeapon[];
-  armed: boolean;
-};
-const draftKey = (p: ReportPrefill) => `mdt-ra-brouillon:${p.id ?? `nouveau:${p.incidentId ?? ""}:${p.citizenIds.join(",")}`}`;
-/** Valeur lue une seule fois à l'ouverture : la sauvegarde en cours ne la remplace pas. */
-const firstRead = new Map<string, string | null>();
-const readOnce = (key: string) => {
-  if (!firstRead.has(key)) {
-    let v: string | null = null;
-    try {
-      v = localStorage.getItem(key);
-    } catch {}
-    firstRead.set(key, v);
-  }
-  return firstRead.get(key) ?? null;
-};
-const noSubscribe = () => () => {};
 
 /** Photos du rapport choisies avant l'enregistrement : clic, glisser-déposer ou Ctrl+V. */
 function PendingPhotos({ shots, onChange }: { shots: string[]; onChange: React.Dispatch<React.SetStateAction<string[]>> }) {
@@ -330,22 +301,7 @@ export function ReportForm({
   const [rowShots, setRowShots] = useState<Record<string, string[]>>({});
   const setRow = (key: string, list: string[]) => setRowShots((m) => ({ ...m, [key]: list }));
   // Sans photo : enregistrement normal. Avec photos : on enregistre, on envoie les photos une à une, puis on ouvre le rapport.
-  const key = draftKey(prefill);
   const [state, action] = useActionState<ReportState, FormData>(async (prev, fd) => {
-    // Le brouillon local part à l'envoi ; il revient si le serveur refuse
-    const kept = (() => {
-      try {
-        const v = localStorage.getItem(key);
-        localStorage.removeItem(key);
-        return v;
-      } catch {
-        return null;
-      }
-    })();
-    const putBack = <T extends ReportState>(r: T) => {
-      if (r.error && kept) try { localStorage.setItem(key, kept); } catch {}
-      return r;
-    };
     // Lignes réellement envoyées (lues dans le formulaire, pour ne pas dépendre de l'état plus bas)
     const sent = (() => {
       try {
@@ -364,10 +320,10 @@ export function ReportForm({
         return keep ? list.map((src) => ({ target, src })) : [];
       }),
     ];
-    if (!uploads.length) return putBack(await saveReport(prev, fd));
+    if (!uploads.length) return saveReport(prev, fd);
     fd.set("stay", "1");
     const res = await saveReport(prev, fd);
-    if (res.error || !res.id) return putBack(res);
+    if (res.error || !res.id) return res;
     for (const { target, src } of uploads) {
       const p = new FormData();
       p.set("id", res.id);
@@ -405,52 +361,6 @@ export function ReportForm({
   const [weapons, setWeapons] = useState<SeizedWeapon[]>(prefill.weapons ?? []);
   const [armed, setArmed] = useState((prefill.weapons ?? []).length > 0);
 
-  // Sauvegarde locale, dès que le formulaire diffère de son état d'ouverture
-  const current = { title, people, crew, picked, incidentId, facts, nothing, seized, weapons, armed };
-  const snapshot = JSON.stringify(current);
-  const [opening] = useState(snapshot);
-  useEffect(() => {
-    if (snapshot === opening) return;
-    const t = setTimeout(() => {
-      try {
-        localStorage.setItem(key, JSON.stringify({ ...JSON.parse(snapshot), at: new Date().toISOString() }));
-      } catch {}
-    }, 600);
-    return () => clearTimeout(t);
-  }, [snapshot, opening, key]);
-  const savedRaw = useSyncExternalStore(noSubscribe, () => readOnce(key), () => null);
-  const [draftDone, setDraftDone] = useState(false);
-  const saved = useMemo(() => {
-    if (!savedRaw) return null;
-    try {
-      const d = JSON.parse(savedRaw) as LocalDraft;
-      const rest: Partial<LocalDraft> = { ...d };
-      delete rest.at;
-      return JSON.stringify(rest) === opening ? null : d;
-    } catch {
-      return null;
-    }
-  }, [savedRaw, opening]);
-  function resumeDraft(d: LocalDraft) {
-    setTitle(d.title);
-    setPeople(d.people);
-    setCrew(d.crew);
-    setPicked(d.picked);
-    setIncidentId(d.incidentId);
-    setFacts(d.facts);
-    setNothing(d.nothing);
-    setSeized(d.seized);
-    setWeapons(d.weapons);
-    setArmed(d.armed);
-    setDraftDone(true);
-  }
-  function dropDraft() {
-    try {
-      localStorage.removeItem(key);
-    } catch {}
-    setDraftDone(true);
-  }
-
   const setWeapon = (i: number, patch: Partial<SeizedWeapon>) => setWeapons((l) => l.map((w, j) => (j === i ? { ...w, ...patch } : w)));
   const newWeapon = (): SeizedWeapon => ({ type: "", serial: "", used: false });
 
@@ -487,18 +397,6 @@ export function ReportForm({
         </p>
       )}
     </div>
-
-    {saved && !draftDone && (
-      <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-line-strong bg-raised px-4 py-3 text-[13.5px]">
-        <p className="min-w-0 flex-1">
-          Un brouillon non envoyé a été gardé le{" "}
-          <span className="tabular">{new Date(saved.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
-          {saved.title ? <> : <span className="font-medium">{saved.title}</span></> : null}.
-        </p>
-        <button type="button" onClick={() => resumeDraft(saved)} className="btn btn-primary h-9 px-3 text-[13px]">Reprendre le brouillon</button>
-        <button type="button" onClick={dropDraft} className="btn btn-ghost h-9 px-3 text-[13px]">Repartir de zéro</button>
-      </div>
-    )}
 
     <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
       {TABS.map(([key, label, Icon]) => {

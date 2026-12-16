@@ -197,7 +197,7 @@ const PHOTO = /"data:image\/[^"]*"/g;
 
 const gb = globalThis as unknown as { __mdtBackups?: Map<string, { json: string; info: BackupInfo }> };
 
-/** Copie toutes les fiches et les comptes (sans les photos) dans la table des sauvegardes, une par jour. */
+/** Copie toutes les fiches et les comptes (sans les photos) dans la table des sauvegardes, une par jour (bouton du Command Staff). */
 export async function makeBackup(): Promise<BackupInfo> {
   const now = new Date().toISOString();
   const day = now.slice(0, 10);

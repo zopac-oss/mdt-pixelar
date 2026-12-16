@@ -41,7 +41,6 @@ const PARTS: Part[] = [
       "Depuis l'incident : « Rédiger le RA », ou « Rédiger son RA » sur une personne. Le titre, les agents, la personne et le lieu sont pré-remplis.",
       "Remplissez les onglets dans l'ordre : Agents et individus, Photos, Rapport et chefs, Objets saisis, Peine et DOJ. La peine se calcule toute seule.",
       "Photos : dans l'onglet Photos, ou le bouton « Photo » sur chaque arme et objet saisi.",
-      "Le formulaire se garde tout seul pendant que vous écrivez. Si la tablette se ferme, rouvrez le même formulaire et cliquez sur « Reprendre le brouillon ».",
       "Les fautes se corrigent en écrivant. Les mots douteux s'affichent sous le champ : cliquez sur la bonne proposition.",
       "« Enregistrer le brouillon » pour finir plus tard, « Soumettre le rapport » quand c'est prêt. La Vérification procédure valide ou refuse ; vous êtes prévenu par la cloche en haut.",
     ],

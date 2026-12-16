@@ -53,11 +53,6 @@ for (const [path, title] of PAGES) {
   ok(path, r.ok && html.includes(title) && !html.includes("Accès réservé"), r.ok ? (html.includes(title) ? "accès refusé" : `titre « ${title} » absent`) : String(r.status));
 }
 {
-  const r = await fetch(`${BASE}/api/backup`);
-  const j = await r.json().catch(() => ({}));
-  ok("sauvegarde", r.ok && j.ok === true, String(r.status));
-}
-{
   const r = await fetch(`${BASE}/dict/fr.dic.gz`);
   ok("dictionnaire compressé", r.ok, String(r.status));
 }
