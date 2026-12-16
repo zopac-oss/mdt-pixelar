@@ -54,8 +54,8 @@ export default async function Dashboard() {
       />
 
       {/* Mon service : la carte de l'agent et ses chiffres à lui */}
-      <section aria-label="Mon service" className="mb-5 grid overflow-hidden card md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
-        <Link href="/police/profil" className="row-link flex items-center gap-4 border-b border-line px-5 py-4 md:border-r md:border-b-0">
+      <section aria-label="Mon service" className="mb-5 grid grid-cols-2 overflow-hidden card md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
+        <Link href="/police/profil" className="row-link col-span-2 flex items-center gap-4 border-b border-line px-5 py-4 md:col-span-1 md:border-r md:border-b-0">
           <span className="ident grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-[16px] font-semibold text-accent-ink">
             {me.matricule}
           </span>
@@ -71,51 +71,45 @@ export default async function Dashboard() {
         <Stat label="Mes incidents" value={myIncidents.length} href="/police/incidents" />
         <Stat label="Rapports (7 j)" value={myWeek.length} href="/police/registry/arrest-reports" />
         <Stat label="En vérification" value={myWaiting.length} href="/police/registry/arrest-reports" />
-        <Stat label="À reprendre" value={mine.length} href="/police/registry/arrest-reports" tone={mine.some((r) => r.status === "Refusé") ? "danger" : undefined} />
+        <Stat label="À reprendre" value={mine.length} href={mine.length ? "#reprendre" : "/police/registry/arrest-reports"} tone={mine.some((r) => r.status === "Refusé") ? "danger" : undefined} />
       </section>
 
-      {/* Most wanted : les citoyens recherchés, les plus dangereux d'abord */}
+      {/* Most wanted : bande compacte, les plus dangereux d'abord ; une simple ligne si personne */}
       <section aria-labelledby="most-wanted" className="mb-5">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <h2 id="most-wanted" className="flex items-center gap-2 text-[15px] font-semibold">
-            <Siren aria-hidden className="size-4 text-danger" />
-            Most wanted
-            <Badge tone="danger">{wanted.length}</Badge>
+        <div className="mb-2.5 flex items-center justify-between gap-3">
+          <h2 id="most-wanted" className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold">
+            <span className="flex items-center gap-2 whitespace-nowrap"><Siren aria-hidden className="size-4 text-danger" />Most wanted</span>
+            {wanted.length > 0 ? <Badge tone="danger">{wanted.length}</Badge> : <span className="text-[13px] font-normal text-text-3">Personne n&apos;est recherché</span>}
           </h2>
-          <Link href="/police/registry/warrants" className="text-[13px] text-accent-ink hover:underline underline-offset-4">
+          <Link href="/police/registry/warrants" className="shrink-0 text-[13px] text-accent-ink hover:underline underline-offset-4">
             Tous les mandats
           </Link>
         </div>
-        {wanted.length ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {wanted.slice(0, 6).map(({ c, warrants: ws }) => (
+        {wanted.length > 0 && (
+          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {wanted.slice(0, 8).map(({ c, warrants: ws }) => (
               <li key={c.id}>
-                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="group card block overflow-hidden transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-danger/40">
-                  <span className="relative block aspect-[4/5] bg-raised">
+                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="card flex items-center gap-3 p-2.5 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-danger/40">
+                  <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-raised">
                     {c.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={c.photo} alt="" className="size-full object-cover" />
                     ) : (
-                      <span className="grid size-full place-items-center text-[28px] font-semibold text-text-3">
-                        {(c.firstName[0] ?? "") + (c.lastName[0] ?? "")}
-                      </span>
+                      <span className="grid size-full place-items-center text-[16px] font-semibold text-text-3">{(c.firstName[0] ?? "") + (c.lastName[0] ?? "")}</span>
                     )}
-                    <span className="absolute top-2 left-2 rounded-full bg-danger px-2 py-0.5 text-[10.5px] font-bold tracking-[0.08em] text-white">RECHERCHÉ</span>
-                    {c.dangerous && <span className="absolute top-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-semibold text-danger">Dangereux</span>}
                   </span>
-                  <span className="block px-3 py-2.5">
-                    <span className="block truncate text-[13.5px] font-semibold">{fullName(c)}</span>
-                    <span className="line-clamp-2 text-[12px] text-text-2">{ws[0].reason}</span>
-                    {ws.length > 1 && <span className="mt-0.5 block text-[11.5px] text-text-3">{ws.length} mandats actifs</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="truncate text-[13.5px] font-semibold">{fullName(c)}</span>
+                      {c.dangerous && <Badge tone="danger">Dangereux</Badge>}
+                    </span>
+                    <span className="block truncate text-[12px] text-text-2">{ws[0].reason}</span>
+                    {ws.length > 1 && <span className="block text-[11.5px] text-text-3">{ws.length} mandats actifs</span>}
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
-        ) : (
-          <div className="card">
-            <Empty>Personne n&apos;est recherché en ce moment.</Empty>
-          </div>
         )}
       </section>
 
@@ -162,8 +156,10 @@ export default async function Dashboard() {
             )}
           </Panel>
 
+          {mine.length > 0 && (
+          <div id="reprendre" className="scroll-mt-24">
           <Panel title="Mes rapports à reprendre">
-            {mine.length ? (
+            {(
               <ul className="divide-y divide-line">
                 {mine.map((r) => (
                   <li key={r.id}>
@@ -183,13 +179,14 @@ export default async function Dashboard() {
                   </li>
                 ))}
               </ul>
-            ) : (
-              <Empty>Rien à reprendre. Vos rapports sont tous envoyés.</Empty>
             )}
           </Panel>
+          </div>
+          )}
         </div>
 
         <div className="space-y-5">
+          {canReview(me) && (
           <Panel
             title="À vérifier"
             action={<Badge tone="accent">{toCheck.length}</Badge>}
@@ -216,6 +213,7 @@ export default async function Dashboard() {
               <Empty>Aucun rapport en attente de vérification.</Empty>
             )}
           </Panel>
+          )}
 
           <Panel
             title={<span className="flex items-center gap-2"><UserRoundSearch aria-hidden className="size-4 text-warn" />Individus en attente de procédure</span>}
@@ -255,7 +253,7 @@ export default async function Dashboard() {
 
 function Stat({ label, value, href, tone }: { label: string; value: number; href: string; tone?: "danger" }) {
   return (
-    <Link href={href} className="row-link flex flex-col justify-center border-b border-line px-5 py-4 last:border-b-0 md:border-r md:border-b-0 md:last:border-r-0">
+    <Link href={href} className="row-link flex flex-col justify-center border-b border-line px-5 py-4 even:border-r [&:nth-last-child(-n+2)]:border-b-0 md:border-r md:border-b-0 md:last:border-r-0">
       <span className="label-mono">{label}</span>
       <span className={`ident mt-1 text-[24px] leading-none font-semibold ${tone === "danger" && value > 0 ? "text-danger" : value > 0 ? "text-text" : "text-text-3"}`}>
         {value}
