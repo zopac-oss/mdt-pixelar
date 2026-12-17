@@ -6,7 +6,11 @@ import { Input, Select, Textarea } from "@/components/form";
 import { DataTable } from "@/components/DataTable";
 import { Plate } from "../../registry/_cells";
 import { AutoSubmitSelect } from "../../academy/AutoSubmit";
-import { reportVehicle, setReportStatus } from "../actions";
+import { deleteTdReport, reportVehicle, setReportStatus } from "../actions";
+import { RowDelete } from "../../registry/RowDelete";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+
 import { listTdReports } from "../data";
 import { REPORT_REASONS, REPORT_STATUS } from "../model";
 import { PlateList } from "../Plates";
@@ -14,7 +18,8 @@ import { PlateList } from "../Plates";
 export const metadata: Metadata = { title: "Signaler un véhicule" };
 
 export default async function ReportVehiclePage() {
-  const reports = await listTdReports();
+  const [reports, me] = await Promise.all([listTdReports(), requireMe()]);
+  const canDelete = await can(me, "/police/traffic/signalement", "admin", isHighRank(me));
   return (
     <>
       <PageHeader title="Signaler un véhicule" description="Un véhicule volé, recherché ou dangereux. Le modèle et la couleur sont repris du registre si la plaque y est." />
@@ -22,7 +27,7 @@ export default async function ReportVehiclePage() {
         <DataTable
           searchPlaceholder="Plaque, modèle ou lieu"
           filters={[...REPORT_STATUS]}
-          columns={[{ label: "Date" }, { label: "Plaque" }, { label: "Véhicule" }, { label: "Motif" }, { label: "Lieu" }, { label: "Signalé par" }, { label: "Statut", align: "right" }]}
+          columns={[{ label: "Date" }, { label: "Plaque" }, { label: "Véhicule" }, { label: "Motif" }, { label: "Lieu" }, { label: "Signalé par" }, { label: "Statut", align: "right" }, ...(canDelete ? [{ label: "", className: "w-10" }] : [])]}
           rows={reports.map((r) => ({
             id: r.id,
             filter: r.status,
@@ -38,6 +43,7 @@ export default async function ReportVehiclePage() {
                 <input type="hidden" name="id" value={r.id} />
                 <AutoSubmitSelect label={`Statut de ${r.plate}`} name="status" value={r.status} options={REPORT_STATUS} placeholder="Statut" />
               </form>,
+              ...(canDelete ? [<RowDelete key="x" action={deleteTdReport.bind(null, r.id)} label={`le signalement de ${r.plate}`} />] : []),
             ],
           }))}
           empty="Aucun véhicule signalé."

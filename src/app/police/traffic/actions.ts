@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { inDivision, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { can } from "@/lib/service";
+import { trash } from "@/lib/audit";
 import { get, list, newId, put } from "@/lib/store";
 import { getCharge } from "@/lib/data";
 import type { Vehicle } from "@/lib/data/types";
@@ -131,4 +133,20 @@ export async function removeBoot(form: FormData) {
   if (!b || b.removed) return;
   await put("td-boot", { ...b, removed: { by: sign(me), at: nowIso(), paid: form.get("paid") === "on" } });
   done("");
+}
+
+/** Supprime un signalement de véhicule (hauts gradés, ou « Administrer » sur la page) ; une copie reste dans le journal. */
+export async function deleteTdReport(id: string) {
+  const me = await requireMe();
+  if (!(await can(me, "/police/traffic/signalement", "admin", isHighRank(me)))) return;
+  await trash("td-report", id, "Signalement de véhicule supprimé", (r) => [r.plate, r.reason].filter(Boolean).map(String).join(" · "));
+  revalidatePath("/police", "layout");
+}
+
+/** Supprime une pose de sabot (hauts gradés, ou « Administrer » sur la page) ; une copie reste dans le journal. */
+export async function deleteBoot(id: string) {
+  const me = await requireMe();
+  if (!(await can(me, "/police/traffic/sabots", "admin", isHighRank(me)))) return;
+  await trash("td-boot", id, "Pose de sabot supprimée", (b) => [b.plate, b.place, b.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
+  revalidatePath("/police", "layout");
 }

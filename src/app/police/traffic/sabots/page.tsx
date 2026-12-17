@@ -6,7 +6,11 @@ import { Input } from "@/components/form";
 import { DataTable } from "@/components/DataTable";
 import { Tabs } from "@/components/Tabs";
 import { Plate } from "../../registry/_cells";
-import { poseBoot, removeBoot } from "../actions";
+import { deleteBoot, poseBoot, removeBoot } from "../actions";
+import { RowDelete } from "../../registry/RowDelete";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+
 import { listBoots } from "../data";
 import { photosOf } from "../model";
 import { PlateList } from "../Plates";
@@ -15,7 +19,8 @@ import { PhotoInput } from "@/components/PhotoInput";
 export const metadata: Metadata = { title: "Sabots" };
 
 export default async function BootsPage() {
-  const boots = await listBoots();
+  const [boots, me] = await Promise.all([listBoots(), requireMe()]);
+  const canDelete = await can(me, "/police/traffic/sabots", "admin", isHighRank(me));
   const posed = boots.filter((b) => !b.removed);
   const history = boots.filter((b) => b.removed);
 
@@ -49,6 +54,7 @@ export default async function BootsPage() {
             </label>
             <button type="submit" className="btn btn-ghost h-9">Retirer</button>
           </form>
+          {canDelete && <RowDelete action={deleteBoot.bind(null, b.id)} label={`le sabot de ${b.plate}`} />}
         </li>
       ))}
     </ul>
@@ -59,7 +65,7 @@ export default async function BootsPage() {
   const past = (
     <DataTable
       searchPlaceholder="Plaque, lieu ou motif"
-      columns={[{ label: "Plaque" }, { label: "Lieu" }, { label: "Motif" }, { label: "Posé" }, { label: "Retiré" }, { label: "Amende", align: "right" }]}
+      columns={[{ label: "Plaque" }, { label: "Lieu" }, { label: "Motif" }, { label: "Posé" }, { label: "Retiré" }, { label: "Amende", align: "right" }, ...(canDelete ? [{ label: "", className: "w-10" }] : [])]}
       rows={history.map((b) => ({
         id: b.id,
         search: `${b.plate} ${b.place} ${b.reason}`,
@@ -70,6 +76,7 @@ export default async function BootsPage() {
           <span key="a" className="text-[12.5px] text-text-3">{formatDateTime(b.createdAt)}<br />{b.by}</span>,
           <span key="r" className="text-[12.5px] text-text-3">{formatDateTime(b.removed!.at)}<br />{b.removed!.by}</span>,
           <span key="f" className={b.removed!.paid ? "text-ok" : "text-danger"}>{b.removed!.paid ? "Payée" : "Non payée"}</span>,
+          ...(canDelete ? [<RowDelete key="x" action={deleteBoot.bind(null, b.id)} label={`le sabot de ${b.plate}`} />] : []),
         ],
       }))}
       empty="Aucun sabot retiré."
