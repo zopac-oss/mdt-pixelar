@@ -152,7 +152,7 @@ export type Incident = {
   /** Personne non recensée : citizenId commence par « x: » et name porte son nom. */
   people: { citizenId: string; role: IncidentRole; name?: string }[];
   infos?: IncidentInfo[];
-  claims?: { id: string; text: string; state: "Demandé" | "Accepté" | "Refusé" }[];
+  claims?: { id: string; text: string; /** Nombre d'otages concernés par la demande. */ hostages?: number; state: "Demandé" | "Accepté" | "Refusé" }[];
   /** Ancien champ texte (un seul gang). */
   gang?: string;
   /** Groupuscules impliqués (ids) : ils s'affichent dans le titre. */

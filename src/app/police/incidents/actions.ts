@@ -11,7 +11,7 @@ import { can } from "@/lib/service";
 import { directory, listAgents, listGroups } from "@/lib/data";
 import { get, list, newId, put } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
-import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
+import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole } from "@/lib/data/types";
 import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
 import { photoError } from "../citizens/photo";
@@ -157,10 +157,8 @@ export async function addVehicle(_: IncidentState, form: FormData): Promise<Inci
   if (ownerId && !(await get<Citizen>("citizen", ownerId))) return { error: "Propriétaire introuvable." };
   inc.vehicles = [...(inc.vehicles ?? []).filter((v) => v.plate !== plate), { plate, model, color, ownerId }];
   await save(inc);
-  const known = (await list<Vehicle>("vehicle")).find((v) => normPlate(v.plate) === plate);
-  if (known) await put("vehicle", { ...known, model: known.model || model, color: known.color || color || "", ownerId: ownerId ?? known.ownerId });
-  else await put("vehicle", { id: newId(), plate, model, color: color ?? "", ownerId, status: "En règle" } satisfies Vehicle);
-  return { ok: `${plate} ajouté à l'incident et au registre.` };
+  // Le véhicule reste propre à l'incident : il n'est plus ajouté au registre des véhicules
+  return { ok: `${plate} ajouté à l'incident.` };
 }
 
 export async function removeVehicle(form: FormData) {
@@ -230,7 +228,9 @@ export async function addClaim(_: IncidentState, form: FormData): Promise<Incide
   if (!inc) return { error: "Cet incident n'existe plus." };
   const body = text(form, "text");
   if (!body) return { error: "Écrivez la revendication." };
-  inc.claims = [...(inc.claims ?? []), { id: newId(), text: body, state: "Demandé" }];
+  const n = Number(text(form, "hostages") || 0);
+  if (!Number.isInteger(n) || n < 0 || n > 99) return { error: "Le nombre d'otages est un nombre entier." };
+  inc.claims = [...(inc.claims ?? []), { id: newId(), text: body, hostages: n || undefined, state: "Demandé" }];
   await save(inc);
   return { ok: "Revendication ajoutée." };
 }

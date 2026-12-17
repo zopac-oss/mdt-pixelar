@@ -1,5 +1,6 @@
 import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
+import { ImageZoom } from "@/components/ImageZoom";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilePen, MapPin, UserPlus } from "lucide-react";
@@ -290,10 +291,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
               <ul className="grid grid-cols-2 gap-3 px-5 pt-5 sm:grid-cols-3 lg:grid-cols-4">
                 {photos.map((p) => (
                   <li key={p.id} className="overflow-hidden rounded-[var(--radius)] border border-line">
-                    <a href={p.data} target="_blank" rel="noreferrer">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.data} alt={p.caption ?? "Photo de l'incident"} className="aspect-[4/3] w-full object-cover" />
-                    </a>
+                    <ImageZoom src={p.data} alt={p.caption ?? "Photo de l'incident"} caption={`${p.caption ?? "Photo de l'incident"} · ${dir.agentName(p.by)}`} className="aspect-[4/3] w-full object-cover" />
                     <div className="flex items-center gap-1 px-2.5 py-1.5">
                       <span className="min-w-0 flex-1 truncate text-[12px] text-text-2">{p.caption ?? dir.agentName(p.by)}</span>
                       <form action={removeIncidentPhoto}>
@@ -317,6 +315,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 {claims.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center gap-2 px-5 py-3 text-[13.5px]">
                     <span className="min-w-0 flex-1">{c.text}</span>
+                    {!!c.hostages && <Badge tone="warn" className="tabular whitespace-nowrap">{c.hostages} otage{c.hostages > 1 ? "s" : ""}</Badge>}
                     <Badge tone={c.state === "Accepté" ? "ok" : c.state === "Refusé" ? "danger" : "accent"}>{c.state}</Badge>
                     {open && c.state === "Demandé" && (
                       <span className="flex gap-1">

@@ -113,6 +113,9 @@ export function ClaimForm({ incident }: { incident: string }) {
       <div className="flex-1">
         <Input label="Nouvelle revendication" name="text" required placeholder="Ex. Un véhicule sans traceur" />
       </div>
+      <div className="w-28">
+        <Input label="Otages" name="hostages" type="number" min={0} max={99} placeholder="0" />
+      </div>
       <SubmitButton>Ajouter</SubmitButton>
       {state.error && <FormMessage state={state} />}
     </form>
