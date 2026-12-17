@@ -7,7 +7,7 @@ import { Avatar, Empty, PageHeader } from "@/components/ui";
 import { Gate } from "@/components/Gate";
 import { Tabs } from "@/components/Tabs";
 import { photoSrc } from "@/lib/photo";
-import { requireMe } from "@/lib/me";
+import { canReview, requireMe } from "@/lib/me";
 import Loading from "../../loading";
 import { ReportTable, dojSentence } from "../ReportTable";
 
@@ -17,7 +17,7 @@ export default function ProsecutorPage() {
   return (
     <Suspense fallback={<Loading />}>
       <Gate rule={{ role: "Procureur" }}>
-        <PageHeader title="Espace Procureur" description="Rapports transmis au DOJ, peines demandées et plaintes." />
+        <PageHeader title="Espace Procureur" description="Les rapports où vous êtes désigné procureur, en consultation. Vous ne fixez la peine qu'en comparution immédiate (CI) ; le reste revient au juge." />
         <Content />
       </Gate>
     </Suspense>
@@ -28,9 +28,11 @@ const th = "py-3 pr-4 text-left text-[11.5px] font-semibold uppercase tracking-w
 
 async function Content() {
   const [me, reports, dir, statements] = await Promise.all([requireMe(), listReports(), directory(), listStatements()]);
-  const sent = reports.filter((r) => ["Transmis DOJ", "Jugé", "Clôturé"].includes(r.status) && (r.status === "Transmis DOJ" || r.dojStatus || r.judgement));
+  // Le procureur ne voit que les rapports où il est désigné (la Division DOJ voit tout)
+  const mine = canReview(me) ? reports : reports.filter((r) => r.doj?.prosecutor === me.username);
+  const sent = mine.filter((r) => ["Transmis DOJ", "Jugé", "Clôturé"].includes(r.status) && (r.status === "Transmis DOJ" || r.dojStatus || r.judgement));
   const open = sent.filter((r) => r.status === "Transmis DOJ");
-  const waiting = open.filter((r) => r.dojStatus === "Attente de jugement");
+  const waiting = open.filter((r) => r.dojStatus !== "Classé sans suite");
   const complaints = statements.filter((s) => s.kind === "Plainte");
 
   // Dossiers : un par individu, avec ses rapports encore au DOJ.
@@ -99,8 +101,8 @@ async function Content() {
             <div className="card"><Empty>Aucun individu avec un rapport au DOJ.</Empty></div>
           ),
         },
-        { id: "rapports", label: "Rapports d'arrestation", count: sent.length, content: <ReportTable reports={sent} dir={dir} mode="procureur" me={me.username} empty="Aucun rapport transmis au DOJ." /> },
-        { id: "attente", label: "Attente de jugement", count: waiting.length, content: <ReportTable reports={waiting} dir={dir} mode="procureur" me={me.username} empty="Aucun dossier en attente de jugement. Passez un rapport en « Attente de jugement » quand il est prêt." /> },
+        { id: "rapports", label: "Rapports d'arrestation", count: sent.length, content: <ReportTable reports={sent} dir={dir} mode="procureur" me={me.username} empty="Aucun rapport où vous êtes désigné procureur." /> },
+        { id: "attente", label: "Attente de jugement", count: waiting.length, content: <ReportTable reports={waiting} dir={dir} mode="procureur" me={me.username} empty="Aucun dossier en attente de jugement. Un délit majeur ou un crime y arrive dès sa validation." /> },
         {
           id: "plaintes",
           label: "Plaintes",

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { findAccount } from "@/lib/accounts";
 import { getMe, nowIso } from "@/lib/me";
 import { get, put } from "@/lib/store";
-import { emptyProfile, TRAININGS, type AgentProfile } from "@/lib/unit";
+import { DIVISION_ROLES, emptyProfile, TRAININGS, type AgentProfile } from "@/lib/unit";
 import type { FormState } from "@/app/(auth)/actions";
 import { canGiveTrainings } from "./access";
 
@@ -47,12 +47,23 @@ export async function saveDivisions(_: FormState, form: FormData): Promise<FormS
   const before = t.profile.divisions;
   // On ne touche qu'aux divisions que l'agent connecté commande
   const divisions = [...before.filter((d) => !mine.includes(d)), ...mine.filter((d) => asked.includes(d))];
-  const changes = [...divisions.filter((d) => !before.includes(d)).map((d) => `Division : + ${d}`), ...before.filter((d) => !divisions.includes(d)).map((d) => `Division : − ${d}`)];
+  // Rôles de la division (pôles Metro, rôles DOJ) : seulement ceux des divisions commandées, et si l'agent y reste
+  const askedRoles = form.getAll("roles").map(String);
+  const managed = mine.flatMap((d) => DIVISION_ROLES[d] ?? []);
+  const keep = (r: string) => !managed.includes(r);
+  const roles = [...t.profile.roles.filter(keep), ...mine.filter((d) => divisions.includes(d)).flatMap((d) => (DIVISION_ROLES[d] ?? []).filter((r) => askedRoles.includes(r)))];
+  const changes = [
+    ...divisions.filter((d) => !before.includes(d)).map((d) => `Division : + ${d}`),
+    ...before.filter((d) => !divisions.includes(d)).map((d) => `Division : − ${d}`),
+    ...roles.filter((r) => !t.profile.roles.includes(r)).map((r) => `Rôle : + ${r}`),
+    ...t.profile.roles.filter((r) => !roles.includes(r)).map((r) => `Rôle : − ${r}`),
+  ];
   if (!changes.length) return { ok: "Rien n'a changé." };
   const at = nowIso();
   await put<AgentProfile>("agent", {
     ...t.profile,
     divisions,
+    roles: [...new Set(roles)],
     commands: t.profile.commands.filter((d) => divisions.includes(d)),
     history: [...(t.profile.history ?? []), ...changes.map((text) => ({ at, by: by(t.me), text }))],
   });

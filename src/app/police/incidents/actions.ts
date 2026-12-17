@@ -16,6 +16,7 @@ import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
 import { photoError } from "../citizens/photo";
 import type { AgentProfile } from "@/lib/unit";
+import { PATROLS, callSign } from "./patrol";
 
 export type IncidentState = { error?: string; ok?: string };
 
@@ -183,6 +184,26 @@ export async function joinIncident(form: FormData) {
   if (!inc || inc.agentIds.includes(me.username)) return;
   inc.agentIds.push(me.username);
   await save(inc);
+}
+
+/** Patrouille sur place : l'agent et ses coéquipiers, selon le type (Lincoln 1, Adam 2, Tango 3). */
+export async function joinPatrol(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { me, inc } = await load(form);
+  if (!inc || inc.closedAt) return { error: "Cet incident est clôturé." };
+  const p = PATROLS.find((x) => x.call === text(form, "call"));
+  if (!p) return { error: "Choisissez Lincoln, Adam ou Tango." };
+  const mates = [...new Set(form.getAll("mate").map(String).filter((m) => m && m !== me.username))];
+  if (mates.length !== p.size - 1) return { error: `Une patrouille ${p.call} compte ${p.size} agent${p.size > 1 ? "s" : ""} : choisissez ${p.size - 1} coéquipier${p.size > 2 ? "s" : ""}.` };
+  const dir = await directory();
+  if (mates.some((m) => !dir.agent(m))) return { error: "Un coéquipier n'existe plus." };
+  const crew = [me.username, ...mates];
+  // Un agent n'est que dans une patrouille à la fois sur l'incident
+  const patrols = (inc.patrols ?? []).map((x) => ({ ...x, agentIds: x.agentIds.filter((a) => !crew.includes(a)) })).filter((x) => x.agentIds.length);
+  patrols.push({ id: newId(), call: p.call, agentIds: crew, at: nowIso() });
+  inc.patrols = patrols;
+  inc.agentIds = [...new Set([...inc.agentIds, ...crew])];
+  await save(inc);
+  return { ok: `${callSign(p.call, crew.map((a) => dir.agent(a)?.matricule ?? "?"))} enregistrée.` };
 }
 
 /** Lead terrain et Lead négociateur : seulement des agents formés (Lead Terrain, Lead Négociation). */

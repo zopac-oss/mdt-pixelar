@@ -16,12 +16,12 @@ export type PermGroup = {
 };
 
 /** Un niveau : refusé, règle habituelle (barre oblique), permis. */
-function Cell({ value, fallback, locked, label, onChange }: { value?: 0 | 1; fallback: boolean | null; locked: boolean; label: string; onChange: (v?: 0 | 1) => void }) {
+function Cell({ value, fallback, locked, lockText = "Toujours permis", label, onChange }: { value?: 0 | 1; fallback: boolean | null; locked: boolean; lockText?: string; label: string; onChange: (v?: 0 | 1) => void }) {
   if (locked)
     return (
-      <span title="Toujours permis" className="grid h-8 w-[84px] place-items-center text-text-3">
+      <span title={lockText} className="grid h-8 w-[84px] place-items-center text-text-3">
         <Lock size={13} aria-hidden />
-        <span className="sr-only">{label} : toujours permis</span>
+        <span className="sr-only">{label} : {lockText.toLowerCase()}</span>
       </span>
     );
   const opts = [
@@ -110,6 +110,7 @@ export function PermEditor({ grade, groups, levels, initial }: { grade: string; 
                           value={rules[i.href]?.[l.id]}
                           fallback={i.defaults[l.id]}
                           locked={(l.id === "view" && i.locked) || (!!i.fixed && l.id !== "view" && l.id !== "use")}
+                          lockText={l.id === "view" ? "Toujours permis" : i.defaults[l.id] === null ? "Réservé à la division, quel que soit le grade" : "Refusé à tous, quel que soit le grade"}
                           onChange={(v) => set(i.href, l.id, v)}
                         />
                       </div>

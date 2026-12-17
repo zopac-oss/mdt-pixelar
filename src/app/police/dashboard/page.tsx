@@ -12,7 +12,6 @@ import { HOME_IMAGES, serviceDocs } from "@/lib/service";
 import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
-import { TrainingsPanel } from "../academy/formations/TrainingsPanel";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -20,7 +19,9 @@ export default async function Dashboard() {
   const me = await requireMe();
   const [reports, incidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
   const [note, seen, docs] = await Promise.all([get<DashNote>("dash-note", me.username), list<Seen>("agent-seen"), serviceDocs()]);
-  const backgrounds = HOME_IMAGES.filter((h) => docs[h]).map((h) => `/api/service-image/${h}?v=${encodeURIComponent(docs.updatedAt ?? "")}`);
+  const chosen = HOME_IMAGES.filter((h) => docs[h]).map((h) => `/api/service-image/${h}?v=${encodeURIComponent(docs.updatedAt ?? "")}`);
+  // Sans photo choisie par le service : les fonds dessinés du MDT
+  const backgrounds = chosen.length ? chosen : ["/fonds/fond-skyline.svg", "/fonds/fond-patrouille.svg", "/fonds/fond-carte.svg", "/fonds/fond-cote.svg"];
   const nowMs = Date.parse(await nowIso());
   const online = seen.filter((x) => nowMs - Date.parse(x.at) < 3600000).length;
   const since = (iso: string) => {
@@ -244,7 +245,6 @@ export default async function Dashboard() {
           <Panel title="Mes notes" icon={NotebookPen} className="h-full">
             <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
           </Panel>
-          <TrainingsPanel me={me} className="lg:col-span-2" />
           {mine.length > 0 && (
           <div id="reprendre" className="scroll-mt-24 lg:col-span-2">
           <Panel title="Mes rapports à reprendre" icon={RotateCcw}>

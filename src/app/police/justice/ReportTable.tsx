@@ -3,7 +3,7 @@ import { CalendarDays, ExternalLink, Shield } from "lucide-react";
 import { formatDate, formatMoney, fullName, getCharge, sentence, type ArrestReport, type Directory } from "@/lib/data";
 import { Avatar, Badge, Empty, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
-import { DojStatusSelect, JudgeModal, RequisitionModal, TakeCaseButton } from "./JusticeForms";
+import { CiModal, JudgeModal } from "./JusticeForms";
 
 export type JusticeMode = "procureur" | "juge" | "avocat";
 
@@ -87,8 +87,8 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                   ) : "—"}
                 </td>
                 <td className="py-3.5 pr-4">
-                  {mode === "procureur" && open ? (
-                    <DojStatusSelect id={r.id} value={r.dojStatus ?? "En attente"} />
+                  {r.ci ? (
+                    <Badge tone="ok" className="whitespace-nowrap">Comparution immédiate</Badge>
                   ) : r.dojStatus && r.dojStatus !== "Jugé" && open ? (
                     <Badge tone={r.dojStatus === "Attente de jugement" ? "warn" : "neutral"} className="whitespace-nowrap">{r.dojStatus}</Badge>
                   ) : r.dojStatus === "Classé sans suite" ? (
@@ -99,14 +99,12 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                 </td>
                 <td className="py-3.5 pr-5">
                   <div className="flex flex-col items-start gap-1.5">
-                    {open && mode === "procureur" && (
-                      <RequisitionModal id={r.id} fine={s.fine} minutes={s.minutes} note={r.requisition?.note} subtitle={`${r.number} · ${name}`} />
+                    {open && mode === "procureur" && r.doj?.prosecutor === me && (
+                      <CiModal id={r.id} fine={s.fine} minutes={s.minutes} subtitle={`${r.number} · ${name}`} />
                     )}
-                    {open && mode === "juge" && (
-                      <JudgeModal id={r.id} fine={s.fine} minutes={s.minutes} note={r.requisition?.note} subtitle={`${r.number} · ${name}`} />
+                    {open && mode === "juge" && r.doj?.judge === me && (
+                      <JudgeModal id={r.id} fine={s.fine} minutes={s.minutes} note={r.requisition?.note} subtitle={`${r.number} · ${name}`} charges={r.charges.map((c) => (c.count > 1 ? `${c.code} x${c.count}` : c.code)).join("\n")} />
                     )}
-                    {open && mode === "avocat" && !r.doj?.lawyer && <TakeCaseButton id={r.id} take />}
-                    {open && mode === "avocat" && r.doj?.lawyer === me && <TakeCaseButton id={r.id} take={false} />}
                     <Link
                       href={`/police/registry/arrest-reports/${r.id}`}
                       className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium text-text-2 transition-colors duration-150 hover:bg-hover hover:text-text"

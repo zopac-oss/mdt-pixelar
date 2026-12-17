@@ -2,30 +2,64 @@ import { APP_VERSION } from "./version";
 
 export type Update = { version: string; date: string; title: string; items: { area: string; text: string }[] };
 
-/** Journal des versions, du plus récent au plus ancien. La première suit APP_VERSION. */
+/*
+  Journal des modifications, du plus récent au plus ancien : une entrée par jour,
+  qui regroupe tout ce qui a changé ce jour-là. À compléter à chaque modification.
+*/
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
-    date: "2026-12-15",
-    title: "Nouvelle interface Pixelar",
+    date: "2026-12-17",
+    title: "Justice, Discord, registres et divisions",
     items: [
-      { area: "Interface", text: "Nouvelle identité : bleu marine et or d'insigne, logo Pixelar, numéros et matricules en police terminal." },
-      { area: "Menu", text: "Les groupes se déplient et le MDT se souvient de ceux que vous ouvrez. Chaque division a son groupe, visible seulement par ses membres." },
-      { area: "Menu", text: "Groupe Commandement pour les gradés : vérification procédure, rapports d'incident agents, Command Staff. Pastilles quand quelque chose attend." },
-      { area: "Accueil", text: "Bloc « Mon service » : vos incidents, vos rapports de la semaine, ceux en vérification et ceux à reprendre." },
-      { area: "Registres", text: "Entreprises, photos preuves, drogues, dossiers Metro et rapports d'incident agents enregistrés dans la base." },
-      { area: "Liaison EMS", text: "Canal de messages partagé avec les EMS, avec le patient concerné." },
+      { area: "Registres", text: "Registre des incidents : « Déclarer un incident » avec date, type (prise d'otage, tir sur civil, tir sur agent…), agents concernés, lieu, incident actif lié, récit et photos." },
+      { area: "Justice", text: "Délit majeur ou crime : le rapport part en « Attente de jugement ». Procureur et avocat consultent seulement, le juge fixe la peine, les chefs et la conclusion. Le procureur ne change la peine qu'en comparution immédiate." },
+      { area: "Justice", text: "Procureur, juge et avocat désignés sur le rapport d'arrestation : ils reçoivent une notification et ne voient que leurs rapports." },
+      { area: "Justice", text: "Espace Justice (Procureur, Juge, Avocat), tchat DOJ par salon, demandes de mandat suivies jusqu'à l'exécution, mandats d'amener et de réquisition." },
+      { area: "Division DOJ", text: "Contrats d'entreprise : employés et contrats générés, à copier ou à enregistrer en PDF avec filigrane et tampon de la Division DOJ." },
+      { area: "Discord", text: "Bouton « Envoyer sur Discord » sur les documents (RA, mandats, casier, contrats…) et salons personnalisables dans Webhooks." },
+      { area: "Metro", text: "Pôles B, C, D, K9 et H Platoon avec leurs salons, réservés aux agents qui ont le rôle du pôle ; un lien par pôle dans le menu Metro." },
+      { area: "Metro", text: "Carte de territoire : formes toutes faites (rectangle, cercle, triangle, losange, pentagone, hexagone, étoile). Un groupuscule démantelé disparaît de la carte avec ses zones." },
+      { area: "Divisions", text: "Les Commanding Officers (lead, co-lead) donnent ou retirent les rôles de leur division et suppriment les fiches de leur division (dossiers d'enquête, sessions P.A, infractions TD…)." },
+      { area: "Police Academy", text: "Fiches d'évaluation rookie : critères à cocher (procédures, radio, conduite…), commentaires et tableau de suivi pour savoir s'il peut passer son FL." },
+      { area: "Ressources", text: "Règlement intérieur complet. Plans opérationnels écrits par la Metro, ressources P.A par la Police Academy, le reste en lecture seule." },
+      { area: "Incidents", text: "Présence notée par patrouille (Lincoln, Adam, Tango) au lieu d'un seul agent." },
+      { area: "Effectifs", text: "Les rookies sont à part, hors du corps des officiers." },
+      { area: "Registres", text: "Bracelet électronique : 72 h au plus. La signature de l'agent figure sur la contravention, le bracelet et la prison fédérale." },
+      { area: "Notifications", text: "Un son pour chaque notification." },
+      { area: "Commandement", text: "Permissions sur 5 niveaux, contrats de travail, documents imprimés, fonds d'accueil, maintenance et webhooks." },
+      { area: "Documents", text: "Tampons et filigranes selon le pôle, photo sur les mandats, mandat imprimable." },
+      { area: "Code pénal", text: "Nouveau code pénal (codes 2.1.1 à 5.1.4)." },
+      { area: "Tableau de bord", text: "Grille compacte, chiffres utiles, bloc-notes personnel. Quatre fonds d'accueil dessinés (ville la nuit, patrouille, carte, côte) tant que le service n'a pas choisi ses photos. Le bloc « Formations programmées » passe dans la Police Academy." },
+      { area: "Mises à jour", text: "Cette page liste toutes les modifications, regroupées par jour." },
     ],
   },
   {
-    version: "2026.12.14",
-    date: "2026-12-14",
-    title: "Command Staff et groupuscules",
+    version: "2026.12.16",
+    date: "2026-12-16",
+    title: "Rapports, photos, Metro et notifications",
     items: [
-      { area: "Command Staff", text: "Grades, rôles, divisions avec Commanding Officer, formations et encadrement sur chaque agent, avec historique." },
-      { area: "Effectifs", text: "Organigramme, rôles, divisions et formations construits depuis les fiches agents." },
-      { area: "Metro", text: "Fiches groupuscules et carte des groupuscules : QG, points de deal, laboratoires posés en cliquant." },
-      { area: "Recherche", text: "Barre de recherche centrée en haut de chaque page (Ctrl K)." },
+      { area: "Rapports", text: "Rapport d'arrestation en parties avec photos, partie « Peine et DOJ », impression officielle et PDF bien nommés." },
+      { area: "Photos", text: "Ctrl+V, fichier, glisser-déposer et plusieurs photos partout." },
+      { area: "Citoyens", text: "Actions sur la fiche citoyen, documents officiels LSPD, Most wanted, photo dans la recherche." },
+      { area: "Incidents", text: "Bloc « Informations importantes », personnes non recensées, mise à jour en direct." },
+      { area: "Metro", text: "Partie Metro refaite, carte GTA V interactive, dossier de descente, interrogatoire imprimable." },
+      { area: "Police Academy", text: "Création des comptes rookies, suivi rookie ouvert aux Officers et plus." },
+      { area: "Effectifs", text: "Nouvel organigramme, fiche agent, droits P.A et Commanding Officers." },
+      { area: "Outils", text: "Notifications, statistiques, journal des actions, correcteur d'orthographe, lampe d'aide sur chaque page." },
+      { area: "Profil", text: "Choix de la police de signature." },
+    ],
+  },
+  {
+    version: "2026.12.15",
+    date: "2026-12-15",
+    title: "Nouvelle interface",
+    items: [
+      { area: "Interface", text: "Interface sombre et bleue, plus épurée, adaptée à la tablette et au téléphone." },
+      { area: "Menu", text: "Groupes dépliables, une partie par division, visible par ses membres." },
+      { area: "Police Academy", text: "Candidats pris dans les citoyens recensés." },
+      { area: "Rôles", text: "Rôles du MDT et droits par division." },
+      { area: "Code pénal", text: "Code pénal du serveur : 171 infractions." },
     ],
   },
   {

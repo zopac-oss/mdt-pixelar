@@ -1,5 +1,5 @@
 /** Registres simples : un formulaire, une liste, un statut. Lu par le serveur et les pages. */
-export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc" | "summons" | "ticket" | "prison";
+export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc" | "summons" | "ticket" | "prison" | "plan";
 
 export type SimpleEntry = {
   id: string;
@@ -60,6 +60,12 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     statuses: ["Publié", "Archivé"],
     formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
   },
+  plan: {
+    required: { title: "Donnez un titre au plan.", category: "Choisissez le type d'intervention.", url: "Collez le lien du plan." },
+    optional: ["note"],
+    statuses: ["Publié", "Archivé"],
+    formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
+  },
   summons: {
     required: { citizen: "Choisissez le citoyen convoqué.", reason: "Indiquez le motif de la convocation.", at: "Indiquez la date du rendez-vous.", place: "Indiquez le lieu." },
     optional: ["note"],
@@ -99,4 +105,5 @@ export const SECTORS = ["Restauration", "Garage", "Commerce", "Divertissement", 
 export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés", "Insubordination", "Non-respect d'une procédure", "Comportement", "Autre"];
 export const DRUG_FAMILIES = ["Cannabis", "Synthétique", "Opioïde", "Stimulant", "Autre"];
 export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
+export const PLAN_CATEGORIES = ["Prise d'otage", "Braquage", "Fusillade", "Descente", "Escorte", "Évacuation", "Autre"];
 export const PA_DOC_CATEGORIES = ["Procédures", "Tenue", "Radio", "Code pénal", "Conduite", "Vidéos", "Autre"];

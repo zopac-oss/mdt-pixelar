@@ -35,7 +35,7 @@ export function TrainingsForm({ username, all, current }: { username: string; al
 }
 
 /** Commanding Officer : ajouter ou retirer l'agent des divisions qu'il commande. */
-export function DivisionsForm({ username, mine, current }: { username: string; mine: string[]; current: string[] }) {
+export function DivisionsForm({ username, mine, current, roles = [], currentRoles = [] }: { username: string; mine: string[]; current: string[]; /** Rôles que ces divisions donnent (pôles Metro, rôles DOJ). */ roles?: string[]; currentRoles?: string[] }) {
   const [state, action] = useActionState(saveDivisions, {});
   return (
     <Panel title="Ma division">
@@ -47,6 +47,14 @@ export function DivisionsForm({ username, mine, current }: { username: string; m
             <Box key={d} name="divisions" value={d} checked={current.includes(d)} />
           ))}
         </div>
+        {roles.length > 0 && (
+          <>
+            <p className="mt-4 mb-2 text-[12.5px] text-text-3">Rôles dans la division (l&apos;agent doit en faire partie) :</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {roles.map((r) => <Box key={r} name="roles" value={r} checked={currentRoles.includes(r)} />)}
+            </div>
+          </>
+        )}
         <div className="mt-3 empty:hidden"><FormMessage state={state} /></div>
         <SubmitButton className="mt-3">Enregistrer</SubmitButton>
       </form>

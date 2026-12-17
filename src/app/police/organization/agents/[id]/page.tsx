@@ -10,7 +10,7 @@ import { fullName, listAgents } from "@/lib/data";
 import { agentProfile } from "@/lib/data/agent-view";
 import { getMe, isHighRank } from "@/lib/me";
 import { ProfileView } from "@/components/ProfileView";
-import { TRAININGS } from "@/lib/unit";
+import { DIVISION_ROLES, TRAININGS } from "@/lib/unit";
 import { canGiveTrainings } from "./access";
 import { DivisionsForm, TrainingsForm } from "./AgentAccess";
 
@@ -46,7 +46,7 @@ export default async function AgentPage({ params }: PageProps<"/police/organizat
           )
         }
       >
-        {commands.length > 0 && <DivisionsForm username={a.id} mine={commands} current={a.profile?.divisions ?? []} />}
+        {commands.length > 0 && <DivisionsForm username={a.id} mine={commands} current={a.profile?.divisions ?? []} roles={commands.flatMap((d) => DIVISION_ROLES[d] ?? [])} currentRoles={a.profile?.roles ?? []} />}
         {trainings && <TrainingsForm username={a.id} all={TRAININGS} current={a.profile?.trainings ?? []} />}
         {staff && dir && (
           <Panel title="Notes internes">

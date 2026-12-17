@@ -21,28 +21,30 @@ export function Bell({ items }: { items: Item[] }) {
   const router = useRouter();
   const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
 
-  // Son à chaque nouvelle notification : la cloche demande toutes les 20 s s'il y a du nouveau.
+  // Un son pour CHAQUE nouvelle notification : la cloche demande toutes les 10 s s'il y a du nouveau.
   // « mdt:heard » garde la plus récente déjà annoncée, pour ne pas sonner à chaque page.
-  const newest = items.filter((i) => !i.read).reduce((m, i) => (i.at > m ? i.at : m), "");
+  const unreadAts = items.filter((i) => !i.read).map((i) => i.at);
+  const seenKey = unreadAts.sort().join(",");
   useEffect(() => {
     unlockAudio();
   }, []);
   useEffect(() => {
-    const announce = (latest: string, fromPoll: boolean) => {
+    const announce = (ats: string[], fromPoll: boolean) => {
       const heard = localStorage.getItem("mdt:heard") ?? "";
-      if (!latest || latest <= heard) return;
-      localStorage.setItem("mdt:heard", latest);
-      // Première visite : on retient sans sonner
-      if (heard) chime();
+      const fresh = ats.filter((at) => at > heard);
+      if (!fresh.length) return;
+      localStorage.setItem("mdt:heard", fresh.reduce((m, at) => (at > m ? at : m), heard));
+      // Première visite : on retient sans sonner ; ensuite une note par notification (5 au plus d'affilée)
+      if (heard) fresh.slice(0, 5).forEach((_, i) => window.setTimeout(() => chime(), i * 650));
       if (fromPoll) router.refresh();
     };
-    announce(newest, false);
+    announce(seenKey ? seenKey.split(",") : [], false);
     const id = window.setInterval(async () => {
       const r = await fetch("/api/notices", { cache: "no-store" }).catch(() => null);
-      if (r?.ok) announce(((await r.json()) as { latest?: string }).latest ?? "", true);
-    }, 20000);
+      if (r?.ok) announce(((await r.json()) as { ats?: string[] }).ats ?? [], true);
+    }, 10000);
     return () => window.clearInterval(id);
-  }, [newest, router]);
+  }, [seenKey, router]);
 
   useEffect(() => {
     if (!open) return;

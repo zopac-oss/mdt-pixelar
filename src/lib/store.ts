@@ -56,7 +56,12 @@ export type Kind =
   | "warrant-request"
   | "service"
   | "doj-message"
-  | "contract";
+  | "contract"
+  | "plan"
+  | "incident-report"
+  | "rookie-eval"
+  | "biz-contract"
+  | "metro-post";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

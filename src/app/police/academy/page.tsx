@@ -10,6 +10,8 @@ import { Input, Select } from "@/components/form";
 import { createSession } from "./actions";
 import { listCandidates, listPaSessions, listTemplates } from "./data";
 import { isArchived } from "./model";
+import { requireMe } from "@/lib/me";
+import { TrainingsPanel } from "./formations/TrainingsPanel";
 
 export const metadata: Metadata = { title: "Sessions P.A" };
 
@@ -93,6 +95,7 @@ async function SessionsPage({ searchParams }: PageProps<"/police/academy">) {
         }))}
         empty={archives ? "Aucune session archivée." : "Aucune session en cours. Ajoutez la prochaine promotion."}
       />
+      <TrainingsPanel me={await requireMe()} className="mt-6" />
     </>
   );
 }

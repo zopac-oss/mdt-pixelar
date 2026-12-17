@@ -10,6 +10,11 @@ export const ROLES = [
   "Procureur",
   "Juge",
   "Avocat",
+  "B Platoon",
+  "C Platoon",
+  "D Platoon",
+  "K9 Platoon",
+  "H Platoon",
 ];
 
 /** Ce que donne chaque rôle (affiché dans la fiche agent et les effectifs). */
@@ -19,6 +24,17 @@ export const ROLE_HINTS: Record<string, string> = {
   Procureur: "Ouvre l'espace Procureur (Justice) : suivi des rapports, peines demandées, audiences.",
   Juge: "Ouvre l'espace Juge (Justice) : jugement des rapports et audiences.",
   Avocat: "Ouvre l'espace Avocat (Justice) : dossiers de ses clients.",
+  "B Platoon": "Pôle Metro Tactical Response Team : ouvre ses salons.",
+  "C Platoon": "Pôle Metro Criminal Investigations : ouvre ses salons.",
+  "D Platoon": "Pôle Metro Bomb Squad : ouvre ses salons.",
+  "K9 Platoon": "Pôle Metro Canine Operations : ouvre ses salons.",
+  "H Platoon": "Pôle Metro Executive Protection : ouvre ses salons.",
+};
+
+/** Rôles que le commandement (lead, co-lead) d'une division donne ou retire lui-même. */
+export const DIVISION_ROLES: Record<string, string[]> = {
+  "Metropolitan Division": ["B Platoon", "C Platoon", "D Platoon", "K9 Platoon", "H Platoon"],
+  "Division DOJ": ["Procureur", "Juge", "Avocat"],
 };
 
 /** Anciens noms de rôles. */

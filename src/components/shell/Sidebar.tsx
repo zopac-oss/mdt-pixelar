@@ -7,6 +7,7 @@ import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
 import { OPEN_GROUPS, permRules } from "@/lib/service";
 import { NAV } from "@/lib/nav";
+import { platoonsFor } from "@/app/police/enquete/poles/platoons";
 
 /** Ce que l'agent voit dans le menu : ses divisions, le commandement s'il est gradé. */
 async function RightsNav() {
@@ -20,6 +21,8 @@ async function RightsNav() {
   if (commands(me, "Police Academy")) access.push("pa-lead");
   if (inDivision(me, "Traffic Division")) access.push("traffic");
   if (inDivision(me, "Metropolitan Division")) access.push("metro");
+  // Pôles Metro : un lien par pôle de l'agent, pour ne pas se perdre entre plusieurs pôles
+  for (const p of platoonsFor(me)) access.push(`pole-${p.slug}` as NavAccess);
   if (review) access.push("review");
   if (inDojChat(me)) access.push("doj");
   if (high) access.push("high");

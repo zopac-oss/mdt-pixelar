@@ -26,7 +26,7 @@ export const ticketFields = (citizenId?: string): FieldSpec[] => [
 
 export const prisonFields = (citizenId?: string): FieldSpec[] => [
   who("Détenu", citizenId),
-  { name: "days", label: "Durée (jours)", type: "number", required: true, defaultValue: "7" },
+  { name: "hours", label: "Durée (heures)", type: "number", required: true, defaultValue: "24", hint: "72 h au plus (3 jours)." },
   { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
   { name: "reason", label: "Motif", type: "textarea", required: true },
 ];

@@ -26,7 +26,7 @@ export function CitizenActions({ citizenId, name, forms }: { citizenId: string; 
     { key: "ticket", label: "Ticket routier", hint: "Contravention du Code pénal", icon: Receipt, kind: "ticket", title: `Ticket routier pour ${name}`, fields: forms.ticket },
     { key: "complaint", label: "Plainte", hint: "Déposée par ce citoyen", icon: MessageSquareWarning, kind: "statement", title: `Plainte déposée par ${name}`, fields: forms.complaint },
     { key: "deposition", label: "Déposition", hint: "Témoin, victime ou suspect", icon: ScrollText, kind: "statement", title: `Déposition de ${name}`, fields: forms.deposition },
-    { key: "bracelet", label: "Bracelet électronique", hint: "Pose pour une durée en jours", icon: Watch, kind: "bracelet", title: `Bracelet électronique pour ${name}`, fields: forms.bracelet },
+    { key: "bracelet", label: "Bracelet électronique", hint: "Pose pour 72 h au plus", icon: Watch, kind: "bracelet", title: `Bracelet électronique pour ${name}`, fields: forms.bracelet },
     { key: "prison", label: "Prison fédérale", hint: "Peine longue, en jours", icon: Landmark, kind: "prison", title: `Incarcérer ${name} en prison fédérale`, fields: forms.prison },
   ];
 

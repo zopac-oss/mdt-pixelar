@@ -10,7 +10,20 @@ import type { ShownMessage } from "./channels";
 const time = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 /** Fil d'un salon : les nouveaux messages arrivent seuls (toutes les 4 s), avec le son des notifications. */
-export function ChatBox({ channel, label, initial }: { channel: string; label: string; initial: ShownMessage[] }) {
+export function ChatBox({
+  channel,
+  label,
+  initial,
+  feed = "/api/doj-chat",
+  post = postMessage,
+}: {
+  channel: string;
+  label: string;
+  initial: ShownMessage[];
+  /** Adresse qui renvoie les nouveaux messages (tchat DOJ par défaut). */
+  feed?: string;
+  post?: (form: FormData) => Promise<{ error?: string }>;
+}) {
   const [msgs, setMsgs] = useState(initial);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
@@ -19,7 +32,7 @@ export function ChatBox({ channel, label, initial }: { channel: string; label: s
   const last = msgs.at(-1)?.at ?? "";
 
   const pull = async (sound: boolean) => {
-    const r = await fetch(`/api/doj-chat?canal=${channel}&apres=${encodeURIComponent(last)}`, { cache: "no-store" }).catch(() => null);
+    const r = await fetch(`${feed}?canal=${encodeURIComponent(channel)}&apres=${encodeURIComponent(last)}`, { cache: "no-store" }).catch(() => null);
     if (!r?.ok) return;
     const fresh = (await r.json()) as ShownMessage[];
     if (!fresh.length) return;
@@ -39,10 +52,13 @@ export function ChatBox({ channel, label, initial }: { channel: string; label: s
 
   const send = (form: FormData) =>
     start(async () => {
-      const r = await postMessage(form);
+      const r = await post(form);
       if (r.error) return setError(r.error);
       setError(undefined);
-      if (field.current) field.current.value = "";
+      if (field.current) {
+        field.current.value = "";
+        field.current.style.height = "";
+      }
       await pull(false);
     });
 
@@ -63,7 +79,7 @@ export function ChatBox({ channel, label, initial }: { channel: string; label: s
           </li>
         ))}
       </ol>
-      <form action={send} className="flex items-end gap-2 border-t border-line p-3">
+      <form action={send} className="flex items-center gap-2 border-t border-line p-3">
         <input type="hidden" name="channel" value={channel} />
         <label className="sr-only" htmlFor="chat-text">Message</label>
         <textarea
@@ -80,10 +96,16 @@ export function ChatBox({ channel, label, initial }: { channel: string; label: s
               e.currentTarget.form?.requestSubmit();
             }
           }}
-          className="max-h-32 min-h-10 flex-1 resize-y rounded-md border border-line bg-raised px-3 py-2 text-[13.5px] outline-none focus:border-accent"
+          onInput={(e) => {
+            // La zone grandit avec le texte (jusqu'à 8 lignes) au lieu d'une poignée de redimensionnement
+            const t = e.currentTarget;
+            t.style.height = "auto";
+            t.style.height = `${Math.min(t.scrollHeight, 128)}px`;
+          }}
+          className="block h-10 max-h-32 min-w-0 flex-1 resize-none rounded-[10px] border border-line bg-raised px-3 py-[9px] text-[13.5px] leading-5 outline-none focus:border-accent"
         />
-        <button type="submit" disabled={pending} aria-label="Envoyer" className="btn btn-primary h-10 w-10 shrink-0 !px-0 disabled:opacity-60">
-          <SendHorizontal size={17} aria-hidden />
+        <button type="submit" disabled={pending} aria-label="Envoyer" className="grid size-10 shrink-0 place-items-center self-end rounded-[10px] bg-accent text-white transition-[transform,background-color] duration-150 hover:bg-accent-hover active:scale-[0.96] disabled:opacity-60">
+          <SendHorizontal size={17} aria-hidden className="translate-x-px" />
         </button>
       </form>
       {error && <p role="alert" className="px-4 pb-3 text-[13px] text-danger">{error}</p>}

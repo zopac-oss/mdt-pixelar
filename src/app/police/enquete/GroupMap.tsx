@@ -2,7 +2,10 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
-import { Layers, Plus, Trash2, X } from "lucide-react";
+import { Circle, Diamond, Hexagon, Layers, Pentagon, Plus, Spline, Square, Star, Trash2, Triangle, X } from "lucide-react";
+import { SHAPES, makeShape, type ShapeId } from "./shapes";
+
+const SHAPE_ICON = { free: Spline, rect: Square, circle: Circle, triangle: Triangle, diamond: Diamond, pentagon: Pentagon, hexagon: Hexagon, star: Star } as const;
 import { Modal } from "@/components/Modal";
 import type { GroupRecord, GroupZone } from "@/lib/data/types";
 import { removeZone, saveGroup, saveZone, deleteGroup, type GroupState } from "./actions";
@@ -61,6 +64,19 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
   const [filter, setFilter] = useState(initial ?? "");
   const [drawing, setDrawing] = useState(false);
   const [points, setPoints] = useState<[number, number][]>([]);
+  const [shape, setShape] = useState<ShapeId>("free");
+  const [anchor, setAnchor] = useState<[number, number] | null>(null);
+  // Un clic place un coin (forme libre) ; pour une forme, le 1er clic est le centre, le 2e fixe la taille
+  const place = (p: [number, number]) => {
+    if (shape === "free") return setPoints((list) => [...list, p]);
+    if (!anchor) {
+      setAnchor(p);
+      setPoints([p]);
+      return;
+    }
+    setPoints(makeShape(shape, anchor, p));
+    setAnchor(null);
+  };
   const [gang, setGang] = useState(initial ?? "");
   const [name, setName] = useState("");
   const [msg, setMsg] = useState<GroupState>({});
@@ -73,6 +89,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
   const cancel = () => {
     setDrawing(false);
     setPoints([]);
+    setAnchor(null);
     setName("");
   };
   const finish = () =>
@@ -136,7 +153,25 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
           )}
           {drawing ? (
             <div className="mt-3 space-y-2 rounded-[var(--radius)] border border-accent bg-accent-soft p-3">
-              <p className="text-[12.5px] text-text-2">Cliquez sur la carte pour placer les coins de la zone ({points.length} point{points.length > 1 ? "s" : ""}).</p>
+              <div role="radiogroup" aria-label="Forme de la zone" className="grid grid-cols-4 gap-1">
+                {SHAPES.map((s) => {
+                  const Icon = SHAPE_ICON[s.id];
+                  return (
+                    <button key={s.id} type="button" role="radio" aria-checked={shape === s.id} title={s.label} aria-label={s.label}
+                      onClick={() => { setShape(s.id); setPoints([]); setAnchor(null); }}
+                      className="grid h-9 place-items-center rounded-md border border-line bg-panel text-text-2 transition-colors duration-150 hover:text-text aria-checked:border-accent aria-checked:bg-accent-soft aria-checked:text-text">
+                      <Icon aria-hidden className="size-4" />
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[12.5px] text-text-2">
+                {shape === "free"
+                  ? `Cliquez sur la carte pour placer les coins de la zone (${points.length} point${points.length > 1 ? "s" : ""}).`
+                  : shape === "rect"
+                    ? anchor ? "Cliquez le coin opposé." : "Cliquez un premier coin du rectangle."
+                    : anchor ? "Cliquez pour fixer la taille." : `Cliquez le centre du ${SHAPES.find((s) => s.id === shape)!.label.toLowerCase()}.`}
+              </p>
               <select value={gang} onChange={(e) => setGang(e.target.value)} aria-label="Gang de la zone" className={field}>
                 <option value="">— Choisir le gang —</option>
                 {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -144,7 +179,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom de la zone (facultatif)" aria-label="Nom de la zone" className={field} />
               <div className="flex gap-2">
                 <button type="button" onClick={cancel} className="btn btn-ghost h-9 flex-1 justify-center">Annuler</button>
-                <button type="button" onClick={() => setPoints((p) => p.slice(0, -1))} disabled={!points.length} className="btn btn-ghost h-9 px-3 disabled:opacity-50">Retour</button>
+                <button type="button" onClick={() => { setAnchor(null); setPoints((p) => (shape === "free" ? p.slice(0, -1) : [])); }} disabled={!points.length} className="btn btn-ghost h-9 px-3 disabled:opacity-50">Retour</button>
                 <button type="button" onClick={finish} disabled={pending || !gang || points.length < 3} className="btn btn-primary h-9 flex-1 justify-center disabled:opacity-50">Terminer</button>
               </div>
             </div>
@@ -167,7 +202,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
           draft={points}
           draftColor={drawColor}
           drawing={drawing}
-          onPoint={(p) => setPoints((list) => [...list, p])}
+          onPoint={place}
         />
       </div>
     </div>

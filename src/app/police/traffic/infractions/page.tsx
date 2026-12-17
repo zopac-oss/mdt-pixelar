@@ -1,3 +1,7 @@
+import { Trash2 } from "lucide-react";
+import { commands, isHighRank, requireMe } from "@/lib/me";
+import { ConfirmAction } from "@/components/ConfirmAction";
+import { deleteDivisionItem } from "@/lib/division-actions";
 import type { Metadata } from "next";
 import { directory, formatDateTime, getCharge, listVehicles } from "@/lib/data";
 import { PageHeader, Panel } from "@/components/ui";
@@ -15,7 +19,8 @@ import { PhotoInput } from "@/components/PhotoInput";
 export const metadata: Metadata = { title: "Véhicules en infraction" };
 
 export default async function InfractionsPage() {
-  const [rows, vehicles, dir] = await Promise.all([listInfractions(), listVehicles(), directory()]);
+  const [rows, vehicles, dir, me] = await Promise.all([listInfractions(), listVehicles(), directory(), requireMe()]);
+  const lead = commands(me, "Traffic Division") || isHighRank(me);
   const owner = (plate: string) => vehicles.find((v) => normPlate(v.plate) === plate)?.ownerId;
   return (
     <>
@@ -48,10 +53,17 @@ export default async function InfractionsPage() {
                 <span key="c" className="text-[13px]">{charge ? `${charge.ref ?? charge.code} · ${charge.label}` : i.chargeCode}</span>,
                 <span key="l" className="text-[13px] text-text-2">{i.place}</span>,
                 <span key="a" className="text-[12.5px] text-text-3">{i.by}</span>,
-                <form key="s" action={setInfractionState}>
-                  <input type="hidden" name="id" value={i.id} />
-                  <AutoSubmitSelect label={`État de l'infraction ${i.plate}`} name="state" value={i.state} options={INFRACTION_STATES} placeholder="État" />
-                </form>,
+                <span key="s" className="relative z-[1] flex items-center justify-end gap-1">
+                  <form action={setInfractionState}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <AutoSubmitSelect label={`État de l'infraction ${i.plate}`} name="state" value={i.state} options={INFRACTION_STATES} placeholder="État" />
+                  </form>
+                  {lead && (
+                    <ConfirmAction action={deleteDivisionItem.bind(null, "td-infraction", i.id, true)} ask={`Supprimer l'infraction ${i.plate} ?`} label={`Supprimer l'infraction ${i.plate}`} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
+                      <Trash2 aria-hidden className="size-4" />
+                    </ConfirmAction>
+                  )}
+                </span>,
               ],
             };
           })}

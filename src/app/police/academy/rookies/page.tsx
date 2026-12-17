@@ -13,6 +13,9 @@ import { cn } from "@/lib/cn";
 import { addRookieNote, promoteRookie, setRookieFile, toggleRookieCheck } from "../actions";
 import { listPaSessions, listRookieFiles, paSettings } from "../data";
 import { RookieList } from "./RookieList";
+import { EvalSheets } from "./EvalSheets";
+import type { RookieEval } from "./eval";
+import { list } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Suivi rookie" };
 const VALID = ["Validé", "Transmis DOJ", "Jugé", "Clôturé"];
@@ -29,13 +32,15 @@ function Tile({ label, children }: { label: string; children: React.ReactNode })
 export default async function RookiesPage({ searchParams }: PageProps<"/police/academy/rookies">) {
   const sp = await searchParams;
   const [me, agents, files, settings, reports, sessions] = await Promise.all([requireMe(), listAgents(), listRookieFiles(), paSettings(), listReports(), listPaSessions()]);
+  const allEvals = (await list<RookieEval>("rookie-eval")).sort((a, b) => b.at.localeCompare(a.at));
   const rookies = agents.filter((a) => a.grade === "Rookie");
   const byId = new Map(files.map((f) => [f.id, f]));
   const total = settings.rookieChecks.length;
   const selectedId = typeof sp.id === "string" ? sp.id : rookies[0]?.id;
   const agent = rookies.find((a) => a.id === selectedId);
   const file = agent ? (byId.get(agent.id) ?? { id: agent.id, checks: {}, notes: [] }) : undefined;
-  const tab = sp.tab === "notes" ? "notes" : "criteres";
+  const tab = sp.tab === "notes" ? "notes" : sp.tab === "fiches" ? "fiches" : "criteres";
+  const evals = agent ? allEvals.filter((e) => e.rookieId === agent.id) : [];
 
   return (
     <>
@@ -94,9 +99,10 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                     <Tile label="Statut">{done === total ? <span className="text-ok">Prêt pour Officer I</span> : <span className="text-warn">En formation</span>}</Tile>
                     <Tile label="Progression"><span className="ident">{pct} %</span></Tile>
                   </div>
-                  <nav aria-label="Onglets du suivi" className="flex gap-1 border-t border-line px-3">
+                  <nav aria-label="Onglets du suivi" className="flex gap-1 overflow-x-auto border-t border-line px-3">
                     {[
                       { key: "criteres", label: `Critères (${done}/${total})`, href: base },
+                      { key: "fiches", label: `Fiches d'évaluation (${evals.length})`, href: `${base}&tab=fiches` },
                       { key: "notes", label: `Notes (${file.notes.length})`, href: `${base}&tab=notes` },
                     ].map((t) => (
                       <Link key={t.key} href={t.href} aria-current={tab === t.key ? "page" : undefined} className={cn("-mt-px border-t-2 px-3 py-2.5 text-[13.5px]", tab === t.key ? "border-accent font-medium" : "border-transparent text-text-2 hover:text-text")}>
@@ -106,7 +112,9 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                   </nav>
                 </section>
 
-                {tab === "criteres" ? (
+                {tab === "fiches" ? (
+                  <EvalSheets rookieId={agent.id} evals={evals} canWrite={inDivision(me, "Police Academy") || isHighRank(me)} />
+                ) : tab === "criteres" ? (
                   <Panel title="Progression globale" action={<span className="ident text-[13px] text-accent-ink">{done}/{total} ({pct} %)</span>}>
                     <div className="h-1.5 bg-raised"><div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} /></div>
                     <table className="w-full text-[13.5px]">

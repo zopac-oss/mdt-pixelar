@@ -12,6 +12,10 @@ import { getPaSession, listCandidates, listQuestions, listTemplates, templateOf 
 import { GROUPS, SESSION_STEPS, candidateStatus, scoreOf } from "../../model";
 import { GroupDot, StatusTone, YesNo } from "../../StatusTone";
 import { CitizenPicker } from "./CitizenPicker";
+import { Trash2 } from "lucide-react";
+import { commands, isHighRank, requireMe } from "@/lib/me";
+import { ConfirmAction } from "@/components/ConfirmAction";
+import { deleteDivisionItem } from "@/lib/division-actions";
 
 export const metadata: Metadata = { title: "Session P.A" };
 
@@ -35,6 +39,8 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
     listCitizens(),
   ]);
   const candidates = all.filter((c) => c.sessionId === id);
+  const me = await requireMe();
+  const canDelete = commands(me, "Police Academy") || isHighRank(me);
   const testIds = session.testQuestions ?? [];
   const taken = new Set(candidates.map((c) => c.citizenId));
 
@@ -45,6 +51,12 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
         title={session.name}
         description={`PA ${session.type.toLowerCase()} · depuis le ${formatDate(session.start)}${session.end ? ` · fin prévue le ${formatDate(session.end)}` : ""} · formateurs : ${session.trainers.join(", ") || "aucun"}`}
         actions={
+          <>
+          {canDelete && (
+            <ConfirmAction danger label="Supprimer la session" action={deleteDivisionItem.bind(null, "pa-session", session.id, false)} ask={`Supprimer la session « ${session.name} » ? Une copie reste dans le journal.`}>
+              <Trash2 aria-hidden className="size-4" />
+            </ConfirmAction>
+          )}
           <form action={setSessionStatus} className="flex items-center gap-2">
             <input type="hidden" name="id" value={session.id} />
             <label className="sr-only" htmlFor="status">Statut de la session</label>
@@ -53,6 +65,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
             </select>
             <button type="submit" className="btn btn-ghost h-9">Changer le statut</button>
           </form>
+          </>
         }
       />
 

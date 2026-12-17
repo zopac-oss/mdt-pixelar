@@ -49,6 +49,9 @@ export async function saveGroup(_: GroupState, form: FormData): Promise<GroupSta
     description: text(form, "description") || undefined,
   };
   await put("group", group);
+  // Démantelé : ses zones disparaissent de la carte de territoire (copie gardée dans le journal)
+  if (group.status === "Démantelé" && existing?.status !== "Démantelé")
+    for (const z of await list<GroupZone>("group-zone")) if (z.groupId === group.id) await trash("group-zone", z.id, "Zone supprimée (groupuscule démantelé)", (d) => String(d.name ?? group.name));
   done();
   return { ok: existing ? "Groupuscule modifié." : `Groupuscule « ${group.name} » créé.` };
 }
@@ -87,7 +90,9 @@ export async function removeMember(form: FormData) {
 
 export async function saveZone(groupId: string, points: [number, number][], name: string): Promise<GroupState> {
   const me = await requireMe();
-  if (!(await get<GroupRecord>("group", groupId))) return { error: "Choisissez le gang." };
+  const g = await get<GroupRecord>("group", groupId);
+  if (!g) return { error: "Choisissez le gang." };
+  if (g.status === "Démantelé") return { error: "Ce groupuscule est démantelé : il n'a plus de zone." };
   // Points [lat, lng] de la carte GTA V : de -384 à 0 en hauteur, de 0 à 256 en largeur
   const ok = points.length >= 3 && points.every(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= -384 && lat <= 0 && lng >= 0 && lng <= 256);
   if (!ok) return { error: "Placez au moins 3 points sur la carte." };

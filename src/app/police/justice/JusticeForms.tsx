@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
-import { CalendarPlus, Gavel, Pencil, Trash2, UserCheck, UserMinus } from "lucide-react";
+import { useActionState, useTransition, type ReactNode } from "react";
+import { CalendarPlus, Gavel, Timer, Trash2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { DOJ_STATUSES } from "@/lib/data/types";
-import { deleteHearing, judge, saveHearing, setDojStatus, setRequisition, takeCase, type JusticeState } from "./actions";
+import { deleteHearing, immediateAppearance, judge, saveHearing, setDojStatus, type JusticeState } from "./actions";
 
 /** Statut du dossier, changé tout de suite. */
 export function DojStatusSelect({ id, value }: { id: string; value: string }) {
@@ -32,20 +32,38 @@ const small = "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5
 
 type Pen = { id: string; fine: number; minutes: number; note?: string; subtitle: string };
 
-/** Procureur : peine demandée. */
-export function RequisitionModal({ id, fine, minutes, note, subtitle }: Pen) {
+/** Procureur désigné : comparution immédiate (seul cas où il fixe la peine). */
+export function CiModal({ id, fine, minutes, subtitle }: Pen) {
   return (
-    <Modal trigger={<><Pencil aria-hidden className="size-3.5" />Peines</>} triggerClass={`${small} bg-accent-soft text-accent-ink hover:bg-hover`} title="Peine demandée" subtitle={subtitle}>
-      {(close) => <PenForm action={setRequisition} id={id} fine={fine} minutes={minutes} note={note} label="Enregistrer la peine" onDone={close} />}
+    <Modal trigger={<><Timer aria-hidden className="size-3.5" />Comparution immédiate</>} triggerClass={`${small} bg-accent-soft text-accent-ink hover:bg-hover`} title="Comparution immédiate" subtitle={subtitle}>
+      {(close) => (
+        <PenForm action={immediateAppearance} id={id} fine={fine} minutes={minutes} label="Enregistrer la CI" onDone={close} noteLabel="Précisions">
+          <label className="flex items-center gap-2 text-[13.5px]">
+            <input type="checkbox" name="ci" required className="size-4 accent-[var(--accent)]" />
+            Comparution immédiate faite
+          </label>
+          <p className="text-[12.5px] text-text-3">Hors comparution immédiate, seul le juge désigné fixe la peine.</p>
+        </PenForm>
+      )}
     </Modal>
   );
 }
 
-/** Juge : jugement. */
-export function JudgeModal({ id, fine, minutes, note, subtitle }: Pen) {
+/** Juge désigné : peine, chefs d'inculpation et conclusion finale. */
+export function JudgeModal({ id, fine, minutes, note, subtitle, charges, block }: Pen & { charges: string; /** Bouton large (fiche du rapport). */ block?: boolean }) {
   return (
-    <Modal trigger={<><Gavel aria-hidden className="size-3.5" />Juger</>} triggerClass={`${small} bg-accent-soft text-accent-ink hover:bg-hover`} title="Jugement" subtitle={subtitle}>
-      {(close) => <PenForm action={judge} id={id} fine={fine} minutes={minutes} note={note} label="Enregistrer le jugement" onDone={close} />}
+    <Modal trigger={<><Gavel aria-hidden className="size-3.5" />Juger</>} triggerClass={block ? "btn btn-primary" : `${small} bg-accent-soft text-accent-ink hover:bg-hover`} title="Jugement" subtitle={subtitle} width={560}>
+      {(close) => (
+        <PenForm action={judge} id={id} fine={fine} minutes={minutes} note={note} label="Enregistrer le jugement" onDone={close} noteLabel="Conclusion finale" noteRequired>
+          <Textarea
+            label="Chefs d'inculpation retenus"
+            name="charges"
+            defaultValue={charges}
+            hint="Un code par ligne, suivi de x2, x3… s'il y a plusieurs faits. Les codes sont ceux du code pénal."
+            className="min-h-24 font-mono text-[12.5px]"
+          />
+        </PenForm>
+      )}
     </Modal>
   );
 }
@@ -58,7 +76,10 @@ function PenForm({
   note,
   label,
   onDone,
-}: Omit<Pen, "subtitle"> & { action: (s: JusticeState, f: FormData) => Promise<JusticeState>; label: string; onDone: () => void }) {
+  children,
+  noteLabel = "Note",
+  noteRequired,
+}: Omit<Pen, "subtitle"> & { action: (s: JusticeState, f: FormData) => Promise<JusticeState>; label: string; onDone: () => void; children?: ReactNode; noteLabel?: string; noteRequired?: boolean }) {
   const [state, run] = useActionState<JusticeState, FormData>(async (s, f) => {
     const r = await action(s, f);
     if (r.ok) onDone();
@@ -71,27 +92,11 @@ function PenForm({
         <Input label="Amende ($)" name="fine" type="number" min={0} required defaultValue={fine} />
         <Input label="Peine (min)" name="minutes" type="number" min={0} required defaultValue={minutes} />
       </div>
-      <Textarea label="Note" name="note" defaultValue={note} placeholder="Facultatif : circonstances, aveux, coopération…" className="min-h-20" />
+      {children}
+      <Textarea label={noteLabel} name="note" defaultValue={note} required={noteRequired} placeholder={noteRequired ? "Décision du tribunal, motifs, peine prononcée…" : "Facultatif : circonstances, aveux, coopération…"} className="min-h-20" />
       <FormMessage state={state} />
       <SubmitButton>{label}</SubmitButton>
     </form>
-  );
-}
-
-/** Avocat : prendre ou rendre un dossier. */
-export function TakeCaseButton({ id, take }: { id: string; take: boolean }) {
-  const [pending, start] = useTransition();
-  const Icon = take ? UserCheck : UserMinus;
-  return (
-    <button
-      type="button"
-      disabled={pending}
-      onClick={() => start(() => takeCase(id, take))}
-      className={`${small} ${take ? "bg-accent-soft text-accent-ink hover:bg-hover" : "text-text-2 hover:bg-hover hover:text-text"} disabled:opacity-60`}
-    >
-      <Icon aria-hidden className="size-3.5" />
-      {take ? "Prendre le dossier" : "Rendre le dossier"}
-    </button>
   );
 }
 

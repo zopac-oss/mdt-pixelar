@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { canReview, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, newId, put, remove } from "@/lib/store";
+import { getCharge } from "@/lib/data";
+import { notify } from "@/lib/notify";
 import { DOJ_STATUSES, type ArrestReport, type DojStatus, type Hearing } from "@/lib/data/types";
 
 export type JusticeState = { error?: string; ok?: string };
@@ -15,10 +17,13 @@ async function openReport(id: string) {
   return r && r.status === "Transmis DOJ" ? r : undefined;
 }
 
-/** Procureur : statut du dossier (en attente, attente de jugement, classé sans suite). */
+/** Membre du DOJ désigné sur le rapport (procureur, juge ou avocat). */
+export const designated = async (me: Me, r: Pick<ArrestReport, "doj">, key: "prosecutor" | "judge" | "lawyer") => r.doj?.[key] === me.username;
+
+/** Statut du dossier : seule la Division DOJ le change (procureur et avocat consultent). */
 export async function setDojStatus(id: string, status: string) {
   const me = await requireMe();
-  if (!can(me, "Procureur")) return;
+  if (!canReview(me)) return;
   const r = await openReport(id);
   if (!r || !DOJ_STATUSES.includes(status as (typeof DOJ_STATUSES)[number])) return;
   r.dojStatus = status as DojStatus;
@@ -28,55 +33,72 @@ export async function setDojStatus(id: string, status: string) {
   refresh();
 }
 
-/** Procureur : peine demandée (amende et prison). */
-export async function setRequisition(_: JusticeState, form: FormData): Promise<JusticeState> {
+function penalty(form: FormData) {
+  const fine = Number(text(form, "fine"));
+  const minutes = Number(text(form, "minutes"));
+  return Number.isFinite(fine) && fine >= 0 && Number.isFinite(minutes) && minutes >= 0 ? { fine: Math.round(fine), minutes: Math.round(minutes) } : null;
+}
+
+/** Procureur désigné : en comparution immédiate (CI) seulement, il fixe la peine et clôt le dossier. */
+export async function immediateAppearance(_: JusticeState, form: FormData): Promise<JusticeState> {
   const me = await requireMe();
-  if (!can(me, "Procureur")) return { error: "Réservé au rôle Procureur." };
   const r = await openReport(text(form, "id"));
   if (!r) return { error: "Ce rapport n'est plus au DOJ." };
-  const fine = Number(text(form, "fine"));
-  const minutes = Number(text(form, "minutes"));
-  if (!Number.isFinite(fine) || fine < 0 || !Number.isFinite(minutes) || minutes < 0) return { error: "Indiquez l'amende et la peine demandées." };
+  if (!(await designated(me, r, "prosecutor"))) return { error: "Réservé au procureur désigné sur ce rapport." };
+  if (form.get("ci") !== "on") return { error: "Cochez « Comparution immédiate faite » : hors CI, seul le juge fixe la peine." };
+  const p = penalty(form);
+  if (!p) return { error: "Indiquez l'amende et la peine." };
+  const at = nowIso();
   const note = text(form, "note") || undefined;
-  r.requisition = { fine: Math.round(fine), minutes: Math.round(minutes), note, by: me.username, at: nowIso() };
-  r.doj = { ...r.doj, prosecutor: r.doj?.prosecutor ?? me.username };
-  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: `Peine demandée : ${r.requisition.fine} $, ${r.requisition.minutes} min`, note }];
-  await put("report", r);
-  refresh();
-  return { ok: "Peine enregistrée." };
-}
-
-/** Juge : jugement depuis l'espace Juge (sans quitter la liste). */
-export async function judge(_: JusticeState, form: FormData): Promise<JusticeState> {
-  const me = await requireMe();
-  if (!can(me, "Juge")) return { error: "Réservé au rôle Juge." };
-  const r = await openReport(text(form, "id"));
-  if (!r) return { error: "Ce rapport n'attend plus de jugement." };
-  const fine = Number(text(form, "fine"));
-  const minutes = Number(text(form, "minutes"));
-  if (!Number.isFinite(fine) || fine < 0 || !Number.isFinite(minutes) || minutes < 0) return { error: "Indiquez l'amende et la peine retenues." };
+  r.ci = { by: me.username, at };
   r.status = "Jugé";
   r.dojStatus = "Jugé";
-  r.judgement = { fine: Math.round(fine), minutes: Math.round(minutes), note: text(form, "note") || undefined };
-  r.doj = { ...r.doj, judge: r.doj?.judge ?? me.username };
-  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Jugement enregistré", note: r.judgement.note }];
+  r.judgement = { ...p, note: `Comparution immédiate${note ? ` : ${note}` : ""}` };
+  r.history = [...(r.history ?? []), { at, by: me.username, action: `Comparution immédiate : ${p.fine} $, ${p.minutes} min`, note }];
   await put("report", r);
+  await notify(r.authorId, `Ton rapport ${r.number} est jugé en comparution immédiate.`, `/police/registry/arrest-reports/${r.id}`);
   refresh();
-  return { ok: "Jugement enregistré." };
+  return { ok: "Comparution immédiate enregistrée." };
 }
 
-/** Avocat : prend la défense d'un dossier sans avocat, ou le rend. */
-export async function takeCase(id: string, take: boolean) {
+/** Juge désigné : peine, chefs d'inculpation et conclusion finale. */
+export async function judge(_: JusticeState, form: FormData): Promise<JusticeState> {
   const me = await requireMe();
-  if (!can(me, "Avocat")) return;
-  const r = await openReport(id);
-  if (!r) return;
-  if (take && r.doj?.lawyer) return;
-  if (!take && r.doj?.lawyer !== me.username) return;
-  r.doj = { ...r.doj, lawyer: take ? me.username : undefined };
-  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: take ? "Avocat : dossier pris" : "Avocat : dossier rendu" }];
+  const r = await openReport(text(form, "id"));
+  if (!r) return { error: "Ce rapport n'attend plus de jugement." };
+  if (!(await designated(me, r, "judge"))) return { error: "Réservé au juge désigné sur ce rapport." };
+  const p = penalty(form);
+  if (!p) return { error: "Indiquez l'amende et la peine retenues." };
+  const conclusion = text(form, "note");
+  if (conclusion.length < 5) return { error: "Écrivez la conclusion finale du jugement." };
+  // Chefs retenus : « code » ou « code xN » par ligne ou séparés par des virgules
+  const raw = text(form, "charges");
+  let charges = r.charges;
+  if (raw) {
+    const parsed = raw.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean).map((x) => {
+      const m = x.match(/^(\S+)(?:\s*[x×]\s*(\d+))?/i);
+      return m ? { code: m[1], count: Math.max(1, Number(m[2] ?? 1)) } : null;
+    });
+    const bad = parsed.find((c) => !c || !getCharge(c.code));
+    if (bad !== undefined) return { error: `Chef inconnu dans le code pénal : ${bad?.code ?? raw}.` };
+    charges = parsed as ArrestReport["charges"];
+  }
+  const before = r.charges.map((c) => `${c.code}×${c.count}`).join(", ");
+  const after = charges.map((c) => `${c.code}×${c.count}`).join(", ");
+  const at = nowIso();
+  r.charges = charges;
+  r.status = "Jugé";
+  r.dojStatus = "Jugé";
+  r.judgement = { ...p, note: conclusion };
+  r.history = [
+    ...(r.history ?? []),
+    ...(before !== after ? [{ at, by: me.username, action: "Chefs d'inculpation modifiés par le juge", note: `${before} → ${after}` }] : []),
+    { at, by: me.username, action: "Jugement enregistré", note: conclusion },
+  ];
   await put("report", r);
+  for (const to of [r.authorId, r.doj?.prosecutor, r.doj?.lawyer]) if (to && to !== me.username) await notify(to, `Le rapport ${r.number} est jugé : ${p.fine} $, ${p.minutes} min.`, `/police/registry/arrest-reports/${r.id}`);
   refresh();
+  return { ok: "Jugement enregistré." };
 }
 
 /** Audience : juge, procureur ou gradé. */

@@ -46,8 +46,8 @@ async function load(kind: string, id: string): Promise<Doc | null> {
   if (kind === "bracelet") {
     const b = (await listBracelets()).find((x) => x.id === id);
     if (!b) return null;
-    const days = Math.max(1, Math.round((new Date(b.endsAt).getTime() - new Date(b.startedAt).getTime()) / 86400000));
-    return { citizenId: b.citizenId, date: b.startedAt, status: b.status, details: [["Pose", formatDateTime(b.startedAt)], ["Fin", formatDateTime(b.endsAt)], ["Durée", `${days} jour${days > 1 ? "s" : ""}`], ["Statut", b.status]] };
+    const hours = Math.max(1, Math.round((new Date(b.endsAt).getTime() - new Date(b.startedAt).getTime()) / 3600000));
+    return { citizenId: b.citizenId, agentId: b.agentId, date: b.startedAt, status: b.status, details: [["Pose", formatDateTime(b.startedAt)], ["Fin", formatDateTime(b.endsAt)], ["Durée", `${hours} h`], ["Statut", b.status]] };
   }
   return null;
 }
@@ -66,7 +66,8 @@ export default async function PrintEntryPage({ params }: PageProps<"/police/regi
   const [doc, dir] = await Promise.all([load(kind, id), directory()]);
   if (!doc) notFound();
   const c = dir.citizen(doc.citizenId);
-  const agent = dir.agent(doc.agentId);
+  // L'agent est noté par son identifiant ou par « matricule | Prénom Nom » (contraventions, prison, mandats)
+  const agent = dir.agent(doc.agentId) ?? (doc.agentId ? dir.agents.find((a) => a.matricule === doc.agentId!.split("|")[0].trim()) : undefined);
   const profile = agent ? await get<AgentProfile>("agent", agent.id) : null;
   const name = c ? fullName(c) : "Citoyen supprimé";
   const reference = `${k.prefix}-${id.slice(0, 8).toUpperCase()}`;

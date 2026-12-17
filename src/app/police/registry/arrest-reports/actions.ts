@@ -143,8 +143,11 @@ export async function validateReport(form: FormData) {
   const now = nowIso();
   const doj = toDoj(r.charges);
   r.status = doj ? "Transmis DOJ" : "Clôturé";
-  r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis au DOJ" : "Validé et clôturé" }];
+  // Délit majeur ou crime : le dossier part directement en « Attente de jugement »
+  if (doj) r.dojStatus = "Attente de jugement";
+  r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis au DOJ (attente de jugement)" : "Validé et clôturé" }];
   await put("report", r);
+  if (doj) for (const [to, role] of [[r.doj?.prosecutor, "procureur"], [r.doj?.judge, "juge"], [r.doj?.lawyer, "avocat"]] as const) if (to) await notify(to, `Le rapport ${r.number} attend son jugement : vous êtes désigné ${role}.`, `/police/registry/arrest-reports/${r.id}`);
   await notify(r.authorId, `Ton rapport ${r.number} est validé${doj ? " et transmis au DOJ" : ""}.`, `/police/registry/arrest-reports/${r.id}`);
   const dir = await directory();
   await sendHook("arrest-report", {
@@ -181,7 +184,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
 export async function judgeReport(_: ReportState, form: FormData): Promise<ReportState> {
   const { me, r } = await load(form);
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!isHighRank(me) && !me.roles.includes("Juge")) return { error: "Seuls les juges et les Lieutenants et plus peuvent saisir le jugement." };
+  if (r.doj?.judge !== me.username) return { error: "Seul le juge désigné sur ce rapport peut saisir le jugement." };
   if (r.status !== "Transmis DOJ") return { error: "Ce rapport n'attend pas de jugement." };
   const fine = Number(text(form, "fine"));
   const minutes = Number(text(form, "minutes"));
@@ -204,9 +207,15 @@ export async function assignDoj(form: FormData) {
     const id = text(form, name);
     return id && withRole(agents, role).some((a) => a.id === id) ? id : undefined;
   };
+  const before = r.doj ?? {};
   r.doj = { prosecutor: pick("prosecutor", "Procureur"), judge: pick("judge", "Juge"), lawyer: pick("lawyer", "Avocat") };
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Affectation DOJ modifiée" }];
   await put("report", r);
+  // Chaque personne nouvellement désignée reçoit une notification
+  for (const [key, role] of [["prosecutor", "procureur"], ["judge", "juge"], ["lawyer", "avocat"]] as const) {
+    const to = r.doj[key];
+    if (to && to !== before[key]) await notify(to, `Vous êtes désigné ${role} sur le rapport ${r.number}.`, `/police/registry/arrest-reports/${r.id}`);
+  }
   done(r.id);
 }
 

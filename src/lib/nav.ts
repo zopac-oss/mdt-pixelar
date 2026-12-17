@@ -35,9 +35,9 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
+  TriangleAlert, Shield, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
-export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer";
+export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -82,7 +82,7 @@ export const NAV: NavGroup[] = [
       { label: "Bracelets", href: "/police/registry/bracelets", icon: Watch, ready: true },
       { label: "Prison fédérale", href: "/police/registry/prison", icon: Landmark, ready: true },
       { label: "Mandats", href: "/police/justice/mandats", icon: Stamp, ready: true },
-      { label: "Rapports d'incident", href: "/police/registry/incidents", icon: Siren, ready: true },
+      { label: "Registre des incidents", href: "/police/registry/incidents", icon: Siren, ready: true },
       { label: "Saisies & preuves", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
     ],
   },
@@ -116,6 +116,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Accueil Division DOJ", href: "/police/division-doj", icon: Landmark, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
+      { label: "Contrats d'entreprise", href: "/police/division-doj/contrats", icon: FileSignature, ready: true },
     ],
   },
   {
@@ -153,6 +154,11 @@ export const NAV: NavGroup[] = [
       { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true },
       { label: "Carte de territoire", href: "/police/enquete/positions", icon: Map, ready: true },
       { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true },
+      { label: "B Platoon · TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
+      { label: "C Platoon · Enquêtes", href: "/police/enquete/poles/c", icon: Shield, ready: true, access: "pole-c" },
+      { label: "D Platoon · Bomb Squad", href: "/police/enquete/poles/d", icon: Shield, ready: true, access: "pole-d" },
+      { label: "K9 Platoon", href: "/police/enquete/poles/k9", icon: Shield, ready: true, access: "pole-k9" },
+      { label: "H Platoon · Protection", href: "/police/enquete/poles/h", icon: Shield, ready: true, access: "pole-h" },
     ],
   },
   {

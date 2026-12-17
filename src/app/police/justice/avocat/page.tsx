@@ -14,7 +14,7 @@ export default function LawyerPage() {
   return (
     <Suspense fallback={<Loading />}>
       <Gate rule={{ role: "Avocat" }}>
-        <PageHeader title="Espace Avocat" description="Vos clients et les dossiers au DOJ qui n'ont pas encore d'avocat." />
+        <PageHeader title="Espace Avocat" description="Les dossiers où vous êtes désigné avocat, en consultation. Vous recevez une notification à chaque désignation." />
         <Content />
       </Gate>
     </Suspense>
@@ -24,12 +24,12 @@ export default function LawyerPage() {
 async function Content() {
   const [me, reports, dir] = await Promise.all([requireMe(), listReports(), directory()]);
   const mine = reports.filter((r) => r.doj?.lawyer === me.username);
-  const free = reports.filter((r) => r.status === "Transmis DOJ" && !r.doj?.lawyer);
+  const waiting = mine.filter((r) => r.status === "Transmis DOJ");
   return (
     <Tabs
       tabs={[
-        { id: "clients", label: "Mes dossiers", count: mine.length, content: <ReportTable reports={mine} dir={dir} mode="avocat" me={me.username} empty="Aucun dossier. Prenez-en un dans « Sans avocat »." /> },
-        { id: "libres", label: "Sans avocat", count: free.length, content: <ReportTable reports={free} dir={dir} mode="avocat" me={me.username} empty="Tous les dossiers au DOJ ont un avocat." /> },
+        { id: "attente", label: "Attente de jugement", count: waiting.length, content: <ReportTable reports={waiting} dir={dir} mode="avocat" me={me.username} empty="Aucun de vos dossiers n'attend de jugement." /> },
+        { id: "clients", label: "Tous mes dossiers", count: mine.length, content: <ReportTable reports={mine} dir={dir} mode="avocat" me={me.username} empty="Aucun dossier où vous êtes désigné avocat." /> },
       ]}
     />
   );

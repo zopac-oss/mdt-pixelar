@@ -13,7 +13,7 @@ const PAGE: Partial<Record<RegisterKind, string>> = {
   vehicle: "/police/registry/vehicles", weapon: "/police/registry/weapons", warrant: "/police/justice/mandats", bracelet: "/police/registry/bracelets",
   company: "/police/registry/companies", evidence: "/police/registry/seizures", summons: "/police/registry/convocations", ticket: "/police/registry/tickets",
   prison: "/police/registry/prison", sanction: "/police/sanctions", "agent-incident": "/police/agent-incidents", drug: "/police/enquete/drogues",
-  case: "/police/enquete/dossiers", "ems-message": "/police/liaison-ems", "pa-doc": "/police/academy/ressources",
+  case: "/police/enquete/dossiers", "ems-message": "/police/liaison-ems", "pa-doc": "/police/academy/ressources", plan: "/police/plans",
 };
 const STATEMENT_PAGE: Record<string, string> = { Plainte: "/police/registry/complaints", "Déposition": "/police/registry/depositions", Interrogatoire: "/police/registry/interrogations" };
 /** Droit d'un niveau sur un registre : le réglage du commandement, sinon la règle du MDT. */
@@ -27,6 +27,7 @@ async function may(me: Me, kind: RegisterKind, level: Level, fallback: boolean, 
 function allowed(me: Me, kind: RegisterKind) {
   if (kind === "drug" || kind === "case") return inDivision(me, "Metropolitan Division");
   if (kind === "pa-doc") return inDivision(me, "Police Academy");
+  if (kind === "plan") return inDivision(me, "Metropolitan Division");
   if (kind === "sanction") return isHighRank(me);
   if (kind === "agent-incident") return isHighRank(me);
   return true;
@@ -136,12 +137,14 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     await put<Warrant>("warrant", { id: newId(), citizenId: owner, reason, issuedAt: now, issuedBy: text(form, "issuedBy") || `${me.matricule} | ${me.firstName} ${me.lastName}`, status: "Actif" });
   } else if (kind === "bracelet") {
     if (!owner) return { error: "Choisissez le citoyen." };
-    const days = Number(text(form, "days"));
-    if (!Number.isFinite(days) || days <= 0) return { error: "Indiquez la durée en jours." };
+    // Durée en heures (72 h au plus) ; les anciens formulaires envoyaient des jours
+    const hours = text(form, "hours") ? Number(text(form, "hours")) : Number(text(form, "days")) * 24;
+    if (!Number.isInteger(hours) || hours <= 0) return { error: "Indiquez la durée en heures." };
+    if (hours > 72) return { error: "Un bracelet électronique dure 72 h (3 jours) au plus." };
     if ((await list<Bracelet>("bracelet")).some((b) => b.citizenId === owner && b.status === "Actif" && b.endsAt > now))
       return { error: "Ce citoyen porte déjà un bracelet actif." };
-    const ends = new Date(new Date(now).getTime() + days * 86400000).toISOString();
-    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif" });
+    const ends = new Date(new Date(now).getTime() + hours * 3600000).toISOString();
+    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif", agentId: me.username });
   } else {
     const k = text(form, "statementKind") as Statement["kind"];
     if (!["Plainte", "Déposition", "Interrogatoire"].includes(k)) return { error: "Type de déclaration inconnu." };

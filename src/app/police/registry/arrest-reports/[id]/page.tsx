@@ -27,7 +27,8 @@ import {
   deleteReport,
   validateReport,
 } from "../actions";
-import { JudgeForm, RefuseForm } from "./ReviewForms";
+import { RefuseForm } from "./ReviewForms";
+import { JudgeModal } from "@/app/police/justice/JusticeForms";
 import {
   Crosshair,
   FileText,
@@ -769,14 +770,11 @@ async function ReportView({
                       </div>
                     </div>
                   </Panel>
-                  {r.status === "Transmis DOJ" && (isHighRank(me) || !!me?.roles.includes("Juge")) && (
+                  {r.status === "Transmis DOJ" && !!me && r.doj?.judge === me.username && (
                     <Panel title="Jugement">
-                      <div className="p-5">
-                        <JudgeForm
-                          id={r.id}
-                          fine={s.fine}
-                          minutes={s.minutes}
-                        />
+                      <div className="space-y-3 p-5">
+                        <p className="text-[13px] text-text-2">Vous êtes le juge désigné : fixez la peine, les chefs retenus et la conclusion finale.</p>
+                        <JudgeModal block id={r.id} fine={s.fine} minutes={s.minutes} note={r.requisition?.note} subtitle={r.number} charges={r.charges.map((c) => (c.count > 1 ? `${c.code} x${c.count}` : c.code)).join("\n")} />
                       </div>
                     </Panel>
                   )}

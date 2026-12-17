@@ -6,7 +6,7 @@ import { photoSrc } from "@/lib/photo";
 
 /*
   Organigramme par grade, du plus haut au plus bas : un échelon par grade.
-  LSPD : le commandement et la supervision d'abord, puis le corps des officiers, à part.
+  LSPD : le commandement et la supervision d'abord, puis le corps des officiers, à part, puis les rookies en formation.
 */
 type Tier = { label: string; grade: string; keep?: boolean };
 const COMMAND: Tier[] = [
@@ -20,8 +20,9 @@ const OFFICERS: Tier[] = [
   { label: "Officers III", grade: "Officer III" },
   { label: "Officers II", grade: "Officer II" },
   { label: "Officers I", grade: "Officer I" },
-  { label: "Rookies", grade: "Rookie" },
 ];
+/** Les rookies sont en formation : à part, hors du corps des officiers. */
+const ROOKIES: Tier[] = [{ label: "Rookies", grade: "Rookie" }];
 function Node({ a, big }: { a: Agent; big?: boolean }) {
   const off = a.status === "Suspendu";
   const staff = a.profile?.roles.includes("Command Staff");
@@ -111,6 +112,15 @@ export function OrgChart({ agents }: { agents: Agent[] }) {
           <Ladder tiers={COMMAND} agents={lspd} first />
         </section>
         <OfficerCorps agents={lspd} />
+        {lspd.some((a) => a.grade === "Rookie") && (
+          <>
+            <Link_ />
+            <section aria-label="Rookies en formation" className="rounded-2xl border border-dashed border-line px-3 pt-4 pb-5 sm:px-6">
+              <h3 className="mb-4 text-center text-[13px] font-semibold">Rookies en formation <span className="font-normal text-text-3">(Police Academy)</span></h3>
+              <Ladder tiers={ROOKIES} agents={lspd} />
+            </section>
+          </>
+        )}
       </div>
     </div>
   );

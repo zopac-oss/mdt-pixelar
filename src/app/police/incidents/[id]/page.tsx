@@ -8,7 +8,9 @@ import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
 import { GangSelect } from "../GangSelect";
 import { getMe, withRole } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
-import { closeIncident, deleteIncident, joinIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
+import { PatrolJoin } from "../PatrolJoin";
+import { callSign } from "../patrol";
+import { closeIncident, deleteIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
 import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
 import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Pin, PinOff } from "lucide-react";
@@ -54,7 +56,6 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   if (!inc) notFound();
   const claims = inc.claims ?? [];
   const open = !inc.closedAt;
-  const here = !!me && inc.agentIds.includes(me.username);
   const involved = new Set(inc.people.map((p) => p.citizenId));
   const gangs = incidentGangs(inc, groups);
   // Épinglées d'abord, puis les plus récentes
@@ -82,12 +83,16 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {open && !here && (
-            <form action={joinIncident}>
-              <input type="hidden" name="incident" value={inc.id} />
-              <button type="submit" className="btn btn-ghost">Je suis sur place</button>
-            </form>
-          )}
+          {open && me && (() => {
+            const self = dir.agent(me.username);
+            return self ? (
+              <PatrolJoin
+                incident={inc.id}
+                me={{ id: self.id, matricule: self.matricule, name: fullName(self) }}
+                agents={dir.agents.filter((a) => a.status === "Actif").map((a) => ({ id: a.id, matricule: a.matricule, name: fullName(a) }))}
+              />
+            ) : null;
+          })()}
           {open && (
             <form action={closeIncident}>
               <input type="hidden" name="incident" value={inc.id} />
@@ -384,9 +389,15 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             </div>
           </Panel>
 
-          <Panel title="Agents présents">
+          <Panel title="Patrouilles sur place">
             <ul className="divide-y divide-line">
-              {inc.agentIds.map((aid) => {
+              {(inc.patrols ?? []).map((p) => (
+                <li key={p.id} className="px-5 py-3 text-[13.5px]">
+                  <p className="font-semibold tabular">{callSign(p.call, p.agentIds.map((a) => dir.agent(a)?.matricule ?? "?"))}</p>
+                  <p className="mt-0.5 text-[12.5px] text-text-3">{p.agentIds.map((a) => dir.agent(a)).filter(Boolean).map((a) => `${a!.matricule} | ${fullName(a!)}${a!.id === inc.leadId ? " (lead terrain)" : a!.id === inc.negotiatorId ? " (lead négo)" : ""}`).join(" · ")}</p>
+                </li>
+              ))}
+              {inc.agentIds.filter((aid) => !(inc.patrols ?? []).some((p) => p.agentIds.includes(aid))).map((aid) => {
                 const a = dir.agent(aid);
                 if (!a) return null;
                 return (

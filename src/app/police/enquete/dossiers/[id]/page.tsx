@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, TriangleAlert, UserMinus, X } from "lucide-react";
+import { ArrowUpRight, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, Trash2, TriangleAlert, UserMinus, X } from "lucide-react";
 import { directory, formatDateTime, fullName, getFile, listGroups, listIncidents, listSimple, listStatements } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
-import { getMe, isHighRank } from "@/lib/me";
+import { commands, getMe, isHighRank } from "@/lib/me";
+import { ConfirmAction } from "@/components/ConfirmAction";
+import { deleteDivisionItem } from "@/lib/division-actions";
 import { Avatar, Badge, BackLink } from "@/components/ui";
 import { Modal } from "@/components/Modal";
 import { cn } from "@/lib/cn";
@@ -86,6 +88,11 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           {file.summary && <p className="mt-2 max-w-3xl text-[13.5px] whitespace-pre-line text-text-2">{file.summary}</p>}
         </div>
         <div className="flex flex-wrap items-start gap-2">
+          {(commands(me, "Metropolitan Division") || isHighRank(me)) && (
+            <ConfirmAction danger action={deleteDivisionItem.bind(null, "metro-file", file.id, false)} ask={`Supprimer le dossier « ${file.name} » ? Une copie reste dans le journal.`}>
+              <Trash2 aria-hidden className="size-4" /> Supprimer
+            </ConfirmAction>
+          )}
           <Link href={`/police/enquete/dossiers/${file.id}/descente`} className="btn btn-primary">
             <FileSignature aria-hidden className="size-4" /> Dossier de descente
           </Link>

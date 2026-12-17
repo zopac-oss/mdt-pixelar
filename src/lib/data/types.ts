@@ -91,6 +91,8 @@ export type ArrestReport = {
   dojStatus?: DojStatus;
   /** Peine demandée par le procureur (le juge part de celle-ci). */
   requisition?: { fine: number; minutes: number; note?: string; by: string; at: string };
+  /** Comparution immédiate : le procureur désigné a fixé la peine lui-même. */
+  ci?: { by: string; at: string };
 };
 
 export const DOJ_STATUSES = ["En attente", "Attente de jugement", "Classé sans suite"] as const;
@@ -157,6 +159,8 @@ export type Incident = {
   gangs?: string[];
   /** Photos prises sur place (JPEG réduits). */
   photos?: { id: string; data: string; caption?: string; by: string; at: string }[];
+  /** Patrouilles sur place : Lincoln (1), Adam (2), Tango (3 agents). */
+  patrols?: import("@/app/police/incidents/patrol").Patrol[];
 };
 
 export type IncidentInfo = {
@@ -248,6 +252,8 @@ export type Bracelet = {
   startedAt: string;
   endsAt: string;
   status: "Actif" | "Terminé";
+  /** Agent qui a posé le bracelet (signe le document). */
+  agentId?: string;
 };
 
 export type Statement = {

@@ -32,6 +32,11 @@ const WHO: Record<NavAccess, string> = {
   prosecutor: "rôle Procureur",
   judge: "rôle Juge",
   lawyer: "rôle Avocat",
+  "pole-b": "rôle B Platoon",
+  "pole-c": "rôle C Platoon",
+  "pole-d": "rôle D Platoon",
+  "pole-k9": "rôle K9 Platoon",
+  "pole-h": "rôle H Platoon",
 };
 
 async function Permissions({ searchParams }: Pick<PageProps<"/police/gestion/permissions">, "searchParams">) {
