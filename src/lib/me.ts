@@ -50,7 +50,7 @@ export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade
 /** Décédé et Most Wanted sur la fiche citoyen : Supervisor team (SPV) et Lieutenants et plus. */
 export const canFlagCitizen = (me: Me | null) => !!me && (me.roles.includes("Supervisor team") || isHighRank(me));
 
-export const canReview = (me: Me | null) => !!me && me.divisions.includes("DOJ");
+export const canReview = (me: Me | null) => !!me && me.divisions.includes("DOJ Division");
 
 /** Tchat DOJ : le DOJ et les membres du DOJ (procureurs, juges, avocats). */
 export const inDojChat = (me: Me | null) => canReview(me) || (!!me && me.roles.some((r) => r === "Procureur" || r === "Juge" || r === "Avocat"));

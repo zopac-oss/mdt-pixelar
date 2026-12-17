@@ -26,7 +26,7 @@ const WHO: Record<NavAccess, string> = {
   "pa-lead": "commandement de la Police Academy",
   traffic: "Traffic Division",
   metro: "Metropolitan Division",
-  review: "DOJ",
+  review: "DOJ Division",
   doj: "DOJ (division et membres)",
   spv: "Supervisor team (SPV) et commandement",
   high: "commandement",

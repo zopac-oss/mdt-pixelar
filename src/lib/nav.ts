@@ -111,10 +111,10 @@ export const NAV: NavGroup[] = [
   },
   {
     key: "division-doj",
-    label: "DOJ",
+    label: "DOJ Division",
     access: "review",
     items: [
-      { label: "Accueil DOJ", href: "/police/division-doj", icon: Landmark, ready: true },
+      { label: "Accueil DOJ Division", href: "/police/division-doj", icon: Landmark, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
       { label: "Contrats d'entreprise", href: "/police/division-doj/contrats", icon: FileSignature, ready: true },
     ],

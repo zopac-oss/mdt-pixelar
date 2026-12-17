@@ -7,7 +7,7 @@ import { pageOf, permRules, ruleOf } from "@/lib/service";
 export type GateRule = { division: string } | { role: string } | "review" | "spv" | "high" | "officer";
 
 const MESSAGES = {
-  review: "Cette partie est réservée au DOJ.",
+  review: "Cette partie est réservée à la DOJ Division.",
   spv: "Cette partie est réservée à la Supervisor team (SPV) et au Command Staff.",
   high: "Cette partie est réservée au Command Staff et aux Lieutenants et plus.",
   officer: "Cette partie est réservée aux Officers et plus.",

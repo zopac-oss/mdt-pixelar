@@ -34,7 +34,7 @@ export const ROLE_HINTS: Record<string, string> = {
 /** Rôles que le commandement (lead, co-lead) d'une division donne ou retire lui-même. */
 export const DIVISION_ROLES: Record<string, string[]> = {
   "Metropolitan Division": ["B Platoon", "C Platoon", "D Platoon", "K9 Platoon", "H Platoon"],
-  DOJ: ["Procureur", "Juge", "Avocat"],
+  "DOJ Division": ["Procureur", "Juge", "Avocat"],
 };
 
 /** Anciens noms de rôles. */
@@ -47,7 +47,7 @@ export const DIVISIONS = [
   "Police Academy",
   "Metropolitan Division",
   "Traffic Division",
-  "DOJ",
+  "DOJ Division",
 ];
 
 /** Formations validées. */
@@ -98,7 +98,7 @@ const OLD_DIVISIONS: Record<string, { training?: string; role?: string }> = {
 };
 
 /** Divisions renommées. */
-const RENAMED_DIVISIONS: Record<string, string> = { "Division DOJ": "DOJ" };
+const RENAMED_DIVISIONS: Record<string, string> = { "Division DOJ": "DOJ Division", DOJ: "DOJ Division" };
 
 /** Profil lu avec les anciennes divisions converties (la base n'est pas réécrite tant que le profil n'est pas enregistré). */
 export function normProfile(p: AgentProfile): AgentProfile {

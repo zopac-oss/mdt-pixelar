@@ -8,7 +8,7 @@ import { StampGallery, type Preset } from "./StampGallery";
 
 const PRESETS: Preset[] = [
   { file: "tampon-lspd.svg", label: "LSPD", kind: "stamp" },
-  { file: "tampon-division-doj.svg", label: "DOJ", kind: "stamp" },
+  { file: "tampon-division-doj.svg", label: "DOJ Division", kind: "stamp" },
   { file: "tampon-tribunal.svg", label: "Tribunal (juge)", kind: "stamp" },
   { file: "tampon-parquet.svg", label: "Parquet (procureur)", kind: "stamp" },
   { file: "tampon-avocat.svg", label: "Barreau (avocat)", kind: "stamp" },

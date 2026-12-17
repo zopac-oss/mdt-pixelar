@@ -175,9 +175,9 @@ const R: [RegExp, PageHelp][] = [
     "Général : tout le DOJ. Parquet, Juges, Avocats : le DOJ et ce seul métier.",
     "Entrée envoie le message, Maj + Entrée va à la ligne. Un son joue quand un message arrive (à couper dans la cloche).",
   ] }],
-  [/^\/police\/division-doj$/, { title: "DOJ", tips: [
-    "La division DOJ fait le lien entre les agents du poste et la justice (parquet, juges, avocats) : elle seule valide, refuse ou modifie les rapports d'arrestation.",
-    "On entre dans la division par la fiche agent (Gestion des agents, case « DOJ »).",
+  [/^\/police\/division-doj$/, { title: "DOJ Division", tips: [
+    "La DOJ Division fait le lien entre les agents du poste et la justice (parquet, juges, avocats) : elle seule valide, refuse ou modifie les rapports d'arrestation.",
+    "On entre dans la division par la fiche agent (Gestion des agents, case « DOJ Division »).",
   ] }],
   [/^\/police\/gestion\/documents$/, { title: "Documents imprimés", tips: [
     "Collez une image avec Ctrl + V au-dessus d'un bloc, ou cliquez sur l'aperçu.",

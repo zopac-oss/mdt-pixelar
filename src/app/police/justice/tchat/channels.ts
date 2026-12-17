@@ -24,6 +24,6 @@ export function channelsFor(me: Me | null) {
 
 /** Étiquette affichée à côté du nom : DOJ, ou le rôle au DOJ. */
 export function tagOf(profile?: { roles: string[]; divisions: string[] }) {
-  if (profile?.divisions.includes("DOJ")) return "DOJ";
+  if (profile?.divisions.includes("DOJ Division")) return "DOJ Division";
   return profile?.roles.find((r) => DOJ_ROLES.includes(r)) ?? "";
 }

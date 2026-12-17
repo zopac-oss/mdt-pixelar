@@ -12,7 +12,7 @@ import { showWhen } from "@/lib/when";
 import { STATUS_TONE } from "../justice/mandats/progress";
 import { DeleteHearingButton, HearingModal } from "../justice/JusticeForms";
 
-export const metadata: Metadata = { title: "DOJ" };
+export const metadata: Metadata = { title: "DOJ Division" };
 
 /** Accueil du DOJ : le lien entre les agents du poste et le DOJ (parquet, juges, avocats). */
 async function DivisionDoj() {
@@ -33,7 +33,7 @@ async function DivisionDoj() {
   return (
     <>
       <PageHeader
-        title="DOJ"
+        title="DOJ Division"
         description="Le lien entre les agents du poste et la justice : vérifier les rapports, suivre les dossiers et les mandats, échanger avec le parquet, les juges et les avocats."
         actions={
           <Link href="/police/justice/tchat" className="btn btn-primary h-10">
