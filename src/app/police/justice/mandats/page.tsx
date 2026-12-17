@@ -77,17 +77,14 @@ async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandat
               const photo = c ? photoSrc("citizen", c.id, c.photo) : undefined;
               return (
                 <li key={w.id} className="row-link relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap">
-                  {/* Photo de la personne visée ; le petit pictogramme dit le type de mandat */}
+                  {/* Photo de la personne visée (sans photo : le pictogramme du type de mandat) */}
                   <span className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-md bg-raised text-text-2 ring-1 ring-line">
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className="size-full object-cover" />
                     ) : (
-                      <UserRound aria-hidden className="size-5" />
+                      <Icon aria-hidden className="size-5" />
                     )}
-                    <span title={w.kind} className="absolute right-0 bottom-0 grid size-[18px] place-items-center rounded-tl-md bg-panel text-text-2">
-                      <Icon aria-hidden className="size-3" />
-                    </span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link href={`/police/justice/mandats/${w.id}`} className="block truncate text-[14px] font-semibold after:absolute after:inset-0">
