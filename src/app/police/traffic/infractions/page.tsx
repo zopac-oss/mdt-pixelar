@@ -45,7 +45,7 @@ export default async function InfractionsPage() {
                   ))}
                 </span>,
                 <CitizenLink key="o" id={ownerId} name={ownerId ? dir.citizenName(ownerId) : undefined} />,
-                <span key="c" className="text-[13px]">{charge ? `${charge.code} · ${charge.label}` : i.chargeCode}</span>,
+                <span key="c" className="text-[13px]">{charge ? `${charge.ref ?? charge.code} · ${charge.label}` : i.chargeCode}</span>,
                 <span key="l" className="text-[13px] text-text-2">{i.place}</span>,
                 <span key="a" className="text-[12.5px] text-text-3">{i.by}</span>,
                 <form key="s" action={setInfractionState}>
@@ -65,7 +65,7 @@ export default async function InfractionsPage() {
               label="Infraction"
               name="charge"
               required
-              options={ROAD_CHARGES.map((c) => ({ value: c.code, label: `${c.code} · ${c.label}` }))}
+              options={ROAD_CHARGES.map((c) => ({ value: c.code, label: `${c.ref ?? c.code} · ${c.label}` }))}
             />
             <Input label="Lieu" name="place" required placeholder="Ex. Vinewood Blvd" />
             <Input label="Date et heure" name="at" type="datetime-local" hint="Vide : maintenant." />

@@ -13,6 +13,7 @@ import { shrinkPhoto } from "@/app/police/citizens/photo";
 import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
 import { linkIncident, RA_TEMPLATE } from "./ra-template";
+import { chargeRef } from "@/lib/data/penal-code";
 import { cn } from "@/lib/cn";
 
 type Option = { id: string; name: string; detail?: string };
@@ -383,7 +384,7 @@ export function ReportForm({
   }, [chosen, picked]);
   const toDoj = totals.category === "Délit majeur" || totals.category === "Crime";
 
-  const list = charges.filter((c) => !chargeQuery.trim() || norm(`${c.code} ${c.label} ${c.category}`).includes(norm(chargeQuery.trim())));
+  const list = charges.filter((c) => !chargeQuery.trim() || norm(`${chargeRef(c)} ${c.label} ${c.category}`).includes(norm(chargeQuery.trim())));
 
   const missing = [!title.trim() && "un titre", !people.length && "un individu", !chosen.length && "un chef d'inculpation", !facts.trim() && "le rapport", armed && weapons.some((w) => !w.type) && "le type de chaque arme"].filter(Boolean) as string[];
 
@@ -532,7 +533,7 @@ export function ReportForm({
                 const n = picked[c.code] ?? 0;
                 return (
                   <li key={c.code} className={cn("flex items-center gap-3 px-3 py-2", n > 0 && "bg-accent-soft")}>
-                    <span className="w-12 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
+                    <span className="w-16 shrink-0 font-mono text-[12px] text-text-3">{chargeRef(c)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[13.5px]">{c.label}</span>
                       {c.note && <span className="block text-[12px] text-text-3">{c.note}</span>}

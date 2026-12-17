@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { isNothing, SEIZURE_KINDS } from "@/lib/data/seizure";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
-import { listAgents } from "@/lib/data";
+import { getCharge, listAgents } from "@/lib/data";
 import { get, list, newId, nextNumber, put } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
 import type { ArrestReport, ChargeCategory, Weapon } from "@/lib/data/types";
@@ -42,7 +42,7 @@ const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit ma
 function toDoj(list: { code: string }[]) {
   let worst = 0;
   for (const c of list) {
-    const ch = charges.find((x) => x.code === c.code);
+    const ch = getCharge(c.code);
     if (ch) worst = Math.max(worst, SEVERITY.indexOf(ch.category));
   }
   return worst >= 2;

@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { CategoryBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { chargeRef } from "@/lib/data/penal-code";
 
 const CATS: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -14,7 +15,7 @@ const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00
 export function PenalCode({ charges }: { charges: Charge[] }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
-  const shown = charges.filter((c) => !q.trim() || norm(`${c.code} ${c.label}`).includes(norm(q.trim())));
+  const shown = charges.filter((c) => !q.trim() || norm(`${chargeRef(c)} ${c.label}`).includes(norm(q.trim())));
   const picked = charges.filter((c) => sel.has(c.code));
   const fine = picked.reduce((a, c) => a + c.fine, 0);
   const minutes = picked.reduce((a, c) => a + c.minutes, 0);
@@ -53,7 +54,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
                           onChange={() => setSel((s) => { const n = new Set(s); if (n.has(c.code)) n.delete(c.code); else n.add(c.code); return n; })}
                           className="size-4 accent-[var(--accent)]"
                         />
-                        <span className="w-12 shrink-0 font-mono text-[12px] text-text-3 max-sm:hidden">{c.code}</span>
+                        <span className="w-16 shrink-0 font-mono text-[12px] text-text-3 max-sm:hidden">{chargeRef(c)}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[13.5px]">{c.label}</span>
                           {c.note && <span className="block text-[12.5px] text-text-3">{c.note}</span>}

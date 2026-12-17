@@ -41,7 +41,7 @@ export default async function RaidPage({ params }: PageProps<"/police/enquete/do
     documents: list(auto.documents.map((d) => `${d.title} (${d.category})`)),
     records: list(auto.records.map((r) => `Casier judiciaire de ${r.name} : ${r.count} condamnation${r.count > 1 ? "s" : ""}`)),
     statements: list(auto.statements.map((s) => `${s.who} · ${formatDateTime(s.date)}`)),
-    articles: auto.articles.length ? list(auto.articles.map((a) => (a.charge ? `${a.charge.code} - ${a.charge.label}${a.count > 1 ? ` x${a.count}` : ""}` : `${a.line} (introuvable dans le Code pénal)`))) : <span className="text-text-3">Rempli à partir des chefs d&apos;accusation enregistrés.</span>,
+    articles: auto.articles.length ? list(auto.articles.map((a) => (a.charge ? `${a.charge.ref ?? a.charge.code} - ${a.charge.label}${a.count > 1 ? ` x${a.count}` : ""}` : `${a.line} (introuvable dans le Code pénal)`))) : <span className="text-text-3">Rempli à partir des chefs d&apos;accusation enregistrés.</span>,
   };
   return (
     <div className="mx-auto max-w-[980px]">

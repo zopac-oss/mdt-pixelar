@@ -9,6 +9,7 @@ import { currentGrade, listAccounts } from "@/lib/accounts";
 import { emptyProfile, normRoles, type AgentProfile } from "@/lib/unit";
 import { get, list, put } from "@/lib/store";
 import { charges } from "./penal-code";
+import { legacyCharges } from "./penal-code-legacy";
 import { formatDate } from "./format";
 import type {
   GroupPlace,
@@ -63,9 +64,11 @@ export async function listAgents(): Promise<Agent[]> {
 export function listCharges(): Charge[] {
   return charges;
 }
+/** Chef du code pénal ; les anciens codes (rapports écrits avant le 17/12/2026) restent lisibles. */
 export function getCharge(code: string): Charge | undefined {
-  return charges.find((c) => c.code === code);
+  return charges.find((c) => c.code === code) ?? legacyCharges.find((c) => c.code === code);
 }
+export { chargeRef } from "./penal-code";
 
 const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 

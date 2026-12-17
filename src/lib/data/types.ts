@@ -19,6 +19,8 @@ export type ChargeCategory = "Contravention" | "Délit mineur" | "Délit majeur"
 
 export type Charge = {
   code: string;
+  /** Numéro affiché, quand il diffère de la clé `code`. */
+  ref?: string;
   label: string;
   category: ChargeCategory;
   fine: number;

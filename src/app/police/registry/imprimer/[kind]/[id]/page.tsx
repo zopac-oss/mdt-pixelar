@@ -24,10 +24,10 @@ async function load(kind: string, id: string): Promise<Doc | null> {
     const e = (await listSimple(kind)).find((x) => x.id === id);
     if (!e) return null;
     if (kind === "ticket") {
-      const c = e.charge ? getCharge(e.charge) : undefined;
+      const c = e.charge ? getCharge(e.charge.split(" · ")[0].trim()) : undefined;
       return {
         citizenId: e.citizen, agentId: e.createdBy, date: e.createdAt, status: e.status,
-        details: [["Infraction", c ? `${c.code} - ${c.label}` : e.charge], ["Montant", c ? `${c.fine.toLocaleString("fr-FR")} $` : undefined], ["Lieu", e.place], ["Plaque", e.plate], ["Date", formatDateTime(e.createdAt)], ["Statut", e.status]],
+        details: [["Infraction", c ? `${c.ref ?? c.code} - ${c.label}` : e.charge], ["Montant", c ? `${c.fine.toLocaleString("fr-FR")} $` : undefined], ["Lieu", e.place], ["Plaque", e.plate], ["Date", formatDateTime(e.createdAt)], ["Statut", e.status]],
         text: e.note, textTitle: "Observations",
       };
     }

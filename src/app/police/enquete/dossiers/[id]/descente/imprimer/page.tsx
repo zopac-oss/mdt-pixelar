@@ -78,7 +78,7 @@ export default async function PrintRaidPage({ params }: PageProps<"/police/enque
     ) : (
       <Arrow>N/A</Arrow>
     ),
-    articles: list(auto.articles.map((a) => (a.charge ? `${a.charge.code} - ${a.charge.label}${a.count > 1 ? ` x${a.count}` : ""}` : a.line))),
+    articles: list(auto.articles.map((a) => (a.charge ? `${a.charge.ref ?? a.charge.code} - ${a.charge.label}${a.count > 1 ? ` x${a.count}` : ""}` : a.line))),
   };
 
   const check = (k: string) => (f[k] ? "X" : "—");

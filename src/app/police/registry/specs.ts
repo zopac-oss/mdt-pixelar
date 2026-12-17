@@ -1,12 +1,12 @@
 /** Champs des formulaires partagés entre les registres et la fiche citoyen. */
-import { charges } from "@/lib/data/penal-code";
+import { chargeRef, charges } from "@/lib/data/penal-code";
 import type { FieldSpec } from "./EntryForm";
 
 /** Le citoyen : choisi dans la liste, ou déjà connu (fiche citoyen). */
 const who = (label: string, citizenId?: string): FieldSpec =>
   citizenId ? { name: "citizen", type: "hidden", value: citizenId } : { name: "citizen", label, type: "citizen", required: true };
 
-export const TICKET_OPTIONS = charges.filter((c) => c.category === "Contravention").map((c) => `${c.code} · ${c.label} (${c.fine} $)`);
+export const TICKET_OPTIONS = charges.filter((c) => c.category === "Contravention").map((c) => `${chargeRef(c)} · ${c.label} (${c.fine} $)`);
 
 export const summonsFields = (citizenId?: string): FieldSpec[] => [
   who("Citoyen convoqué", citizenId),
