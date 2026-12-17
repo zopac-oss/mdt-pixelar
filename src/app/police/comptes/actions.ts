@@ -1,9 +1,10 @@
 "use server";
 
+import { sendHook } from "@/lib/webhooks";
 import { logAction } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createAccount, deleteAccount, findAccount, GRADES, renameAccount, resetPassword, updateAccount } from "@/lib/accounts";
+import { createAccount, currentGrade, deleteAccount, findAccount, GRADES, renameAccount, resetPassword, updateAccount } from "@/lib/accounts";
 import { startSession } from "@/lib/auth";
 import { getMe, inDivision, isHighRank, nowIso } from "@/lib/me";
 import { get, put, remove, renameAgentRefs } from "@/lib/store";
@@ -111,6 +112,15 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
     ...diff("Encadrement", old.mentoring, next.mentoring),
     ...(!!old.suspended !== next.suspended ? [next.suspended ? "Suspendu" : "Suspension levée"] : []),
   ];
+  if (acc.grade !== id.grade) {
+    const up = GRADES.indexOf(id.grade) > GRADES.indexOf(currentGrade(acc.grade));
+    await sendHook("grade", {
+      title: `${up ? "Promotion" : "Rétrogradation"} · ${id.matricule} | ${id.firstName} ${id.lastName}`,
+      color: up ? 0x3ecf8e : 0xff6b6b,
+      path: `/police/organization/agents/${encodeURIComponent(username)}`,
+      fields: [{ name: "Ancien grade", value: currentGrade(acc.grade) }, { name: "Nouveau grade", value: id.grade }, { name: "Décidé par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` }],
+    });
+  }
   const at = nowIso();
   next.history = [...(old.history ?? []), ...changes.map((text) => ({ at, by: me.username, text }))];
 

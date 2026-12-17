@@ -1,10 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { secretReady, SESSION_COOKIE, verify } from "@/lib/auth";
-import { blockedPages, gradeOf, LOCKED_PAGES, maintenance, passesMaintenance } from "@/lib/service";
+import { NAV } from "@/lib/nav";
+import { agentInfo, LOCKED_PAGES, maintenance, OPEN_GROUPS, pageOf, passesMaintenance, permRules, ruleOf, signedContracts } from "@/lib/service";
 
-const under = (path: string, href: string) => path === href || path.startsWith(href + "/");
+const HREFS = NAV.flatMap((g) => g.items.map((i) => i.href));
+const ALWAYS_OPEN = new Set([...LOCKED_PAGES, ...NAV.filter((g) => OPEN_GROUPS.includes(g.key)).flatMap((g) => g.items.map((i) => i.href))]);
 
-/** Sans session valide, on renvoie vers la page de connexion. Une page fermée au grade de l'agent est refusée. */
+/**
+ * Avant chaque page : session valide, maintenance, contrat de travail signé, droits du grade (voir, utiliser).
+ * L'adresse demandée est passée aux pages (en-tête x-mdt-path) pour les autorisations données par le commandement.
+ */
 export async function proxy(request: NextRequest) {
   const s = secretReady() ? verify<{ exp: number; username?: string; grade?: string }>(request.cookies.get(SESSION_COOKIE)?.value) : null;
   if (!s || s.exp < Date.now()) {
@@ -13,19 +18,27 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   const path = request.nextUrl.pathname;
-  // Maintenance : tout le monde vers la page d'attente, sauf le commandement qui prépare la remise en route
+  const refuse = (to: string) => (path.startsWith("/api/") ? new NextResponse(null, { status: 403 }) : NextResponse.redirect(new URL(to, request.url)));
+  const info = s.username ? await agentInfo(s.username, s.grade).catch(() => ({ grade: s.grade, roles: [] as string[] })) : { grade: s.grade, roles: [] };
+
   const m = await maintenance().catch(() => null);
-  if (m?.on && s.username && !passesMaintenance(await gradeOf(s.username, s.grade).catch(() => s.grade))) {
-    if (path.startsWith("/api/")) return new NextResponse(null, { status: 503 });
-    return NextResponse.redirect(new URL("/maintenance", request.url));
+  if (m?.on && !passesMaintenance(info)) return refuse("/maintenance");
+
+  // Première connexion : le contrat de travail avant tout le reste (le Captain le signe comme employeur)
+  if (s.username && info.grade !== "Captain" && path.startsWith("/police/") && !path.startsWith("/police/contrat")) {
+    const signed = await signedContracts().catch(() => null);
+    if (signed && !signed.has(s.username)) return refuse("/police/contrat");
   }
-  if (path.startsWith("/police/") && s.username && !LOCKED_PAGES.some((h) => under(path, h))) {
-    const blocked = await blockedPages().catch(() => ({}) as Record<string, string[]>);
-    const grade = Object.keys(blocked).length ? await gradeOf(s.username, s.grade).catch(() => s.grade) : undefined;
-    const closed = (grade && blocked[grade]) || [];
-    if (closed.some((h) => under(path, h))) return NextResponse.redirect(new URL("/police/acces-refuse", request.url));
+
+  const page = path.startsWith("/police/") ? pageOf(path, HREFS) : undefined;
+  if (page) {
+    const rules = await permRules().catch(() => ({}));
+    if (!ALWAYS_OPEN.has(page) && ruleOf(rules, info.grade, page, "view") === 0) return refuse("/police/acces-refuse");
+    if (/\/imprimer(\/|$)/.test(path) && ruleOf(rules, info.grade, page, "use") === 0) return refuse("/police/acces-refuse");
   }
-  return NextResponse.next();
+  const headers = new Headers(request.headers);
+  headers.set("x-mdt-path", path);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

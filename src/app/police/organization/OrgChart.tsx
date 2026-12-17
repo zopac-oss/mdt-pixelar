@@ -22,12 +22,6 @@ const OFFICERS: Tier[] = [
   { label: "Officers I", grade: "Officer I" },
   { label: "Rookies", grade: "Rookie" },
 ];
-const BCSO: Tier[] = [
-  { label: "Sheriff", grade: "Sheriff", keep: true },
-  { label: "Sheriffs adjoints", grade: "Sheriff adjoint" },
-  { label: "Deputies", grade: "Deputy" },
-];
-
 function Node({ a, big }: { a: Agent; big?: boolean }) {
   const off = a.status === "Suspendu";
   const staff = a.profile?.roles.includes("Command Staff");
@@ -108,8 +102,7 @@ function OfficerCorps({ agents }: { agents: Agent[] }) {
 }
 
 export function OrgChart({ agents }: { agents: Agent[] }) {
-  const lspd = agents.filter((a) => a.service !== "BCSO");
-  const bcso = agents.filter((a) => a.service === "BCSO");
+  const lspd = agents;
   return (
     <div className="space-y-10">
       <div>
@@ -119,12 +112,6 @@ export function OrgChart({ agents }: { agents: Agent[] }) {
         </section>
         <OfficerCorps agents={lspd} />
       </div>
-      {bcso.length > 0 && (
-        <div>
-          <h2 className="mb-3 text-[15px] font-semibold">Blaine County Sheriff&apos;s Office</h2>
-          <Ladder tiers={BCSO} agents={bcso} first />
-        </div>
-      )}
     </div>
   );
 }

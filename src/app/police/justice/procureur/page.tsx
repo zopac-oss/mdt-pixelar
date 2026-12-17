@@ -17,7 +17,7 @@ export default function ProsecutorPage() {
   return (
     <Suspense fallback={<Loading />}>
       <Gate rule={{ role: "Procureur" }}>
-        <PageHeader title="Espace Procureur" description="Rapports transmis au DOJ, peines demandées et plaintes. LSPD et BCSO." />
+        <PageHeader title="Espace Procureur" description="Rapports transmis au DOJ, peines demandées et plaintes." />
         <Content />
       </Gate>
     </Suspense>

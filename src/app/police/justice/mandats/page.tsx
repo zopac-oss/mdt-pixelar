@@ -10,6 +10,7 @@ import { isOfficer, requireMe } from "@/lib/me";
 import { cn } from "@/lib/cn";
 import Loading from "../../loading";
 import { RequestModal } from "./MandateForms";
+import { MandateTabs } from "@/components/MandateTabs";
 import { STATUS_TONE, progress } from "./progress";
 
 export const metadata: Metadata = { title: "Mandats" };
@@ -45,6 +46,7 @@ async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandat
           ) : undefined
         }
       />
+      <MandateTabs current="demandes" />
       <div className="card">
         <nav aria-label="Filtrer par statut" className="flex flex-wrap gap-1 border-b border-line px-3 py-2.5">
           {FILTERS.map((f) => {

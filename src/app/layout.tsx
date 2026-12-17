@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: { default: "MDT PIXELAR WL", template: "%s · MDT PIXELAR WL" },
-  description: "Mobile Data Terminal du LSPD et du BCSO.",
+  description: "Mobile Data Terminal du LSPD.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

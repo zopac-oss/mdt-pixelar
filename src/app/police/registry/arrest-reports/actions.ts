@@ -1,12 +1,14 @@
 "use server";
 
+import { sendHook } from "@/lib/webhooks";
 import { notify } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { isNothing, SEIZURE_KINDS } from "@/lib/data/seizure";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
-import { getCharge, listAgents } from "@/lib/data";
+import { can } from "@/lib/service";
+import { directory, getCharge, listAgents } from "@/lib/data";
 import { get, list, newId, nextNumber, put } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
 import type { ArrestReport, ChargeCategory, Weapon } from "@/lib/data/types";
@@ -93,8 +95,9 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
 
   const existing = d.id ? await get<ArrestReport>("report", d.id) : null;
   if (d.id && !existing) return { error: "Ce rapport n'existe plus." };
-  const checker = canReview(me);
-  if (existing && existing.authorId !== me.username && !checker) return { error: "Seul l'auteur ou la Division DOJ peut modifier ce rapport." };
+  const checker = await can(me, "/police/registry/arrest-reports", "admin", canReview(me));
+  if (!existing && !(await can(me, "/police/registry/arrest-reports", "create", true))) return { error: "Votre grade ne peut pas rédiger de rapport d'arrestation." };
+  if (existing && existing.authorId !== me.username && !checker && !(await can(me, "/police/registry/arrest-reports", "edit", false))) return { error: "Seul l'auteur ou la Division DOJ peut modifier ce rapport." };
   if (existing && !checker && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
 
   const now = nowIso();
@@ -136,13 +139,25 @@ async function load(form: FormData) {
 
 export async function validateReport(form: FormData) {
   const { me, r } = await load(form);
-  if (!r || !canReview(me) || r.status !== "Soumis") return;
+  if (!r || !(await can(me, "/police/registry/arrest-reports", "admin", canReview(me))) || r.status !== "Soumis") return;
   const now = nowIso();
   const doj = toDoj(r.charges);
   r.status = doj ? "Transmis DOJ" : "Clôturé";
   r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis au DOJ" : "Validé et clôturé" }];
   await put("report", r);
   await notify(r.authorId, `Ton rapport ${r.number} est validé${doj ? " et transmis au DOJ" : ""}.`, `/police/registry/arrest-reports/${r.id}`);
+  const dir = await directory();
+  await sendHook("arrest-report", {
+    title: `${r.number} · ${r.title}`,
+    path: `/police/registry/arrest-reports/${r.id}`,
+    fields: [
+      { name: r.citizenIds.length > 1 ? "Suspects" : "Suspect", value: r.citizenIds.map((c) => dir.citizenName(c)).join(", ") },
+      { name: "Rédigé par", value: dir.agentName(r.authorId) },
+      { name: "Validé par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` },
+      { name: "Suite", value: doj ? "Transmis au DOJ" : "Clôturé" },
+      { name: "Charges", value: r.charges.map((c) => c.code).join(", "), inline: false },
+    ],
+  });
   done(r.id);
 }
 
@@ -150,7 +165,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   const { me, r } = await load(form);
   const reason = text(form, "reason");
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!canReview(me)) return { error: "Seule la Division DOJ peut refuser un rapport." };
+  if (!(await can(me, "/police/registry/arrest-reports", "admin", canReview(me)))) return { error: "Seule la Division DOJ peut refuser un rapport." };
   if (r.status !== "Soumis") return { error: "Ce rapport n'est plus en attente de vérification." };
   if (reason.length < 5) return { error: "Expliquez le motif du refus pour que l'auteur puisse corriger." };
   r.status = "Refusé";
@@ -208,7 +223,7 @@ export async function deleteReport(form: FormData) {
   const { me, r } = await load(form);
   if (!r) return;
   const ownDraft = r.authorId === me.username && (r.status === "Brouillon" || r.status === "Refusé");
-  if (!ownDraft && !isHighRank(me)) return;
+  if (!ownDraft && !(await can(me, "/police/registry/arrest-reports", "admin", isHighRank(me)))) return;
   await trash("report", r.id, "Rapport d'arrestation supprimé", () => `${r.number} · ${r.title}`);
   revalidatePath("/police", "layout");
   redirect("/police/registry/arrest-reports");

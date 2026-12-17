@@ -20,7 +20,7 @@ export function AccountForm({ grades, bare }: { grades: string[]; /** Sans marge
         <Input label="Prénom RP" name="firstName" required defaultValue={f.firstName} />
         <Input label="Nom RP" name="lastName" required defaultValue={f.lastName} />
         <Select label="Grade" name="grade" required defaultValue={f.grade ?? (grades.length === 1 ? grades[0] : "")} options={grades} />
-        <Select label="Service" name="service" required defaultValue={f.service ?? ""} options={["LSPD", "BCSO"]} />
+        <input type="hidden" name="service" value="LSPD" />
       </div>
       <ErrorBox state={state} />
       {state.ok && (

@@ -199,7 +199,7 @@ export function Signature({ label, name, date, font, stamp = "/api/service-image
   return (
     <div className="relative flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
       {/* Tampon du service à côté d'une signature (image vide s'il n'y en a pas) */}
-      {name && (
+      {name && stamp && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={stamp} alt="" aria-hidden className="pointer-events-none absolute top-1 right-3 h-[58px] w-[58px] rotate-[-8deg] object-contain opacity-85 mix-blend-multiply" />
       )}

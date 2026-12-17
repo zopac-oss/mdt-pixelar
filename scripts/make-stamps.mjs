@@ -99,7 +99,6 @@ function watermark({ top, bottom, center, color, glyph }) {
 
 const STAMPS = {
   "tampon-lspd": { top: "LOS SANTOS POLICE DEPARTMENT", bottom: "STATE OF SAN ANDREAS", center: "LSPD", color: "#1d4ed8" },
-  "tampon-bcso": { top: "BLAINE COUNTY SHERIFF'S OFFICE", bottom: "STATE OF SAN ANDREAS", center: "BCSO", color: "#15803d" },
   "tampon-division-doj": { top: "DIVISION DOJ · LSPD", bottom: "LIAISON JUDICIAIRE", center: "DOJ", sub: "VÉRIFIÉ", color: "#b91c1c" },
   "tampon-tribunal": { top: "TRIBUNAL DE SAN ANDREAS", bottom: "DEPARTMENT OF JUSTICE", glyph: "scales", sub: "LE JUGE", color: "#b91c1c" },
   "tampon-parquet": { top: "PARQUET DE SAN ANDREAS", bottom: "MINISTÈRE PUBLIC", center: "PROC.", color: "#1e3a8a" },
@@ -116,7 +115,6 @@ const BOXES = {
 };
 const MARKS = {
   "filigrane-lspd": { top: "LOS SANTOS POLICE DEPARTMENT", bottom: "TO PROTECT AND TO SERVE", center: "LSPD", color: "#1c2b47" },
-  "filigrane-bcso": { top: "BLAINE COUNTY SHERIFF'S OFFICE", bottom: "STATE OF SAN ANDREAS", center: "BCSO", color: "#1c2b47" },
   "filigrane-doj": { top: "DEPARTMENT OF JUSTICE", bottom: "STATE OF SAN ANDREAS", glyph: "scales", color: "#1c2b47" },
   "filigrane-division-doj": { top: "DIVISION DOJ", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "DOJ", color: "#1c2b47" },
   "filigrane-academy": { top: "POLICE ACADEMY", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "PA", color: "#1c2b47" },

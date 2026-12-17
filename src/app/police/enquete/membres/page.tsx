@@ -21,12 +21,9 @@ const GRADE: Record<string, string> = {
   "Sergeant II": "SGT-II",
   Lieutenant: "LTN",
   Captain: "CPT",
-  Deputy: "DEP",
-  "Sheriff adjoint": "SHA",
-  Sheriff: "SHF",
 };
 const GRADE_TONE = (g: string) =>
-  ["Captain", "Sheriff"].includes(g) ? "bg-danger text-white" : ["Lieutenant", "Sheriff adjoint"].includes(g) ? "bg-[#c27100] text-white" : g.startsWith("Sergeant") ? "bg-warn text-black" : "bg-accent text-white";
+  g === "Captain" ? "bg-danger text-white" : g === "Lieutenant" ? "bg-[#c27100] text-white" : g.startsWith("Sergeant") ? "bg-warn text-black" : "bg-accent text-white";
 
 const DIVISION: Record<string, string> = {
   "Média Relation Division": "MRD",

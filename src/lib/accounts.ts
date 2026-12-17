@@ -23,7 +23,7 @@ export type AccountRow = {
   createdAt: string;
 };
 
-/** Grades LSPD (du plus bas au plus haut), puis BCSO. */
+/** Grades du LSPD, du plus bas au plus haut. */
 export const GRADES = [
   "Rookie",
   "Officer I",
@@ -34,13 +34,10 @@ export const GRADES = [
   "Sergeant II",
   "Lieutenant",
   "Captain",
-  "Deputy",
-  "Sheriff adjoint",
-  "Sheriff",
 ];
 
-/** Du plus haut au plus bas : LSPD, puis BCSO. */
-export const RANK_ORDER = [...GRADES.slice(0, 9).reverse(), ...GRADES.slice(9).reverse()];
+/** Du plus haut au plus bas. */
+export const RANK_ORDER = [...GRADES].reverse();
 
 /** Anciens noms de grades, renommés dans la base au démarrage. */
 const RENAMED: Record<string, string> = {
@@ -53,7 +50,7 @@ const RENAMED: Record<string, string> = {
 };
 
 /** Grades qui peuvent créer et gérer les comptes. */
-export const MANAGER_GRADES = ["Lieutenant", "Captain", "Sheriff adjoint", "Sheriff"];
+export const MANAGER_GRADES = ["Lieutenant", "Captain"];
 /** Grade à jour (les anciens noms français sont traduits). */
 export const currentGrade = (grade: string) => RENAMED[grade] ?? grade;
 

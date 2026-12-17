@@ -1,11 +1,14 @@
 "use server";
 
+import { sendHook } from "@/lib/webhooks";
+import { incidentTitle } from "@/lib/data/incident-title";
 import { notify } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isHighRank, nowIso, requireMe, text, withRole } from "@/lib/me";
-import { listAgents } from "@/lib/data";
+import { can } from "@/lib/service";
+import { directory, listAgents, listGroups } from "@/lib/data";
 import { get, list, newId, put } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
 import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole, Vehicle } from "@/lib/data/types";
@@ -32,6 +35,7 @@ async function save(inc: Incident) {
 
 export async function openIncident(_: IncidentState, form: FormData): Promise<IncidentState> {
   const me = await requireMe();
+  if (!(await can(me, "/police/incidents", "create", true))) return { error: "Votre grade ne peut pas ouvrir d'incident." };
   const title = text(form, "title");
   const location = text(form, "location");
   if (!title) return { error: "Donnez un titre à l'incident (ex. Braquage de la Fleeca)." };
@@ -249,6 +253,19 @@ export async function closeIncident(form: FormData) {
   if (!inc || inc.closedAt) return;
   inc.closedAt = nowIso();
   await save(inc);
+  const [dir, groups] = await Promise.all([directory(), listGroups()]);
+  await sendHook("incident", {
+    title: incidentTitle(inc, groups),
+    path: `/police/incidents/${inc.id}`,
+    description: (inc.infos ?? []).filter((n) => n.pinned).map((n) => `• ${n.text}`).join("\n") || undefined,
+    fields: [
+      { name: "Lieu", value: inc.location },
+      { name: "Lead terrain", value: inc.leadId ? dir.agentName(inc.leadId) : undefined },
+      { name: "Agents", value: String(inc.agentIds.length) },
+      { name: "Personnes", value: String(inc.people.length) },
+      { name: "Durée", value: `${Math.round((Date.parse(inc.closedAt) - Date.parse(inc.openedAt)) / 60000)} min` },
+    ],
+  });
 }
 
 export async function deleteIncident(form: FormData) {

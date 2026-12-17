@@ -1,9 +1,25 @@
 "use server";
 
+import { sendHook } from "@/lib/webhooks";
+import { directory } from "@/lib/data";
 import { notifyLabel } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { can, gradeDefault, type Level } from "@/lib/service";
+
+/** Page du menu de chaque registre (pour les réglages de Permissions). */
+const PAGE: Partial<Record<RegisterKind, string>> = {
+  vehicle: "/police/registry/vehicles", weapon: "/police/registry/weapons", warrant: "/police/justice/mandats", bracelet: "/police/registry/bracelets",
+  company: "/police/registry/companies", evidence: "/police/registry/seizures", summons: "/police/registry/convocations", ticket: "/police/registry/tickets",
+  prison: "/police/registry/prison", sanction: "/police/sanctions", "agent-incident": "/police/agent-incidents", drug: "/police/enquete/drogues",
+  case: "/police/enquete/dossiers", "ems-message": "/police/liaison-ems", "pa-doc": "/police/academy/ressources",
+};
+const STATEMENT_PAGE: Record<string, string> = { Plainte: "/police/registry/complaints", "Déposition": "/police/registry/depositions", Interrogatoire: "/police/registry/interrogations" };
+/** Droit d'un niveau sur un registre : le réglage du commandement, sinon la règle du MDT. */
+async function may(me: Me, kind: RegisterKind, level: Level, fallback: boolean, page = PAGE[kind]) {
+  return page ? can(me, page, level, fallback) : fallback;
+}
 
 /** Qui peut écrire dans quel registre. */
 function allowed(me: Me, kind: RegisterKind) {
@@ -40,7 +56,8 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
   const owner = text(form, "citizen");
   if (owner && !(await citizenOk(owner))) return { error: "Ce citoyen n'existe pas." };
 
-  if (!allowed(me, kind)) return { error: "Vous n'avez pas accès à ce registre." };
+  const page = kind === "statement" ? STATEMENT_PAGE[text(form, "statementKind")] : PAGE[kind];
+  if (!(await may(me, kind, "create", allowed(me, kind), page))) return { error: "Votre grade ne peut pas ajouter de fiche ici." };
 
   if (kind === "prison" && owner) {
     const inside = (await list<SimpleEntry>("prison")).some((p) => p.citizen === owner && p.status === "Incarcéré" && prisonEnd(p) > now);
@@ -76,6 +93,15 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
       return { ok: shots.length > 1 ? `${shots.length} preuves enregistrées.` : "Enregistré." };
     }
     await put<SimpleEntry>(kind as SimpleKind, entry);
+    if (kind === "summons") {
+      const dir = await directory();
+      await sendHook("summons", {
+        title: `Convocation · ${dir.citizenName(String(entry.citizen))}`,
+        path: "/police/registry/convocations",
+        description: entry.reason,
+        fields: [{ name: "Rendez-vous", value: entry.at }, { name: "Lieu", value: entry.place }, { name: "Par", value: entry.createdBy }, { name: "Note", value: entry.note, inline: false }],
+      });
+    }
     if (kind === "sanction") await notifyLabel(entry.agent, `${entry.type ?? "Convocation"} : ${entry.reason ?? ""}${entry.date ? ` (${entry.date}${entry.place ? `, ${entry.place}` : ""})` : ""}`.slice(0, 200));
     revalidatePath("/police", "layout");
     return { ok: "Enregistré." };
@@ -114,7 +140,17 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     const summary = text(form, "summary");
     if (!summary) return { error: "Écrivez le résumé." };
     const role = text(form, "role") as Statement["role"] | "";
-    await put<Statement>("statement", { id: newId(), citizenId: owner, kind: k, role: role || undefined, summary, date: now, agentId: me.username });
+    const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, summary, date: now, agentId: me.username };
+    await put<Statement>("statement", st);
+    if (k === "Plainte" || k === "Déposition") {
+      const dir = await directory();
+      await sendHook(k === "Plainte" ? "complaint" : "deposition", {
+        title: `${k} · ${dir.citizenName(owner)}`,
+        path: `/police/registry/${k === "Plainte" ? "complaints" : "depositions"}`,
+        description: summary,
+        fields: [{ name: "Rôle", value: role || undefined }, { name: "Recueillie par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` }],
+      });
+    }
   }
   revalidatePath("/police", "layout");
   return { ok: "Enregistré." };
@@ -123,7 +159,7 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
 export async function setEntryStatus(form: FormData) {
   const me = await requireMe();
   const kind = text(form, "kind") as RegisterKind;
-  if (!allowed(me, kind)) return;
+  if (!(await may(me, kind, "edit", allowed(me, kind) && gradeDefault(me.grade, "edit")))) return;
   // Les preuves passent par l'archivage ou l'invalidation (avec motif), jamais par ce menu
   if (kind === "evidence") return;
   const status = text(form, "status");
@@ -136,8 +172,8 @@ export async function setEntryStatus(form: FormData) {
 
 export async function deleteEntry(form: FormData) {
   const me = await requireMe();
-  if (!isHighRank(me)) return;
   const kind = text(form, "kind") as RegisterKind;
+  if (!(await may(me, kind, "admin", isHighRank(me)))) return;
   if (!(kind in STATUSES) || kind === "evidence") return;
   await trash(kind, text(form, "id"), "Fiche de registre supprimée", (e) => [kind, e.plate, e.name, e.agent, e.type, e.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
   revalidatePath("/police", "layout");

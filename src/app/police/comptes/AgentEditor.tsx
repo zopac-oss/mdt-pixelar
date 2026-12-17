@@ -42,7 +42,7 @@ export function AgentEditor({ account, profile, lists, self }: { account: Accoun
           <Input label="Nom RP" name="lastName" required defaultValue={account.lastName} />
           <Input label="Matricule" name="matricule" required defaultValue={account.matricule} />
           <Select label="Grade" name="grade" required defaultValue={account.grade} options={lists.grades} />
-          <Select label="Service" name="service" required defaultValue={account.service} options={["LSPD", "BCSO"]} />
+          <input type="hidden" name="service" value="LSPD" />
         </div>
       </Section>
 

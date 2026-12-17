@@ -1,0 +1,214 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+  padding: 48px 20px 72px;
+  background: radial-gradient(120% 80% at 50% 0%, #0f1f40 0%, var(--bg) 60%);
+}
+
+/* Quadrillage de plan, effacé vers les bords */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(91, 156, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 156, 255, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 42%, #000 0%, transparent 100%);
+}
+.glow {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  z-index: -1;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(91, 156, 255, 0.16), transparent 62%);
+  transform: translate(-50%, -30%);
+}
+
+.content {
+  display: flex;
+  max-width: 560px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: rise 520ms var(--ease-out) both;
+}
+
+/* Radar autour du sceau */
+.radar {
+  position: relative;
+  display: grid;
+  width: 220px;
+  height: 220px;
+  place-items: center;
+  margin-bottom: 28px;
+}
+.ring {
+  position: absolute;
+  border: 1px solid rgba(91, 156, 255, 0.22);
+  border-radius: 50%;
+}
+.ring:nth-child(1) { inset: 0; }
+.ring:nth-child(2) { inset: 30px; border-color: rgba(91, 156, 255, 0.16); }
+.ring:nth-child(3) { inset: 60px; border-style: dashed; border-color: rgba(91, 156, 255, 0.2); }
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(91, 156, 255, 0.32), rgba(91, 156, 255, 0) 70deg, transparent 360deg);
+  animation: spin 4s linear infinite;
+  mask-image: radial-gradient(circle, transparent 28%, #000 30%);
+}
+.logo {
+  position: relative;
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(91, 156, 255, 0.25));
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgba(245, 185, 71, 0.35);
+  border-radius: 999px;
+  background: rgba(245, 185, 71, 0.1);
+  padding: 6px 14px;
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.chip[data-on="false"] {
+  border-color: rgba(62, 207, 142, 0.35);
+  background: rgba(62, 207, 142, 0.1);
+  color: var(--ok);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 currentColor;
+  animation: ping 1.8s var(--ease-out) infinite;
+}
+
+.title {
+  margin-top: 18px;
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.text {
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+.count {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+}
+.cell {
+  display: flex;
+  min-width: 82px;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(15, 24, 48, 0.72);
+  padding: 12px 10px 9px;
+  backdrop-filter: blur(6px);
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1;
+}
+.cell small {
+  margin-top: 7px;
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.back {
+  margin-top: 14px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+/* Barre de chargement continue */
+.bar {
+  position: relative;
+  width: min(320px, 80vw);
+  height: 3px;
+  margin-top: 28px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(91, 156, 255, 0.14);
+}
+.bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: slide 1.7s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+.hint {
+  margin-top: 12px;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+.foot {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(270%); } }
+@keyframes ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); }
+  100% { box-shadow: 0 0 0 9px transparent; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 480px) {
+  .radar { width: 180px; height: 180px; }
+  .ring:nth-child(2) { inset: 24px; }
+  .ring:nth-child(3) { inset: 48px; }
+  .cell { min-width: 72px; font-size: 26px; }
+}
+/* Tablette en jeu (720 px de haut) : tout tient sans défiler */
+@media (max-height: 800px) {
+  .screen { padding: 24px 20px 52px; }
+  .radar { width: 168px; height: 168px; margin-bottom: 18px; }
+  .ring:nth-child(2) { inset: 22px; }
+  .ring:nth-child(3) { inset: 44px; }
+  .logo { width: 84px; height: 84px; }
+  .title { margin-top: 14px; }
+  .count { margin-top: 20px; }
+  .bar { margin-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sweep, .bar span, .dot, .content { animation: none; }
+}

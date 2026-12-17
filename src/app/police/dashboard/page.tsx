@@ -7,6 +7,8 @@ import { requireMe, canReview } from "@/lib/me";
 import { get, list } from "@/lib/store";
 import type { Seen } from "@/lib/seen";
 import { NotePad } from "./NotePad";
+import { HomeBanner } from "./HomeBanner";
+import { HOME_IMAGES, serviceDocs } from "@/lib/service";
 import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
@@ -16,7 +18,8 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 export default async function Dashboard() {
   const me = await requireMe();
   const [reports, incidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
-  const [note, seen] = await Promise.all([get<DashNote>("dash-note", me.username), list<Seen>("agent-seen")]);
+  const [note, seen, docs] = await Promise.all([get<DashNote>("dash-note", me.username), list<Seen>("agent-seen"), serviceDocs()]);
+  const backgrounds = HOME_IMAGES.filter((h) => docs[h]).map((h) => `/api/service-image/${h}?v=${encodeURIComponent(docs.updatedAt ?? "")}`);
   const nowMs = Date.parse(await nowIso());
   const online = seen.filter((x) => nowMs - Date.parse(x.at) < 3600000).length;
   const since = (iso: string) => {
@@ -53,8 +56,9 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title="Tableau de bord"
+      <Header backgrounds={backgrounds}>
+        <PageHeader
+          title="Tableau de bord"
         description={`${hello} ${me.firstName}, voici ce qui demande votre attention pendant ce service.`}
         actions={
           <Link href="/police/registry/arrest-reports/nouveau" className="btn btn-primary">
@@ -63,6 +67,7 @@ export default async function Dashboard() {
           </Link>
         }
       />
+      </Header>
 
       {/* Chiffres du service : quatre tuiles cliquables (l'agent est déjà dans la barre du haut) */}
       <section aria-label="Chiffres du service" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -286,4 +291,9 @@ function Stat({ icon: Icon, label, hint, value, href, tone }: { icon: LucideIcon
       </span>
     </Link>
   );
+}
+
+/** En-tête de l'accueil, sur les photos du service quand il y en a. */
+function Header({ backgrounds, children }: { backgrounds: string[]; children: React.ReactNode }) {
+  return backgrounds.length ? <HomeBanner images={backgrounds}>{children}</HomeBanner> : <>{children}</>;
 }

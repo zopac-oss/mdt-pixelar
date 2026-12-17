@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { logAction } from "@/lib/audit";
-import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
-import { forgetMaintenance, type Maintenance } from "@/lib/service";
+import { nowIso, requireMe, text } from "@/lib/me";
+import { canToggleMaintenance, forgetMaintenance, type Maintenance } from "@/lib/service";
 import { put } from "@/lib/store";
 
 export type MaintState = { error?: string; ok?: string };
@@ -11,7 +11,7 @@ export type MaintState = { error?: string; ok?: string };
 /** Met le MDT en maintenance ou le rouvre. */
 export async function saveMaintenance(_: MaintState, form: FormData): Promise<MaintState> {
   const me = await requireMe();
-  if (!isHighRank(me)) return { error: "Réservé au commandement." };
+  if (!canToggleMaintenance(me.grade)) return { error: "Seul le Captain peut mettre le MDT en maintenance." };
   const on = text(form, "on") === "1";
   const until = text(form, "until");
   if (until && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(until)) return { error: "Date de retour illisible." };
@@ -20,5 +20,5 @@ export async function saveMaintenance(_: MaintState, form: FormData): Promise<Ma
   await logAction(on ? "Maintenance activée" : "Maintenance terminée", "MDT");
   revalidatePath("/police", "layout");
   revalidatePath("/maintenance");
-  return { ok: on ? "Le MDT est en maintenance. Seul le commandement (Lieutenant et plus) peut encore l'ouvrir." : "Le MDT est rouvert à tous." };
+  return { ok: on ? "Le MDT est en maintenance. Seuls le Captain et le Command Staff peuvent encore l'ouvrir." : "Le MDT est rouvert à tous." };
 }

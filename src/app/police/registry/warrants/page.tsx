@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { directory, formatDateTime, listWarrants } from "@/lib/data";
 import { PageHeader } from "@/components/ui";
+import { MandateTabs } from "@/components/MandateTabs";
 import { DataTable } from "@/components/DataTable";
 import { CitizenLink, PrintLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
@@ -25,6 +26,7 @@ export default async function WarrantsPage() {
         />
         }
         />
+      <MandateTabs current="registre" />
       <DataTable
         searchPlaceholder="Citoyen ou motif"
         filters={STATUS}

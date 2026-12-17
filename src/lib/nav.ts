@@ -13,6 +13,8 @@ import {
   Watch,
   PackageOpen,
   Gavel,
+  FileSignature,
+  Webhook,
   Building2,
   BookOpen,
   ClipboardList,
@@ -80,7 +82,8 @@ export const NAV: NavGroup[] = [
       { label: "Tickets routiers", href: "/police/registry/tickets", icon: Receipt, ready: true },
       { label: "Bracelets", href: "/police/registry/bracelets", icon: Watch, ready: true },
       { label: "Prison fédérale", href: "/police/registry/prison", icon: Landmark, ready: true },
-      { label: "Mandats", href: "/police/registry/warrants", icon: Gavel, ready: true },
+      { label: "Mandats", href: "/police/justice/mandats", icon: Stamp, ready: true },
+      { label: "Rapports d'incident", href: "/police/registry/incidents", icon: Siren, ready: true },
       { label: "Saisies & preuves", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
     ],
   },
@@ -101,7 +104,6 @@ export const NAV: NavGroup[] = [
     label: "Justice",
     access: "all",
     items: [
-      { label: "Mandats", href: "/police/justice/mandats", icon: Stamp, ready: true },
       { label: "Procureur", href: "/police/justice/procureur", icon: Briefcase, ready: true, access: "prosecutor" },
       { label: "Juge", href: "/police/justice/juge", icon: Gavel, ready: true, access: "judge" },
       { label: "Avocat", href: "/police/justice/avocat", icon: Scale, ready: true, access: "lawyer" },
@@ -161,11 +163,13 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true, access: "high" },
       { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
+      { label: "Contrats de travail", href: "/police/gestion/contrats", icon: FileSignature, ready: true, access: "high" },
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },
       { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true, access: "high" },
       { label: "Journal des actions", href: "/police/journal", icon: History, ready: true, access: "high" },
       { label: "Permissions", href: "/police/gestion/permissions", icon: LockKeyhole, ready: true, access: "high" },
       { label: "Documents imprimés", href: "/police/gestion/documents", icon: Printer, ready: true, access: "high" },
+      { label: "Webhooks Discord", href: "/police/gestion/webhooks", icon: Webhook, ready: true, access: "high" },
       { label: "Maintenance", href: "/police/gestion/maintenance", icon: Wrench, ready: true, access: "high" },
     ],
   },
@@ -177,7 +181,7 @@ export const EXTRA: NavItem[] = [
 ];
 
 /** Pages regroupées sous un même lien du menu (onglets d'une même page). */
-const SAME: Record<string, string[]> = { "/police/registry/seizures": ["/police/registry/evidence"] };
+const SAME: Record<string, string[]> = { "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
 const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 export const isActive = (pathname: string, href: string) => under(pathname, href) || (SAME[href] ?? []).some((h) => under(pathname, h));
 

@@ -1,11 +1,10 @@
 import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { MapPin, Users } from "lucide-react";
+import { ArrowRight, MapPin, Users } from "lucide-react";
 import { directory, formatDateTime, listGroups, listIncidents } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
-import { DataTable } from "@/components/DataTable";
 import { OpenIncidentForm } from "./IncidentForms";
 
 export const metadata: Metadata = { title: "Incidents actifs" };
@@ -66,27 +65,13 @@ export default async function IncidentsPage() {
         )}
       </Panel>
 
-      <h2 className="mb-3 text-[15px] font-semibold">Incidents clôturés</h2>
-      <DataTable
-        searchPlaceholder="Titre, lieu ou agent"
-        columns={[{ label: "Incident" }, { label: "Lieu" }, { label: "Lead" }, { label: "Personnes" }, { label: "Clôturé le", align: "right" }]}
-        rows={closed.map((i) => {
-          return {
-            id: i.id,
-            href: `/police/incidents/${i.id}`,
-            agent: dir.agentName(i.leadId),
-            search: `${incidentTitle(i, groups)} ${i.location} ${dir.agentName(i.leadId)}`,
-            cells: [
-              <span key="t" className="font-medium">{incidentTitle(i, groups)}</span>,
-              i.location,
-              dir.agentName(i.leadId),
-              `${i.people.length}`,
-              <span key="d" className="tabular">{formatDateTime(i.closedAt!)}</span>,
-            ],
-          };
-        })}
-        empty="Aucun incident clôturé."
-      />
+      <Link href="/police/registry/incidents" className="card flex items-center justify-between gap-3 px-5 py-4 text-[14px] transition-colors duration-150 hover:border-line-strong">
+        <span>
+          <span className="font-medium">Rapports d&apos;incident</span>
+          <span className="block text-[12.5px] text-text-3">{closed.length} incident{closed.length > 1 ? "s" : ""} clôturé{closed.length > 1 ? "s" : ""}, dans les Registres</span>
+        </span>
+        <ArrowRight size={16} aria-hidden className="text-text-3" />
+      </Link>
     </>
   );
 }

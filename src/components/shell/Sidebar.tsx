@@ -5,7 +5,8 @@ import { Logo } from "./Logo";
 import { canReview, commands, getMe, inDivision, inDojChat, isHighRank, isOfficer } from "@/lib/me";
 import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
-import { blockedPages } from "@/lib/service";
+import { OPEN_GROUPS, permRules } from "@/lib/service";
+import { NAV } from "@/lib/nav";
 
 /** Ce que l'agent voit dans le menu : ses divisions, le commandement s'il est gradé. */
 async function RightsNav() {
@@ -25,8 +26,12 @@ async function RightsNav() {
   if (me?.roles.includes("Procureur")) access.push("prosecutor");
   if (me?.roles.includes("Juge")) access.push("judge");
   if (me?.roles.includes("Avocat")) access.push("lawyer");
-  const hidden = me ? ((await blockedPages())[me.grade] ?? []) : [];
-  const rights: NavRights = { access, badges: {}, hidden };
+  // Réglages du commandement (Permissions) : « voir » refusé cache la page, permis l'affiche
+  const mine = me ? ((await permRules())[me.grade] ?? {}) : {};
+  const open = new Set(NAV.filter((g) => OPEN_GROUPS.includes(g.key)).flatMap((g) => g.items.map((i) => i.href)));
+  const hidden = Object.entries(mine).filter(([h, r]) => r.view === 0 && !open.has(h)).map(([h]) => h);
+  const shown = Object.entries(mine).filter(([, r]) => r.view === 1).map(([h]) => h);
+  const rights: NavRights = { access, badges: {}, hidden, shown };
   return <ActiveNav {...rights} />;
 }
 

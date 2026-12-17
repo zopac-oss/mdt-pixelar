@@ -55,7 +55,8 @@ export type Kind =
   | "training"
   | "warrant-request"
   | "service"
-  | "doj-message";
+  | "doj-message"
+  | "contract";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
@@ -89,6 +90,11 @@ export const newId = () => randomUUID().slice(0, 8);
 
 export async function list<T>(kind: Kind): Promise<T[]> {
   await connection();
+  return peekAll<T>(kind);
+}
+
+/** Comme list, hors rendu de page (le proxy). */
+export async function peekAll<T>(kind: Kind): Promise<T[]> {
   if (!url) return [...mem(kind).values()].map((v) => structuredClone(v) as T);
   const { sql, ready } = db();
   await ready;

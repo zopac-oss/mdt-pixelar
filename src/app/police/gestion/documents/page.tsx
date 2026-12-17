@@ -2,13 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Gate } from "@/components/Gate";
 import { PageHeader } from "@/components/ui";
-import { serviceDocs } from "@/lib/service";
+import { serviceDocs, HOME_IMAGES } from "@/lib/service";
 import { DocImageForm } from "./DocImageForm";
 import { StampGallery, type Preset } from "./StampGallery";
 
 const PRESETS: Preset[] = [
   { file: "tampon-lspd.svg", label: "LSPD", kind: "stamp" },
-  { file: "tampon-bcso.svg", label: "BCSO", kind: "stamp" },
   { file: "tampon-division-doj.svg", label: "Division DOJ", kind: "stamp" },
   { file: "tampon-tribunal.svg", label: "Tribunal (juge)", kind: "stamp" },
   { file: "tampon-parquet.svg", label: "Parquet (procureur)", kind: "stamp" },
@@ -21,7 +20,6 @@ const PRESETS: Preset[] = [
   { file: "tampon-confidentiel.svg", label: "Confidentiel", kind: "stamp" },
   { file: "tampon-urgent.svg", label: "Urgent", kind: "stamp" },
   { file: "filigrane-lspd.svg", label: "Filigrane LSPD", kind: "watermark" },
-  { file: "filigrane-bcso.svg", label: "Filigrane BCSO", kind: "watermark" },
   { file: "filigrane-doj.svg", label: "Filigrane DOJ", kind: "watermark" },
   { file: "filigrane-division-doj.svg", label: "Filigrane Division DOJ", kind: "watermark" },
   { file: "filigrane-academy.svg", label: "Filigrane Police Academy", kind: "watermark" },
@@ -42,6 +40,16 @@ async function Documents() {
         <DocImageForm name="stamp" title="Tampon" hint="Posé à côté des signatures." current={!!docs.stamp} fallback="Pas de tampon" />
         <DocImageForm name="watermark" title="Filigrane" hint="Imprimé très clair au centre de chaque page, sous le texte. Un sceau ou un emblème simple rend le mieux." current={!!docs.watermark} fallback="Pas de filigrane" />
       </div>
+      <section aria-labelledby="accueil" className="mt-8 max-w-[1100px]">
+        <h2 id="accueil" className="text-[15px] font-semibold">Images de fond de l&apos;accueil</h2>
+        <p className="mt-1 mb-4 text-[13px] text-text-2">Jusqu&apos;à trois photos, en haut du tableau de bord ; elles défilent toutes les 8 secondes. Une photo large (16:9) rend le mieux.</p>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {HOME_IMAGES.map((h, i) => (
+            <DocImageForm key={h} name={h} title={`Fond ${i + 1}`} hint="Affichée derrière le titre de l'accueil." current={!!docs[h]} fallback="Pas d'image" wide />
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="modeles" className="mt-8 max-w-[1100px]">
         <h2 id="modeles" className="text-[15px] font-semibold">Modèles par pôle</h2>
         <p className="mt-1 mb-4 text-[13px] text-text-2">

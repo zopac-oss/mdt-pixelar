@@ -45,11 +45,11 @@ export function StampGallery({ presets }: { presets: Preset[] }) {
             <img src={`/tampons/${p.file}`} alt="" className="aspect-square w-full max-w-[150px] rounded-md bg-white object-contain p-2" />
             <p className="text-center text-[12.5px] font-medium">{p.label}</p>
             <div className="flex w-full gap-1.5">
-              <button type="button" disabled={pending} onClick={() => use(p)} className="btn btn-ghost h-8 flex-1 !px-2 text-[12px] disabled:opacity-50">
+              <button type="button" disabled={pending} onClick={() => use(p)} className="btn btn-ghost h-9 min-w-0 flex-1 justify-center !px-2 text-[12.5px] disabled:opacity-50">
                 {p.kind === "stamp" ? "Utiliser en tampon" : "Utiliser en filigrane"}
               </button>
-              <a href={`/tampons/${p.file}`} download aria-label={`Télécharger ${p.label}`} className="btn btn-ghost h-8 w-8 !px-0">
-                <Download size={14} aria-hidden />
+              <a href={`/tampons/${p.file}`} download aria-label={`Télécharger ${p.label}`} title="Télécharger" className="btn btn-ghost size-9 shrink-0 justify-center !px-0">
+                <Download size={15} strokeWidth={2.2} aria-hidden />
               </a>
             </div>
           </li>
