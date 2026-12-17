@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { markSeen } from "@/lib/seen";
 import { redirect } from "next/navigation";
@@ -9,7 +10,8 @@ import { normRoles, type AgentProfile } from "./unit";
 /** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
 export type Me = Session & { roles: string[]; divisions: string[]; commands: string[]; photo?: string; signatureFont?: string };
 
-export async function getMe(): Promise<Me | null> {
+/** Une seule lecture du compte par requête, même si la mise en page et la page la demandent toutes les deux. */
+export const getMe = cache(async (): Promise<Me | null> => {
   const s = await getSession();
   if (!s) return null;
   const [acc, profile] = await Promise.all([findAccount(s.username), get<AgentProfile>("agent", s.username)]);
@@ -27,7 +29,7 @@ export async function getMe(): Promise<Me | null> {
     photo: profile?.photo,
     signatureFont: profile?.signatureFont,
   };
-}
+});
 
 /** Agent connecté ; renvoie à la connexion sinon. */
 export async function requireMe(): Promise<Me> {

@@ -15,6 +15,7 @@ import { Pin, PinOff } from "lucide-react";
 import { Trash2, X } from "lucide-react";
 import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
 import Loading from "../../loading";
+import { photoSrc } from "@/lib/photo";
 
 export async function generateMetadata({ params }: PageProps<"/police/incidents/[id]">) {
   const { id } = await params;
@@ -219,7 +220,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 return (
                   <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
                     <Link href={`/police/citizens/${c.id}`} className="row-link flex min-w-0 flex-1 items-center gap-3 py-3 pl-5">
-                      <Avatar name={fullName(c)} photo={c.photo} size={30} />
+                      <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={30} />
                       <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{fullName(c)}</span>
                       <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
                     </Link>

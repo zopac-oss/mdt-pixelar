@@ -6,6 +6,7 @@ import { RANK_ORDER } from "@/lib/accounts";
 import { Avatar } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { MetroTitle } from "../MetroTitle";
+import { photoSrc } from "@/lib/photo";
 
 export const metadata: Metadata = { title: "Membres de l'unité" };
 
@@ -49,7 +50,7 @@ export default async function UnitMembersPage() {
           {agents.map((a) => (
             <li key={a.id}>
               <Link href={`/police/organization/agents/${a.id}`} className="flex items-center gap-3 card px-4 py-3 transition-colors duration-150 hover:border-line-strong">
-                <Avatar name={`${a.firstName} ${a.lastName}`} photo={a.profile?.photo} size={40} />
+                <Avatar name={`${a.firstName} ${a.lastName}`} photo={photoSrc("agent", a.id, a.profile?.photo)} size={40} />
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-semibold">{a.firstName} {a.lastName}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-1">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ClipboardCheck, Clock, FilePen, FileText, MapPin, NotebookPen, RotateCcw, Siren, UserRoundSearch, Users } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Gavel, Radio, type LucideIcon, Clock, FilePen, FileText, MapPin, NotebookPen, RotateCcw, Siren, UserRoundSearch, Users } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview } from "@/lib/me";
@@ -9,6 +9,7 @@ import type { Seen } from "@/lib/seen";
 import { NotePad } from "./NotePad";
 import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
+import { photoSrc } from "@/lib/photo";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -63,25 +64,12 @@ export default async function Dashboard() {
         }
       />
 
-      {/* Mon service : la carte de l'agent et ses chiffres à lui */}
-      <section aria-label="Mon service" className="mb-5 grid grid-cols-2 overflow-hidden card md:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
-        <Link href="/police/profil" className="row-link col-span-2 flex items-center gap-4 border-b border-line px-5 py-4 md:col-span-1 md:border-r md:border-b-0">
-          <span className="ident grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-[16px] font-semibold text-accent-ink">
-            {me.matricule}
-          </span>
-          <span className="min-w-0">
-            <span className="label-mono block">Mon service</span>
-            <span className="block truncate font-semibold">{me.firstName} {me.lastName}</span>
-            <span className="block truncate text-[12.5px] text-text-3">
-              {me.grade} · {me.service}
-              {me.divisions.length > 0 && ` · ${me.divisions.join(", ")}`}
-            </span>
-          </span>
-        </Link>
-        <Stat label="Incidents en cours" value={incidents.length} href="/police/incidents" />
-        <Stat label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
-        <Stat label="Agents en ligne (1 h)" value={online} href="/police/organization" />
-        <Stat label="Mes rapports (7 j)" value={myWeek.length} href="/police/registry/arrest-reports" />
+      {/* Chiffres du service : quatre tuiles cliquables (l'agent est déjà dans la barre du haut) */}
+      <section aria-label="Chiffres du service" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Siren} label="Incidents en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
+        <Stat icon={Gavel} label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
+        <Stat icon={Radio} label="Agents en ligne" value={online} href="/police/organization" />
+        <Stat icon={FileText} label={"Mes rapports\u00a0(7\u00a0j)"} value={myWeek.length} href="/police/registry/arrest-reports" />
       </section>
 
       {/* Most wanted : bande compacte, les plus dangereux d'abord ; une simple ligne si personne */}
@@ -103,7 +91,7 @@ export default async function Dashboard() {
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-raised">
                     {c.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.photo} alt="" className="size-full object-cover" />
+                      <img src={photoSrc("citizen", c.id, c.photo)} alt="" className="size-full object-cover" />
                     ) : (
                       <span className="grid size-full place-items-center text-[16px] font-semibold text-text-3">{(c.firstName[0] ?? "") + (c.lastName[0] ?? "")}</span>
                     )}
@@ -226,7 +214,7 @@ export default async function Dashboard() {
               <ul className="divide-y divide-line">
                 {waiting.map((w) => (
                   <li key={w.key} className="flex items-center gap-3 px-5 py-3">
-                    <Avatar name={w.name} photo={w.citizen?.photo} size={30} />
+                    <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={30} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
                       <Link href={`/police/incidents/${w.incident.id}`} className="block truncate text-[12.5px] text-text-3 hover:text-text">
@@ -282,12 +270,19 @@ export default async function Dashboard() {
   );
 }
 
-function Stat({ label, value, href, tone }: { label: string; value: number; href: string; tone?: "danger" }) {
+function Stat({ icon: Icon, label, hint, value, href, tone }: { icon: LucideIcon; label: string; hint?: string; value: number; href: string; tone?: "danger" }) {
+  const hot = tone === "danger" && value > 0;
   return (
-    <Link href={href} className="row-link flex flex-col justify-center border-b border-line px-5 py-4 even:border-r [&:nth-last-child(-n+2)]:border-b-0 md:border-r md:border-b-0 md:last:border-r-0">
-      <span className="label-mono">{label}</span>
-      <span className={`ident mt-1 text-[24px] leading-none font-semibold ${tone === "danger" && value > 0 ? "text-danger" : value > 0 ? "text-text" : "text-text-3"}`}>
-        {value}
+    <Link href={href} className="card flex items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-3.5 transition-colors duration-150 hover:border-line-strong">
+      <span className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 ${hot ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-ink"}`}>
+        <Icon aria-hidden className="size-[18px]" />
+      </span>
+      <span className="min-w-0">
+        <span className={`ident block text-[22px] leading-none font-semibold ${hot ? "text-danger" : value > 0 ? "text-text" : "text-text-3"}`}>{value}</span>
+        <span className="mt-1 block text-[12.5px] leading-snug text-text-2">
+          {label}
+          {hint && <span className="text-text-3"> · {hint}</span>}
+        </span>
       </span>
     </Link>
   );

@@ -5,6 +5,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { myNotices } from "@/lib/notify";
 import { Bell } from "./Bell";
 import { HelpLamp } from "./HelpLamp";
+import { photoSrc } from "@/lib/photo";
 
 export function UserCardSkeleton() {
   return (
@@ -28,7 +29,7 @@ export async function UserCard() {
       <Link href="/police/profil" className="flex min-w-0 items-center gap-2.5 rounded-full py-1 pr-3 pl-1 transition-colors duration-150 hover:bg-hover">
         {me.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={me.photo} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+          <img src={photoSrc("agent", me.username, me.photo)} alt="" className="size-8 shrink-0 rounded-full object-cover" />
         ) : (
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-raised text-[11.5px] font-semibold text-text-2">{initials.toUpperCase()}</span>
         )}

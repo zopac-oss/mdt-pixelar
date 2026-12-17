@@ -3,6 +3,7 @@ import { fullName, type Agent } from "@/lib/data";
 import { DIVISIONS } from "@/lib/unit";
 import { Avatar } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { photoSrc } from "@/lib/photo";
 
 /** Échelons de l'organigramme, du plus haut au plus bas. Un échelon peut réunir plusieurs grades. */
 const TIERS: Record<"LSPD" | "BCSO", { label: string; grades: string[]; keep?: boolean }[]> = {
@@ -32,7 +33,7 @@ function Node({ a, big }: { a: Agent; big?: boolean }) {
         off && "opacity-55",
       )}
     >
-      <Avatar name={fullName(a)} photo={a.profile?.photo} size={big ? 40 : 32} />
+      <Avatar name={fullName(a)} photo={photoSrc("agent", a.id, a.profile?.photo)} size={big ? 40 : 32} />
       <span className="min-w-0 flex-1">
         <span className={cn("block truncate font-medium", big ? "text-[14px]" : "text-[13px]")}>{fullName(a)}</span>
         <span className="block truncate text-[11.5px] text-text-3">
@@ -107,7 +108,7 @@ function Divisions({ agents }: { agents: Agent[] }) {
                     {cos.map((a) => (
                       <li key={a.id}>
                         <Link href={`/police/organization/agents/${a.id}`} className="flex items-center gap-2 rounded-md py-0.5 text-[13px] hover:text-accent-ink">
-                          <Avatar name={fullName(a)} photo={a.profile?.photo} size={22} />
+                          <Avatar name={fullName(a)} photo={photoSrc("agent", a.id, a.profile?.photo)} size={22} />
                           <span className="truncate">{a.matricule} | {fullName(a)}</span>
                         </Link>
                       </li>
@@ -124,7 +125,7 @@ function Divisions({ agents }: { agents: Agent[] }) {
                     .slice(0, 8)
                     .map((a) => (
                       <span key={a.id} title={`${a.matricule} | ${fullName(a)}`} className="rounded-full ring-2 ring-panel">
-                        <Avatar name={fullName(a)} photo={a.profile?.photo} size={24} />
+                        <Avatar name={fullName(a)} photo={photoSrc("agent", a.id, a.profile?.photo)} size={24} />
                       </span>
                     ))}
                   {members.length - cos.length > 8 && <span className="tabular grid size-6 place-items-center rounded-full bg-raised text-[10px] text-text-2 ring-2 ring-panel">+{members.length - cos.length - 8}</span>}
