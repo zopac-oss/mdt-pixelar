@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { SendHorizontal } from "lucide-react";
+import { SendHorizontal, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { chime } from "@/components/shell/chime";
 import { postMessage } from "./actions";
@@ -16,6 +16,7 @@ export function ChatBox({
   initial,
   feed = "/api/doj-chat",
   post = postMessage,
+  remove,
 }: {
   channel: string;
   label: string;
@@ -23,6 +24,8 @@ export function ChatBox({
   /** Adresse qui renvoie les nouveaux messages (tchat DOJ par défaut). */
   feed?: string;
   post?: (form: FormData) => Promise<{ error?: string }>;
+  /** Suppression d'un message, donnée seulement à qui en a le droit. */
+  remove?: (id: string) => Promise<{ error?: string }>;
 }) {
   const [msgs, setMsgs] = useState(initial);
   const [error, setError] = useState<string>();
@@ -62,6 +65,16 @@ export function ChatBox({
       await pull(false);
     });
 
+  const drop = (id: string) => {
+    if (!remove || !confirm("Supprimer ce message ? Une copie reste dans le journal.")) return;
+    start(async () => {
+      const r = await remove(id);
+      if (r.error) return setError(r.error);
+      setError(undefined);
+      setMsgs((old) => old.filter((m) => m.id !== id));
+    });
+  };
+
   return (
     <div className="card flex h-[min(640px,calc(100dvh-230px))] min-h-[380px] flex-col overflow-hidden">
       <ol ref={list} aria-label={`Messages du salon ${label}`} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5">
@@ -73,6 +86,11 @@ export function ChatBox({
                 <span className="font-semibold text-text">{m.mine ? "Vous" : m.name}</span>
                 {m.tag && <span className="text-accent-ink">{m.tag}</span>}
                 <span className="tabular text-text-3">{time(m.at)}</span>
+                {remove && (
+                  <button type="button" onClick={() => drop(m.id)} disabled={pending} aria-label="Supprimer le message" title="Supprimer" className="ml-auto grid size-6 place-items-center self-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
+                    <Trash2 aria-hidden className="size-3.5" />
+                  </button>
+                )}
               </p>
               <p className="mt-0.5 text-[13.5px] break-words whitespace-pre-line">{m.text}</p>
             </div>

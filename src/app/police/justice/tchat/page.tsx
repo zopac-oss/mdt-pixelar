@@ -7,8 +7,9 @@ import { requireMe } from "@/lib/me";
 import { cn } from "@/lib/cn";
 import Loading from "../../loading";
 import { channelsFor } from "./channels";
-import { channelMessages } from "./messages";
+import { canDeleteChat, channelMessages } from "./messages";
 import { ChatBox } from "./ChatBox";
+import { deleteMessage } from "./actions";
 
 export const metadata: Metadata = { title: "Tchat DOJ" };
 
@@ -23,7 +24,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "
       </>
     );
   const current = mine.find((c) => c.id === canal) ?? mine[0];
-  const messages = await channelMessages(me, current.id);
+  const [messages, canDelete] = await Promise.all([channelMessages(me, current.id), canDeleteChat(me)]);
 
   return (
     <>
@@ -48,7 +49,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "
             </Link>
           ))}
         </nav>
-        <ChatBox key={current.id} channel={current.id} label={current.label} initial={messages} />
+        <ChatBox key={current.id} channel={current.id} label={current.label} initial={messages} remove={canDelete ? deleteMessage : undefined} />
       </div>
     </>
   );
