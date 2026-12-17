@@ -83,6 +83,7 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
       if (!f.re.test(clean)) return { error: f.error };
       entry[name] = clean;
     }
+    if (kind === "pa-doc" && !entry.url && !entry.body) return { error: "Collez un lien ou écrivez le texte du document." };
     if (kind === "evidence") {
       // Plusieurs photos d'un coup : une preuve par photo, au même titre numéroté.
       const shots = form.getAll("url").filter((v): v is string => typeof v === "string" && !!v).slice(0, 5);

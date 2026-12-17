@@ -13,6 +13,8 @@ export const UPDATES: Update[] = [
     title: "Police Academy",
     items: [
       { area: "Police Academy", text: "Ressources : nouveaux thèmes PPA, Lead terrain, Droits Miranda, Protocole fusillade, Convoi, MDT, CQB et Contrôle routier. Un lien collé sans « https:// » est accepté et complété." },
+      { area: "Police Academy", text: "Ressources de base ajoutées (PPA, procédure pénale, lead terrain, radio, droits Miranda, protocole fusillade, convoi, guides du MDT, CQB, contrôle routier)." },
+      { area: "Police Academy", text: "Les ressources s'ouvrent dans une fenêtre du MDT : Google Doc, vidéo YouTube ou texte, sans quitter la tablette. Un document peut aussi être un texte écrit directement, sans lien." },
       { area: "Police Academy", text: "Ressources : nouvelles cartes par thème, avec le type de lien (YouTube, GDoc, lien) et une flèche pour l'ouvrir." },
     ],
   },

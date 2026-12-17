@@ -55,8 +55,9 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     statuses: ["En cours", "Effectuée", "Annulée"],
   },
   "pa-doc": {
-    required: { title: "Donnez un titre au document.", category: "Choisissez la catégorie.", url: "Collez le lien du document." },
-    optional: ["note"],
+    required: { title: "Donnez un titre au document.", category: "Choisissez la catégorie." },
+    // Un lien (Google Doc, YouTube) ou un texte écrit dans le MDT : l'un des deux est demandé à l'enregistrement.
+    optional: ["note", "url", "body"],
     statuses: ["Publié", "Archivé"],
     // « www.youtube.com/… » collé sans https:// est complété à l'enregistrement.
     formats: { url: { re: /^https:\/\/\S+\.\S+$/, error: "Collez un lien valide (ex. https://docs.google.com/…).", clean: (v) => (/^https?:\/\//i.test(v) ? v.replace(/^http:/i, "https:") : `https://${v.replace(/^\/+/, "")}`) } },
