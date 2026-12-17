@@ -17,7 +17,7 @@ const ITEMS: Partial<Record<Kind, { division: string; label: string; back: strin
   "pa-candidate": { division: "Police Academy", label: "Candidat P.A supprimé", back: "/police/academy/candidats" },
   "pa-doc": { division: "Police Academy", label: "Ressource P.A supprimée", back: "/police/academy/ressources" },
   "td-report": { division: "Traffic Division", label: "Signalement TD supprimé", back: "/police/traffic/signalement" },
-  "td-infraction": { division: "Traffic Division", label: "Infraction TD supprimée", back: "/police/traffic/infractions" },
+  "td-infraction": { division: "Traffic Division", label: "Infraction TD supprimée", back: "/police/registry/tickets" },
   hearing: { division: "Division DOJ", label: "Audience supprimée", back: "/police/division-doj" },
 };
 

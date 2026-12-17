@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { listSimple } from "@/lib/data";
 import { inDivision, requireMe } from "@/lib/me";
-import { Empty, PageHeader, Panel } from "@/components/ui";
+import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { EntryForm, StatusSelect } from "../registry/EntryForm";
 import { PLAN_CATEGORIES, SIMPLE } from "../registry/simple";
 
@@ -27,32 +27,54 @@ export default async function PlansPage() {
             fields={[
               { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Prise d'otage en banque" },
               { name: "category", label: "Type d'intervention", type: "select", options: PLAN_CATEGORIES, required: true },
-              { name: "url", label: "Lien du plan", type: "text", required: true, placeholder: "https://…" },
-              { name: "note", label: "Résumé", type: "textarea" },
+              { name: "units", label: "Unités engagées", type: "text", placeholder: "Ex. 4 patrouilles, négociateur, Metro" },
+              { name: "url", label: "Lien d'un schéma (facultatif)", type: "text", placeholder: "https://…" },
+              { name: "note", label: "Situation", type: "textarea", placeholder: "Quand appliquer ce plan : le contexte, les risques." },
+              { name: "steps", label: "Étapes (une par ligne)", type: "textarea", required: true, placeholder: "Boucler le périmètre et couper la circulation\nÉtablir le contact avec les preneurs d'otage\n…" },
             ]}
           />
         )}
       />
       {cats.length ? (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-6">
           {cats.map((cat) => (
-            <Panel key={cat} title={cat}>
-              <ul className="divide-y divide-line">
-                {plans.filter((d) => d.category === cat).map((d) => (
-                  <li key={d.id} className="flex items-start gap-3 px-5 py-3.5">
-                    <span className="min-w-0 flex-1">
-                      <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium hover:text-accent-ink">
-                        {d.title}
-                        <ExternalLink aria-hidden className="size-3.5 text-text-3" />
-                      </a>
-                      {d.note && <span className="mt-0.5 block text-[12.5px] text-text-2">{d.note}</span>}
-                      <span className="mt-0.5 block text-[11.5px] text-text-3">Ajouté par {d.createdBy}</span>
-                    </span>
-                    {metro && <StatusSelect kind="plan" id={d.id} status={d.status} options={SIMPLE.plan.statuses} />}
-                  </li>
-                ))}
-              </ul>
-            </Panel>
+            <section key={cat}>
+              <h2 className="mb-3 text-[15px] font-semibold">{cat}</h2>
+              <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+                {plans.filter((d) => d.category === cat).map((d) => {
+                  const steps = (d.steps ?? "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
+                  return (
+                    <Panel
+                      key={d.id}
+                      title={d.title}
+                      action={metro ? <StatusSelect kind="plan" id={d.id} status={d.status} options={SIMPLE.plan.statuses} /> : d.units ? <Badge>{d.units}</Badge> : undefined}
+                    >
+                      <div className="space-y-3 px-5 py-4">
+                        {metro && d.units && <Badge>{d.units}</Badge>}
+                        {d.note && <p className="text-[13px] whitespace-pre-line text-text-2">{d.note}</p>}
+                        {steps.length > 0 && (
+                          <ol className="space-y-2.5">
+                            {steps.map((s, i) => (
+                              <li key={i} className="flex gap-3 text-[13.5px] text-text-2">
+                                <span className="tabular grid size-6 shrink-0 place-items-center rounded-full bg-raised text-[12px] font-semibold text-text">{i + 1}</span>
+                                <span className="pt-0.5">{s.replace(/^\d+[.)]\s*/, "")}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        {d.url && (
+                          <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-accent-ink hover:underline">
+                            <ExternalLink aria-hidden className="size-3.5" />
+                            Ouvrir le schéma
+                          </a>
+                        )}
+                        <p className="text-[11.5px] text-text-3">Rédigé par {d.createdBy}</p>
+                      </div>
+                    </Panel>
+                  );
+                })}
+              </div>
+            </section>
           ))}
         </div>
       ) : (

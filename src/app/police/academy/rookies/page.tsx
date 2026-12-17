@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { addRookieNote, promoteRookie, setRookieFile, toggleRookieCheck } from "../actions";
 import { listPaSessions, listRookieFiles, paSettings } from "../data";
 import { RookieList } from "./RookieList";
+import { sessionName } from "../model";
 import { EvalSheets } from "./EvalSheets";
 import type { RookieEval } from "./eval";
 import { list } from "@/lib/store";
@@ -67,7 +68,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <RookieList
           current={agent?.id}
-          sessions={sessions.map((s) => ({ id: s.id, name: s.name }))}
+          sessions={sessions.map((s) => ({ id: s.id, name: `${sessionName(s)} · PA ${s.type.toLowerCase()}` }))}
           items={rookies.map((a) => {
             const f = byId.get(a.id);
             const done = settings.rookieChecks.filter((k) => f?.checks[k]).length;
@@ -175,7 +176,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                   <Panel title="Référent et session">
                     <ActionForm action={setRookieFile.bind(null, agent.id)} submit="Enregistrer" className="grid gap-3 p-5 sm:grid-cols-2">
                       <Select label="Formateur référent" name="referent" allowEmpty placeholder="Aucun" defaultValue={file.referent ?? ""} options={ftos.map((a) => `${a.matricule} | ${a.firstName} ${a.lastName}`)} />
-                      <Select label="Session" name="sessionId" allowEmpty placeholder="Non renseignée" defaultValue={file.sessionId ?? ""} options={sessions.map((s) => ({ value: s.id, label: s.name }))} />
+                      <Select label="Session" name="sessionId" allowEmpty placeholder="Non renseignée" defaultValue={file.sessionId ?? ""} options={sessions.map((s) => ({ value: s.id, label: `${sessionName(s)} · PA ${s.type.toLowerCase()}` }))} />
                     </ActionForm>
                   </Panel>
                   <Panel title="Passer Officer I">

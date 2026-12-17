@@ -9,7 +9,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { Input, Select } from "@/components/form";
 import { createSession } from "./actions";
 import { listCandidates, listPaSessions, listTemplates } from "./data";
-import { isArchived } from "./model";
+import { isArchived, sessionName } from "./model";
 import { requireMe } from "@/lib/me";
 import { TrainingsPanel } from "./formations/TrainingsPanel";
 
@@ -50,8 +50,7 @@ async function SessionsPage({ searchParams }: PageProps<"/police/academy">) {
             Ajouter une session
           </summary>
           <ActionForm action={createSession} submit="Créer la session" reset className="border-t border-line p-5">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <Input label="Nom" name="name" required placeholder="Ex. Promotion Yuki" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Select label="Type" name="type" required options={["Nord", "Sud"]} />
               <Select label="Template de critères" name="templateId" required defaultValue={templates[0].id} options={templates.map((t) => ({ value: t.id, label: t.name }))} />
               <Input label="Début" name="start" type="date" required />
@@ -79,14 +78,14 @@ async function SessionsPage({ searchParams }: PageProps<"/police/academy">) {
       <DataTable
         searchPlaceholder="Rechercher une session"
         filters={["Nord", "Sud"]}
-        columns={[{ label: "Nom" }, { label: "Type" }, { label: "Statut" }, { label: "Candidats", align: "right" }, { label: "Template de critères" }]}
+        columns={[{ label: "Session" }, { label: "Type" }, { label: "Statut" }, { label: "Candidats", align: "right" }, { label: "Template de critères" }]}
         rows={shown.map((s) => ({
           id: s.id,
           href: `/police/academy/sessions/${s.id}`,
           filter: s.type,
-          search: `${s.name} ${s.type} ${s.status}`,
+          search: `${sessionName(s)} ${s.type} ${s.status}`,
           cells: [
-            <span key="n" className="font-medium">{s.name}</span>,
+            <span key="n" className="font-medium tabular">{sessionName(s)}</span>,
             <span key="t" className="text-text-2">PA {s.type.toLowerCase()}</span>,
             <span key="s">{s.status}</span>,
             <span key="c" className="ident">{candidates.filter((c) => c.sessionId === s.id).length}</span>,

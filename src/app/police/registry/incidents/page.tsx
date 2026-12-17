@@ -5,7 +5,8 @@ import { incidentTitle } from "@/lib/data/incident-title";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { DeclareIncident } from "./DeclareForm";
-import type { IncidentReport } from "./types";
+import { canFlagCitizen, requireMe } from "@/lib/me";
+import { canReadIncidentReport, type IncidentReport } from "./types";
 
 export const metadata: Metadata = { title: "Registre des incidents" };
 
@@ -19,7 +20,9 @@ const when = (at: string) => formatDateTime(new Date(at).toISOString());
 export default async function IncidentRegistryPage() {
   const [all, dir, groups, reports] = await Promise.all([listIncidents(), directory(), listGroups(), list<IncidentReport>("incident-report")]);
   const closed = all.filter((i) => i.closedAt).sort((a, b) => b.closedAt!.localeCompare(a.closedAt!));
-  const sorted = [...reports].sort((a, b) => b.at.localeCompare(a.at));
+  const me = await requireMe();
+  const spv = canFlagCitizen(me);
+  const sorted = reports.filter((r) => canReadIncidentReport(r, me, spv)).sort((a, b) => b.at.localeCompare(a.at));
   const incidentOptions = [...all].sort((a, b) => b.openedAt.localeCompare(a.openedAt)).slice(0, 40).map((i) => ({ id: i.id, name: `${incidentTitle(i, groups)}${i.closedAt ? "" : " (en cours)"}` }));
   const agents = dir.agents.filter((a) => a.status === "Actif").map((a) => ({ id: a.id, name: `${a.matricule} | ${a.firstName} ${a.lastName}`, detail: a.grade }));
   return (
@@ -39,7 +42,7 @@ export default async function IncidentRegistryPage() {
           date: new Date(r.at).toISOString(),
           search: `${r.number} ${r.type} ${r.place ?? ""} ${r.agentIds.map((a) => dir.agentName(a)).join(" ")} ${r.createdBy}`,
           cells: [
-            <span key="n" className="font-medium tabular">{r.number}</span>,
+            <span key="n" className="flex items-center gap-2 font-medium tabular">{r.number}{r.spvOnly && <Badge tone="warn">SPV</Badge>}</span>,
             r.type,
             r.place ?? "—",
             <span key="a" className="tabular">{r.agentIds.length}</span>,

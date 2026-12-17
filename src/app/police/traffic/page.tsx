@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Ban, Flag, TriangleAlert } from "lucide-react";
-import { formatDateTime, getCharge } from "@/lib/data";
+import { Ban, Flag, Receipt } from "lucide-react";
+import { formatDateTime, getCharge, listSimple } from "@/lib/data";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { Plate } from "../registry/_cells";
-import { listBoots, listInfractions, listTdReports } from "./data";
+import { listBoots, listTdReports } from "./data";
 
 export const metadata: Metadata = { title: "Accueil TD" };
 
 export default async function TrafficHome() {
-  const [reports, infractions, boots] = await Promise.all([listTdReports(), listInfractions(), listBoots()]);
+  const [reports, tickets, boots] = await Promise.all([listTdReports(), listSimple("ticket"), listBoots()]);
   const flagged = reports.filter((r) => r.status === "Signalé");
-  const pending = infractions.filter((i) => i.state === "À traiter");
+  const unpaid = tickets.filter((t) => t.status === "À payer");
   const posed = boots.filter((b) => !b.removed);
 
   const tiles = [
     { label: "Véhicules signalés", value: flagged.length, href: "/police/traffic/signalement", icon: Flag },
-    { label: "Infractions à traiter", value: pending.length, href: "/police/traffic/infractions", icon: TriangleAlert },
+    { label: "Tickets à payer", value: unpaid.length, href: "/police/registry/tickets", icon: Receipt },
     { label: "Sabots posés", value: posed.length, href: "/police/traffic/sabots", icon: Ban },
   ];
 
   const activity = [
     ...reports.map((r) => ({ at: r.createdAt, plate: r.plate, text: `Signalé : ${r.reason}`, by: r.by })),
-    ...infractions.map((i) => ({ at: i.createdAt, plate: i.plate, text: getCharge(i.chargeCode)?.label ?? "Infraction", by: i.by })),
+    ...tickets.filter((t) => t.plate).map((t) => ({ at: t.createdAt, plate: t.plate!, text: `Ticket : ${getCharge(t.charge ?? "")?.label ?? "Contravention"}`, by: t.createdBy })),
     ...boots.map((b) => ({ at: b.createdAt, plate: b.plate, text: `Sabot posé · ${b.place}`, by: b.by })),
     ...boots.flatMap((b) => (b.removed ? [{ at: b.removed.at, plate: b.plate, text: `Sabot retiré${b.removed.paid ? " · amende payée" : ""}`, by: b.removed.by }] : [])),
   ]
@@ -31,7 +31,7 @@ export default async function TrafficHome() {
 
   return (
     <>
-      <PageHeader title="Traffic Division" description="Véhicules signalés, infractions routières et sabots." />
+      <PageHeader title="Traffic Division" description="Véhicules signalés, tickets routiers et sabots." />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         {tiles.map((t) => (
           <Link key={t.label} href={t.href} className="flex items-center gap-4 card px-5 py-4 transition-colors duration-150 hover:bg-hover">

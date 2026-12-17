@@ -12,11 +12,16 @@ export type IncidentReport = {
   /** Récit en HTML nettoyé. */
   story: string;
   photos: string[];
+  /** Lecture réservée à la supervision (SPV) et au commandement, plus son auteur. */
+  spvOnly?: boolean;
   status: "Ouvert" | "Clos";
   createdAt: string;
   createdBy: string;
   createdById: string;
 };
+
+/** Qui peut lire ce rapport. */
+export const canReadIncidentReport = (r: Pick<IncidentReport, "spvOnly" | "createdById">, me: { username: string }, spv: boolean) => !r.spvOnly || spv || r.createdById === me.username;
 
 export const INCIDENT_TYPES = [
   "Prise d'otage",

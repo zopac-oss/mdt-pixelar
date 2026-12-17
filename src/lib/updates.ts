@@ -12,6 +12,13 @@ export const UPDATES: Update[] = [
     date: "2026-12-17",
     title: "Justice, Discord, registres et divisions",
     items: [
+      { area: "Registres", text: "Rapport d'incident : case « Réservé à la supervision (SPV) ». Seuls la Supervisor team, le commandement et l'auteur peuvent alors le lire." },
+      { area: "Ressources", text: "Code pénal : colonne « Procureur » dans le tableau « Qui est compétent »." },
+      { area: "Ressources", text: "Plus aucune mention des DEFCON dans le règlement intérieur." },
+      { area: "Ressources", text: "Plans opérationnels rédigés dans le MDT : situation, unités engagées et étapes numérotées ; un lien vers un schéma reste possible." },
+      { area: "Unité", text: "Effectifs : organigramme en quatre blocs (Command Staff, Supervision, Corps des officiers, Rookies en formation) et plus de barre de défilement sous les onglets." },
+      { area: "Traffic Division", text: "Sabots : la liste et le formulaire ne se décalent plus. « Véhicules en infraction » retiré : on passe par les tickets routiers." },
+      { area: "Police Academy", text: "Les sessions portent la date de leur début (ex. 14/05/2026) au lieu d'un nom." },
       { area: "Registres", text: "Registre des incidents : « Déclarer un incident » avec date, type (prise d'otage, tir sur civil, tir sur agent…), agents concernés, lieu, incident actif lié, récit et photos." },
       { area: "Justice", text: "Délit majeur ou crime : le rapport part en « Attente de jugement ». Procureur et avocat consultent seulement, le juge fixe la peine, les chefs et la conclusion. Le procureur ne change la peine qu'en comparution immédiate." },
       { area: "Justice", text: "Procureur, juge et avocat désignés sur le rapport d'arrestation : ils reçoivent une notification et ne voient que leurs rapports." },

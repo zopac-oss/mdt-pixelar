@@ -37,6 +37,7 @@ export async function declareIncident(_: DeclareState, form: FormData): Promise<
     incidentId,
     story,
     photos,
+    spvOnly: form.get("spvOnly") === "on" || undefined,
     status: "Ouvert",
     createdAt: nowIso(),
     createdBy: `${me.matricule} | ${me.firstName} ${me.lastName}`,
@@ -44,7 +45,7 @@ export async function declareIncident(_: DeclareState, form: FormData): Promise<
   };
   await put("incident-report", report);
   await logAction("Rapport d'incident déclaré", `${report.number} · ${type}`);
-  for (const a of agentIds) if (a !== me.username) await notify(a, `Vous êtes cité dans le rapport d'incident ${report.number} (${type}).`, `/police/registry/incidents/${report.id}`);
+  if (!report.spvOnly) for (const a of agentIds) if (a !== me.username) await notify(a, `Vous êtes cité dans le rapport d'incident ${report.number} (${type}).`, `/police/registry/incidents/${report.id}`);
   revalidatePath("/police/registry/incidents");
   redirect(`/police/registry/incidents/${report.id}`);
 }

@@ -58,17 +58,15 @@ const LEAD_ONLY = { error: "Réservé au Commanding Officer de la Police Academy
 export async function createSession(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await paMember();
   if (!me) return DENIED;
-  const name = text(form, "name");
   const type = text(form, "type");
   const start = text(form, "start");
   const templateId = text(form, "templateId");
-  if (!name) return { error: "Donnez un nom à la session (ex. Promotion Yuki)." };
   if (type !== "Nord" && type !== "Sud") return { error: "Choisissez le type : Nord ou Sud." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { error: "Indiquez la date de début." };
   if (!(await listTemplates()).some((t) => t.id === templateId)) return { error: "Choisissez le template de critères." };
   await put<PaSession>("pa-session", {
     id: newId(),
-    name,
+    name: start.split("-").reverse().join("/"),
     type,
     start,
     end: text(form, "end") || undefined,

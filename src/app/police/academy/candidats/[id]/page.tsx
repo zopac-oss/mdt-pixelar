@@ -19,7 +19,7 @@ import {
   stampCandidate,
 } from "../../actions";
 import { getCandidate, getPaSession, listQuestions, templateOf } from "../../data";
-import { GROUPS, candidateStatus, scoreOf } from "../../model";
+import { GROUPS, candidateStatus, scoreOf, sessionName } from "../../model";
 import { GroupDot, StatusTone, YesNo } from "../../StatusTone";
 import { AutoSubmitSelect } from "../../AutoSubmit";
 
@@ -73,7 +73,7 @@ export default async function CandidatePage({ params }: PageProps<"/police/acade
 
   return (
     <>
-      <PageHeader back={{ href: `/police/academy/sessions/${session.id}`, label: session.name }} title="Dossier de candidature" />
+      <PageHeader back={{ href: `/police/academy/sessions/${session.id}`, label: `Session du ${sessionName(session)}` }} title="Dossier de candidature" />
 
       <section className="mb-5 flex flex-wrap gap-5 card p-5">
         <div className="grid size-32 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-raised">

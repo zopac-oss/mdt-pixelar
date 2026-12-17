@@ -10,8 +10,8 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
   const [current, setCurrent] = useState(initial ?? tabs[0]?.id);
   const active = tabs.find((t) => t.id === current) ?? tabs[0];
   return (
-    <>
-      <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+    <div className="min-w-0">
+      <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -36,6 +36,6 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
       <div key={active.id} role="tabpanel" className="fade-in" id={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
         {active.content}
       </div>
-    </>
+    </div>
   );
 }

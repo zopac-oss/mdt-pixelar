@@ -132,7 +132,6 @@ const R: [RegExp, PageHelp][] = [
   /* ---------- Traffic Division ---------- */
   [/^\/police\/traffic$/, { title: "Traffic Division", tips: ["Les derniers véhicules signalés, infractions et sabots, avec un lien « Tout voir » pour chaque liste."] }],
   [/^\/police\/traffic\/signalement$/, { title: "Signaler un véhicule", tips: ["Plaque, modèle, couleur, lieu et motif. Le signalement apparaît pour toute la division."] }],
-  [/^\/police\/traffic\/infractions$/, { title: "Véhicules en infraction", tips: ["« Ajouter une infraction » : plaque, infraction, lieu, date et photos."] }],
   [/^\/police\/traffic\/sabots$/, { title: "Sabots", tips: ["« Poser un sabot » : plaque, lieu, motif. « Retirer » quand le véhicule est libéré."] }],
 
   /* ---------- Metro ---------- */

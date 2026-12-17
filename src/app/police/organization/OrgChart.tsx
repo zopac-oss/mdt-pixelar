@@ -5,24 +5,16 @@ import { cn } from "@/lib/cn";
 import { photoSrc } from "@/lib/photo";
 
 /*
-  Organigramme par grade, du plus haut au plus bas : un échelon par grade.
-  LSPD : le commandement et la supervision d'abord, puis le corps des officiers, à part, puis les rookies en formation.
+  Organigramme par grade, du plus haut au plus bas, en quatre blocs :
+  Command Staff, Supervision, Corps des officiers, puis Rookies en formation.
 */
 type Tier = { label: string; grade: string; keep?: boolean };
-const COMMAND: Tier[] = [
-  { label: "Captain", grade: "Captain", keep: true },
-  { label: "Lieutenants", grade: "Lieutenant" },
-  { label: "Sergeants II", grade: "Sergeant II" },
-  { label: "Sergeants I", grade: "Sergeant I" },
+const BLOCKS: { title: string; note?: string; tiers: Tier[] }[] = [
+  { title: "Command Staff", tiers: [{ label: "Captain", grade: "Captain", keep: true }, { label: "Lieutenants", grade: "Lieutenant" }] },
+  { title: "Supervision", tiers: [{ label: "Sergeants II", grade: "Sergeant II" }, { label: "Sergeants I", grade: "Sergeant I" }, { label: "SLO", grade: "SLO - Officier III + I" }] },
+  { title: "Corps des officiers", tiers: [{ label: "Officers III", grade: "Officer III" }, { label: "Officers II", grade: "Officer II" }, { label: "Officers I", grade: "Officer I" }] },
+  { title: "Rookies en formation", note: "Police Academy", tiers: [{ label: "Rookies", grade: "Rookie" }] },
 ];
-const OFFICERS: Tier[] = [
-  { label: "SLO", grade: "SLO - Officier III + I" },
-  { label: "Officers III", grade: "Officer III" },
-  { label: "Officers II", grade: "Officer II" },
-  { label: "Officers I", grade: "Officer I" },
-];
-/** Les rookies sont en formation : à part, hors du corps des officiers. */
-const ROOKIES: Tier[] = [{ label: "Rookies", grade: "Rookie" }];
 function Node({ a, big }: { a: Agent; big?: boolean }) {
   const off = a.status === "Suspendu";
   const staff = a.profile?.roles.includes("Command Staff");
@@ -88,40 +80,29 @@ function Ladder({ tiers, agents, first }: { tiers: Tier[]; agents: Agent[]; firs
   );
 }
 
-/** Corps des officiers : bloc séparé, sous le commandement. */
-function OfficerCorps({ agents }: { agents: Agent[] }) {
-  if (!agents.some((a) => OFFICERS.some((t) => t.grade === a.grade))) return null;
+/** Un bloc de la hiérarchie, encadré, avec ses échelons. Masqué s'il est vide (sauf le Command Staff). */
+function Block({ title, note, tiers, agents, first }: { title: string; note?: string; tiers: Tier[]; agents: Agent[]; first: boolean }) {
+  if (!first && !agents.some((a) => tiers.some((t) => t.grade === a.grade))) return null;
   return (
     <>
-      <Link_ />
-      <section aria-label="Corps des officiers" className="rounded-2xl border border-dashed border-line-strong px-3 pt-4 pb-5 sm:px-6">
-        <h3 className="mb-4 text-center text-[13px] font-semibold">Corps des officiers</h3>
-        <Ladder tiers={OFFICERS} agents={agents} />
+      {!first && <Link_ />}
+      <section aria-label={title} className="rounded-2xl border border-dashed border-line-strong px-3 pt-4 pb-5 sm:px-6">
+        <h3 className="mb-4 text-center text-[13px] font-semibold">
+          {title} {note && <span className="font-normal text-text-3">({note})</span>}
+        </h3>
+        <Ladder tiers={tiers} agents={agents} first={first} />
       </section>
     </>
   );
 }
 
 export function OrgChart({ agents }: { agents: Agent[] }) {
-  const lspd = agents;
   return (
-    <div className="space-y-10">
-      <div>
-        <h2 className="mb-3 text-[15px] font-semibold">Los Santos Police Department</h2>
-        <section aria-label="Commandement et supervision">
-          <Ladder tiers={COMMAND} agents={lspd} first />
-        </section>
-        <OfficerCorps agents={lspd} />
-        {lspd.some((a) => a.grade === "Rookie") && (
-          <>
-            <Link_ />
-            <section aria-label="Rookies en formation" className="rounded-2xl border border-dashed border-line px-3 pt-4 pb-5 sm:px-6">
-              <h3 className="mb-4 text-center text-[13px] font-semibold">Rookies en formation <span className="font-normal text-text-3">(Police Academy)</span></h3>
-              <Ladder tiers={ROOKIES} agents={lspd} />
-            </section>
-          </>
-        )}
-      </div>
+    <div>
+      <h2 className="mb-3 text-[15px] font-semibold">Los Santos Police Department</h2>
+      {BLOCKS.map((b, i) => (
+        <Block key={b.title} {...b} agents={agents} first={i === 0} />
+      ))}
     </div>
   );
 }

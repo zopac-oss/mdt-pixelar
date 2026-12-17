@@ -113,6 +113,13 @@ export function DeclareIncident({ agents, incidents }: { agents: Option[]; incid
             <RichEditor name="story" placeholder="Décrivez ce qui s'est passé, dans l'ordre : arrivée, déroulé, blessés, fin de l'intervention…" minHeight={200} />
           </div>
           <PhotoInput label="Photos" name="photo" max={6} />
+          <label className="flex items-start gap-2.5 rounded-md border border-line bg-raised px-3 py-2.5 text-[13px]">
+            <input type="checkbox" name="spvOnly" className="mt-0.5 size-4 accent-[var(--accent)]" />
+            <span>
+              <span className="block font-medium">Réservé à la supervision (SPV)</span>
+              <span className="block text-[12px] text-text-3">Seuls la Supervisor team, le commandement et vous pourrez lire ce rapport.</span>
+            </span>
+          </label>
           <FormMessage state={state} />
           <div className="flex justify-end gap-2 border-t border-line pt-4">
             <button type="button" onClick={close} className="btn btn-ghost">Annuler</button>

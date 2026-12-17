@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Lock, LockOpen, Trash2 } from "lucide-react";
 import { directory, formatDateTime, getIncident, listGroups } from "@/lib/data";
 import { get } from "@/lib/store";
-import { isHighRank, requireMe } from "@/lib/me";
+import { canFlagCitizen, isHighRank, requireMe } from "@/lib/me";
+import { canReadIncidentReport } from "../types";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { BackLink, Badge, Field, PageHeader, Panel } from "@/components/ui";
 import { ConfirmAction } from "@/components/ConfirmAction";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Rapport d'incident" };
 export default async function IncidentReportPage({ params }: PageProps<"/police/registry/incidents/[id]">) {
   const { id } = await params;
   const [me, r, dir, groups] = await Promise.all([requireMe(), get<IncidentReport>("incident-report", id), directory(), listGroups()]);
-  if (!r) notFound();
+  if (!r || !canReadIncidentReport(r, me, canFlagCitizen(me))) notFound();
   const linked = r.incidentId ? await getIncident(r.incidentId) : undefined;
   const mine = r.createdById === me.username || isHighRank(me);
   return (

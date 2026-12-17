@@ -9,7 +9,7 @@ import { Input, Select, Textarea } from "@/components/form";
 import { cn } from "@/lib/cn";
 import { addCandidate, setSessionStatus, setSessionTemplate, setSessionTest } from "../../actions";
 import { getPaSession, listCandidates, listQuestions, listTemplates, templateOf } from "../../data";
-import { GROUPS, SESSION_STEPS, candidateStatus, scoreOf } from "../../model";
+import { GROUPS, SESSION_STEPS, candidateStatus, scoreOf, sessionName } from "../../model";
 import { GroupDot, StatusTone, YesNo } from "../../StatusTone";
 import { CitizenPicker } from "./CitizenPicker";
 import { Trash2 } from "lucide-react";
@@ -48,12 +48,12 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
     <>
       <PageHeader
         back={{ href: "/police/academy", label: "Sessions" }}
-        title={session.name}
+        title={`Session du ${sessionName(session)}`}
         description={`PA ${session.type.toLowerCase()} · depuis le ${formatDate(session.start)}${session.end ? ` · fin prévue le ${formatDate(session.end)}` : ""} · formateurs : ${session.trainers.join(", ") || "aucun"}`}
         actions={
           <>
           {canDelete && (
-            <ConfirmAction danger label="Supprimer la session" action={deleteDivisionItem.bind(null, "pa-session", session.id, false)} ask={`Supprimer la session « ${session.name} » ? Une copie reste dans le journal.`}>
+            <ConfirmAction danger label="Supprimer la session" action={deleteDivisionItem.bind(null, "pa-session", session.id, false)} ask={`Supprimer la session du ${sessionName(session)} ? Une copie reste dans le journal.`}>
               <Trash2 aria-hidden className="size-4" />
             </ConfirmAction>
           )}

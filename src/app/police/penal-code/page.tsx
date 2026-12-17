@@ -17,12 +17,13 @@ export default function PenalCodePage() {
       <section aria-labelledby="competences" className="mt-8">
         <h2 id="competences" className="mb-3 text-[15px] font-semibold">Qui est compétent</h2>
         <div className="card relative overflow-x-auto">
-          <table className="w-full min-w-[720px] text-[13px]">
+          <table className="w-full min-w-[900px] text-[13px]">
             <thead className="border-b border-line">
               <tr>
                 <th scope="col" className={`${th} pl-5`}>Catégorie</th>
                 <th scope="col" className={th}>Description</th>
                 <th scope="col" className={th}>LSPD</th>
+                <th scope="col" className={th}>Procureur</th>
                 <th scope="col" className={`${th} pr-5`}>Juge / autorité judiciaire</th>
               </tr>
             </thead>
@@ -32,6 +33,7 @@ export default function PenalCodePage() {
                   <th scope="row" className="py-3 pr-4 pl-5 text-left font-semibold">{c.level}</th>
                   <td className="py-3 pr-4 text-text-2">{c.what}</td>
                   <td className="py-3 pr-4">{c.lspd}</td>
+                  <td className="py-3 pr-4">{c.prosecutor}</td>
                   <td className="py-3 pr-5">{c.judge}</td>
                 </tr>
               ))}

@@ -61,8 +61,8 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
   },
   plan: {
-    required: { title: "Donnez un titre au plan.", category: "Choisissez le type d'intervention.", url: "Collez le lien du plan." },
-    optional: ["note"],
+    required: { title: "Donnez un titre au plan.", category: "Choisissez le type d'intervention.", steps: "Écrivez les étapes du plan, une par ligne." },
+    optional: ["units", "url", "note"],
     statuses: ["Publié", "Archivé"],
     formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
   },

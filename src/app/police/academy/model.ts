@@ -23,6 +23,9 @@ export type PaSession = {
   createdBy: string;
 };
 
+/** Nom affiché d'une session : sa date de début (ex. 14/05/2026). */
+export const sessionName = (s: Pick<PaSession, "start">) => s.start.split("-").reverse().join("/");
+
 /** Groupes de formation : une couleur par groupe. */
 export const GROUPS = ["Bleu", "Rouge", "Vert", "Jaune", "Orange"] as const;
 export const GROUP_COLOR: Record<string, string> = {

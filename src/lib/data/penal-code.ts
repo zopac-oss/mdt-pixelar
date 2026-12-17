@@ -198,8 +198,8 @@ export const WEAPON_CLASSES = [
 
 /** Article 1 : qui est compétent selon le niveau d'infraction. */
 export const COMPETENCES = [
-  { level: "Contraventions", what: "Infractions mineures, non violentes, à portée administrative ou routière", lspd: "Oui (application directe)", judge: "Non requis (sauf en cas de contestation)" },
-  { level: "Délits mineurs", what: "Infractions intermédiaires (violence légère, vols simples, stupéfiants en petite quantité…)", lspd: "Oui (interpellation + sanction immédiate ou comparution immédiate)", judge: "Oui (si récidive)" },
-  { level: "Délits majeurs", what: "Infractions graves sans mort ni haute menace, souvent organisées ou répétées", lspd: "Cela dépend (interpellation seulement / comparution immédiate possible avec demande d'avocat)", judge: "Oui (décision sur peines, durée, casier si poursuite)" },
-  { level: "Crimes", what: "Infractions extrêmes : meurtre, terrorisme, trahison, haute corruption…", lspd: "Interpellation immédiate autorisée ; aucune compétence sur la sanction", judge: "Obligatoire (peines lourdes, procès, jugement complet)" },
+  { level: "Contraventions", what: "Infractions mineures, non violentes, à portée administrative ou routière", lspd: "Oui (application directe)", prosecutor: "Non requis", judge: "Non requis (sauf en cas de contestation)" },
+  { level: "Délits mineurs", what: "Infractions intermédiaires (violence légère, vols simples, stupéfiants en petite quantité…)", lspd: "Oui (interpellation + sanction immédiate ou comparution immédiate)", prosecutor: "Possible (requiert la peine en comparution immédiate)", judge: "Oui (si récidive)" },
+  { level: "Délits majeurs", what: "Infractions graves sans mort ni haute menace, souvent organisées ou répétées", lspd: "Cela dépend (interpellation seulement / comparution immédiate possible avec demande d'avocat)", prosecutor: "Oui (poursuites et réquisitions ; fixe la peine seulement en comparution immédiate)", judge: "Oui (décision sur peines, durée, casier si poursuite)" },
+  { level: "Crimes", what: "Infractions extrêmes : meurtre, terrorisme, trahison, haute corruption…", lspd: "Interpellation immédiate autorisée ; aucune compétence sur la sanction", prosecutor: "Obligatoire (poursuites et réquisitions devant le juge)", judge: "Obligatoire (peines lourdes, procès, jugement complet)" },
 ];
