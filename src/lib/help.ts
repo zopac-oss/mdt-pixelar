@@ -174,6 +174,17 @@ const R: [RegExp, PageHelp][] = [
     "Qui a supprimé, créé un compte, changé un grade ou un identifiant, et quand.",
     "« Restaurer » remet une fiche ou un compte supprimé tel qu'il était. Rien n'est écrasé.",
   ] }],
+  [/^\/police\/gestion\/permissions$/, { title: "Permissions", tips: [
+    "Choisissez un grade à gauche, puis fermez les pages dont il n'a pas besoin. Enregistrez en bas.",
+    "Une page fermée disparaît du menu et son adresse renvoie vers « Page fermée ». Une page ouverte suit la règle habituelle (division, rôle, commandement).",
+    "Le tableau de bord, le profil et cette page ne se ferment jamais.",
+  ] }],
+  [/^\/police\/gestion\/documents$/, { title: "Documents imprimés", tips: [
+    "Collez une image avec Ctrl + V au-dessus d'un bloc, ou cliquez sur l'aperçu.",
+    "Le logo remplace le sceau du LSPD, le tampon se pose à côté des signatures, le filigrane s'imprime très clair au centre.",
+  ] }],
+  [/^\/police\/gestion\/(equipement|vehicules)$/, { title: "Matériel et véhicules", tips: ["Changez l'état directement dans la liste. Le commandement seul peut ajouter ou modifier."] }],
+  [/^\/police\/gestion\/finances$/, { title: "Suivi financier", tips: ["Une ligne « En attente » ou « Annulé » ne compte pas dans le solde.", "La tuile « Tickets routiers » additionne les tickets payés, d'après le Code pénal."] }],
 
   /* ---------- Compte ---------- */
   [/^\/police\/profil$/, { title: "Mon profil", tips: [

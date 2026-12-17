@@ -5,6 +5,7 @@ import { Logo } from "./Logo";
 import { canReview, commands, getMe, inDivision, isHighRank, isOfficer } from "@/lib/me";
 import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
+import { blockedPages } from "@/lib/service";
 
 /** Ce que l'agent voit dans le menu : ses divisions, le commandement s'il est gradé. */
 async function RightsNav() {
@@ -23,7 +24,8 @@ async function RightsNav() {
   if (me?.roles.includes("Procureur")) access.push("prosecutor");
   if (me?.roles.includes("Juge")) access.push("judge");
   if (me?.roles.includes("Avocat")) access.push("lawyer");
-  const rights: NavRights = { access, badges: {} };
+  const hidden = me ? ((await blockedPages())[me.grade] ?? []) : [];
+  const rights: NavRights = { access, badges: {}, hidden };
   return <ActiveNav {...rights} />;
 }
 

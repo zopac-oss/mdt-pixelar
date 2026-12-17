@@ -53,7 +53,11 @@ export type Kind =
   | "agent-seen"
   | "hearing"
   | "training"
-  | "warrant-request";
+  | "warrant-request"
+  | "service"
+  | "equipment"
+  | "fleet"
+  | "finance";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
@@ -96,6 +100,11 @@ export async function list<T>(kind: Kind): Promise<T[]> {
 
 export async function get<T>(kind: Kind, id: string): Promise<T | null> {
   await connection();
+  return peek<T>(kind, id);
+}
+
+/** Comme get, hors rendu de page (le proxy). */
+export async function peek<T>(kind: Kind, id: string): Promise<T | null> {
   if (!url) {
     const v = mem(kind).get(id);
     return v ? (structuredClone(v) as T) : null;

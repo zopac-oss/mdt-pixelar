@@ -14,13 +14,13 @@ export const SERVICE_NAMES: Record<string, string> = {
   BCSO: "Blaine County Sheriff's Office",
 };
 
-/** Sceau du service. Le LSPD a son insigne officiel ; les autres un sceau dessiné. */
+/** Sceau du service. Le LSPD a son insigne (ou le logo choisi dans « Documents imprimés ») ; les autres un sceau dessiné. */
 export function Seal({ service = "LSPD", size = 96, faded = false }: { service?: string; size?: number; faded?: boolean }) {
   if (service === "LSPD")
     return (
       // Image simple (pas next/image) : elle doit sortir à l'impression et dans la copie en image.
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/lspd.png" alt="" aria-hidden width={size} height={size} style={{ opacity: faded ? 0.07 : 1 }} className="shrink-0" />
+      <img src="/api/service-image/logo" alt="" aria-hidden width={size} height={size} style={{ opacity: faded ? 0.07 : 1, objectFit: "contain" }} className="shrink-0" />
     );
   const name = (SERVICE_NAMES[service] ?? service).toUpperCase();
   const id = `seal-${service}-${size}`;
@@ -60,6 +60,9 @@ export function Seal({ service = "LSPD", size = 96, faded = false }: { service?:
 export function Sheet({ children, className = "", label }: { children: ReactNode; className?: string; label: string }) {
   return (
     <div data-sheet={label} className={`sheet relative flex min-h-[1123px] w-[794px] flex-col bg-white text-[11px] leading-snug text-[#111] ${className}`}>
+      {/* Filigrane du service (image vide s'il n'y en a pas) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/api/service-image/watermark" alt="" aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
       {children}
     </div>
   );
@@ -194,7 +197,12 @@ export function DocFooter({ service, reference }: { service: string; reference: 
 /** Cadre de signature ; `font` : police choisie par l'agent dans son profil. */
 export function Signature({ label, name, date, font }: { label: string; name?: string; date?: string; font?: string }) {
   return (
-    <div className="flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
+    <div className="relative flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
+      {/* Tampon du service à côté d'une signature (image vide s'il n'y en a pas) */}
+      {name && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/api/service-image/stamp" alt="" aria-hidden className="pointer-events-none absolute top-1 right-3 h-[58px] w-[58px] rotate-[-8deg] object-contain opacity-85 mix-blend-multiply" />
+      )}
       <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
       <p className="mt-2 h-[28px] overflow-hidden text-[19px] leading-[28px] whitespace-nowrap" style={{ color: NAVY, fontFamily: signatureFamily(font) }}>
         {name}

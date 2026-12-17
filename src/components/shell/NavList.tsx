@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { NAV, isActive, type NavAccess, type NavBadge } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 
-export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>> };
+export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[] };
 
 /* Groupe ouvert à la main (un seul à la fois, en plus de celui de la page en cours), gardé dans le navigateur */
 const KEY = "mdt:nav-open";
@@ -34,7 +34,7 @@ export function ActiveNav(props: NavRights) {
   return <NavList pathname={usePathname()} {...props} />;
 }
 
-export function NavList({ pathname, access, badges }: NavRights & { pathname: string }) {
+export function NavList({ pathname, access, badges, hidden = [] }: NavRights & { pathname: string }) {
   const stored = useSyncExternalStore(subscribe, readOpen, () => DEFAULT);
   const open = stored ? stored.split(",") : [];
   const allowed = (a: NavAccess) => a === "all" || access.includes(a);
@@ -47,7 +47,7 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
     <div className="space-y-0.5">
       {NAV.map((group) => {
         // Une page peut avoir sa propre règle : le groupe s'affiche dès qu'une de ses pages est permise
-        const items = group.items.filter((i) => allowed(i.access ?? group.access));
+        const items = group.items.filter((i) => allowed(i.access ?? group.access) && !hidden.includes(i.href));
         if (!items.length) return null;
         const here = items.some((i) => i.href === current);
         // Terrain reste toujours ouvert : ce sont les pages de tous les jours.
