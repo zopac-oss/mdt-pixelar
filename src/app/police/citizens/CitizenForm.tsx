@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
 import type { Citizen } from "@/lib/data/types";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { saveCitizen, type CitizenState } from "./actions";
@@ -9,7 +10,19 @@ import { ETHNICITIES, JOBS } from "./options";
 import { PhotoField } from "./PhotoField";
 import { HomesField } from "./HomesField";
 
-export function CitizenForm({ citizen, licenses, companies = [], canFlag = false }: { citizen?: Citizen; licenses: string[]; companies?: string[]; /** Supervisor team (SPV) et Lieutenants et plus. */ canFlag?: boolean }) {
+type Props = { citizen?: Citizen; licenses: string[]; companies?: string[]; /** Supervisor team (SPV) et Lieutenants et plus. */ canFlag?: boolean };
+
+/**
+ * Next.js garde les pages déjà visitées en mémoire (cacheComponents) : sans clé, revenir sur « Modifier »
+ * réaffichait l'ancien formulaire, avec les cases Décédé / Most Wanted d'avant l'enregistrement,
+ * et un nouvel enregistrement les effaçait. La clé repart d'un formulaire neuf à chaque ouverture.
+ */
+export function CitizenForm(props: Props) {
+  const { bfcacheId } = useRouter();
+  return <CitizenFormFields key={`${bfcacheId}-${props.citizen?.id ?? "new"}`} {...props} />;
+}
+
+function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false }: Props) {
   const [state, action] = useActionState<CitizenState, FormData>(saveCitizen, {});
   const v = state.values;
   const val = (k: string, fallback?: string | number) => v?.[k] ?? (fallback === undefined ? "" : String(fallback));
