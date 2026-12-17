@@ -36,8 +36,6 @@ import { get, list, newId, put } from "@/lib/store";
 import { prisonEnd, SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
 import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
-const author = (me: Me) => `${me.matricule} | ${me.firstName} ${me.lastName}`;
-
 export type EntryState = { error?: string; ok?: string };
 export type RegisterKind = "vehicle" | "weapon" | "warrant" | "bracelet" | "statement" | SimpleKind;
 
@@ -206,10 +204,8 @@ export async function setEntryStatus(form: FormData) {
 export async function deleteEntry(form: FormData) {
   const me = await requireMe();
   const kind = text(form, "kind") as RegisterKind;
+  if (!(await may(me, kind, "admin", isHighRank(me)))) return;
   if (!(kind in STATUSES) || kind === "evidence") return;
-  // Liaison EMS : chacun peut retirer ses propres messages
-  const own = kind === "ems-message" && (await get<SimpleEntry>(kind, text(form, "id")))?.createdBy === author(me);
-  if (!own && !(await may(me, kind, "admin", isHighRank(me)))) return;
   await trash(kind, text(form, "id"), "Fiche de registre supprimée", (e) => [kind, e.plate, e.name, e.agent, e.type, e.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
   revalidatePath("/police", "layout");
 }

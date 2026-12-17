@@ -12,8 +12,7 @@ export const metadata: Metadata = { title: "Liaison EMS" };
 
 export default async function EmsLiaisonPage() {
   const [rows, dir, me] = await Promise.all([listSimple("ems-message"), directory(), requireMe()]);
-  const canDeleteAll = await can(me, "/police/liaison-ems", "admin", isHighRank(me));
-  const myName = `${me.matricule} | ${me.firstName} ${me.lastName}`;
+  const canDelete = await can(me, "/police/liaison-ems", "admin", isHighRank(me));
   const messages = [...rows].reverse(); // le plus ancien en haut, comme une discussion
   return (
     <>
@@ -36,7 +35,7 @@ export default async function EmsLiaisonPage() {
                       · Patient : <CitizenLink id={m.citizen} name={dir.citizenName(m.citizen)} />
                     </span>
                   )}
-                  {(canDeleteAll || m.createdBy === myName) && <DeleteMessage id={m.id} />}
+                  {canDelete && <DeleteMessage id={m.id} />}
                 </div>
                 <p className="mt-1 text-[13.5px] whitespace-pre-line">{m.message}</p>
               </li>
