@@ -24,7 +24,7 @@ export default function Page(props: PageProps<"/police/academy">) {
 async function SessionsPage({ searchParams }: PageProps<"/police/academy">) {
   const archives = (await searchParams).archives === "1";
   const [sessions, candidates, agents, templates] = await Promise.all([listPaSessions(), listCandidates(), listAgents(), listTemplates()]);
-  const trainers = agents.filter((a) => a.profile?.divisions.includes("Police Academy"));
+  const trainers = agents.filter((a) => a.status !== "Suspendu" && a.profile?.divisions.includes("Police Academy"));
   const shown = sessions.filter((s) => isArchived(s) === archives);
   const tpl = (id?: string) => (templates.find((t) => t.id === id) ?? templates[0]).name;
 

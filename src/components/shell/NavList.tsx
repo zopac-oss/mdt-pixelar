@@ -50,7 +50,9 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
         const items = group.items.filter((i) => allowed(i.access ?? group.access));
         if (!items.length) return null;
         const here = items.some((i) => i.href === current);
-        const expanded = here || open.includes(group.key);
+        // Terrain reste toujours ouvert : ce sont les pages de tous les jours.
+        const pinned = group.key === "terrain";
+        const expanded = pinned || here || open.includes(group.key);
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
         const id = `nav-${group.key}`;
         return (
@@ -59,7 +61,7 @@ export function NavList({ pathname, access, badges }: NavRights & { pathname: st
               type="button"
               aria-expanded={expanded}
               aria-controls={id}
-              disabled={here}
+              disabled={here || pinned}
               onClick={() => toggle(group.key, open)}
               className="group flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left"
             >

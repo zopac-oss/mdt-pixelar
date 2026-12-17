@@ -119,7 +119,7 @@ async function Calendar({ searchParams }: Pick<PageProps<"/police/calendrier">, 
         actions={
           canAdd || canTrain ? (
             <>
-              {canTrain && <TrainingModal trainings={TRAININGS} trainers={dir.agents.filter((a) => a.status !== "Suspendu").map((a) => ({ value: a.id, label: `${a.matricule} | ${a.firstName} ${a.lastName}` }))} />}
+              {canTrain && <TrainingModal trainings={TRAININGS} trainers={dir.agents.filter((a) => a.status !== "Suspendu" && a.profile?.divisions.includes("Police Academy")).map((a) => ({ value: a.id, label: `${a.matricule} | ${a.firstName} ${a.lastName}` }))} />}
               {canAdd && <HearingModal reports={openReports} />}
             </>
           ) : undefined

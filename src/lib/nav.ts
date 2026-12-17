@@ -62,6 +62,7 @@ export const NAV: NavGroup[] = [
       { label: "Rapports d'arrestation", href: "/police/registry/arrest-reports", icon: FileText, ready: true },
       { label: "Citoyens", href: "/police/citizens", icon: Users, ready: true },
       { label: "Liaison EMS", href: "/police/liaison-ems", icon: HeartPulse, ready: true },
+      { label: "Calendrier", href: "/police/calendrier", icon: CalendarDays, ready: true },
     ],
   },
   {
@@ -93,7 +94,6 @@ export const NAV: NavGroup[] = [
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
       { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
-      { label: "Calendrier", href: "/police/calendrier", icon: CalendarDays, ready: true },
     ],
   },
   {

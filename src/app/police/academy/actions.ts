@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { findAccount, updateAccount } from "@/lib/accounts";
 import { commands, inDivision, isHighRank, isOfficer, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, list, newId, put, remove } from "@/lib/store";
-import { fullName, getCitizen } from "@/lib/data";
+import { fullName, getCitizen, listAgents } from "@/lib/data";
 import { emptyProfile, type AgentProfile } from "@/lib/unit";
 import type { ActionState } from "@/components/ActionForm";
 import { getCandidate, getPaSession, getRookieFile, listCandidates, listQuestions, listTemplates, paSettings, templateOf } from "./data";
@@ -21,6 +21,12 @@ import {
   type PaTemplate,
   type SessionStep,
 } from "./model";
+
+/** Garde seulement les formateurs membres actifs de la Police Academy (« matricule | Prénom Nom »). */
+async function paTrainers(picked: string[]) {
+  const ok = new Set((await listAgents()).filter((a) => a.status !== "Suspendu" && a.profile?.divisions.includes("Police Academy")).map((a) => `${a.matricule} | ${a.firstName} ${a.lastName}`));
+  return picked.filter((p) => ok.has(p));
+}
 
 const sign = (me: Me) => `${me.matricule} | ${me.firstName} ${me.lastName}`;
 const done = (ok: string): ActionState => {
@@ -66,7 +72,8 @@ export async function createSession(_: ActionState, form: FormData): Promise<Act
     type,
     start,
     end: text(form, "end") || undefined,
-    trainers: form.getAll("trainers").map(String).filter(Boolean),
+    // Formateurs : seulement des membres de la Police Academy
+    trainers: await paTrainers(form.getAll("trainers").map(String)),
     status: "Candidatures ouvertes",
     templateId,
     testQuestions: [],

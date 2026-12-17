@@ -27,7 +27,7 @@ function TrainingForm({ trainings, trainers, onDone }: { trainings: string[]; tr
         <Input label="Date et heure" name="at" type="datetime-local" required />
         <Input label="Lieu" name="place" required defaultValue="Commissariat de Mission Row" />
       </div>
-      <Select label="Formateur" name="trainer" options={trainers} allowEmpty placeholder="Pas encore choisi" />
+      <Select label="Formateur" name="trainer" options={trainers} allowEmpty placeholder="Pas encore choisi" hint="Membres de la Police Academy" />
       <Textarea label="Précisions" name="note" placeholder="Ex. ouverte aux Officers I et II" className="min-h-16" />
       <FormMessage state={state} />
       <SubmitButton>Ajouter la formation</SubmitButton>
