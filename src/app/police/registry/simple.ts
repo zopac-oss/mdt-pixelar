@@ -58,7 +58,8 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     required: { title: "Donnez un titre au document.", category: "Choisissez la catégorie.", url: "Collez le lien du document." },
     optional: ["note"],
     statuses: ["Publié", "Archivé"],
-    formats: { url: { re: /^https:\/\/\S+$/, error: "Le lien doit commencer par https://." } },
+    // « www.youtube.com/… » collé sans https:// est complété à l'enregistrement.
+    formats: { url: { re: /^https:\/\/\S+\.\S+$/, error: "Collez un lien valide (ex. https://docs.google.com/…).", clean: (v) => (/^https?:\/\//i.test(v) ? v.replace(/^http:/i, "https:") : `https://${v.replace(/^\/+/, "")}`) } },
   },
   plan: {
     required: { title: "Donnez un titre au plan.", category: "Choisissez le type d'intervention.", steps: "Écrivez les étapes du plan, une par ligne." },
@@ -106,4 +107,4 @@ export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés"
 export const DRUG_FAMILIES = ["Cannabis", "Synthétique", "Opioïde", "Stimulant", "Autre"];
 export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
 export const PLAN_CATEGORIES = ["Prise d'otage", "Braquage", "Fusillade", "Descente", "Escorte", "Évacuation", "Autre"];
-export const PA_DOC_CATEGORIES = ["Procédures", "Tenue", "Radio", "Code pénal", "Conduite", "Vidéos", "Autre"];
+export const PA_DOC_CATEGORIES = ["PPA", "Procédures", "Lead terrain", "Radio", "Général", "Protocole fusillade", "Convoi", "MDT", "CQB", "Contrôle routier", "Code pénal", "Tenue", "Conduite", "Vidéos", "Autre"];

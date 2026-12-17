@@ -9,6 +9,15 @@ export type Update = { version: string; date: string; title: string; items: { ar
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-18",
+    title: "Police Academy",
+    items: [
+      { area: "Police Academy", text: "Ressources : nouveaux thèmes PPA, Lead terrain, Général, Protocole fusillade, Convoi, MDT, CQB et Contrôle routier. Un lien collé sans « https:// » est accepté et complété." },
+      { area: "Police Academy", text: "Ressources : nouvelles cartes par thème, avec le type de lien (YouTube, GDoc, lien) et une flèche pour l'ouvrir." },
+    ],
+  },
+  {
+    version: "2026.12.17",
     date: "2026-12-17",
     title: "Justice, Discord, registres et divisions",
     items: [
