@@ -1,7 +1,7 @@
 import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, MapPin, Users } from "lucide-react";
+import { MapPin, Users } from "lucide-react";
 import { directory, formatDateTime, listGroups, listIncidents } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
@@ -12,7 +12,6 @@ export const metadata: Metadata = { title: "Incidents actifs" };
 export default async function IncidentsPage() {
   const [all, dir, groups] = await Promise.all([listIncidents(), directory(), listGroups()]);
   const active = all.filter((i) => !i.closedAt);
-  const closed = all.filter((i) => i.closedAt);
 
   return (
     <>
@@ -23,7 +22,7 @@ export default async function IncidentsPage() {
         actions={<OpenIncidentForm />}
       />
 
-      <Panel title="En cours" action={<Badge tone="danger">{active.length}</Badge>} className="mb-6">
+      <Panel title="En cours" action={<Badge tone="danger">{active.length}</Badge>} >
         {active.length ? (
           <ul className="divide-y divide-line">
             {active.map((i) => {
@@ -64,14 +63,6 @@ export default async function IncidentsPage() {
           <Empty>Aucun incident en cours.</Empty>
         )}
       </Panel>
-
-      <Link href="/police/registry/incidents" className="card flex items-center justify-between gap-3 px-5 py-4 text-[14px] transition-colors duration-150 hover:border-line-strong">
-        <span>
-          <span className="font-medium">Rapports d&apos;incident</span>
-          <span className="block text-[12.5px] text-text-3">{closed.length} incident{closed.length > 1 ? "s" : ""} clôturé{closed.length > 1 ? "s" : ""}, dans les Registres</span>
-        </span>
-        <ArrowRight size={16} aria-hidden className="text-text-3" />
-      </Link>
     </>
   );
 }
