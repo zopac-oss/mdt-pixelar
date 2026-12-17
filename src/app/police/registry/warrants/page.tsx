@@ -8,11 +8,17 @@ import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { warrantFields } from "../specs";
 
+import { RowDelete } from "../RowDelete";
+import { removeEntry } from "../actions";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+
 export const metadata: Metadata = { title: "Mandats" };
 const STATUS = ["Actif", "Exécuté", "Annulé"];
 
 export default async function WarrantsPage() {
-  const [rows, dir] = await Promise.all([listWarrants(), directory()]);
+  const [rows, dir, me] = await Promise.all([listWarrants(), directory(), requireMe()]);
+  const canDelete = await can(me, "/police/justice/mandats", "admin", isHighRank(me));
   return (
     <>
       <PageHeader title="Mandats" description="Un mandat actif apparaît sur le dossier et dans le Most wanted."
@@ -30,7 +36,7 @@ export default async function WarrantsPage() {
       <DataTable
         searchPlaceholder="Citoyen ou motif"
         filters={STATUS}
-        columns={[{ label: "Citoyen" }, { label: "Motif" }, { label: "Émis par" }, { label: "Date" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
+        columns={[{ label: "Citoyen" }, { label: "Motif" }, { label: "Émis par" }, { label: "Date" }, { label: "Statut", align: "right" }, { label: "", className: canDelete ? "w-20" : "w-10" }]}
         rows={rows.map((w) => ({
           id: w.id,
           agent: dir.agentName(w.issuedBy),
@@ -42,7 +48,10 @@ export default async function WarrantsPage() {
             w.issuedBy,
             <span key="d" className="tabular whitespace-nowrap">{formatDateTime(w.issuedAt)}</span>,
             <StatusSelect key="s" kind="warrant" id={w.id} status={w.status} options={STATUS} />,
-            <PrintLink key="p" href={`/police/registry/imprimer/warrant/${w.id}`} />,
+            <span key="p" className="flex items-center justify-end gap-1">
+<PrintLink href={`/police/registry/imprimer/warrant/${w.id}`} />
+              {canDelete && <RowDelete action={removeEntry.bind(null, "warrant", w.id)} label="ce mandat" />}
+            </span>,
           ],
         }))}
         empty="Aucun mandat."

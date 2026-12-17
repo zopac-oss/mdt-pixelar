@@ -5,7 +5,10 @@ import { incidentTitle } from "@/lib/data/incident-title";
 import { Badge, PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { DeclareIncident } from "./DeclareForm";
-import { canFlagCitizen, requireMe } from "@/lib/me";
+import { canFlagCitizen, isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+import { RowDelete } from "../RowDelete";
+import { deleteIncidentReport } from "./actions";
 import { canReadIncidentReport, type IncidentReport } from "./types";
 
 export const metadata: Metadata = { title: "Registre des incidents" };
@@ -22,6 +25,7 @@ export default async function IncidentRegistryPage() {
   const closed = all.filter((i) => i.closedAt).sort((a, b) => b.closedAt!.localeCompare(a.closedAt!));
   const me = await requireMe();
   const spv = canFlagCitizen(me);
+  const canDelete = await can(me, "/police/registry/incidents", "admin", isHighRank(me));
   const sorted = reports.filter((r) => canReadIncidentReport(r, me, spv)).sort((a, b) => b.at.localeCompare(a.at));
   const incidentOptions = [...all].sort((a, b) => b.openedAt.localeCompare(a.openedAt)).slice(0, 40).map((i) => ({ id: i.id, name: `${incidentTitle(i, groups)}${i.closedAt ? "" : " (en cours)"}` }));
   const agents = dir.agents.filter((a) => a.status === "Actif").map((a) => ({ id: a.id, name: `${a.matricule} | ${a.firstName} ${a.lastName}`, detail: a.grade }));
@@ -34,7 +38,7 @@ export default async function IncidentRegistryPage() {
       />
       <DataTable
         searchPlaceholder="Numéro, type, lieu ou agent"
-        columns={[{ label: "Rapport" }, { label: "Type" }, { label: "Lieu" }, { label: "Agents" }, { label: "Statut" }, { label: "Faits du", align: "right" }]}
+        columns={[{ label: "Rapport" }, { label: "Type" }, { label: "Lieu" }, { label: "Agents" }, { label: "Statut" }, { label: "Faits du", align: "right" }, ...(canDelete ? [{ label: "", className: "w-10" }] : [])]}
         rows={sorted.map((r) => ({
           id: r.id,
           href: `/police/registry/incidents/${r.id}`,
@@ -48,6 +52,7 @@ export default async function IncidentRegistryPage() {
             <span key="a" className="tabular">{r.agentIds.length}</span>,
             <Badge key="s" tone={r.status === "Clos" ? "neutral" : "warn"}>{r.status}</Badge>,
             <span key="d" className="tabular">{when(r.at)}</span>,
+            ...(canDelete ? [<RowDelete key="x" action={deleteIncidentReport.bind(null, r.id)} label={`le rapport ${r.number}`} />] : []),
           ],
         }))}
         empty="Aucun incident déclaré. Utilisez « Déclarer un incident »."

@@ -7,7 +7,10 @@ import { directory, formatDate, formatDateTime, listWarrants, type ArrestReport 
 import { WANTED_KINDS, WARRANT_TARGET, type WarrantRequest } from "@/lib/data/types";
 import { Avatar, BackLink, Badge, PageHeader, Panel } from "@/components/ui";
 import { get } from "@/lib/store";
-import { isOfficer, requireMe } from "@/lib/me";
+import { isHighRank, isOfficer, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+import { RowDelete } from "@/app/police/registry/RowDelete";
+import { deleteRequest } from "../actions";
 import { photoSrc } from "@/lib/photo";
 import { cn } from "@/lib/cn";
 import Loading from "../../../loading";
@@ -41,6 +44,7 @@ async function Mandate({ params }: Pick<PageProps<"/police/justice/mandats/[id]"
   const name = dir.citizenName(w.citizenId);
   const wanted = warrants.some((x) => x.citizenId === w.citizenId && x.status === "Actif");
   const steps = progress(w);
+  const canDelete = await can(me, "/police/justice/mandats", "admin", isHighRank(me));
   const years = c?.birthDate ? age(c.birthDate, w.requestedAt.slice(0, 10)) : undefined;
 
   const panel =
@@ -102,6 +106,7 @@ async function Mandate({ params }: Pick<PageProps<"/police/justice/mandats/[id]"
             )}
             <span className="font-mono text-[12.5px] text-text-3">{w.number}</span>
             <Badge tone={STATUS_TONE[w.status]}>{w.status}</Badge>
+            {canDelete && <RowDelete action={deleteRequest.bind(null, w.id, true)} label={`la demande ${w.number}`} />}
           </div>
         }
       />

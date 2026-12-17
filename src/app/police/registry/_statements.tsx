@@ -7,7 +7,8 @@ import { CitizenLink } from "./_cells";
 import { EntryForm } from "./EntryForm";
 import { citizenOptions } from "./options";
 import { statementFields } from "./specs";
-import { DeleteStatement } from "./DeleteStatement";
+import { RowDelete } from "./RowDelete";
+import { removeEntry } from "./actions";
 import { isHighRank, requireMe } from "@/lib/me";
 import { can } from "@/lib/service";
 
@@ -60,7 +61,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
               <Link href={`/police/registry/statements/${s.id}/imprimer`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                 <Printer aria-hidden className="size-4" />
               </Link>
-              {canDelete && <DeleteStatement id={s.id} label={LABEL[kind]} />}
+              {canDelete && <RowDelete action={removeEntry.bind(null, "statement", s.id)} label={LABEL[kind]} />}
             </div>,
           ],
         }))}

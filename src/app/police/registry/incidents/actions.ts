@@ -7,6 +7,7 @@ import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { sanitizeHtml, htmlText } from "@/lib/html";
 import { logAction, trash } from "@/lib/audit";
 import { notify } from "@/lib/notify";
+import { can } from "@/lib/service";
 import type { Incident } from "@/lib/data/types";
 import { INCIDENT_TYPES, type IncidentReport } from "./types";
 
@@ -63,7 +64,7 @@ export async function toggleIncidentReport(id: string) {
 /** Supprime un rapport (commandement seulement) ; une copie reste dans le journal. */
 export async function deleteIncidentReport(id: string) {
   const me = await requireMe();
-  if (!isHighRank(me)) return;
+  if (!(await can(me, "/police/registry/incidents", "admin", isHighRank(me)))) return;
   await trash("incident-report", id, "Rapport d'incident supprimé", (d) => `${d.number} · ${d.type}`);
   revalidatePath("/police/registry/incidents");
   redirect("/police/registry/incidents");

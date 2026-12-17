@@ -5,7 +5,8 @@ import { directory, formatDateTime, listGroups, listStatements } from "@/lib/dat
 import { DataTable } from "@/components/DataTable";
 import { MetroTitle } from "../MetroTitle";
 import { GroupCell, ViewStatement } from "./StatementRow";
-import { DeleteStatement } from "../../registry/DeleteStatement";
+import { RowDelete } from "../../registry/RowDelete";
+import { removeEntry } from "../../registry/actions";
 import { isHighRank, requireMe } from "@/lib/me";
 import { can } from "@/lib/service";
 
@@ -40,7 +41,7 @@ export default async function InterrogationsPage() {
                 <Link href={`/police/registry/statements/${s.id}/imprimer?retour=/police/enquete/interrogatoires`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                   <Printer aria-hidden className="size-4" />
                 </Link>
-                {canDelete && <DeleteStatement id={s.id} label="cet interrogatoire" />}
+                {canDelete && <RowDelete action={removeEntry.bind(null, "statement", s.id)} label="cet interrogatoire" />}
               </div>,
             ],
           };

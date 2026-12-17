@@ -7,10 +7,16 @@ import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { braceletFields } from "../specs";
 
+import { RowDelete } from "../RowDelete";
+import { removeEntry } from "../actions";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+
 export const metadata: Metadata = { title: "Bracelets électroniques" };
 
 export default async function BraceletsPage() {
-  const [rows, dir, now] = await Promise.all([listBracelets(), directory(), nowIso()]);
+  const [rows, dir, now, me] = await Promise.all([listBracelets(), directory(), nowIso(), requireMe()]);
+  const canDelete = await can(me, "/police/registry/bracelets", "admin", isHighRank(me));
   return (
     <>
       <PageHeader title="Bracelets électroniques" description="Une seule pose active par personne."
@@ -27,7 +33,7 @@ export default async function BraceletsPage() {
       <DataTable
         searchPlaceholder="Citoyen"
         filters={["Actif", "Terminé"]}
-        columns={[{ label: "Citoyen" }, { label: "N° de série" }, { label: "Motifs", className: "max-w-[280px]" }, { label: "Début" }, { label: "Fin" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
+        columns={[{ label: "Citoyen" }, { label: "N° de série" }, { label: "Motifs", className: "max-w-[280px]" }, { label: "Début" }, { label: "Fin" }, { label: "Statut", align: "right" }, { label: "", className: canDelete ? "w-20" : "w-10" }]}
         rows={rows.map((b) => {
           const status = b.status === "Actif" && b.endsAt > now ? "Actif" : "Terminé";
           return {
@@ -45,7 +51,10 @@ export default async function BraceletsPage() {
               ) : (
                 <Badge key="b" tone="neutral">Terminé</Badge>
               ),
-              <PrintLink key="p" href={`/police/registry/imprimer/bracelet/${b.id}`} />,
+              <span key="p" className="flex items-center justify-end gap-1">
+<PrintLink href={`/police/registry/imprimer/bracelet/${b.id}`} />
+              {canDelete && <RowDelete action={removeEntry.bind(null, "bracelet", b.id)} label="ce bracelet" />}
+            </span>,
             ],
           };
         })}

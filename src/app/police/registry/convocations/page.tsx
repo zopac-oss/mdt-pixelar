@@ -9,12 +9,17 @@ import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { SIMPLE } from "../simple";
 import { summonsFields } from "../specs";
+import { RowDelete } from "../RowDelete";
+import { removeEntry } from "../actions";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
 
 export const metadata: Metadata = { title: "Convocations" };
 const STATUS = SIMPLE.summons.statuses;
 
 export default async function SummonsPage() {
-  const [rows, dir] = await Promise.all([listSimple("summons"), directory()]);
+  const [rows, dir, me] = await Promise.all([listSimple("summons"), directory(), requireMe()]);
+  const canDelete = await can(me, "/police/registry/convocations", "admin", isHighRank(me));
   return (
     <>
       <PageHeader title="Convocations" description="Citoyens convoqués au poste."
@@ -37,9 +42,12 @@ export default async function SummonsPage() {
             <span key="a" className="tabular whitespace-nowrap">{e.at ? formatDateTime(new Date(e.at).toISOString()) : "—"}</span>,
             e.place,
             e.createdBy,
-            <Link key="p" href={`/police/registry/convocations/${e.id}`} className="btn btn-ghost h-8 px-3 text-[12.5px]">
-              <Printer aria-hidden className="size-3.5" /> Imprimer
-            </Link>,
+            <span key="p" className="flex items-center gap-1">
+              <Link href={`/police/registry/convocations/${e.id}`} className="btn btn-ghost h-8 px-3 text-[12.5px]">
+                <Printer aria-hidden className="size-3.5" /> Imprimer
+              </Link>
+              {canDelete && <RowDelete action={removeEntry.bind(null, "summons", e.id)} label="cette convocation" />}
+            </span>,
             <StatusSelect key="s" kind="summons" id={e.id} status={e.status} options={STATUS} />,
           ],
         }))}

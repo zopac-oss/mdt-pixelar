@@ -6,7 +6,10 @@ import { directory, formatDate, listReports } from "@/lib/data";
 import { WARRANT_REQUEST_STATUSES, type WarrantRequest } from "@/lib/data/types";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { list } from "@/lib/store";
-import { isOfficer, requireMe } from "@/lib/me";
+import { isHighRank, isOfficer, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+import { RowDelete } from "@/app/police/registry/RowDelete";
+import { deleteRequest } from "./actions";
 import { cn } from "@/lib/cn";
 import { photoSrc } from "@/lib/photo";
 import Loading from "../../loading";
@@ -29,6 +32,7 @@ export default function MandatesPage({ searchParams }: PageProps<"/police/justic
 async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandats">, "searchParams">) {
   const sp = await searchParams;
   const [me, all, dir, reports] = await Promise.all([requireMe(), list<WarrantRequest>("warrant-request"), directory(), listReports()]);
+  const canDelete = await can(me, "/police/justice/mandats", "admin", isHighRank(me));
   const sorted = all.sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
   const current = FILTERS.find((f) => f.id === sp.statut)?.id ?? "";
   const rows = current ? sorted.filter((w) => w.status === current) : sorted;
@@ -101,6 +105,7 @@ async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandat
                   </span>
                   <Badge tone={STATUS_TONE[w.status]} className="shrink-0">{w.status}</Badge>
                   <span className="shrink-0 font-mono text-[12px] text-text-3">{w.number}</span>
+                  {canDelete && <RowDelete action={deleteRequest.bind(null, w.id, false)} label={`la demande ${w.number}`} />}
                 </li>
               );
             })}

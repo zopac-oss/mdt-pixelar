@@ -3,7 +3,7 @@
 import { sendHook } from "@/lib/webhooks";
 import { directory } from "@/lib/data";
 import { notifyLabel } from "@/lib/notify";
-import { trash } from "@/lib/audit";
+import { logAction, trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { canFlagCitizen, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { can, gradeDefault, type Level, DIVISION_WRITE } from "@/lib/service";
@@ -34,7 +34,7 @@ function allowed(me: Me, kind: RegisterKind) {
 }
 import { get, list, newId, put } from "@/lib/store";
 import { prisonEnd, SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
-import type { Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
+import type { ArrestReport, Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
 export type EntryState = { error?: string; ok?: string };
 export type RegisterKind = "vehicle" | "weapon" | "warrant" | "bracelet" | "statement" | SimpleKind;
@@ -202,18 +202,40 @@ export async function setEntryStatus(form: FormData) {
 }
 
 export async function deleteEntry(form: FormData) {
+  await removeEntry(text(form, "kind") as RegisterKind, text(form, "id"));
+}
+
+/**
+ * Supprime une fiche de registre : le droit « administrer » de sa page (hauts gradés par défaut).
+ * Une copie reste dans le journal, d'où un gradé peut la restaurer.
+ */
+export async function removeEntry(kind: RegisterKind, id: string) {
   const me = await requireMe();
-  const kind = text(form, "kind") as RegisterKind;
   if (kind === "statement") {
-    // Plaintes, dépositions, interrogatoires : le droit « administrer » de leur page (hauts gradés par défaut)
-    const s = await get<Statement>("statement", text(form, "id"));
+    const s = await get<Statement>("statement", id);
     if (!s || !(await may(me, kind, "admin", isHighRank(me), STATEMENT_PAGE[s.kind]))) return;
     await trash("statement", s.id, `${s.kind} supprimée`, (e) => [e.kind, e.summary].filter(Boolean).map(String).join(" · ").slice(0, 120));
-    revalidatePath("/police", "layout");
-    return;
+  } else {
+    if (!(kind in STATUSES)) return;
+    // Photos preuves : page « Saisies & preuves »
+    if (!(await may(me, kind, "admin", isHighRank(me), kind === "evidence" ? "/police/registry/seizures" : PAGE[kind]))) return;
+    await trash(kind, id, "Fiche de registre supprimée", (e) => [kind, e.plate, e.name, e.title, e.agent, e.type, e.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
   }
-  if (!(await may(me, kind, "admin", isHighRank(me)))) return;
-  if (!(kind in STATUSES) || kind === "evidence") return;
-  await trash(kind, text(form, "id"), "Fiche de registre supprimée", (e) => [kind, e.plate, e.name, e.agent, e.type, e.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
+  revalidatePath("/police", "layout");
+}
+
+/** Retire un objet saisi d'un rapport d'arrestation (page Saisies) ; la ligne retirée est notée dans le journal. */
+export async function removeSeizure(reportId: string, line: string) {
+  const me = await requireMe();
+  if (!(await can(me, "/police/registry/seizures", "admin", isHighRank(me)))) return;
+  const r = await get<ArrestReport>("report", reportId);
+  if (!r) return;
+  const i = Number(line.slice(1));
+  const isWeapon = line.startsWith("w");
+  const item = isWeapon ? r.weapons?.[i] : r.seized?.[i];
+  if (!item || !Number.isInteger(i)) return;
+  const label = isWeapon ? `${(item as { type: string }).type}` : `${(item as { item: string; qty: string }).item} (${(item as { qty: string }).qty || "—"})`;
+  await put("report", isWeapon ? { ...r, weapons: r.weapons!.filter((_, k) => k !== i) } : { ...r, seized: r.seized!.filter((_, k) => k !== i) });
+  await logAction("Saisie retirée d'un rapport", `${r.number} · ${label}`.slice(0, 120), { href: `/police/registry/arrest-reports/${r.id}` });
   revalidatePath("/police", "layout");
 }

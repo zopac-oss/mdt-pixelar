@@ -5,6 +5,7 @@ import { Lock, LockOpen, Trash2 } from "lucide-react";
 import { directory, formatDateTime, getIncident, listGroups } from "@/lib/data";
 import { get } from "@/lib/store";
 import { canFlagCitizen, isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
 import { canReadIncidentReport } from "../types";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { BackLink, Badge, Field, PageHeader, Panel } from "@/components/ui";
@@ -20,6 +21,7 @@ export default async function IncidentReportPage({ params }: PageProps<"/police/
   if (!r || !canReadIncidentReport(r, me, canFlagCitizen(me))) notFound();
   const linked = r.incidentId ? await getIncident(r.incidentId) : undefined;
   const mine = r.createdById === me.username || isHighRank(me);
+  const canDelete = await can(me, "/police/registry/incidents", "admin", isHighRank(me));
   return (
     <>
       <BackLink href="/police/registry/incidents">Registre des incidents</BackLink>
@@ -34,7 +36,7 @@ export default async function IncidentReportPage({ params }: PageProps<"/police/
                 {r.status === "Clos" ? <><LockOpen aria-hidden className="size-4" />Rouvrir</> : <><Lock aria-hidden className="size-4" />Clore</>}
               </ConfirmAction>
             )}
-            {isHighRank(me) && (
+            {canDelete && (
               <ConfirmAction danger action={deleteIncidentReport.bind(null, r.id)} ask={`Supprimer le rapport ${r.number} ? Une copie reste dans le journal.`} label="Supprimer le rapport">
                 <Trash2 aria-hidden className="size-4" />
               </ConfirmAction>

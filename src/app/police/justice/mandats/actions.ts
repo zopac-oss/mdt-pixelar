@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { listAgents } from "@/lib/data";
 import { notify } from "@/lib/notify";
-import { isOfficer, nowIso, requireMe, text, withRole, type Me } from "@/lib/me";
+import { isHighRank, isOfficer, nowIso, requireMe, text, withRole, type Me } from "@/lib/me";
+import { can } from "@/lib/service";
+import { trash } from "@/lib/audit";
 import { get, newId, nextNumber, put } from "@/lib/store";
 import { WANTED_KINDS, WARRANT_REQUEST_KINDS, WARRANT_TARGET, type Citizen, type Warrant, type WarrantRequest } from "@/lib/data/types";
 
@@ -137,4 +139,13 @@ export async function execute(form: FormData) {
   }
   await put("warrant-request", w);
   revalidatePath("/police", "layout");
+}
+
+/** Supprime une demande de mandat (hauts gradés, ou « Administrer » sur Mandats) ; une copie reste dans le journal. */
+export async function deleteRequest(id: string, back?: boolean) {
+  const me = await requireMe();
+  if (!(await can(me, "/police/justice/mandats", "admin", isHighRank(me)))) return;
+  await trash("warrant-request", id, "Demande de mandat supprimée", (w) => [w.number, w.kind, w.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
+  revalidatePath("/police", "layout");
+  if (back) redirect("/police/justice/mandats");
 }

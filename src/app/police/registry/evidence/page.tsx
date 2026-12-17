@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { directory, formatDateTime, listGroups, listReports, listSimple, nowIso } from "@/lib/data";
-import { requireMe } from "@/lib/me";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+import { RowDelete } from "../RowDelete";
+import { removeEntry } from "../actions";
 import { Badge, PageHeader } from "@/components/ui";
 import { EvidenceActions } from "./EvidenceActions";
 import { EVIDENCE_LOCK_MS, evidenceLocked, evidenceLog } from "./model";
@@ -16,6 +19,7 @@ const STATUS = SIMPLE.evidence.statuses;
 
 export default async function EvidencePage() {
   const [rows, dir, reports, groups, me, now] = await Promise.all([listSimple("evidence"), directory(), listReports(), listGroups(), requireMe(), nowIso()]);
+  const canDelete = await can(me, "/police/registry/seizures", "admin", isHighRank(me));
   const byNumber = new Map(reports.map((r) => [r.number, r.id]));
   return (
     <>
@@ -82,6 +86,7 @@ export default async function EvidencePage() {
                     ...evidenceLog(e).map((x) => ({ label: x.kind, who: dir.agentName(x.by), when: formatDateTime(x.at), reason: x.reason })),
                   ]}
                 />
+                {canDelete && <RowDelete action={removeEntry.bind(null, "evidence", e.id)} label="cette preuve" />}
               </div>,
             ],
           };
