@@ -56,6 +56,9 @@ export const nowIso = () => new Date().toISOString();
 
 export const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
+/** A ce rôle (Procureur, Juge, Avocat…). */
+export const hasRole = (me: Me | null, role: string) => !!me && me.roles.includes(role);
+
 /** Membre de la division (case cochée dans Command Staff). Le grade ne suffit pas. */
 export const inDivision = (me: Me | null, division: string) => !!me && me.divisions.includes(division);
 

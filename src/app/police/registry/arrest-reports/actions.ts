@@ -166,12 +166,13 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
 export async function judgeReport(_: ReportState, form: FormData): Promise<ReportState> {
   const { me, r } = await load(form);
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!isHighRank(me)) return { error: "Seuls les Lieutenants et plus peuvent saisir le jugement." };
+  if (!isHighRank(me) && !me.roles.includes("Juge")) return { error: "Seuls les juges et les Lieutenants et plus peuvent saisir le jugement." };
   if (r.status !== "Transmis DOJ") return { error: "Ce rapport n'attend pas de jugement." };
   const fine = Number(text(form, "fine"));
   const minutes = Number(text(form, "minutes"));
   if (!Number.isFinite(fine) || fine < 0 || !Number.isFinite(minutes) || minutes < 0) return { error: "Indiquez l'amende et la peine retenues." };
   r.status = "Jugé";
+  r.dojStatus = "Jugé";
   r.judgement = { fine: Math.round(fine), minutes: Math.round(minutes), note: text(form, "note") || undefined };
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Jugement enregistré", note: r.judgement.note }];
   await put("report", r);

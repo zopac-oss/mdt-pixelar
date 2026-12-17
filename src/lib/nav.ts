@@ -33,9 +33,9 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn } from "lucide-react";
+  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, CalendarDays, Briefcase } from "lucide-react";
 
-export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high";
+export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -93,6 +93,17 @@ export const NAV: NavGroup[] = [
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
       { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
+      { label: "Calendrier", href: "/police/calendrier", icon: CalendarDays, ready: true },
+    ],
+  },
+  {
+    key: "justice",
+    label: "Justice",
+    access: "all",
+    items: [
+      { label: "Procureur", href: "/police/justice/procureur", icon: Briefcase, ready: true, access: "prosecutor" },
+      { label: "Juge", href: "/police/justice/juge", icon: Gavel, ready: true, access: "judge" },
+      { label: "Avocat", href: "/police/justice/avocat", icon: Scale, ready: true, access: "lawyer" },
     ],
   },
   {

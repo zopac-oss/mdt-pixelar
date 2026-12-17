@@ -765,7 +765,7 @@ async function ReportView({
                       </div>
                     </div>
                   </Panel>
-                  {r.status === "Transmis DOJ" && isHighRank(me) && (
+                  {r.status === "Transmis DOJ" && (isHighRank(me) || !!me?.roles.includes("Juge")) && (
                     <Panel title="Jugement">
                       <div className="p-5">
                         <JudgeForm

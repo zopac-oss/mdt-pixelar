@@ -6,6 +6,25 @@ export type PageHelp = { title: string; tips: string[] };
 
 const R: [RegExp, PageHelp][] = [
   /* ---------- Terrain ---------- */
+  [/^\/police\/justice\/procureur/, { title: "Espace Procureur", tips: [
+    "Rapports d'arrestation : tous les rapports transmis au DOJ. « Modifier les peines » enregistre la peine que vous demandez ; le juge part de celle-ci.",
+    "Statut : « Attente de jugement » envoie le dossier dans la liste « Prêts à juger » du juge. « Classé sans suite » clôt le rapport.",
+    "Dossiers d'arrestation : un individu par ligne, avec le total de ses rapports encore au DOJ.",
+  ] }],
+  [/^\/police\/justice\/juge/, { title: "Espace Juge", tips: [
+    "« Prêts à juger » : dossiers passés en « Attente de jugement » par le procureur.",
+    "« Juger » enregistre l'amende et la peine retenues : le rapport passe en « Jugé ».",
+    "Planifiez une audience depuis le Calendrier.",
+  ] }],
+  [/^\/police\/justice\/avocat/, { title: "Espace Avocat", tips: [
+    "« Sans avocat » : dossiers au DOJ sans défense. « Prendre le dossier » vous ajoute comme avocat.",
+    "Vos dossiers apparaissent dans « Mes dossiers » ; « Consulter » ouvre le rapport complet.",
+  ] }],
+  [/^\/police\/calendrier/, { title: "Calendrier", tips: [
+    "Audiences en bleu, convocations en orange, sessions de la Police Academy en vert.",
+    "Juges, procureurs et gradés ajoutent une audience avec « Nouvelle audience ».",
+    "Les flèches changent de mois ; la liste en dessous détaille le mois affiché.",
+  ] }],
   [/^\/police\/dashboard$/, { title: "Tableau de bord", tips: [
     "Ce qui vous concerne pendant ce service : vos incidents, vos rapports en vérification ou refusés, les personnes recherchées.",
     "Un rapport refusé affiche son motif : ouvrez-le, corrigez, puis soumettez-le de nouveau.",

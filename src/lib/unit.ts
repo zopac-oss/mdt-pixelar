@@ -18,9 +18,9 @@ export const ROLE_HINTS: Record<string, string> = {
   "Command Staff": "Groupe Command Staff : gestion des agents, sanctions, rapports d'incident agents.",
   "Supervisor team": "SLO et Sergeants.",
   "Vérification procédure": "Seul rôle qui valide, refuse et modifie les rapports d'arrestation.",
-  Procureur: "Apparaît dans la liste Procureurs des rapports d'arrestation.",
-  Juge: "Apparaît dans la liste Juges des rapports d'arrestation.",
-  Avocat: "Apparaît dans la liste Avocats des rapports d'arrestation.",
+  Procureur: "Ouvre l'espace Procureur (Justice) : suivi des rapports, peines demandées, audiences.",
+  Juge: "Ouvre l'espace Juge (Justice) : jugement des rapports et audiences.",
+  Avocat: "Ouvre l'espace Avocat (Justice) : dossiers de ses clients.",
 };
 
 /** Anciens noms de rôles. */

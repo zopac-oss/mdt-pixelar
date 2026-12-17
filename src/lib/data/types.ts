@@ -85,6 +85,25 @@ export type ArrestReport = {
   judgement?: { fine: number; minutes: number; note?: string };
   /** Affectation DOJ : identifiants des comptes Procureur, Juge, Avocat. */
   doj?: { prosecutor?: string; judge?: string; lawyer?: string };
+  /** Suivi du procureur pendant que le rapport est au DOJ. */
+  dojStatus?: DojStatus;
+  /** Peine demandée par le procureur (le juge part de celle-ci). */
+  requisition?: { fine: number; minutes: number; note?: string; by: string; at: string };
+};
+
+export const DOJ_STATUSES = ["En attente", "Attente de jugement", "Classé sans suite"] as const;
+export type DojStatus = (typeof DOJ_STATUSES)[number] | "Jugé";
+
+/** Audience au tribunal, affichée dans le calendrier. `at` : « AAAA-MM-JJTHH:MM », heure du serveur de jeu. */
+export type Hearing = {
+  id: string;
+  title: string;
+  at: string;
+  place: string;
+  reportId?: string;
+  note?: string;
+  createdBy: string;
+  createdAt: string;
 };
 
 /** Photo jointe à un rapport d'arrestation : générale, ou celle d'une arme ou d'un objet saisi. */

@@ -20,6 +20,9 @@ async function RightsNav() {
   if (inDivision(me, "Metropolitan Division")) access.push("metro");
   if (review) access.push("review");
   if (high) access.push("high");
+  if (me?.roles.includes("Procureur")) access.push("prosecutor");
+  if (me?.roles.includes("Juge")) access.push("judge");
+  if (me?.roles.includes("Avocat")) access.push("lawyer");
   const rights: NavRights = { access, badges: {} };
   return <ActiveNav {...rights} />;
 }
