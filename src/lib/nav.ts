@@ -58,20 +58,11 @@ export const HOME: NavItem = { label: "Tableau de bord", href: "/police/dashboar
 
 export const NAV: NavGroup[] = [
   {
-    key: "terrain",
-    label: "Terrain",
-    access: "all",
-    items: [
-      { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true },
-      { label: "Citoyens", href: "/police/citizens", icon: Users, ready: true },
-      { label: "Liaison EMS", href: "/police/liaison-ems", icon: HeartPulse, ready: true },
-    ],
-  },
-  {
     key: "procedures",
     label: "Procédures",
     access: "all",
     items: [
+      { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true },
       { label: "Rapports d'arrestation", href: "/police/registry/arrest-reports", icon: FileText, ready: true },
       { label: "Plaintes", href: "/police/registry/complaints", icon: MessageSquareWarning, ready: true },
       { label: "Dépositions", href: "/police/registry/depositions", icon: ScrollText, ready: true },
@@ -79,6 +70,7 @@ export const NAV: NavGroup[] = [
       { label: "Convocations", href: "/police/registry/convocations", icon: CalendarClock, ready: true },
       { label: "Tickets routiers", href: "/police/registry/tickets", icon: Receipt, ready: true },
       { label: "Saisies & preuves", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
+      { label: "Liaison EMS", href: "/police/liaison-ems", icon: HeartPulse, ready: true },
     ],
   },
   {
@@ -86,6 +78,7 @@ export const NAV: NavGroup[] = [
     label: "Registres",
     access: "all",
     items: [
+      { label: "Citoyens", href: "/police/citizens", icon: Users, ready: true },
       { label: "Véhicules", href: "/police/registry/vehicles", icon: Car, ready: true },
       { label: "Armes", href: "/police/registry/weapons", icon: Crosshair, ready: true },
       { label: "Entreprises", href: "/police/registry/companies", icon: Building2, ready: true },

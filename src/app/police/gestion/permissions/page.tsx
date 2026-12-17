@@ -68,7 +68,7 @@ async function Permissions({ searchParams }: Pick<PageProps<"/police/gestion/per
     <>
       <PageHeader
         title="Permissions"
-        description="Pour chaque grade et chaque page, cinq niveaux : voir, utiliser, créer, modifier, administrer. Sans réglage, la règle habituelle s'applique (grade, division, rôle). Terrain, Procédures, Registres et Ressources restent visibles par tous."
+        description="Pour chaque grade et chaque page, cinq niveaux : voir, utiliser, créer, modifier, administrer. Sans réglage, la règle habituelle s'applique (grade, division, rôle). Procédures, Registres et Ressources restent visibles par tous."
       />
       <div className="grid gap-5 lg:grid-cols-[190px_minmax(0,1fr)]">
         <nav aria-label="Grades" className="space-y-4 lg:sticky lg:top-3 lg:self-start">

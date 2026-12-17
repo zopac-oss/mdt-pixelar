@@ -9,11 +9,11 @@ import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[]; shown?: string[] };
 
-/* Un seul groupe ouvert à la fois (Terrain compris), gardé dans le navigateur.
+/* Un seul groupe ouvert à la fois, gardé dans le navigateur.
    Ouvrir un groupe referme l'autre ; arriver sur une page ouvre son groupe. */
 const KEY = "mdt:nav-open";
 const EVENT = "mdt:nav-open";
-const DEFAULT = "terrain";
+const DEFAULT = "procedures";
 
 function subscribe(cb: () => void) {
   window.addEventListener(EVENT, cb);

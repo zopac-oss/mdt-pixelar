@@ -43,9 +43,9 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 - Animations courtes (moins de 250 ms, courbe `--ease-out`), seulement à l'ouverture des fenêtres et sur les boutons.
 - Documents imprimés : charte LSPD (`/lspd.png`, bleu `#1c2b47`, or `#d4ad3a`).
 - Tout le texte de l'interface est en français.
-- Menu latéral : un seul groupe ouvert à la fois, Terrain compris (ouvrir un groupe referme les autres, Terrain aussi). Choix de Kiwis : ne pas rendre Terrain toujours ouvert.
+- Menu latéral : un seul groupe ouvert à la fois, sans exception (ouvrir un groupe referme les autres). Choix de Kiwis : aucun groupe toujours ouvert.
 - Tableau de bord : tient dans l'écran sans défilement, avec des blocs compacts.
-- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Ordre des catégories : Terrain (intervention en cours), Procédures (documents que l'agent rédige), Registres (fichiers consultés), Ressources, puis Justice, les divisions (page « Accueil » en premier), Supervision et Command Staff.
+- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources, puis Justice, les divisions (page « Accueil » en premier), Supervision et Command Staff.
 
 ## Reprendre l'UI avec Claude
 
