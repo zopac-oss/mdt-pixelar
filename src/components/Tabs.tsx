@@ -11,7 +11,7 @@ export function Tabs({ tabs, initial }: { tabs: Tab[]; initial?: string }) {
   const active = tabs.find((t) => t.id === current) ?? tabs[0];
   return (
     <div className="min-w-0">
-      <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
           <button
             key={t.id}

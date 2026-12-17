@@ -402,6 +402,36 @@ main .grid > * {
   }
 }
 
+/*
+  Tableau de bord : tient dans l'écran, la page ne défile pas (écran large d'au moins 1024 × 560).
+  La hauteur et la marge négative annulent exactement le haut (12 px) et le bas (64 px) de <main>.
+*/
+@custom-variant fit (@media (min-width: 1024px) and (min-height: 560px));
+@media (min-width: 1024px) and (min-height: 560px) {
+  .dash-fit {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--topbar-h) - 28px);
+    margin-bottom: -48px;
+  }
+  .dash-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .dash-list a:focus-visible {
+    outline-offset: -2px;
+  }
+  .dash-fit section.card {
+    overflow: hidden;
+  }
+  /* Blocs vides : le message se resserre sur un écran peu haut */
+  .dash-fit section.card > p {
+    padding-block: 4px 12px;
+  }
+}
+
 /* Barre de défilement fine (blocs qui défilent dans la page) */
 .scroll-thin {
   scrollbar-width: thin;

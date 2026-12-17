@@ -14,6 +14,7 @@ export const UPDATES: Update[] = [
     items: [
       { area: "Menu", text: "Deux groupes distincts : « Supervision (SPV) » (rapports d'incident agents, statistiques), ouvert à la Supervisor team, et « Command Staff (CS) » pour le reste de la gestion." },
       { area: "Menu", text: "« Division DOJ » s'appelle maintenant « DOJ », dans le menu, les fiches agents et les rôles. « Metro » devient « Metropolitan Division » partout." },
+      { area: "Tableau de bord", text: "La page tient dans l'écran et ne défile plus (ordinateur et tablette) : bannière plus basse, « Most wanted » rangé avec les autres blocs. Une longue liste se fait défiler dans son bloc, à la molette ou au doigt." },
       { area: "Tableau de bord", text: "Le bloc « Mes notes » n'a plus de barre de défilement ni de poignée de redimensionnement." },
       { area: "Registres", text: "Rapport d'incident : case « Réservé à la supervision (SPV) ». Seuls la Supervisor team, le commandement et l'auteur peuvent alors le lire." },
       { area: "Ressources", text: "Code pénal : colonne « Procureur » dans le tableau « Qui est compétent »." },

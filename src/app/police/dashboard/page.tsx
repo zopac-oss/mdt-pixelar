@@ -12,6 +12,7 @@ import { HOME_IMAGES, serviceDocs } from "@/lib/service";
 import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -59,7 +60,7 @@ export default async function Dashboard() {
   const wanted = [...byCitizen.values()].filter((x) => !x.c.deceased).sort((a, b) => Number(!!b.c.mostWanted) - Number(!!a.c.mostWanted) || b.warrants.length - a.warrants.length);
 
   return (
-    <>
+    <div className="dash-fit">
       <Header backgrounds={backgrounds}>
         <PageHeader
           title="Tableau de bord"
@@ -74,72 +75,33 @@ export default async function Dashboard() {
       </Header>
 
       {/* Chiffres du service : quatre tuiles cliquables (l'agent est déjà dans la barre du haut) */}
-      <section aria-label="Chiffres du service" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Chiffres du service" className="mb-5 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4 fit:mb-3">
         <Stat icon={Siren} label="Incidents en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
         <Stat icon={Gavel} label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
         <Stat icon={Radio} label="Agents en ligne" value={online} href="/police/organization" />
         <Stat icon={FileText} label={"Mes rapports\u00a0(7\u00a0j)"} value={myWeek.length} href="/police/registry/arrest-reports" />
       </section>
 
-      {/* Most wanted : bande compacte, les plus dangereux d'abord ; une simple ligne si personne */}
-      <section aria-labelledby="most-wanted" className="mb-5">
-        <div className="mb-2.5 flex items-center justify-between gap-3">
-          <h2 id="most-wanted" className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold">
-            <span className="flex items-center gap-2 whitespace-nowrap"><Siren aria-hidden className="size-4 text-danger" />Most wanted</span>
-            {wanted.length > 0 ? <Badge tone="danger">{wanted.length}</Badge> : <span className="text-[13px] font-normal text-text-3">Personne n&apos;est recherché</span>}
-          </h2>
-          <Link href="/police/registry/warrants" className="shrink-0 text-[13px] text-accent-ink hover:underline underline-offset-4">
-            Tous les mandats
-          </Link>
-        </div>
-        {wanted.length > 0 && (
-          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {wanted.slice(0, 8).map(({ c, warrants: ws }) => (
-              <li key={c.id}>
-                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="card flex items-center gap-3 p-2.5">
-                  <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] bg-raised">
-                    {c.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={photoSrc("citizen", c.id, c.photo)} alt="" className="size-full object-cover" />
-                    ) : (
-                      <span className="grid size-full place-items-center text-[16px] font-semibold text-text-3">{(c.firstName[0] ?? "") + (c.lastName[0] ?? "")}</span>
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
-                      <span className="truncate text-[13.5px] font-semibold">{fullName(c)}</span>
-                      {c.mostWanted && <Badge tone="danger">Most Wanted</Badge>}
-                    </span>
-                    <span className="block truncate text-[12px] text-text-2">{ws[0]?.reason ?? "Recherché par la Supervisor team"}</span>
-                    {ws.length > 1 && <span className="block text-[11.5px] text-text-3">{ws.length} mandats actifs</span>}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* Grille 2 × 2 : en haut les incidents et (vérificateurs) À vérifier, en bas les individus et les notes */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      {/* Sur ordinateur et tablette la grille remplit l'écran : une longue liste défile dans son bloc, pas la page */}
+      <div className="grid gap-5 lg:grid-cols-2 fit:min-h-0 fit:flex-1 fit:grid-cols-3 fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
           <Panel
-            className="h-full"
+            className="h-full fit:min-h-0"
             title="Incidents en cours"
             icon={Siren}
             action={
-              <Link href="/police/incidents" className="text-[13px] text-accent-ink hover:underline underline-offset-4">
-                Tous les incidents
+              <Link href="/police/incidents" className="shrink-0 text-[13px] text-accent-ink hover:underline underline-offset-4">
+                Tout voir
               </Link>
             }
           >
             {incidents.length ? (
-              <ul className="divide-y divide-line">
+              <ul className="dash-list divide-y divide-line">
                 {incidents.map((i) => {
                   const suspects = i.people.filter((p) => p.role === "Suspect").length;
                   const hostages = i.people.filter((p) => p.role === "Otage").length;
                   return (
                     <li key={i.id}>
-                      <Link href={`/police/incidents/${i.id}`} className="row-link flex items-center gap-4 px-5 py-4">
+                      <Link href={`/police/incidents/${i.id}`} className="row-link flex items-center gap-4 px-5 py-4 fit:gap-3 fit:py-3">
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{incidentTitle(i, groups)}</span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px] text-text-3">
@@ -163,15 +125,42 @@ export default async function Dashboard() {
               <Empty>Aucun incident en cours.</Empty>
             )}
           </Panel>
+          <Panel
+            className="h-full fit:min-h-0"
+            title="Most wanted"
+            icon={Siren}
+            action={wanted.length ? <Badge tone="danger">{wanted.length}</Badge> : undefined}
+          >
+            {wanted.length ? (
+              <ul className="dash-list divide-y divide-line">
+                {wanted.map(({ c, warrants: ws }) => (
+                  <li key={c.id}>
+                    <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="row-link flex items-center gap-3 px-5 py-2.5">
+                      <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={36} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-medium">{fullName(c)}</span>
+                        <span className="block truncate text-[12.5px] text-text-3">
+                          {ws.length > 1 && `${ws.length} mandats · `}
+                          {ws[0]?.reason ?? "Recherché par la Supervisor team"}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Personne n&apos;est recherché.</Empty>
+            )}
+          </Panel>
           {canReview(me) ? (
   <Panel
-            className="h-full"
+            className="h-full fit:min-h-0"
             title="À vérifier"
             icon={ClipboardCheck}
             action={<Badge tone="accent">{toCheck.length}</Badge>}
           >
             {toCheck.length ? (
-              <ul className="divide-y divide-line">
+              <ul className="dash-list divide-y divide-line">
                 {toCheck.map((r) => {
                   return (
                     <li key={r.id}>
@@ -193,9 +182,9 @@ export default async function Dashboard() {
             )}
           </Panel>
           ) : (
-            <Panel title="Mes rapports en vérification" icon={FileText} className="h-full" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
+            <Panel title="En vérification" icon={FileText} className="h-full fit:min-h-0" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
               {myWaiting.length ? (
-                <ul className="divide-y divide-line">
+                <ul className="dash-list divide-y divide-line">
                   {myWaiting.map((r) => (
                     <li key={r.id}>
                       <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-3.5">
@@ -214,13 +203,13 @@ export default async function Dashboard() {
             </Panel>
           )}
           <Panel
-            className="h-full"
-            title="Individus en attente de procédure"
+            className="h-full fit:min-h-0"
+            title="Attente de procédure"
             icon={UserRoundSearch}
             action={<Badge tone={waiting.length ? "warn" : "neutral"}>{waiting.length}</Badge>}
           >
             {waiting.length ? (
-              <ul className="divide-y divide-line">
+              <ul className="dash-list divide-y divide-line">
                 {waiting.map((w) => (
                   <li key={w.key} className="flex items-center gap-3 px-5 py-3">
                     <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={30} />
@@ -241,20 +230,20 @@ export default async function Dashboard() {
                 ))}
               </ul>
             ) : (
-              <Empty>Aucun suspect en attente : chaque suspect des incidents en cours a son RA.</Empty>
+              <Empty>Aucun suspect sans rapport.</Empty>
             )}
           </Panel>
-          <Panel title="Mes notes" icon={NotebookPen} className="h-full">
+          <Panel title="Mes notes" icon={NotebookPen} className={cn("h-full fit:min-h-0", !mine.length && "fit:col-span-2")}>
             <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
           </Panel>
           {mine.length > 0 && (
-          <div id="reprendre" className="scroll-mt-24 lg:col-span-2">
-          <Panel title="Mes rapports à reprendre" icon={RotateCcw}>
+          <div id="reprendre" className="scroll-mt-24 lg:col-span-2 fit:col-span-1 fit:min-h-0">
+          <Panel title="À reprendre" icon={RotateCcw} className="h-full fit:min-h-0">
             {(
-              <ul className="divide-y divide-line">
+              <ul className="dash-list divide-y divide-line">
                 {mine.map((r) => (
                   <li key={r.id}>
-                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-4">
+                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-4 fit:py-3">
                       <div className="flex items-center gap-3">
                         <span className="font-mono text-[12.5px] text-text-3">{r.number}</span>
                         <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
@@ -275,7 +264,7 @@ export default async function Dashboard() {
           </div>
           )}
       </div>
-    </>
+    </div>
   );
 }
 
