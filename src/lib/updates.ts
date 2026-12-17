@@ -12,7 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-17",
     title: "Justice, Discord, registres et divisions",
     items: [
-      { area: "Menu", text: "« Terrain » reste ouvert en changeant de page ou de groupe ; il ne se ferme que si vous le repliez vous-même." },
+      { area: "Menu", text: "Un seul groupe ouvert à la fois, Terrain compris : en ouvrir un autre le referme." },
       { area: "Menu", text: "Deux groupes distincts : « Supervision (SPV) » (rapports d'incident agents, statistiques), ouvert à la Supervisor team, et « Command Staff (CS) » pour le reste de la gestion." },
       { area: "Menu", text: "« Division DOJ » s'appelle maintenant « DOJ », dans le menu, les fiches agents et les rôles. « Metro » devient « Metropolitan Division » partout." },
       { area: "Tableau de bord", text: "La page tient dans l'écran et ne défile plus (ordinateur et tablette) : bannière plus basse, « Most wanted » rangé avec les autres blocs. Blocs compacts. Une longue liste se fait défiler dans son bloc, à la molette ou au doigt." },
