@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getSession, type Session } from "./auth";
 import { canManageAccounts, currentGrade, findAccount } from "./accounts";
 import { get } from "./store";
-import { normRoles, type AgentProfile } from "./unit";
+import { normProfile, type AgentProfile } from "./unit";
 
 /** Agent connecté, avec son grade et ses rôles à jour (lus dans la base). */
 export type Me = Session & { roles: string[]; divisions: string[]; commands: string[]; photo?: string; signatureFont?: string };
@@ -14,7 +14,8 @@ export type Me = Session & { roles: string[]; divisions: string[]; commands: str
 export const getMe = cache(async (): Promise<Me | null> => {
   const s = await getSession();
   if (!s) return null;
-  const [acc, profile] = await Promise.all([findAccount(s.username), get<AgentProfile>("agent", s.username)]);
+  const [acc, raw] = await Promise.all([findAccount(s.username), get<AgentProfile>("agent", s.username)]);
+  const profile = raw ? normProfile(raw) : null;
   if (!acc) return null; // compte supprimé depuis la connexion
   return {
     username: acc.username,
@@ -23,7 +24,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
     matricule: acc.matricule,
     grade: currentGrade(acc.grade),
     service: acc.service,
-    roles: profile?.suspended ? [] : normRoles(profile?.roles),
+    roles: profile?.suspended ? [] : profile?.roles ?? [],
     divisions: profile?.suspended ? [] : (profile?.divisions ?? []),
     commands: profile?.suspended ? [] : (profile?.commands ?? []),
     photo: profile?.photo,

@@ -6,7 +6,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { currentGrade, listAccounts } from "@/lib/accounts";
-import { emptyProfile, normRoles, type AgentProfile } from "@/lib/unit";
+import { emptyProfile, normProfile, type AgentProfile } from "@/lib/unit";
 import { get, list, put } from "@/lib/store";
 import { charges } from "./penal-code";
 import { legacyCharges } from "./penal-code-legacy";
@@ -55,7 +55,7 @@ export async function listAgents(): Promise<Agent[]> {
     service: a.service,
     status: byId.get(a.username)?.suspended ? "Suspendu" : "Actif",
     since: a.createdAt,
-    profile: ((p) => ({ ...p, roles: normRoles(p.roles) }))(byId.get(a.username) ?? emptyProfile(a.username)),
+    profile: normProfile(byId.get(a.username) ?? emptyProfile(a.username)),
   }));
 }
 

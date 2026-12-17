@@ -139,7 +139,7 @@ export async function addPerson(_: IncidentState, form: FormData): Promise<Incid
     inc.people = [...inc.people.filter((p) => p.citizenId !== citizenId && !(p.citizenId.startsWith("x:") && same(p.name))), { citizenId, role }];
   } else if (unknown) {
     inc.people = [...inc.people, { citizenId: `x:${newId()}`, role, name: unknown }];
-  } else return { error: "Choisissez un citoyen, ou écrivez le nom ou la description de la personne non recensée." };
+  } else return { error: "Choisissez un citoyen." };
   await save(inc);
   return { ok: "Personne ajoutée." };
 }

@@ -8,7 +8,7 @@ import { createAccount, currentGrade, deleteAccount, findAccount, GRADES, rename
 import { startSession } from "@/lib/auth";
 import { getMe, inDivision, isHighRank, nowIso } from "@/lib/me";
 import { get, put, remove, renameAgentRefs } from "@/lib/store";
-import { DIVISIONS, emptyProfile, MENTORING, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
+import { DIVISIONS, emptyProfile, MENTORING, normProfile, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
 import type { FormState } from "@/app/(auth)/actions";
 
 const capitalize = (s: string) =>
@@ -89,7 +89,7 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
     return { error: "L'identifiant : 1 à 24 caractères, lettres, chiffres, point ou tiret." };
   if (newName !== username && (await findAccount(newName))) return { error: `L'identifiant « ${newName} » est déjà pris.` };
 
-  const old = (await get<AgentProfile>("agent", username)) ?? emptyProfile(username);
+  const old = normProfile((await get<AgentProfile>("agent", username)) ?? emptyProfile(username));
   const divisions = pick(form, "divisions", DIVISIONS);
   const next: AgentProfile = {
     ...old,

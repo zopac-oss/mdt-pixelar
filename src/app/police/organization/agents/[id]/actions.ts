@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { findAccount } from "@/lib/accounts";
 import { getMe, nowIso } from "@/lib/me";
 import { get, put } from "@/lib/store";
-import { DIVISION_ROLES, emptyProfile, TRAININGS, type AgentProfile } from "@/lib/unit";
+import { DIVISION_ROLES, emptyProfile, normProfile, TRAININGS, type AgentProfile } from "@/lib/unit";
 import type { FormState } from "@/app/(auth)/actions";
 import { canGiveTrainings } from "./access";
 
@@ -13,7 +13,7 @@ async function target(form: FormData) {
   const username = String(form.get("username") ?? "");
   const acc = username ? await findAccount(username) : null;
   if (!me || !acc) return null;
-  const profile = (await get<AgentProfile>("agent", username)) ?? emptyProfile(username);
+  const profile = normProfile((await get<AgentProfile>("agent", username)) ?? emptyProfile(username));
   return { me, username, profile };
 }
 

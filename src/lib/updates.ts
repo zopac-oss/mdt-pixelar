@@ -32,6 +32,8 @@ export const UPDATES: Update[] = [
       { area: "Code pénal", text: "Nouveau code pénal (codes 2.1.1 à 5.1.4)." },
       { area: "Tableau de bord", text: "Grille compacte, chiffres utiles, bloc-notes personnel. Quatre fonds d'accueil dessinés (ville la nuit, patrouille, carte, côte) tant que le service n'a pas choisi ses photos. Le bloc « Formations programmées » passe dans la Police Academy." },
       { area: "Mises à jour", text: "Cette page liste toutes les modifications, regroupées par jour." },
+      { area: "Divisions", text: "Mary Unit, Air Support Division et K9 ne sont plus des divisions : Mary Unit et Air Support Division (TD) deviennent des formations, K9 devient le rôle K9 Platoon. Les agents concernés les retrouvent automatiquement." },
+      { area: "Incidents", text: "Personnes impliquées : le champ « Ou personne non recensée » est retiré, on choisit un citoyen recensé." },
     ],
   },
   {

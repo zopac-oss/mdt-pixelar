@@ -47,9 +47,6 @@ export const DIVISIONS = [
   "Police Academy",
   "Metropolitan Division",
   "Traffic Division",
-  "K9",
-  "Mary Unit",
-  "Air Support Division",
   "Division DOJ",
 ];
 
@@ -66,6 +63,8 @@ export const TRAININGS = [
   "Lead Négociation",
   "Opérateur",
   "Robert",
+  "Mary Unit",
+  "Air Support Division (TD)",
 ];
 
 /** Encadrement des nouveaux. */
@@ -90,3 +89,24 @@ export type AgentProfile = {
 };
 
 export const emptyProfile = (id: string): AgentProfile => ({ id, roles: [], divisions: [], commands: [], trainings: [], mentoring: [] });
+
+/** Anciennes divisions retirées : Mary Unit et Air Support Division deviennent des formations, K9 le rôle K9 Platoon. */
+const OLD_DIVISIONS: Record<string, { training?: string; role?: string }> = {
+  "Mary Unit": { training: "Mary Unit" },
+  "Air Support Division": { training: "Air Support Division (TD)" },
+  K9: { role: "K9 Platoon" },
+};
+
+/** Profil lu avec les anciennes divisions converties (la base n'est pas réécrite tant que le profil n'est pas enregistré). */
+export function normProfile(p: AgentProfile): AgentProfile {
+  const old = (p.divisions ?? []).filter((d) => OLD_DIVISIONS[d]);
+  const roles = normRoles([...(p.roles ?? []), ...old.map((d) => OLD_DIVISIONS[d].role ?? "")]);
+  if (!old.length) return { ...p, roles };
+  return {
+    ...p,
+    roles,
+    divisions: p.divisions.filter((d) => !OLD_DIVISIONS[d]),
+    commands: (p.commands ?? []).filter((d) => !OLD_DIVISIONS[d]),
+    trainings: [...new Set([...(p.trainings ?? []), ...old.flatMap((d) => (OLD_DIVISIONS[d].training ? [OLD_DIVISIONS[d].training!] : []))])],
+  };
+}

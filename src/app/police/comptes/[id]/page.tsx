@@ -4,7 +4,7 @@ import { formatAccountDate, findAccount, GRADES } from "@/lib/accounts";
 import { formatDate } from "@/lib/data";
 import { getMe, isHighRank } from "@/lib/me";
 import { get } from "@/lib/store";
-import { DIVISIONS, emptyProfile, MENTORING, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
+import { DIVISIONS, emptyProfile, MENTORING, normProfile, ROLES, TRAININGS, type AgentProfile } from "@/lib/unit";
 import { Badge, PageHeader, Panel, BackLink } from "@/components/ui";
 import { AgentEditor } from "../AgentEditor";
 import { removeAccount, resetAccountPassword } from "../actions";
@@ -17,7 +17,7 @@ export default async function ManageAgentPage({ params }: PageProps<"/police/com
   if (!isHighRank(me)) notFound();
   const [acc, profile] = await Promise.all([findAccount(id), get<AgentProfile>("agent", id)]);
   if (!acc) notFound();
-  const p = profile ?? emptyProfile(id);
+  const p = normProfile(profile ?? emptyProfile(id));
   const self = acc.username === me!.username;
   const history = [...(p.history ?? [])].reverse().slice(0, 30);
 

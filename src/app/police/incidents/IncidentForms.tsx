@@ -77,7 +77,6 @@ export function PersonForm({ incident, citizens, total }: { incident: string; ci
         citizens={citizens}
         placeholder={citizens.length ? "Tapez le nom du citoyen…" : total ? "Tous les citoyens sont ajoutés" : "Aucun citoyen recensé"}
       />
-      <Input label="Ou personne non recensée" name="unknown" maxLength={80} placeholder="Nom, ou description (ex. homme cagoulé, veste rouge)" hint="À recenser plus tard : sa ligne sera remplacée quand vous ajouterez sa fiche." />
       <div className="flex items-end gap-3">
         <div className="flex-1">
           <Select label="Rôle" name="role" required defaultValue="" options={["Suspect", "Complice", "Otage", "Victime", "Témoin"]} />

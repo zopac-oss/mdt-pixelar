@@ -30,9 +30,6 @@ const DIVISION: Record<string, string> = {
   "Police Academy": "PA",
   "Metropolitan Division": "MD",
   "Traffic Division": "TD",
-  K9: "K9",
-  "Mary Unit": "MU",
-  "Air Support Division": "ASD",
 };
 
 export default async function UnitMembersPage() {
