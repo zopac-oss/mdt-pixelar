@@ -5,13 +5,20 @@ import { MapPin, Users } from "lucide-react";
 import { directory, formatDateTime, listGroups, listIncidents } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
+import { DataTable } from "@/components/DataTable";
 import { OpenIncidentForm } from "./IncidentForms";
 
 export const metadata: Metadata = { title: "Incidents actifs" };
 
+const length = (from: string, to: string) => {
+  const min = Math.max(0, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60000));
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
+};
+
 export default async function IncidentsPage() {
   const [all, dir, groups] = await Promise.all([listIncidents(), directory(), listGroups()]);
   const active = all.filter((i) => !i.closedAt);
+  const closed = all.filter((i) => i.closedAt).sort((a, b) => b.closedAt!.localeCompare(a.closedAt!));
 
   return (
     <>
@@ -63,6 +70,29 @@ export default async function IncidentsPage() {
           <Empty>Aucun incident en cours.</Empty>
         )}
       </Panel>
+      <section className="mt-8">
+        <h2 className="mb-3 text-[15px] font-semibold">Incidents clôturés</h2>
+          <DataTable
+            searchPlaceholder="Titre, lieu, lead ou agent"
+            columns={[{ label: "Incident" }, { label: "Lieu" }, { label: "Lead" }, { label: "Agents" }, { label: "Durée" }, { label: "Clôturé le", align: "right" }]}
+            rows={closed.map((i) => ({
+              id: i.id,
+              href: `/police/incidents/${i.id}`,
+              agent: dir.agentName(i.leadId),
+              date: i.closedAt,
+              search: `${incidentTitle(i, groups)} ${i.location} ${dir.agentName(i.leadId)}`,
+              cells: [
+                <span key="t" className="font-medium">{incidentTitle(i, groups)}</span>,
+                i.location,
+                dir.agentName(i.leadId),
+                <span key="a" className="tabular">{i.agentIds.length}</span>,
+                <span key="l" className="tabular text-text-2">{length(i.openedAt, i.closedAt!)}</span>,
+                <span key="d" className="tabular">{formatDateTime(i.closedAt!)}</span>,
+              ],
+            }))}
+            empty="Aucun incident clôturé."
+          />
+      </section>
     </>
   );
 }

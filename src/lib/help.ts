@@ -46,7 +46,7 @@ const R: [RegExp, PageHelp][] = [
   [/^\/police\/incidents$/, { title: "Incidents actifs", tips: [
     "Ouvrez un incident dès le début d'une intervention : les collègues le voient et le rejoignent.",
     "Un clic sur un incident ouvre sa fiche. La liste se met à jour toute seule.",
-    "Clôturez l'incident à la fin de l'intervention, depuis sa fiche.",
+    "Clôturez l'incident à la fin de l'intervention, depuis sa fiche. Il passe alors dans « Incidents clôturés », en bas de la page.",
   ] }],
   [/^\/police\/registry\/arrest-reports\/(nouveau|[^/]+\/modifier)$/, { title: "Rédiger un RA", tips: [
     "Remplissez les onglets dans l'ordre : Agents et individus, Photos, Rapport et chefs, Objets saisis, Peine et DOJ.",

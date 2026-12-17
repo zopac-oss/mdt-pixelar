@@ -13,16 +13,11 @@ import { canReadIncidentReport, type IncidentReport } from "./types";
 
 export const metadata: Metadata = { title: "Registre des incidents" };
 
-const length = (from: string, to: string) => {
-  const min = Math.max(0, Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60000));
-  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
-};
 const when = (at: string) => formatDateTime(new Date(at).toISOString());
 
-/** Registre des incidents : les rapports déclarés (prise d'otage, tir sur civil…) et les incidents actifs clôturés. */
+/** Registre des incidents : les rapports déclarés (prise d'otage, tir sur civil…). */
 export default async function IncidentRegistryPage() {
   const [all, dir, groups, reports] = await Promise.all([listIncidents(), directory(), listGroups(), list<IncidentReport>("incident-report")]);
-  const closed = all.filter((i) => i.closedAt).sort((a, b) => b.closedAt!.localeCompare(a.closedAt!));
   const me = await requireMe();
   const spv = canFlagCitizen(me);
   const canDelete = await can(me, "/police/registry/incidents", "admin", isHighRank(me));
@@ -57,29 +52,6 @@ export default async function IncidentRegistryPage() {
         }))}
         empty="Aucun incident déclaré. Utilisez « Déclarer un incident »."
       />
-      <section className="mt-8">
-        <h2 className="mb-3 text-[15px] font-semibold">Incidents actifs clôturés</h2>
-          <DataTable
-            searchPlaceholder="Titre, lieu, lead ou agent"
-            columns={[{ label: "Incident" }, { label: "Lieu" }, { label: "Lead" }, { label: "Agents" }, { label: "Durée" }, { label: "Clôturé le", align: "right" }]}
-            rows={closed.map((i) => ({
-              id: i.id,
-              href: `/police/incidents/${i.id}`,
-              agent: dir.agentName(i.leadId),
-              date: i.closedAt,
-              search: `${incidentTitle(i, groups)} ${i.location} ${dir.agentName(i.leadId)}`,
-              cells: [
-                <span key="t" className="font-medium">{incidentTitle(i, groups)}</span>,
-                i.location,
-                dir.agentName(i.leadId),
-                <span key="a" className="tabular">{i.agentIds.length}</span>,
-                <span key="l" className="tabular text-text-2">{length(i.openedAt, i.closedAt!)}</span>,
-                <span key="d" className="tabular">{formatDateTime(i.closedAt!)}</span>,
-              ],
-            }))}
-            empty="Aucun incident clôturé."
-          />
-      </section>
     </>
   );
 }
