@@ -35,7 +35,7 @@ import {
   Gauge,
   TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, CalendarDays, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
-export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer";
+export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -105,6 +105,16 @@ export const NAV: NavGroup[] = [
       { label: "Procureur", href: "/police/justice/procureur", icon: Briefcase, ready: true, access: "prosecutor" },
       { label: "Juge", href: "/police/justice/juge", icon: Gavel, ready: true, access: "judge" },
       { label: "Avocat", href: "/police/justice/avocat", icon: Scale, ready: true, access: "lawyer" },
+      { label: "Tchat DOJ", href: "/police/justice/tchat", icon: MessagesSquare, ready: true, access: "doj" },
+    ],
+  },
+  {
+    key: "division-doj",
+    label: "Division DOJ",
+    access: "review",
+    items: [
+      { label: "Accueil Division DOJ", href: "/police/division-doj", icon: Landmark, ready: true },
+      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
     ],
   },
   {
@@ -149,7 +159,6 @@ export const NAV: NavGroup[] = [
     label: "Command Staff",
     access: "all",
     items: [
-      { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, access: "review" },
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true, access: "high" },
       { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },

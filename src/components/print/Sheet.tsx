@@ -195,13 +195,13 @@ export function DocFooter({ service, reference }: { service: string; reference: 
 }
 
 /** Cadre de signature ; `font` : police choisie par l'agent dans son profil. */
-export function Signature({ label, name, date, font }: { label: string; name?: string; date?: string; font?: string }) {
+export function Signature({ label, name, date, font, stamp = "/api/service-image/stamp" }: { label: string; name?: string; date?: string; font?: string; /** Tampon posé à côté (par défaut celui du service). */ stamp?: string }) {
   return (
     <div className="relative flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
       {/* Tampon du service à côté d'une signature (image vide s'il n'y en a pas) */}
       {name && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/api/service-image/stamp" alt="" aria-hidden className="pointer-events-none absolute top-1 right-3 h-[58px] w-[58px] rotate-[-8deg] object-contain opacity-85 mix-blend-multiply" />
+        <img src={stamp} alt="" aria-hidden className="pointer-events-none absolute top-1 right-3 h-[58px] w-[58px] rotate-[-8deg] object-contain opacity-85 mix-blend-multiply" />
       )}
       <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
       <p className="mt-2 h-[28px] overflow-hidden text-[19px] leading-[28px] whitespace-nowrap" style={{ color: NAVY, fontFamily: signatureFamily(font) }}>

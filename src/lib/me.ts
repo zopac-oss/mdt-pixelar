@@ -45,8 +45,11 @@ export const isOfficer = (me: Me | null) => !!me && me.grade !== "Rookie";
 
 export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
 
-/** Seul le rôle « Vérification procédure » valide, refuse et modifie les rapports d'arrestation. */
-export const canReview = (me: Me | null) => !!me && me.roles.includes("Vérification procédure");
+/** Seule la Division DOJ (le lien entre le poste et le DOJ) valide, refuse et modifie les rapports d'arrestation. */
+export const canReview = (me: Me | null) => !!me && me.divisions.includes("Division DOJ");
+
+/** Tchat DOJ : la Division DOJ et les membres du DOJ (procureurs, juges, avocats). */
+export const inDojChat = (me: Me | null) => canReview(me) || (!!me && me.roles.some((r) => r === "Procureur" || r === "Juge" || r === "Avocat"));
 
 /** Agents actifs qui ont ce rôle ou cette formation, pour les listes (Lead Terrain, Juge…). */
 export const withRole = <T extends { status?: string; profile?: { roles: string[]; trainings?: string[] } }>(agents: T[], role: string) =>

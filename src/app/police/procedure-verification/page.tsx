@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { Gate } from "@/components/Gate";
 import Link from "next/link";
 import { directory, formatDateTime, listReports, needsJudgement, qualification, sentence, formatMoney } from "@/lib/data";
 import { canReview, requireMe } from "@/lib/me";
@@ -7,14 +9,14 @@ import { Badge, CategoryBadge, Empty, PageHeader, Panel, StatusBadge } from "@/c
 
 export const metadata: Metadata = { title: "Vérification procédure" };
 
-export default async function VerificationPage() {
+async function Verification() {
   const [me, reports, dir] = await Promise.all([requireMe(), listReports(), directory()]);
   const reviewer = canReview(me);
   const queue = reports.filter((r) => r.status === "Soumis");
   const recent = reports.filter((r) => r.status !== "Soumis" && r.status !== "Brouillon").slice(0, 8);
   return (
     <>
-      <PageHeader title="Vérification procédure" description={reviewer ? "Relire, valider ou refuser les rapports. Un refus renvoie le rapport à son auteur avec le motif." : "Les rapports en attente. Seuls les Sergeants et plus peuvent les valider ou les refuser."} />
+      <PageHeader title="Vérification procédure" description={reviewer ? "Relire, valider ou refuser les rapports. Un refus renvoie le rapport à son auteur avec le motif." : "Les rapports en attente. Seule la Division DOJ peut les valider ou les refuser."} />
       <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">À vérifier <Badge tone="accent">{queue.length}</Badge></h2>
       {queue.length ? (
         <ul className="mb-8 space-y-4">
@@ -65,5 +67,15 @@ export default async function VerificationPage() {
         </ul>
       </Panel>
     </>
+  );
+}
+
+export default function VerificationPage() {
+  return (
+    <Suspense fallback={null}>
+      <Gate rule="review">
+        <Verification />
+      </Gate>
+    </Suspense>
   );
 }

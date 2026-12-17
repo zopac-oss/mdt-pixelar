@@ -93,7 +93,7 @@ export default async function WarrantPrintPage({ params }: PageProps<"/police/ju
 
             <div className="mt-2 flex gap-3 pb-2">
               <Signature label="Agent demandeur" name={requester ? fullName(requester) : undefined} date={formatDate(w.requestedAt)} font={requester?.profile?.signatureFont} />
-              <Signature label="Juge" name={judge ? fullName(judge) : undefined} date={granted ? formatDate(granted.at) : undefined} font={judge?.profile?.signatureFont} />
+              <Signature label="Juge" name={judge ? fullName(judge) : undefined} date={granted ? formatDate(granted.at) : undefined} font={judge?.profile?.signatureFont} stamp="/tampons/tampon-tribunal.svg" />
             </div>
           </DocBody>
           <DocFooter service={service} reference={w.number} />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveNav, NavList, type NavRights } from "./NavList";
 import { Logo } from "./Logo";
-import { canReview, commands, getMe, inDivision, isHighRank, isOfficer } from "@/lib/me";
+import { canReview, commands, getMe, inDivision, inDojChat, isHighRank, isOfficer } from "@/lib/me";
 import { APP_VERSION } from "@/lib/version";
 import type { NavAccess } from "@/lib/nav";
 import { blockedPages } from "@/lib/service";
@@ -20,6 +20,7 @@ async function RightsNav() {
   if (inDivision(me, "Traffic Division")) access.push("traffic");
   if (inDivision(me, "Metropolitan Division")) access.push("metro");
   if (review) access.push("review");
+  if (inDojChat(me)) access.push("doj");
   if (high) access.push("high");
   if (me?.roles.includes("Procureur")) access.push("prosecutor");
   if (me?.roles.includes("Juge")) access.push("judge");

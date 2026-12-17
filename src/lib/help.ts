@@ -179,6 +179,14 @@ const R: [RegExp, PageHelp][] = [
     "Une page fermée disparaît du menu et son adresse renvoie vers « Page fermée ». Une page ouverte suit la règle habituelle (division, rôle, commandement).",
     "Le tableau de bord, le profil et cette page ne se ferment jamais.",
   ] }],
+  [/^\/police\/justice\/tchat$/, { title: "Tchat DOJ", tips: [
+    "Général : toute la Division DOJ et tout le DOJ. Parquet, Juges, Avocats : la Division DOJ et ce seul métier.",
+    "Entrée envoie le message, Maj + Entrée va à la ligne. Un son joue quand un message arrive (à couper dans la cloche).",
+  ] }],
+  [/^\/police\/division-doj$/, { title: "Division DOJ", tips: [
+    "La Division DOJ fait le lien entre les agents du poste et le DOJ : elle seule valide, refuse ou modifie les rapports d'arrestation.",
+    "On entre dans la division par la fiche agent (Gestion des agents, case « Division DOJ »).",
+  ] }],
   [/^\/police\/gestion\/documents$/, { title: "Documents imprimés", tips: [
     "Collez une image avec Ctrl + V au-dessus d'un bloc, ou cliquez sur l'aperçu.",
     "Le logo remplace le sceau du LSPD, le tampon se pose à côté des signatures, le filigrane s'imprime très clair au centre.",

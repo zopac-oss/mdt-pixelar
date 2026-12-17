@@ -4,6 +4,28 @@ import { Gate } from "@/components/Gate";
 import { PageHeader } from "@/components/ui";
 import { serviceDocs } from "@/lib/service";
 import { DocImageForm } from "./DocImageForm";
+import { StampGallery, type Preset } from "./StampGallery";
+
+const PRESETS: Preset[] = [
+  { file: "tampon-lspd.svg", label: "LSPD", kind: "stamp" },
+  { file: "tampon-bcso.svg", label: "BCSO", kind: "stamp" },
+  { file: "tampon-division-doj.svg", label: "Division DOJ", kind: "stamp" },
+  { file: "tampon-tribunal.svg", label: "Tribunal (juge)", kind: "stamp" },
+  { file: "tampon-parquet.svg", label: "Parquet (procureur)", kind: "stamp" },
+  { file: "tampon-avocat.svg", label: "Barreau (avocat)", kind: "stamp" },
+  { file: "tampon-command-staff.svg", label: "Command Staff", kind: "stamp" },
+  { file: "tampon-traffic.svg", label: "Traffic Division", kind: "stamp" },
+  { file: "tampon-metro.svg", label: "Metropolitan Division", kind: "stamp" },
+  { file: "tampon-academy.svg", label: "Police Academy", kind: "stamp" },
+  { file: "tampon-copie-conforme.svg", label: "Copie conforme", kind: "stamp" },
+  { file: "tampon-confidentiel.svg", label: "Confidentiel", kind: "stamp" },
+  { file: "tampon-urgent.svg", label: "Urgent", kind: "stamp" },
+  { file: "filigrane-lspd.svg", label: "Filigrane LSPD", kind: "watermark" },
+  { file: "filigrane-bcso.svg", label: "Filigrane BCSO", kind: "watermark" },
+  { file: "filigrane-doj.svg", label: "Filigrane DOJ", kind: "watermark" },
+  { file: "filigrane-division-doj.svg", label: "Filigrane Division DOJ", kind: "watermark" },
+  { file: "filigrane-academy.svg", label: "Filigrane Police Academy", kind: "watermark" },
+];
 
 export const metadata: Metadata = { title: "Documents imprimés" };
 
@@ -20,6 +42,13 @@ async function Documents() {
         <DocImageForm name="stamp" title="Tampon" hint="Posé à côté des signatures." current={!!docs.stamp} fallback="Pas de tampon" />
         <DocImageForm name="watermark" title="Filigrane" hint="Imprimé très clair au centre de chaque page, sous le texte. Un sceau ou un emblème simple rend le mieux." current={!!docs.watermark} fallback="Pas de filigrane" />
       </div>
+      <section aria-labelledby="modeles" className="mt-8 max-w-[1100px]">
+        <h2 id="modeles" className="text-[15px] font-semibold">Modèles par pôle</h2>
+        <p className="mt-1 mb-4 text-[13px] text-text-2">
+          Un clic pose le modèle comme tampon ou filigrane du service. Les mandats prennent tout seuls le tampon du Tribunal à côté de la signature du juge.
+        </p>
+        <StampGallery presets={PRESETS} />
+      </section>
     </>
   );
 }

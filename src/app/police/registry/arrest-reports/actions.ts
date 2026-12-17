@@ -94,7 +94,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
   const existing = d.id ? await get<ArrestReport>("report", d.id) : null;
   if (d.id && !existing) return { error: "Ce rapport n'existe plus." };
   const checker = canReview(me);
-  if (existing && existing.authorId !== me.username && !checker) return { error: "Seul l'auteur ou la Vérification procédure peut modifier ce rapport." };
+  if (existing && existing.authorId !== me.username && !checker) return { error: "Seul l'auteur ou la Division DOJ peut modifier ce rapport." };
   if (existing && !checker && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
 
   const now = nowIso();
@@ -150,7 +150,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   const { me, r } = await load(form);
   const reason = text(form, "reason");
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!canReview(me)) return { error: "Seul le rôle Vérification procédure peut refuser un rapport." };
+  if (!canReview(me)) return { error: "Seule la Division DOJ peut refuser un rapport." };
   if (r.status !== "Soumis") return { error: "Ce rapport n'est plus en attente de vérification." };
   if (reason.length < 5) return { error: "Expliquez le motif du refus pour que l'auteur puisse corriger." };
   r.status = "Refusé";
