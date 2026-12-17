@@ -3,10 +3,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, Clock, MapPin } from "lucide-react";
 import { directory, listReports, listSimple } from "@/lib/data";
-import type { Hearing } from "@/lib/data/types";
+import type { Hearing, TrainingEvent } from "@/lib/data/types";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { list } from "@/lib/store";
-import { isHighRank, nowIso, requireMe } from "@/lib/me";
+import { inDivision, isHighRank, nowIso, requireMe } from "@/lib/me";
+import { parseWhen } from "@/lib/when";
+import { TRAININGS } from "@/lib/unit";
+import { DeleteTrainingButton, TrainingModal } from "./CalendarForms";
 import { cn } from "@/lib/cn";
 import type { PaSession } from "../academy/model";
 import Loading from "../loading";
@@ -17,9 +20,17 @@ export const metadata: Metadata = { title: "Calendrier" };
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-type Ev = { id: string; date: string; time?: string; title: string; kind: "Audience" | "Convocation" | "Session PA"; place?: string; href?: string; hearing?: Hearing };
-const TONE = { Audience: "accent", Convocation: "warn", "Session PA": "ok" } as const;
-const DOT = { Audience: "bg-accent", Convocation: "bg-warn", "Session PA": "bg-ok" } as const;
+type Kind = "Audience" | "Convocation" | "Convocation agent" | "Formation" | "Session PA";
+type Ev = { id: string; date: string; time?: string; title: string; kind: Kind; place?: string; href?: string; note?: string; hearing?: Hearing; training?: TrainingEvent };
+const TONE = { Audience: "accent", Convocation: "warn", "Convocation agent": "danger", Formation: "ok", "Session PA": "doj" } as const;
+const DOT = { Audience: "bg-accent", Convocation: "bg-warn", "Convocation agent": "bg-danger", Formation: "bg-ok", "Session PA": "bg-doj" } as const;
+const LEGEND: { kind: Kind; label: string }[] = [
+  { kind: "Formation", label: "Formations" },
+  { kind: "Session PA", label: "Sessions PA" },
+  { kind: "Convocation agent", label: "Convocations d'agents" },
+  { kind: "Audience", label: "Audiences" },
+  { kind: "Convocation", label: "Convocations de citoyens" },
+];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 function shift(month: string, by: number) {
@@ -49,17 +60,25 @@ export default function CalendarPage({ searchParams }: PageProps<"/police/calend
 
 async function Calendar({ searchParams }: Pick<PageProps<"/police/calendrier">, "searchParams">) {
   const sp = await searchParams;
-  const [me, hearings, summons, sessions, reports, dir] = await Promise.all([
+  const [me, hearings, summons, sessions, reports, dir, trainings, sanctions] = await Promise.all([
     requireMe(),
     list<Hearing>("hearing"),
     listSimple("summons"),
     list<PaSession>("pa-session"),
     listReports(),
     directory(),
+    list<TrainingEvent>("training"),
+    listSimple("sanction"),
   ]);
   // Après la lecture de la session : la page est rendue à la demande, l'heure peut être lue.
   const today = nowIso().slice(0, 10);
   const month = typeof sp.mois === "string" && /^\d{4}-\d{2}$/.test(sp.mois) ? sp.mois : today.slice(0, 7);
+  const high = isHighRank(me);
+  const canTrain = high || me.roles.includes("Supervisor team") || me.commands.length > 0;
+  const pa = inDivision(me, "Police Academy") || high;
+  // Convocations disciplinaires : l'agent concerné et les gradés seulement.
+  const mineTag = `${me.matricule} |`;
+  const year = Number(today.slice(0, 4));
   const canAdd = me.roles.includes("Juge") || me.roles.includes("Procureur") || isHighRank(me);
   const canDelete = (h: Hearing) => h.createdBy === me.username || me.roles.includes("Juge") || isHighRank(me);
 
@@ -74,7 +93,14 @@ async function Calendar({ searchParams }: Pick<PageProps<"/police/calendrier">, 
       place: s.place,
       href: `/police/registry/convocations/${s.id}`,
     })),
-    ...sessions.filter((s) => s.start).map((s) => ({ id: s.id, date: s.start.slice(0, 10), title: s.name, kind: "Session PA" as const, href: `/police/academy/sessions/${s.id}` })),
+    ...(pa ? sessions.filter((s) => s.start).map((s) => ({ id: s.id, date: s.start.slice(0, 10), title: `Session PA · ${s.name}`, kind: "Session PA" as const, href: `/police/academy/sessions/${s.id}` })) : []),
+    ...trainings.map((t) => ({ id: t.id, date: t.at.slice(0, 10), time: t.at.slice(11, 16), title: `Formation ${t.training}${t.trainer ? ` · ${dir.agentName(t.trainer)}` : ""}`, kind: "Formation" as const, place: t.place, note: t.note, training: t })),
+    ...sanctions
+      .filter((x) => x.status !== "Annulée" && (high || x.agent?.startsWith(mineTag)))
+      .flatMap((x) => {
+        const w = parseWhen(x.date, year);
+        return w ? [{ id: x.id, date: w.date, time: w.time, title: `${x.type ?? "Convocation"} · ${x.agent ?? ""}`, kind: "Convocation agent" as const, place: x.place, href: high ? "/police/sanctions" : undefined, note: x.reason }] : [];
+      }),
   ] as Ev[]).sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
 
   const days = grid(month);
@@ -89,9 +115,24 @@ async function Calendar({ searchParams }: Pick<PageProps<"/police/calendrier">, 
     <>
       <PageHeader
         title="Calendrier"
-        description="Audiences, convocations et sessions de la Police Academy."
-        actions={canAdd ? <HearingModal reports={openReports} /> : undefined}
+        description="Formations, sessions PA, convocations et audiences."
+        actions={
+          canAdd || canTrain ? (
+            <>
+              {canTrain && <TrainingModal trainings={TRAININGS} trainers={dir.agents.filter((a) => a.status !== "Suspendu").map((a) => ({ value: a.id, label: `${a.matricule} | ${a.firstName} ${a.lastName}` }))} />}
+              {canAdd && <HearingModal reports={openReports} />}
+            </>
+          ) : undefined
+        }
       />
+      <ul aria-label="Légende" className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-text-2">
+        {LEGEND.filter((l) => l.kind !== "Session PA" || pa).map((l) => (
+          <li key={l.kind} className="flex items-center gap-1.5">
+            <span aria-hidden className={cn("size-2 rounded-full", DOT[l.kind])} />
+            {l.label}
+          </li>
+        ))}
+      </ul>
       <div className="card">
         <div className="flex items-center justify-between gap-3 border-line px-4 py-3 md:border-b">
           <h2 className="text-[15px] font-semibold first-letter:uppercase">{MONTHS[m - 1]} {y}</h2>
@@ -152,11 +193,12 @@ async function Calendar({ searchParams }: Pick<PageProps<"/police/calendrier">, 
                   <span className="flex flex-wrap items-center gap-x-3 text-[12.5px] text-text-3">
                     {e.time && <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{e.time}</span>}
                     {e.place && <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{e.place}</span>}
-                    {e.hearing?.note && <span className="truncate">{e.hearing.note}</span>}
+                    {(e.hearing?.note ?? e.note) && <span className="truncate">{e.hearing?.note ?? e.note}</span>}
                   </span>
                 </div>
                 <Badge tone={TONE[e.kind]} className="shrink-0">{e.kind}</Badge>
                 {e.hearing && canDelete(e.hearing) && <DeleteHearingButton id={e.hearing.id} />}
+                {e.training && (e.training.createdBy === me.username || high) && <DeleteTrainingButton id={e.training.id} />}
               </li>
             ))}
           </ul>

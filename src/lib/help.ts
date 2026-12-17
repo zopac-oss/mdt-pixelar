@@ -21,8 +21,9 @@ const R: [RegExp, PageHelp][] = [
     "Vos dossiers apparaissent dans « Mes dossiers » ; « Consulter » ouvre le rapport complet.",
   ] }],
   [/^\/police\/calendrier/, { title: "Calendrier", tips: [
-    "Audiences en bleu, convocations en orange, sessions de la Police Academy en vert.",
-    "Juges, procureurs et gradés ajoutent une audience avec « Nouvelle audience ».",
+    "Formations en vert, sessions PA en cyan (membres de la Police Academy), convocations d'agents en rouge, audiences en bleu, convocations de citoyens en orange.",
+    "Une convocation d'agent n'est visible que par l'agent convoqué et les gradés. Elle apparaît dès qu'elle a une date (Convocations et sanctions).",
+    "Gradés, Supervisor team et Commanding Officers ajoutent une formation ; juges, procureurs et gradés une audience.",
     "Les flèches changent de mois ; la liste en dessous détaille le mois affiché.",
   ] }],
   [/^\/police\/dashboard$/, { title: "Tableau de bord", tips: [
