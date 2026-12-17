@@ -135,7 +135,7 @@ async function CitizenView({
           <span className="font-semibold">Décédé.</span>
         </div>
       )}
-      {c.mostWanted && !c.deceased && (
+      {c.mostWanted && (
         <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-danger/30 bg-danger-soft px-5 py-3 text-[14px]">
           <TriangleAlert aria-hidden className="size-5 shrink-0 text-danger" />
           <span className="font-semibold">Most Wanted.</span>
