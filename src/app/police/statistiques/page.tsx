@@ -45,7 +45,7 @@ async function Stats() {
   for (const r of recent) {
     const s = perAgent.get(r.authorId) ?? { total: 0, ok: 0, refused: 0 };
     s.total++;
-    if (["Transmis DOJ", "Jugé", "Clôturé", "Validé"].includes(r.status)) s.ok++;
+    if (["Transmis DOJ Division", "Jugé", "Clôturé", "Validé"].includes(r.status)) s.ok++;
     if (r.history?.some((e) => e.action === "Refusé")) s.refused++;
     perAgent.set(r.authorId, s);
   }

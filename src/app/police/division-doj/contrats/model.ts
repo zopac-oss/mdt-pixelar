@@ -58,6 +58,6 @@ export function contractPlainText(c: BizContract) {
     ...contractArticles(c).flatMap((a) => [a.title, a.text, ""]),
     `Fait à Los Santos, le ${day(c.createdAt.slice(0, 10))}.`,
     `L'employeur : ${c.employer}        L'employé : ${c.employee}`,
-    "Visé par le DOJ.",
+    "Visé par la DOJ Division.",
   ].join("\n");
 }

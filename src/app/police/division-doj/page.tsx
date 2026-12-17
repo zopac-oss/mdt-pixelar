@@ -19,12 +19,12 @@ async function DivisionDoj() {
   const [, reports, requests, hearings, dir] = await Promise.all([requireMe(), listReports(), list<WarrantRequest>("warrant-request"), list<Hearing>("hearing"), directory()]);
   const now = nowIso().slice(0, 16);
   const toCheck = reports.filter((r) => r.status === "Soumis");
-  const atDoj = reports.filter((r) => r.status === "Transmis DOJ" && r.dojStatus !== "Jugé" && r.dojStatus !== "Classé sans suite");
+  const atDoj = reports.filter((r) => r.status === "Transmis DOJ Division" && r.dojStatus !== "Jugé" && r.dojStatus !== "Classé sans suite");
   const mandates = requests.filter((w) => w.status === "Au parquet" || w.status === "Au juge" || w.status === "Renvoyé").sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
   const upcoming = hearings.filter((h) => h.at >= now).sort((a, b) => a.at.localeCompare(b.at)).slice(0, 6);
   const tiles = [
     { label: "Rapports à vérifier", value: toCheck.length, href: "/police/procedure-verification", icon: ShieldCheck },
-    { label: "Dossiers au DOJ", value: atDoj.length, href: "/police/registry/arrest-reports", icon: Gavel },
+    { label: "Dossiers à la DOJ Division", value: atDoj.length, href: "/police/registry/arrest-reports", icon: Gavel },
     { label: "Mandats en cours", value: mandates.length, href: "/police/justice/mandats", icon: Stamp },
     { label: "Audiences à venir", value: upcoming.length, href: "#audiences", icon: MessagesSquare },
   ];
@@ -37,7 +37,7 @@ async function DivisionDoj() {
         description="Le lien entre les agents du poste et la justice : vérifier les rapports, suivre les dossiers et les mandats, échanger avec le parquet, les juges et les avocats."
         actions={
           <Link href="/police/justice/tchat" className="btn btn-primary h-10">
-            <MessagesSquare size={16} aria-hidden /> Tchat DOJ
+            <MessagesSquare size={16} aria-hidden /> Tchat DOJ Division
           </Link>
         }
       />
@@ -56,8 +56,8 @@ async function DivisionDoj() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Dossiers transmis au DOJ">
-          {!atDoj.length && <Empty>Aucun dossier en attente au DOJ.</Empty>}
+        <Panel title="Dossiers transmis à la DOJ Division">
+          {!atDoj.length && <Empty>Aucun dossier en attente à la DOJ Division.</Empty>}
           <ul className="divide-y divide-line">
             {atDoj.slice(0, 8).map((r) => (
               <li key={r.id}>
@@ -94,7 +94,7 @@ async function DivisionDoj() {
           </ul>
         </Panel>
 
-        <Panel title="Audiences à venir" className="lg:col-span-2 scroll-mt-4" action={<HearingModal reports={reports.filter((r) => r.status === "Transmis DOJ").map((r) => ({ value: r.id, label: `${r.number} · ${r.title}` }))} />}>
+        <Panel title="Audiences à venir" className="lg:col-span-2 scroll-mt-4" action={<HearingModal reports={reports.filter((r) => r.status === "Transmis DOJ Division").map((r) => ({ value: r.id, label: `${r.number} · ${r.title}` }))} />}>
           {!upcoming.length && <Empty>Aucune audience prévue.</Empty>}
           <ul className="divide-y divide-line">
             {upcoming.map((h) => (

@@ -16,7 +16,7 @@ async function Verification() {
   const recent = reports.filter((r) => r.status !== "Soumis" && r.status !== "Brouillon").slice(0, 8);
   return (
     <>
-      <PageHeader title="Vérification procédure" description={reviewer ? "Relire, valider ou refuser les rapports. Un refus renvoie le rapport à son auteur avec le motif." : "Les rapports en attente. Seule le DOJ peut les valider ou les refuser."} />
+      <PageHeader title="Vérification procédure" description={reviewer ? "Relire, valider ou refuser les rapports. Un refus renvoie le rapport à son auteur avec le motif." : "Les rapports en attente. Seule la DOJ Division peut les valider ou les refuser."} />
       <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">À vérifier <Badge tone="accent">{queue.length}</Badge></h2>
       {queue.length ? (
         <ul className="mb-8 space-y-4">
@@ -32,7 +32,7 @@ async function Verification() {
                 <p className="mt-1.5 text-[13px] text-text-2">
                   {r.citizenIds.map((id) => dir.citizenName(id)).join(", ")} · {s.minutes} min · {formatMoney(s.fine)} · par {dir.agentName(r.authorId)} le {formatDateTime(r.createdAt)}
                 </p>
-                {needsJudgement(r) && <p className="mt-2 text-[13px] text-doj">À la validation, ce rapport part au DOJ.</p>}
+                {needsJudgement(r) && <p className="mt-2 text-[13px] text-doj">À la validation, ce rapport part à la DOJ Division.</p>}
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                   <Link href={`/police/registry/arrest-reports/${r.id}`} className="btn btn-ghost">Lire le rapport</Link>
                   {reviewer && (
@@ -40,7 +40,7 @@ async function Verification() {
                       <Link href={`/police/registry/arrest-reports/${r.id}`} className="btn btn-ghost text-danger">Refuser avec un motif</Link>
                       <form action={validateReport}>
                         <input type="hidden" name="id" value={r.id} />
-                        <button type="submit" className="btn btn-primary">{needsJudgement(r) ? "Valider et transmettre au DOJ" : "Valider"}</button>
+                        <button type="submit" className="btn btn-primary">{needsJudgement(r) ? "Valider et transmettre à la DOJ Division" : "Valider"}</button>
                       </form>
                     </span>
                   )}

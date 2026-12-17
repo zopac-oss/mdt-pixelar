@@ -63,7 +63,7 @@ export const REPORT_STEPS = [
   "Brouillon",
   "Soumis",
   "Validé",
-  "Transmis DOJ",
+  "Transmis DOJ Division",
   "Jugé",
   "Clôturé",
 ] as const;

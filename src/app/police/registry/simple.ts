@@ -47,7 +47,7 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
   case: {
     required: { title: "Donnez un titre au dossier.", summary: "Écrivez le résumé du dossier." },
     optional: ["group", "citizen", "lead"],
-    statuses: ["Ouvert", "En surveillance", "Transmis DOJ", "Clos"],
+    statuses: ["Ouvert", "En surveillance", "Transmis DOJ Division", "Clos"],
   },
   sanction: {
     required: { agent: "Choisissez l'agent.", type: "Choisissez le type.", reason: "Le motif est obligatoire." },

@@ -27,7 +27,7 @@ const WHO: Record<NavAccess, string> = {
   traffic: "Traffic Division",
   metro: "Metropolitan Division",
   review: "DOJ Division",
-  doj: "DOJ (division et membres)",
+  doj: "DOJ Division et ses membres",
   spv: "Supervisor team (SPV) et commandement",
   high: "commandement",
   prosecutor: "rôle Procureur",

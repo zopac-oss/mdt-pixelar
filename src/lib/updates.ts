@@ -14,7 +14,7 @@ export const UPDATES: Update[] = [
     items: [
       { area: "Menu", text: "Un seul groupe ouvert à la fois, Terrain compris : en ouvrir un autre le referme." },
       { area: "Menu", text: "Deux groupes distincts : « Supervision (SPV) » (rapports d'incident agents, statistiques), ouvert à la Supervisor team, et « Command Staff (CS) » pour le reste de la gestion." },
-      { area: "Menu", text: "La division DOJ s'appelle maintenant « DOJ Division », dans le menu, les fiches agents et les rôles. « Metro » devient « Metropolitan Division » partout." },
+      { area: "Menu", text: "Le DOJ s'appelle maintenant « DOJ Division » partout : menu, tchat, statut « Transmis DOJ Division », rapports, fiches agents, rôles et tampons. « Metro » devient « Metropolitan Division » partout." },
       { area: "Tableau de bord", text: "La page tient dans l'écran et ne défile plus (ordinateur et tablette) : bannière plus basse, « Most wanted » rangé avec les autres blocs. Blocs compacts. Une longue liste se fait défiler dans son bloc, à la molette ou au doigt." },
       { area: "Tableau de bord", text: "Le bloc « Mes notes » n'a plus de barre de défilement ni de poignée de redimensionnement." },
       { area: "Registres", text: "Rapport d'incident : case « Réservé à la supervision (SPV) ». Seuls la Supervisor team, le commandement et l'auteur peuvent alors le lire." },
@@ -27,8 +27,8 @@ export const UPDATES: Update[] = [
       { area: "Registres", text: "Registre des incidents : « Déclarer un incident » avec date, type (prise d'otage, tir sur civil, tir sur agent…), agents concernés, lieu, incident actif lié, récit et photos." },
       { area: "Justice", text: "Délit majeur ou crime : le rapport part en « Attente de jugement ». Procureur et avocat consultent seulement, le juge fixe la peine, les chefs et la conclusion. Le procureur ne change la peine qu'en comparution immédiate." },
       { area: "Justice", text: "Procureur, juge et avocat désignés sur le rapport d'arrestation : ils reçoivent une notification et ne voient que leurs rapports." },
-      { area: "Justice", text: "Espace Justice (Procureur, Juge, Avocat), tchat DOJ par salon, demandes de mandat suivies jusqu'à l'exécution, mandats d'amener et de réquisition." },
-      { area: "Division DOJ", text: "Contrats d'entreprise : employés et contrats générés, à copier ou à enregistrer en PDF avec filigrane et tampon de la Division DOJ." },
+      { area: "Justice", text: "Espace Justice (Procureur, Juge, Avocat), tchat DOJ Division par salon, demandes de mandat suivies jusqu'à l'exécution, mandats d'amener et de réquisition." },
+      { area: "DOJ Division", text: "Contrats d'entreprise : employés et contrats générés, à copier ou à enregistrer en PDF avec filigrane et tampon de la DOJ Division." },
       { area: "Discord", text: "Bouton « Envoyer sur Discord » sur les documents (RA, mandats, casier, contrats…) et salons personnalisables dans Webhooks." },
       { area: "Metro", text: "Pôles B, C, D, K9 et H Platoon avec leurs salons, réservés aux agents qui ont le rôle du pôle ; un lien par pôle dans le menu Metro." },
       { area: "Metro", text: "Carte de territoire : formes toutes faites (rectangle, cercle, triangle, losange, pentagone, hexagone, étoile). Un groupuscule démantelé disparaît de la carte avec ses zones." },
@@ -59,7 +59,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-16",
     title: "Rapports, photos, Metro et notifications",
     items: [
-      { area: "Rapports", text: "Rapport d'arrestation en parties avec photos, partie « Peine et DOJ », impression officielle et PDF bien nommés." },
+      { area: "Rapports", text: "Rapport d'arrestation en parties avec photos, partie « Peine et DOJ Division », impression officielle et PDF bien nommés." },
       { area: "Photos", text: "Ctrl+V, fichier, glisser-déposer et plusieurs photos partout." },
       { area: "Citoyens", text: "Actions sur la fiche citoyen, documents officiels LSPD, Most wanted, photo dans la recherche." },
       { area: "Incidents", text: "Bloc « Informations importantes », personnes non recensées, mise à jour en direct." },
@@ -88,7 +88,7 @@ export const UPDATES: Update[] = [
     title: "Tout le parcours police",
     items: [
       { area: "Citoyens", text: "Recensement complet, formats imposés (téléphone 555-XXXX, noms en majuscule), dossier en quatre sections." },
-      { area: "Rapports", text: "Brouillon à la première saisie, validation côté serveur, envoi automatique au DOJ pour délit majeur ou crime, jugement et clôture." },
+      { area: "Rapports", text: "Brouillon à la première saisie, validation côté serveur, envoi automatique à la DOJ Division pour délit majeur ou crime, jugement et clôture." },
       { area: "Incidents", text: "Informations épinglables, personnes et véhicules liés au registre, clôture automatique après 24 h." },
       { area: "Registres", text: "Véhicules, armes, mandats, bracelets (un seul actif par personne), plaintes, dépositions avec rôle, interrogatoires." },
     ],

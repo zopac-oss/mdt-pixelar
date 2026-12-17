@@ -28,7 +28,7 @@ const TABS = [
   ["photos", "Photos", Images],
   ["rapport", "Rapport et chefs", FileText],
   ["saisies", "Objets saisis", PackageOpen],
-  ["doj", "Peine et DOJ", Scale],
+  ["doj", "Peine et DOJ Division", Scale],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -679,9 +679,9 @@ export function ReportForm({
                 <p className="tabular mt-1 text-[13.5px] text-text-2">{totals.minutes} min de cellule</p>
               </div>
               <div className="bg-panel px-5 py-4">
-                <p className="text-[12.5px] text-text-3">Fixée par le DOJ</p>
+                <p className="text-[12.5px] text-text-3">Fixée par la DOJ Division</p>
                 <p className="mt-1.5 text-[13.5px] text-text-2">
-                  {toDoj ? "Le rapport sera transmis au DOJ à la validation." : "Pas de passage devant le DOJ : la peine du code pénal s'applique."}
+                  {toDoj ? "Le rapport sera transmis à la DOJ Division à la validation." : "Pas de passage devant la DOJ Division : la peine du code pénal s'applique."}
                 </p>
               </div>
             </div>
@@ -704,8 +704,8 @@ export function ReportForm({
           </dl>
           {toDoj && (
             <p className="mt-3 rounded-md bg-doj-soft px-3 py-2.5 text-[13px]">
-              <Badge tone="doj" className="mr-1.5">DOJ</Badge>
-              Ce rapport sera envoyé au DOJ ({totals.category?.toLowerCase()}).
+              <Badge tone="doj" className="mr-1.5">DOJ Division</Badge>
+              Ce rapport sera envoyé à la DOJ Division ({totals.category?.toLowerCase()}).
             </p>
           )}
           {missing.length > 0 && (

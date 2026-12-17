@@ -19,7 +19,7 @@ import type { RookieEval } from "./eval";
 import { list } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Suivi rookie" };
-const VALID = ["Validé", "Transmis DOJ", "Jugé", "Clôturé"];
+const VALID = ["Validé", "Transmis DOJ Division", "Jugé", "Clôturé"];
 
 function Tile({ label, children }: { label: string; children: React.ReactNode }) {
   return (

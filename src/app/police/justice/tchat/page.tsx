@@ -11,7 +11,7 @@ import { canDeleteChat, channelMessages } from "./messages";
 import { ChatBox } from "./ChatBox";
 import { deleteMessage } from "./actions";
 
-export const metadata: Metadata = { title: "Tchat DOJ" };
+export const metadata: Metadata = { title: "Tchat DOJ Division" };
 
 async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "searchParams">) {
   const [me, { canal }] = await Promise.all([requireMe(), searchParams]);
@@ -19,8 +19,8 @@ async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "
   if (!mine.length)
     return (
       <>
-        <PageHeader title="Tchat DOJ" />
-        <p className="card p-6 text-[14px] text-text-2">Ce tchat est réservé au DOJ et aux procureurs, juges et avocats.</p>
+        <PageHeader title="Tchat DOJ Division" />
+        <p className="card p-6 text-[14px] text-text-2">Ce tchat est réservé à la DOJ Division et aux procureurs, juges et avocats.</p>
       </>
     );
   const current = mine.find((c) => c.id === canal) ?? mine[0];
@@ -28,7 +28,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "
 
   return (
     <>
-      <PageHeader title="Tchat DOJ" description="Les échanges entre la division DOJ, les procureurs, les juges et les avocats. Chaque salon n'est lu que par ses membres." />
+      <PageHeader title="Tchat DOJ Division" description="Les échanges entre la DOJ Division, les procureurs, les juges et les avocats. Chaque salon n'est lu que par ses membres." />
       <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Salons" className="flex gap-1 overflow-x-auto md:flex-col">
           {mine.map((c) => (

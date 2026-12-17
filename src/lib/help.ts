@@ -18,17 +18,17 @@ const R: [RegExp, PageHelp][] = [
     "Filtrez par statut avec les onglets ; un clic ouvre la demande.",
   ] }],
   [/^\/police\/justice\/procureur/, { title: "Espace Procureur", tips: [
-    "Rapports d'arrestation : tous les rapports transmis au DOJ. « Modifier les peines » enregistre la peine que vous demandez ; le juge part de celle-ci.",
+    "Rapports d'arrestation : tous les rapports transmis à la DOJ Division. « Modifier les peines » enregistre la peine que vous demandez ; le juge part de celle-ci.",
     "Statut : « Attente de jugement » envoie le dossier dans la liste « Prêts à juger » du juge. « Classé sans suite » clôt le rapport.",
-    "Dossiers d'arrestation : un individu par ligne, avec le total de ses rapports encore au DOJ.",
+    "Dossiers d'arrestation : un individu par ligne, avec le total de ses rapports encore à la DOJ Division.",
   ] }],
   [/^\/police\/justice\/juge/, { title: "Espace Juge", tips: [
     "« Prêts à juger » : dossiers passés en « Attente de jugement » par le procureur.",
     "« Juger » enregistre l'amende et la peine retenues : le rapport passe en « Jugé ».",
-    "Planifiez une audience depuis l'accueil du DOJ.",
+    "Planifiez une audience depuis l'accueil de la DOJ Division.",
   ] }],
   [/^\/police\/justice\/avocat/, { title: "Espace Avocat", tips: [
-    "« Sans avocat » : dossiers au DOJ sans défense. « Prendre le dossier » vous ajoute comme avocat.",
+    "« Sans avocat » : dossiers à la DOJ Division sans défense. « Prendre le dossier » vous ajoute comme avocat.",
     "Vos dossiers apparaissent dans « Mes dossiers » ; « Consulter » ouvre le rapport complet.",
   ] }],
   [/^\/police\/dashboard$/, { title: "Tableau de bord", tips: [
@@ -49,7 +49,7 @@ const R: [RegExp, PageHelp][] = [
     "Clôturez l'incident à la fin de l'intervention, depuis sa fiche. Il passe alors dans « Incidents clôturés », en bas de la page.",
   ] }],
   [/^\/police\/registry\/arrest-reports\/(nouveau|[^/]+\/modifier)$/, { title: "Rédiger un RA", tips: [
-    "Remplissez les onglets dans l'ordre : Agents et individus, Photos, Rapport et chefs, Objets saisis, Peine et DOJ.",
+    "Remplissez les onglets dans l'ordre : Agents et individus, Photos, Rapport et chefs, Objets saisis, Peine et DOJ Division.",
     "La peine et l'amende se calculent toutes seules avec les chefs d'inculpation choisis.",
     "Photos générales dans l'onglet Photos ; photo d'une arme ou d'un objet avec son bouton « Photo ».",
     "Les fautes se corrigent en écrivant ; les mots douteux s'affichent sous le champ.",
@@ -62,7 +62,7 @@ const R: [RegExp, PageHelp][] = [
     "L'historique garde chaque étape : qui a soumis, validé, refusé, ajouté une photo.",
   ] }],
   [/^\/police\/registry\/arrest-reports$/, { title: "Rapports d'arrestation", tips: [
-    "Tous les RA, avec leur statut : Brouillon, Soumis, Refusé, Transmis DOJ, Jugé, Clôturé.",
+    "Tous les RA, avec leur statut : Brouillon, Soumis, Refusé, Transmis DOJ Division, Jugé, Clôturé.",
     "Filtrez par statut, date ou agent, et cherchez par nom, numéro ou titre.",
     "Le plus simple pour un nouveau RA : partir de l'incident, avec « Rédiger le RA ».",
   ] }],
@@ -148,7 +148,7 @@ const R: [RegExp, PageHelp][] = [
   /* ---------- Command Staff ---------- */
   [/^\/police\/procedure-verification$/, { title: "Vérification procédure", tips: [
     "« Lire le rapport », puis validez-le ou « Refuser avec un motif » : l'auteur est prévenu par la cloche.",
-    "Un rapport avec un délit majeur ou un crime part au DOJ à la validation.",
+    "Un rapport avec un délit majeur ou un crime part à la DOJ Division à la validation.",
   ] }],
   [/^\/police\/agent-incidents$/, { title: "Rapports d'incident agents", tips: ["Conflits entre agents : propos, comportement, insubordination. Réservé au Command Staff."] }],
   [/^\/police\/comptes\/[^/]+$/, { title: "Fiche agent", tips: [
@@ -171,8 +171,8 @@ const R: [RegExp, PageHelp][] = [
     "Une page fermée disparaît du menu et son adresse renvoie vers « Page fermée ». Une page ouverte suit la règle habituelle (division, rôle, commandement).",
     "Le tableau de bord, le profil et cette page ne se ferment jamais.",
   ] }],
-  [/^\/police\/justice\/tchat$/, { title: "Tchat DOJ", tips: [
-    "Général : tout le DOJ. Parquet, Juges, Avocats : le DOJ et ce seul métier.",
+  [/^\/police\/justice\/tchat$/, { title: "Tchat DOJ Division", tips: [
+    "Général : toute la DOJ Division. Parquet, Juges, Avocats : la DOJ Division et ce seul métier.",
     "Entrée envoie le message, Maj + Entrée va à la ligne. Un son joue quand un message arrive (à couper dans la cloche).",
   ] }],
   [/^\/police\/division-doj$/, { title: "DOJ Division", tips: [

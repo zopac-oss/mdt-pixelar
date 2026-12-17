@@ -106,7 +106,7 @@ export const NAV: NavGroup[] = [
       { label: "Procureur", href: "/police/justice/procureur", icon: Briefcase, ready: true, access: "prosecutor" },
       { label: "Juge", href: "/police/justice/juge", icon: Gavel, ready: true, access: "judge" },
       { label: "Avocat", href: "/police/justice/avocat", icon: Scale, ready: true, access: "lawyer" },
-      { label: "Tchat DOJ", href: "/police/justice/tchat", icon: MessagesSquare, ready: true, access: "doj" },
+      { label: "Tchat DOJ Division", href: "/police/justice/tchat", icon: MessagesSquare, ready: true, access: "doj" },
     ],
   },
   {

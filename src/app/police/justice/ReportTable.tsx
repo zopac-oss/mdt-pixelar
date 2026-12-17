@@ -44,7 +44,7 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
             const s = dojSentence(r);
             const author = dir.agent(r.authorId);
             const lawyer = dir.agent(r.doj?.lawyer);
-            const open = r.status === "Transmis DOJ";
+            const open = r.status === "Transmis DOJ Division";
             const charges = chargesText(r);
             return (
               <tr key={`${r.id}-${cid}`} className="align-middle">

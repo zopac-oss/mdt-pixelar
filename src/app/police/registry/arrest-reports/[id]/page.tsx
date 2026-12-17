@@ -59,7 +59,7 @@ const VIEWS = [
   ["photos", "Photos", Images],
   ["rapport", "Rapport et chefs", FileText],
   ["saisies", "Objets saisis", PackageOpen],
-  ["doj", "Peine et DOJ", Scale],
+  ["doj", "Peine et DOJ Division", Scale],
   ["historique", "Historique", History],
 ] as const;
 type View = (typeof VIEWS)[number][0];
@@ -87,7 +87,7 @@ export default function ReportPage({
 function Timeline({ report }: { report: ArrestReport }) {
   const doj = needsJudgement(report);
   const steps = REPORT_STEPS.filter(
-    (s) => doj || (s !== "Transmis DOJ" && s !== "Jugé"),
+    (s) => doj || (s !== "Transmis DOJ Division" && s !== "Jugé"),
   );
   const refused = report.status === "Refusé";
   // Un rapport refusé s'arrête à l'étape « Validé », marquée comme refusée.
@@ -395,9 +395,9 @@ async function ReportView({
             {needsJudgement(r) && !r.refusalReason && !r.judgement && (
               <p className="mt-4 text-[13px] text-text-2">
                 <Badge tone="doj" className="mr-2">
-                  DOJ
+                  DOJ Division
                 </Badge>
-                Ce rapport contient un {q.toLowerCase()} : il est envoyé au DOJ
+                Ce rapport contient un {q.toLowerCase()} : il est envoyé à la DOJ Division
                 à la validation.
               </p>
             )}
@@ -550,7 +550,7 @@ async function ReportView({
                       <tfoot>
                         <tr className="border-t border-line-strong font-semibold">
                           <td className="py-3 pl-5" colSpan={2}>
-                            {r.judgement ? "Peine retenue par le DOJ" : "Total"}
+                            {r.judgement ? "Peine retenue par la DOJ Division" : "Total"}
                           </td>
                           <td className="tabular py-3 text-right">
                             {formatMoney(s.fine)}
@@ -742,7 +742,7 @@ async function ReportView({
                       </div>
                       <div className="bg-panel px-5 py-4">
                         <p className="text-[12.5px] text-text-3">
-                          Fixée par le DOJ
+                          Fixée par la DOJ Division
                         </p>
                         {r.judgement ? (
                           <>
@@ -761,16 +761,16 @@ async function ReportView({
                         ) : (
                           <p className="mt-1.5 text-[13.5px] text-text-2">
                             {!needsJudgement(r)
-                              ? "Pas de passage devant le DOJ : la peine du code pénal s'applique."
-                              : r.status === "Transmis DOJ"
+                              ? "Pas de passage devant la DOJ Division : la peine du code pénal s'applique."
+                              : r.status === "Transmis DOJ Division"
                                 ? "En attente du jugement."
-                                : "Le rapport sera transmis au DOJ à la validation."}
+                                : "Le rapport sera transmis à la DOJ Division à la validation."}
                           </p>
                         )}
                       </div>
                     </div>
                   </Panel>
-                  {r.status === "Transmis DOJ" && !!me && r.doj?.judge === me.username && (
+                  {r.status === "Transmis DOJ Division" && !!me && r.doj?.judge === me.username && (
                     <Panel title="Jugement">
                       <div className="space-y-3 p-5">
                         <p className="text-[13px] text-text-2">Vous êtes le juge désigné : fixez la peine, les chefs retenus et la conclusion finale.</p>
@@ -779,7 +779,7 @@ async function ReportView({
                     </Panel>
                   )}
                   {needsJudgement(r) && (
-                    <Panel title="Affectation DOJ">
+                    <Panel title="Affectation DOJ Division">
                       <form action={assignDoj} className="space-y-3 p-5">
                         <input type="hidden" name="id" value={r.id} />
                         {(
@@ -860,7 +860,7 @@ async function ReportView({
                           className="btn btn-primary h-10 w-full justify-center"
                         >
                           {needsJudgement(r)
-                            ? "Valider et transmettre au DOJ"
+                            ? "Valider et transmettre à la DOJ Division"
                             : "Valider le rapport"}
                         </button>
                       </form>

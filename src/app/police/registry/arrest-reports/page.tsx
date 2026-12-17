@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Rapports d'arrestation" };
 const FILTERS: { id: string; label: string; test: (r: ArrestReport) => boolean }[] = [
   { id: "tous", label: "Tous", test: () => true },
   { id: "a-verifier", label: "À vérifier", test: (r) => r.status === "Soumis" },
-  { id: "doj", label: "Transmis DOJ", test: (r) => r.status === "Transmis DOJ" },
+  { id: "doj", label: "Transmis DOJ Division", test: (r) => r.status === "Transmis DOJ Division" },
   { id: "refuses", label: "Refusés", test: (r) => r.status === "Refusé" },
   { id: "termines", label: "Jugés et clôturés", test: (r) => r.status === "Jugé" || r.status === "Clôturé" },
   { id: "brouillons", label: "Brouillons", test: (r) => r.status === "Brouillon" },
@@ -32,7 +32,7 @@ export default function ReportsPage({ searchParams }: PageProps<"/police/registr
     <>
       <PageHeader
         title="Rapports d'arrestation"
-        description="Du brouillon au jugement. Un délit majeur ou un crime part au DOJ à la validation."
+        description="Du brouillon au jugement. Un délit majeur ou un crime part à la DOJ Division à la validation."
         actions={
           <Link href="/police/registry/arrest-reports/nouveau" className="btn btn-primary">
             Nouveau rapport

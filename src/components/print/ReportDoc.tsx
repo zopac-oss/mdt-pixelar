@@ -114,7 +114,7 @@ export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapp
           </ul>
           {(qualification(r) === "Délit majeur" || qualification(r) === "Crime") && (
             <p className="mt-3 rounded border border-[#f2d27a] bg-[#fff8e1] px-3 py-2 font-semibold text-[#7a4b00]">
-              {qualification(r)} constaté. Le DOJ doit être prévenu.
+              {qualification(r)} constaté. La DOJ Division doit être prévenue.
             </p>
           )}
         </Block>

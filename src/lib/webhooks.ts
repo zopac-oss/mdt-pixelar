@@ -8,7 +8,7 @@ import { headers } from "next/headers";
 import { get } from "@/lib/store";
 
 export const HOOKS = [
-  { id: "arrest-report", group: "Rapports", label: "Rapports d'arrestation", hint: "Quand le DOJ valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
+  { id: "arrest-report", group: "Rapports", label: "Rapports d'arrestation", hint: "Quand la DOJ Division valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
   { id: "incident", group: "Rapports", label: "Rapports d'incident", hint: "Quand un incident est clôturé.", fields: ["Infos épinglées", "Lieu", "Lead terrain", "Agents", "Personnes", "Durée"], title: "Incident clôturé · {titre}" },
   { id: "grade", group: "Rapports", label: "Rapports de grade", hint: "Promotion ou rétrogradation dans Gestion des agents.", fields: ["Ancien grade", "Nouveau grade", "Décidé par"], title: "{titre}" },
   { id: "complaint", group: "Plaintes et dépositions", label: "Plaintes", hint: "À chaque plainte enregistrée.", fields: ["Résumé", "Rôle", "Recueillie par"], title: "{titre}" },
@@ -105,7 +105,7 @@ const doc = (title: string, ref: string, path: string): Post => ({ title, path, 
 
 /** Exemple de document pour l'aperçu et l'essai. */
 export const SAMPLE: Record<HookId, Post> = {
-  "arrest-report": { title: "RA-2026-0042 · Braquage de la Fleeca", path: "/police/registry/arrest-reports", fields: [{ name: "Suspect", value: "John Doe" }, { name: "Rédigé par", value: "118 | Tom Becker" }, { name: "Validé par", value: "28 | Elijah Miller" }, { name: "Suite", value: "Transmis au DOJ" }, { name: "Charges", value: "2.1.1, 3.4.2", inline: false }] },
+  "arrest-report": { title: "RA-2026-0042 · Braquage de la Fleeca", path: "/police/registry/arrest-reports", fields: [{ name: "Suspect", value: "John Doe" }, { name: "Rédigé par", value: "118 | Tom Becker" }, { name: "Validé par", value: "28 | Elijah Miller" }, { name: "Suite", value: "Transmis à la DOJ Division" }, { name: "Charges", value: "2.1.1, 3.4.2", inline: false }] },
   incident: { title: "Prise d'otage · Banque de Vinewood", path: "/police/registry/incidents", description: "• 3 otages libérés\n• Suspects en fuite vers le nord", fields: [{ name: "Lieu", value: "Vinewood" }, { name: "Lead terrain", value: "28 | Elijah Miller" }, { name: "Agents", value: "6" }, { name: "Personnes", value: "4" }, { name: "Durée", value: "47 min" }] },
   grade: { title: "Promotion · 118 | Tom Becker", path: "/police/organization", fields: [{ name: "Ancien grade", value: "Officer III" }, { name: "Nouveau grade", value: "Sergeant I" }, { name: "Décidé par", value: "28 | Elijah Miller" }] },
   complaint: { title: "Plainte · John Doe", path: "/police/registry/complaints", description: "Vol de véhicule devant son domicile.", fields: [{ name: "Rôle", value: "Victime" }, { name: "Recueillie par", value: "118 | Tom Becker" }] },

@@ -21,6 +21,6 @@ export async function deleteMessage(id: string): Promise<{ error?: string }> {
   if (!(await canDeleteChat(me))) return { error: "Votre grade ne peut pas supprimer de message." };
   const msg = await get<ChatMessage>("doj-message", id);
   if (!msg || !channelsFor(me).some((c) => c.id === msg.channel)) return { error: "Ce message n'existe plus." };
-  await trash("doj-message", id, "Message du tchat DOJ supprimé", (m) => String(m.text ?? "").slice(0, 120));
+  await trash("doj-message", id, "Message du tchat DOJ Division supprimé", (m) => String(m.text ?? "").slice(0, 120));
   return {};
 }

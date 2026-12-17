@@ -25,7 +25,7 @@ async function Contracts() {
     <>
       <PageHeader
         title="Contrats d'entreprise"
-        description="Les employés des entreprises de la ville et leur contrat. Chaque contrat se copie ou s'enregistre en PDF, avec le filigrane et le tampon du DOJ."
+        description="Les employés des entreprises de la ville et leur contrat. Chaque contrat se copie ou s'enregistre en PDF, avec le filigrane et le tampon de la DOJ Division."
         actions={
           <Modal title="Nouveau contrat de travail" subtitle="Le contrat est rédigé tout seul à partir de ces informations." width={640} trigger={<><FilePlus2 aria-hidden className="size-4" />Nouveau contrat</>}>
             <ActionForm action={createBizContract} submit="Rédiger le contrat" className="grid gap-3">

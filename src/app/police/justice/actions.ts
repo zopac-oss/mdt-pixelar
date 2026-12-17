@@ -14,7 +14,7 @@ const can = (me: Me, ...roles: string[]) => roles.some((r) => me.roles.includes(
 
 async function openReport(id: string) {
   const r = await get<ArrestReport>("report", id);
-  return r && r.status === "Transmis DOJ" ? r : undefined;
+  return r && r.status === "Transmis DOJ Division" ? r : undefined;
 }
 
 /** Membre du DOJ désigné sur le rapport (procureur, juge ou avocat). */
@@ -43,7 +43,7 @@ function penalty(form: FormData) {
 export async function immediateAppearance(_: JusticeState, form: FormData): Promise<JusticeState> {
   const me = await requireMe();
   const r = await openReport(text(form, "id"));
-  if (!r) return { error: "Ce rapport n'est plus au DOJ." };
+  if (!r) return { error: "Ce rapport n'est plus à la DOJ Division." };
   if (!(await designated(me, r, "prosecutor"))) return { error: "Réservé au procureur désigné sur ce rapport." };
   if (form.get("ci") !== "on") return { error: "Cochez « Comparution immédiate faite » : hors CI, seul le juge fixe la peine." };
   const p = penalty(form);

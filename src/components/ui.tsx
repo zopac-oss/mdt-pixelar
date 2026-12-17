@@ -94,7 +94,7 @@ const STATUS_TONE: Record<ReportStatus, Tone> = {
   Soumis: "accent",
   Validé: "ok",
   Refusé: "danger",
-  "Transmis DOJ": "doj",
+  "Transmis DOJ Division": "doj",
   Jugé: "warn",
   Clôturé: "neutral",
 };

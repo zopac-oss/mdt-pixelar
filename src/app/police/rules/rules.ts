@@ -175,7 +175,7 @@ export const ARTICLES: Article[] = [
         { r: "5.1.1.a", t: "L'officier le plus gradé est responsable du bon déroulement de la procédure, quel que soit le grade de son partenaire." },
         { r: "5.1.2", t: "Toute procédure d'un rookie est vérifiée et validée par son officier supérieur avant d'être finalisée." },
         { r: "5.1.3", t: "Les rapports d'arrestation sont rédigés et validés avant la sortie de cellule de l'individu." },
-        { r: "5.1.3.a", t: "Un dossier d'arrestation est transmis sous 48 h (sauf indication contraire du Command Staff ou du DOJ)." },
+        { r: "5.1.3.a", t: "Un dossier d'arrestation est transmis sous 48 h (sauf indication contraire du Command Staff ou de la DOJ Division)." },
         { r: "5.1.4", t: "Les rapports et dossiers ne contiennent aucune mention police (code radio, matricule, jargon)." },
         { r: "5.1.5", t: "Il est formellement interdit d'esquiver une procédure." },
       ] },
@@ -189,7 +189,7 @@ export const ARTICLES: Article[] = [
         { r: "5.2.5", t: "Le plaignant peut être assisté par un avocat." },
         { r: "5.2.6", t: "Aucun agent ne fait pression sur un plaignant ou un témoin pour modifier sa déclaration." },
         { r: "5.2.7", t: "Les plaintes contre un agent sont transmises au bureau du procureur et au Command Staff." },
-        { r: "5.2.8", t: "Après une perquisition, l'inventaire des biens saisis est communiqué au Command Staff et au DOJ." },
+        { r: "5.2.8", t: "Après une perquisition, l'inventaire des biens saisis est communiqué au Command Staff et à la DOJ Division." },
       ] },
       { id: "5.3", title: "Rapports rookies", blocks: [
         { r: "5.3.1", t: "Un rapport rookie est rédigé après chaque patrouille." },

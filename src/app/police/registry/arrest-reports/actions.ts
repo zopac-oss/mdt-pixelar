@@ -97,7 +97,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
   if (d.id && !existing) return { error: "Ce rapport n'existe plus." };
   const checker = await can(me, "/police/registry/arrest-reports", "admin", canReview(me));
   if (!existing && !(await can(me, "/police/registry/arrest-reports", "create", true))) return { error: "Votre grade ne peut pas rédiger de rapport d'arrestation." };
-  if (existing && existing.authorId !== me.username && !checker && !(await can(me, "/police/registry/arrest-reports", "edit", false))) return { error: "Seul l'auteur ou le DOJ peut modifier ce rapport." };
+  if (existing && existing.authorId !== me.username && !checker && !(await can(me, "/police/registry/arrest-reports", "edit", false))) return { error: "Seul l'auteur ou la DOJ Division peut modifier ce rapport." };
   if (existing && !checker && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
 
   const now = nowIso();
@@ -142,13 +142,13 @@ export async function validateReport(form: FormData) {
   if (!r || !(await can(me, "/police/registry/arrest-reports", "admin", canReview(me))) || r.status !== "Soumis") return;
   const now = nowIso();
   const doj = toDoj(r.charges);
-  r.status = doj ? "Transmis DOJ" : "Clôturé";
+  r.status = doj ? "Transmis DOJ Division" : "Clôturé";
   // Délit majeur ou crime : le dossier part directement en « Attente de jugement »
   if (doj) r.dojStatus = "Attente de jugement";
-  r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis au DOJ (attente de jugement)" : "Validé et clôturé" }];
+  r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis à la DOJ Division (attente de jugement)" : "Validé et clôturé" }];
   await put("report", r);
   if (doj) for (const [to, role] of [[r.doj?.prosecutor, "procureur"], [r.doj?.judge, "juge"], [r.doj?.lawyer, "avocat"]] as const) if (to) await notify(to, `Le rapport ${r.number} attend son jugement : vous êtes désigné ${role}.`, `/police/registry/arrest-reports/${r.id}`);
-  await notify(r.authorId, `Ton rapport ${r.number} est validé${doj ? " et transmis au DOJ" : ""}.`, `/police/registry/arrest-reports/${r.id}`);
+  await notify(r.authorId, `Ton rapport ${r.number} est validé${doj ? " et transmis à la DOJ Division" : ""}.`, `/police/registry/arrest-reports/${r.id}`);
   const dir = await directory();
   await sendHook("arrest-report", {
     title: `${r.number} · ${r.title}`,
@@ -157,7 +157,7 @@ export async function validateReport(form: FormData) {
       { name: "Suspect", value: r.citizenIds.map((c) => dir.citizenName(c)).join(", ") },
       { name: "Rédigé par", value: dir.agentName(r.authorId) },
       { name: "Validé par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` },
-      { name: "Suite", value: doj ? "Transmis au DOJ" : "Clôturé" },
+      { name: "Suite", value: doj ? "Transmis à la DOJ Division" : "Clôturé" },
       { name: "Charges", value: r.charges.map((c) => c.code).join(", "), inline: false },
     ],
   });
@@ -168,7 +168,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   const { me, r } = await load(form);
   const reason = text(form, "reason");
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!(await can(me, "/police/registry/arrest-reports", "admin", canReview(me)))) return { error: "Seule le DOJ peut refuser un rapport." };
+  if (!(await can(me, "/police/registry/arrest-reports", "admin", canReview(me)))) return { error: "Seule la DOJ Division peut refuser un rapport." };
   if (r.status !== "Soumis") return { error: "Ce rapport n'est plus en attente de vérification." };
   if (reason.length < 5) return { error: "Expliquez le motif du refus pour que l'auteur puisse corriger." };
   r.status = "Refusé";
@@ -185,7 +185,7 @@ export async function judgeReport(_: ReportState, form: FormData): Promise<Repor
   const { me, r } = await load(form);
   if (!r) return { error: "Ce rapport n'existe plus." };
   if (r.doj?.judge !== me.username) return { error: "Seul le juge désigné sur ce rapport peut saisir le jugement." };
-  if (r.status !== "Transmis DOJ") return { error: "Ce rapport n'attend pas de jugement." };
+  if (r.status !== "Transmis DOJ Division") return { error: "Ce rapport n'attend pas de jugement." };
   const fine = Number(text(form, "fine"));
   const minutes = Number(text(form, "minutes"));
   if (!Number.isFinite(fine) || fine < 0 || !Number.isFinite(minutes) || minutes < 0) return { error: "Indiquez l'amende et la peine retenues." };
@@ -209,7 +209,7 @@ export async function assignDoj(form: FormData) {
   };
   const before = r.doj ?? {};
   r.doj = { prosecutor: pick("prosecutor", "Procureur"), judge: pick("judge", "Juge"), lawyer: pick("lawyer", "Avocat") };
-  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Affectation DOJ modifiée" }];
+  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Affectation DOJ Division modifiée" }];
   await put("report", r);
   // Chaque personne nouvellement désignée reçoit une notification
   for (const [key, role] of [["prosecutor", "procureur"], ["judge", "juge"], ["lawyer", "avocat"]] as const) {

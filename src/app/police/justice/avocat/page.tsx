@@ -24,7 +24,7 @@ export default function LawyerPage() {
 async function Content() {
   const [me, reports, dir] = await Promise.all([requireMe(), listReports(), directory()]);
   const mine = reports.filter((r) => r.doj?.lawyer === me.username);
-  const waiting = mine.filter((r) => r.status === "Transmis DOJ");
+  const waiting = mine.filter((r) => r.status === "Transmis DOJ Division");
   return (
     <Tabs
       tabs={[

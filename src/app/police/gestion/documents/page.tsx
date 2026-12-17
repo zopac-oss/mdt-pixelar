@@ -20,8 +20,8 @@ const PRESETS: Preset[] = [
   { file: "tampon-confidentiel.svg", label: "Confidentiel", kind: "stamp" },
   { file: "tampon-urgent.svg", label: "Urgent", kind: "stamp" },
   { file: "filigrane-lspd.svg", label: "Filigrane LSPD", kind: "watermark" },
-  { file: "filigrane-doj.svg", label: "Filigrane DOJ", kind: "watermark" },
-  { file: "filigrane-division-doj.svg", label: "Filigrane DOJ", kind: "watermark" },
+  { file: "filigrane-doj.svg", label: "Filigrane DOJ Division", kind: "watermark" },
+  { file: "filigrane-division-doj.svg", label: "Filigrane DOJ Division", kind: "watermark" },
   { file: "filigrane-academy.svg", label: "Filigrane Police Academy", kind: "watermark" },
 ];
 

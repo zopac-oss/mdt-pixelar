@@ -2,10 +2,10 @@ import { canReview, type Me } from "@/lib/me";
 
 /** Salons du tchat DOJ. Le DOJ est dans tous ; chaque membre du DOJ dans le général et le sien. */
 export const CHANNELS = [
-  { id: "general", label: "Général", hint: "DOJ, procureurs, juges et avocats", role: null },
-  { id: "parquet", label: "Parquet", hint: "DOJ et procureurs", role: "Procureur" },
-  { id: "juges", label: "Juges", hint: "DOJ et juges", role: "Juge" },
-  { id: "avocats", label: "Avocats", hint: "DOJ et avocats", role: "Avocat" },
+  { id: "general", label: "Général", hint: "DOJ Division, procureurs, juges et avocats", role: null },
+  { id: "parquet", label: "Parquet", hint: "DOJ Division et procureurs", role: "Procureur" },
+  { id: "juges", label: "Juges", hint: "DOJ Division et juges", role: "Juge" },
+  { id: "avocats", label: "Avocats", hint: "DOJ Division et avocats", role: "Avocat" },
 ] as const;
 export type ChannelId = (typeof CHANNELS)[number]["id"];
 

@@ -93,6 +93,14 @@ function mem(kind: Kind) {
 
 export const newId = () => randomUUID().slice(0, 8);
 
+/** Anciens statuts renommés, convertis à la lecture (la base n'est réécrite qu'au prochain enregistrement). */
+const RENAMED_STATUS: Record<string, string> = { "Transmis DOJ": "Transmis DOJ Division" };
+function fix<T>(data: T): T {
+  const d = data as { status?: unknown };
+  if (d && typeof d.status === "string" && RENAMED_STATUS[d.status]) d.status = RENAMED_STATUS[d.status];
+  return data;
+}
+
 export async function list<T>(kind: Kind): Promise<T[]> {
   await connection();
   return peekAll<T>(kind);
@@ -100,11 +108,11 @@ export async function list<T>(kind: Kind): Promise<T[]> {
 
 /** Comme list, hors rendu de page (le proxy). */
 export async function peekAll<T>(kind: Kind): Promise<T[]> {
-  if (!url) return [...mem(kind).values()].map((v) => structuredClone(v) as T);
+  if (!url) return [...mem(kind).values()].map((v) => fix(structuredClone(v) as T));
   const { sql, ready } = db();
   await ready;
   const rows = (await sql`SELECT data FROM records WHERE kind = ${kind}`) as { data: T }[];
-  return rows.map((r) => r.data);
+  return rows.map((r) => fix(r.data));
 }
 
 export async function get<T>(kind: Kind, id: string): Promise<T | null> {
@@ -116,12 +124,12 @@ export async function get<T>(kind: Kind, id: string): Promise<T | null> {
 export async function peek<T>(kind: Kind, id: string): Promise<T | null> {
   if (!url) {
     const v = mem(kind).get(id);
-    return v ? (structuredClone(v) as T) : null;
+    return v ? fix(structuredClone(v) as T) : null;
   }
   const { sql, ready } = db();
   await ready;
   const rows = (await sql`SELECT data FROM records WHERE kind = ${kind} AND id = ${id}`) as { data: T }[];
-  return rows[0]?.data ?? null;
+  return rows[0] ? fix(rows[0].data) : null;
 }
 
 export async function put<T extends { id: string }>(kind: Kind, item: T): Promise<T> {

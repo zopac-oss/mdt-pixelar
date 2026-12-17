@@ -30,8 +30,8 @@ async function Content() {
   const [me, reports, dir, statements] = await Promise.all([requireMe(), listReports(), directory(), listStatements()]);
   // Le procureur ne voit que les rapports où il est désigné (le DOJ voit tout)
   const mine = canReview(me) ? reports : reports.filter((r) => r.doj?.prosecutor === me.username);
-  const sent = mine.filter((r) => ["Transmis DOJ", "Jugé", "Clôturé"].includes(r.status) && (r.status === "Transmis DOJ" || r.dojStatus || r.judgement));
-  const open = sent.filter((r) => r.status === "Transmis DOJ");
+  const sent = mine.filter((r) => ["Transmis DOJ Division", "Jugé", "Clôturé"].includes(r.status) && (r.status === "Transmis DOJ Division" || r.dojStatus || r.judgement));
+  const open = sent.filter((r) => r.status === "Transmis DOJ Division");
   const waiting = open.filter((r) => r.dojStatus !== "Classé sans suite");
   const complaints = statements.filter((s) => s.kind === "Plainte");
 
@@ -58,7 +58,7 @@ async function Content() {
                 <thead className="border-b border-line">
                   <tr>
                     <th scope="col" className={`${th} pl-5`}>Individu</th>
-                    <th scope="col" className={th}>Rapports au DOJ</th>
+                    <th scope="col" className={th}>Rapports à la DOJ Division</th>
                     <th scope="col" className={th}>Amende totale</th>
                     <th scope="col" className={th}>Peine totale</th>
                     <th scope="col" className={th}>Dernier rapport</th>
@@ -98,7 +98,7 @@ async function Content() {
               </table>
             </div>
           ) : (
-            <div className="card"><Empty>Aucun individu avec un rapport au DOJ.</Empty></div>
+            <div className="card"><Empty>Aucun individu avec un rapport à la DOJ Division.</Empty></div>
           ),
         },
         { id: "rapports", label: "Rapports d'arrestation", count: sent.length, content: <ReportTable reports={sent} dir={dir} mode="procureur" me={me.username} empty="Aucun rapport où vous êtes désigné procureur." /> },

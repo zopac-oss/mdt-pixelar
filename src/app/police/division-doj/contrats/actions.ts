@@ -14,7 +14,7 @@ const date = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 /** Nouveau contrat d'entreprise (DOJ). */
 export async function createBizContract(_: ActionState, form: FormData): Promise<ActionState> {
   const me = await requireMe();
-  if (!canReview(me) && !isHighRank(me)) return { error: "Réservé au DOJ." };
+  if (!canReview(me) && !isHighRank(me)) return { error: "Réservé à la DOJ Division." };
   const companyId = text(form, "companyId");
   const registered = companyId ? await get<SimpleEntry>("company", companyId) : null;
   const company = registered?.name ?? text(form, "company");
