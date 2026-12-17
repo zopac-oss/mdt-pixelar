@@ -12,7 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-18",
     title: "Police Academy",
     items: [
-      { area: "Police Academy", text: "Ressources : nouveaux thèmes PPA, Lead terrain, Général, Protocole fusillade, Convoi, MDT, CQB et Contrôle routier. Un lien collé sans « https:// » est accepté et complété." },
+      { area: "Police Academy", text: "Ressources : nouveaux thèmes PPA, Lead terrain, Droits Miranda, Protocole fusillade, Convoi, MDT, CQB et Contrôle routier. Un lien collé sans « https:// » est accepté et complété." },
       { area: "Police Academy", text: "Ressources : nouvelles cartes par thème, avec le type de lien (YouTube, GDoc, lien) et une flèche pour l'ouvrir." },
     ],
   },

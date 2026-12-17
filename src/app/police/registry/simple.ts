@@ -107,4 +107,4 @@ export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés"
 export const DRUG_FAMILIES = ["Cannabis", "Synthétique", "Opioïde", "Stimulant", "Autre"];
 export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
 export const PLAN_CATEGORIES = ["Prise d'otage", "Braquage", "Fusillade", "Descente", "Escorte", "Évacuation", "Autre"];
-export const PA_DOC_CATEGORIES = ["PPA", "Procédures", "Lead terrain", "Radio", "Général", "Protocole fusillade", "Convoi", "MDT", "CQB", "Contrôle routier", "Code pénal", "Tenue", "Conduite", "Vidéos", "Autre"];
+export const PA_DOC_CATEGORIES = ["PPA", "Procédures", "Lead terrain", "Radio", "Droits Miranda", "Protocole fusillade", "Convoi", "MDT", "CQB", "Contrôle routier", "Code pénal", "Tenue", "Conduite", "Vidéos", "Autre"];
