@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Check, FileText, Gavel, History, MapPin, Scale, ScrollText, UserRound, X } from "lucide-react";
+import { Check, FileText, Gavel, History, MapPin, Scale, Printer, ScrollText, UserRound, X } from "lucide-react";
 import { directory, formatDate, formatDateTime, listWarrants, type ArrestReport } from "@/lib/data";
 import type { WarrantRequest } from "@/lib/data/types";
 import { Avatar, BackLink, Badge, PageHeader, Panel } from "@/components/ui";
@@ -90,6 +90,11 @@ async function Mandate({ params }: Pick<PageProps<"/police/justice/mandats/[id]"
         description={`Demandé le ${formatDateTime(w.requestedAt)} par ${dir.agentName(w.requestedBy)}`}
         actions={
           <div className="flex items-center gap-2">
+            {(w.status === "Accordé" || w.status === "Exécuté") && (
+              <Link href={`/police/justice/mandats/${w.id}/imprimer`} className="btn btn-ghost h-9">
+                <Printer size={15} aria-hidden /> Imprimer
+              </Link>
+            )}
             <span className="font-mono text-[12.5px] text-text-3">{w.number}</span>
             <Badge tone={STATUS_TONE[w.status]}>{w.status}</Badge>
           </div>

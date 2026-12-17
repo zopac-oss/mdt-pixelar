@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { Bell as BellIcon } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Bell as BellIcon, Volume2, VolumeX } from "lucide-react";
+import { chime, setSound, soundOn, subscribeSound, unlockAudio } from "./chime";
 import { cn } from "@/lib/cn";
 import { readNotice } from "./notice-actions";
 
@@ -16,6 +18,31 @@ export function Bell({ items }: { items: Item[] }) {
   const [, start] = useTransition();
   const box = useRef<HTMLDivElement>(null);
   const unread = items.filter((i) => !i.read).length;
+  const router = useRouter();
+  const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
+
+  // Son à chaque nouvelle notification : la cloche demande toutes les 20 s s'il y a du nouveau.
+  // « mdt:heard » garde la plus récente déjà annoncée, pour ne pas sonner à chaque page.
+  const newest = items.filter((i) => !i.read).reduce((m, i) => (i.at > m ? i.at : m), "");
+  useEffect(() => {
+    unlockAudio();
+  }, []);
+  useEffect(() => {
+    const announce = (latest: string, fromPoll: boolean) => {
+      const heard = localStorage.getItem("mdt:heard") ?? "";
+      if (!latest || latest <= heard) return;
+      localStorage.setItem("mdt:heard", latest);
+      // Première visite : on retient sans sonner
+      if (heard) chime();
+      if (fromPoll) router.refresh();
+    };
+    announce(newest, false);
+    const id = window.setInterval(async () => {
+      const r = await fetch("/api/notices", { cache: "no-store" }).catch(() => null);
+      if (r?.ok) announce(((await r.json()) as { latest?: string }).latest ?? "", true);
+    }, 20000);
+    return () => window.clearInterval(id);
+  }, [newest, router]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +74,22 @@ export function Bell({ items }: { items: Item[] }) {
       {open && (
         <div className="pop-in absolute top-full right-0 z-40 mt-2 w-[min(360px,calc(100vw-24px))] max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--topbar-h)+4px)] max-sm:mt-0 max-sm:w-auto overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <p className="text-[13.5px] font-semibold">Notifications</p>
+            <p className="flex items-center gap-1 text-[13.5px] font-semibold">
+              Notifications
+              <button
+                type="button"
+                aria-pressed={sound}
+                title={sound ? "Son activé : cliquez pour couper" : "Son coupé : cliquez pour l'activer"}
+                aria-label={sound ? "Couper le son des notifications" : "Activer le son des notifications"}
+                onClick={() => {
+                  setSound(!sound);
+                  if (!sound) chime(true);
+                }}
+                className="ml-1 grid size-7 place-items-center rounded-full text-text-3 transition-colors duration-150 hover:bg-hover hover:text-text"
+              >
+                {sound ? <Volume2 size={15} aria-hidden /> : <VolumeX size={15} aria-hidden />}
+              </button>
+            </p>
             {unread > 0 && (
               <button type="button" onClick={() => start(() => readNotice())} className="text-[12.5px] text-accent-ink hover:underline">
                 Tout marquer comme lu

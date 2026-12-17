@@ -33,7 +33,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, CalendarDays, Briefcase, Stamp, LockKeyhole, Printer, Backpack, CarFront, Wallet } from "lucide-react";
+  TriangleAlert, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, CalendarDays, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
 export type NavAccess = "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -156,10 +156,8 @@ export const NAV: NavGroup[] = [
       { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true, access: "high" },
       { label: "Journal des actions", href: "/police/journal", icon: History, ready: true, access: "high" },
       { label: "Permissions", href: "/police/gestion/permissions", icon: LockKeyhole, ready: true, access: "high" },
-      { label: "Équipement", href: "/police/gestion/equipement", icon: Backpack, ready: true, access: "high" },
-      { label: "Véhicules du service", href: "/police/gestion/vehicules", icon: CarFront, ready: true, access: "high" },
-      { label: "Suivi financier", href: "/police/gestion/finances", icon: Wallet, ready: true, access: "high" },
       { label: "Documents imprimés", href: "/police/gestion/documents", icon: Printer, ready: true, access: "high" },
+      { label: "Maintenance", href: "/police/gestion/maintenance", icon: Wrench, ready: true, access: "high" },
     ],
   },
 ];

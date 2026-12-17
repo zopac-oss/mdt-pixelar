@@ -183,8 +183,6 @@ const R: [RegExp, PageHelp][] = [
     "Collez une image avec Ctrl + V au-dessus d'un bloc, ou cliquez sur l'aperçu.",
     "Le logo remplace le sceau du LSPD, le tampon se pose à côté des signatures, le filigrane s'imprime très clair au centre.",
   ] }],
-  [/^\/police\/gestion\/(equipement|vehicules)$/, { title: "Matériel et véhicules", tips: ["Changez l'état directement dans la liste. Le commandement seul peut ajouter ou modifier."] }],
-  [/^\/police\/gestion\/finances$/, { title: "Suivi financier", tips: ["Une ligne « En attente » ou « Annulé » ne compte pas dans le solde.", "La tuile « Tickets routiers » additionne les tickets payés, d'après le Code pénal."] }],
 
   /* ---------- Compte ---------- */
   [/^\/police\/profil$/, { title: "Mon profil", tips: [

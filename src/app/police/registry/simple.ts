@@ -1,5 +1,5 @@
 /** Registres simples : un formulaire, une liste, un statut. Lu par le serveur et les pages. */
-export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc" | "summons" | "ticket" | "prison" | "equipment" | "fleet" | "finance";
+export type SimpleKind = "company" | "evidence" | "agent-incident" | "drug" | "case" | "ems-message" | "sanction" | "pa-doc" | "summons" | "ticket" | "prison";
 
 export type SimpleEntry = {
   id: string;
@@ -83,24 +83,6 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
       report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.toUpperCase() },
     },
   },
-  equipment: {
-    required: { item: "Choisissez le type d'équipement.", serial: "Indiquez le numéro de série." },
-    optional: ["agent", "note"],
-    statuses: ["En stock", "Attribué", "En réparation", "Perdu", "Réformé"],
-    formats: { serial: { re: /^[A-Z0-9-]{2,20}$/, error: "Le numéro de série fait 2 à 20 lettres, chiffres ou tirets.", clean: (v) => v.toUpperCase().replace(/\s+/g, "") } },
-  },
-  fleet: {
-    required: { model: "Indiquez le modèle.", plate: "Indiquez la plaque.", unit: "Choisissez l'affectation." },
-    optional: ["agent", "note"],
-    statuses: ["En service", "Au garage", "Hors service"],
-    formats: { plate: { re: /^[A-Z0-9]{2,8}$/, error: "La plaque fait jusqu'à 8 lettres ou chiffres.", clean: (v) => v.toUpperCase().replace(/\s+/g, "") } },
-  },
-  finance: {
-    required: { type: "Choisissez recette ou dépense.", label: "Indiquez le libellé.", amount: "Indiquez le montant.", category: "Choisissez la catégorie." },
-    optional: ["date", "note"],
-    statuses: ["Validé", "En attente", "Annulé"],
-    formats: { amount: { re: /^\d{1,9}$/, error: "Le montant est un nombre entier de dollars.", clean: (v) => v.replace(/[\s$.,]/g, "") } },
-  },
   "ems-message": {
     required: { message: "Écrivez votre message." },
     optional: ["citizen"],
@@ -117,8 +99,4 @@ export const SECTORS = ["Restauration", "Garage", "Commerce", "Divertissement", 
 export const AGENT_INCIDENT_TYPES = ["Conflit entre agents", "Propos déplacés", "Insubordination", "Non-respect d'une procédure", "Comportement", "Autre"];
 export const DRUG_FAMILIES = ["Cannabis", "Synthétique", "Opioïde", "Stimulant", "Autre"];
 export const SANCTION_TYPES = ["Convocation", "Avertissement", "Blâme", "Mise à pied", "Rétrogradation", "Renvoi"];
-export const EQUIPMENT_ITEMS = ["Radio", "Gilet pare-balles", "Arme de service", "Taser", "Menottes", "Lampe", "Trousse de secours", "Bodycam", "Autre"];
-export const FLEET_UNITS = ["Patrouille", "Traffic Division", "Metropolitan Division", "Police Academy", "Command Staff", "BCSO", "Banalisé"];
-export const FINANCE_TYPES = ["Recette", "Dépense"];
-export const FINANCE_CATEGORIES = ["Amendes", "Subvention", "Salaires", "Véhicules", "Équipement", "Formation", "Locaux", "Autre"];
 export const PA_DOC_CATEGORIES = ["Procédures", "Tenue", "Radio", "Code pénal", "Conduite", "Vidéos", "Autre"];

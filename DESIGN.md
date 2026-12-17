@@ -85,7 +85,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | `vehicle`, `weapon`, `warrant`, `bracelet` | `Vehicle`, `Weapon`, `Warrant`, `Bracelet` | `src/lib/data/types.ts` |
 | `statement` (plaintes, dépositions, interrogatoires) | `Statement` | `src/lib/data/types.ts` |
 | `group`, `group-zone`, `group-place`, `drug`, `metro-file` | `GroupRecord`, `GroupZone`, `GroupPlace`, `MetroDrug`, `MetroFile` | `src/lib/data/types.ts` |
-| `summons`, `prison`, `ticket`, `evidence`, `company`, `sanction`, `agent-incident`, `ems-message`, `case`, `pa-doc`, `equipment`, `fleet`, `finance` | `SimpleEntry` (registres simples, champs décrits dans `SIMPLE`) | `src/app/police/registry/simple.ts` |
+| `summons`, `prison`, `ticket`, `evidence`, `company`, `sanction`, `agent-incident`, `ems-message`, `case`, `pa-doc` | `SimpleEntry` (registres simples, champs décrits dans `SIMPLE`) | `src/app/police/registry/simple.ts` |
 | `service` (pages fermées par grade, images des documents imprimés) | `PagePerms`, `ServiceDocs` | `src/lib/service.ts` |
 | `agent` (profil agent : divisions, formations, signature…) | `AgentProfile` | `src/lib/unit.ts` |
 | `pa-session`, `pa-candidate`, `pa-rookie`, `pa-…` (Police Academy), `td-…` (Traffic Division), `agent-note` | types déclarés à côté de leur page | `src/app/police/academy/`, `src/app/police/traffic/`, `src/app/police/organization/agents/[id]/notes.ts` |

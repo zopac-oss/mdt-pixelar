@@ -11,7 +11,6 @@ function allowed(me: Me, kind: RegisterKind) {
   if (kind === "pa-doc") return inDivision(me, "Police Academy");
   if (kind === "sanction") return isHighRank(me);
   if (kind === "agent-incident") return isHighRank(me);
-  if (kind === "equipment" || kind === "fleet" || kind === "finance") return isHighRank(me);
   return true;
 }
 import { get, list, newId, put } from "@/lib/store";

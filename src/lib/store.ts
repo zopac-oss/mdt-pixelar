@@ -54,10 +54,7 @@ export type Kind =
   | "hearing"
   | "training"
   | "warrant-request"
-  | "service"
-  | "equipment"
-  | "fleet"
-  | "finance";
+  | "service";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
