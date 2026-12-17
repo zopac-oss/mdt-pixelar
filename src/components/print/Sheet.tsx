@@ -5,6 +5,7 @@
 */
 import type { ReactNode } from "react";
 import { signatureFamily } from "@/lib/signature";
+import { PoleImg } from "./PoleImg";
 
 export const NAVY = "#1c2b47";
 export const GOLD = "#d4ad3a";
@@ -60,9 +61,8 @@ export function Seal({ service = "LSPD", size = 96, faded = false }: { service?:
 export function Sheet({ children, className = "", label }: { children: ReactNode; className?: string; label: string }) {
   return (
     <div data-sheet={label} className={`sheet relative flex min-h-[1123px] w-[794px] flex-col bg-white text-[11px] leading-snug text-[#111] ${className}`}>
-      {/* Filigrane du service (image vide s'il n'y en a pas) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/api/service-image/watermark" alt="" aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
+      {/* Filigrane du pôle d'où l'on imprime (sinon celui du service, image vide s'il n'y en a pas) */}
+      <PoleImg kind="watermark" className="pointer-events-none absolute top-1/2 left-1/2 w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
       {children}
     </div>
   );
@@ -195,14 +195,12 @@ export function DocFooter({ service, reference }: { service: string; reference: 
 }
 
 /** Cadre de signature ; `font` : police choisie par l'agent dans son profil. */
-export function Signature({ label, name, date, font, stamp = "/api/service-image/stamp" }: { label: string; name?: string; date?: string; font?: string; /** Tampon posé à côté (par défaut celui du service). */ stamp?: string }) {
+export function Signature({ label, name, date, font, stamp }: { label: string; name?: string; date?: string; font?: string; /** Tampon posé à côté (par défaut celui du pôle d'où l'on imprime ; "" : aucun). */ stamp?: string }) {
   return (
     <div className="relative flex-1 rounded border border-[#d5d8de] px-3 pt-1.5 pb-2">
       {/* Tampon du service à côté d'une signature (image vide s'il n'y en a pas) */}
-      {name && stamp && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={stamp} alt="" aria-hidden className="pointer-events-none absolute top-1 right-3 h-[58px] w-[58px] rotate-[-8deg] object-contain opacity-85 mix-blend-multiply" />
-      )}
+      {/* Pas de mode de fusion : à l'export PDF il fait passer le tampon en image grossière */}
+      {name && stamp !== "" && <PoleImg kind="stamp" src={stamp} className="pointer-events-none absolute top-0.5 right-16 h-[62px] w-[62px] rotate-[-8deg] object-contain opacity-90" />}
       <p className="text-[8px] font-semibold tracking-[0.12em] text-[#999]">{label.toUpperCase()}</p>
       <p className="mt-2 h-[28px] overflow-hidden text-[19px] leading-[28px] whitespace-nowrap" style={{ color: NAVY, fontFamily: signatureFamily(font) }}>
         {name}

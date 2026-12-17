@@ -113,15 +113,27 @@ async function CitizenView({
     <>
       <BackLink href="/police/citizens">Citoyens</BackLink>
 
-      {warrants.map((w) => (
-        <div key={w.id} role="alert" className="mb-4 flex items-start gap-3 rounded-[var(--radius-lg)] border border-warn/35 bg-[linear-gradient(90deg,rgba(245,185,71,0.16),rgba(245,185,71,0.05))] px-5 py-3.5">
-          <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-warn" />
-          <p className="text-[14px]">
-            <span className="font-semibold">Personne recherchée.</span> {w.reason}
-            <span className="block text-[12.5px] text-text-2">Mandat émis par {w.issuedBy} le {formatDateTime(w.issuedAt)}</span>
-          </p>
-        </div>
-      ))}
+      {warrants.length > 0 && (
+        <section role="alert" aria-label="Recherché" className="mb-4 overflow-hidden rounded-[var(--radius-lg)] border border-warn/35 bg-[linear-gradient(90deg,rgba(245,185,71,0.13),rgba(245,185,71,0.04))]">
+          <header className="flex items-center gap-2.5 border-b border-warn/20 px-5 py-3">
+            <TriangleAlert aria-hidden className="size-5 shrink-0 text-warn" />
+            <h2 className="text-[14px] font-semibold tracking-wide text-warn uppercase">Recherché</h2>
+            <span className="tabular rounded-full bg-warn/15 px-2 text-[12px] font-medium text-warn">
+              {warrants.length} mandat{warrants.length > 1 ? "s" : ""} actif{warrants.length > 1 ? "s" : ""}
+            </span>
+          </header>
+          <ul className="divide-y divide-warn/15">
+            {warrants.map((w) => (
+              <li key={w.id} className="px-5 py-2.5 text-[14px]">
+                <span className="font-medium">{w.reason}</span>
+                <span className="block text-[12.5px] text-text-2">
+                  Émis par {w.issuedBy} le {formatDateTime(w.issuedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {jailed && (
         <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-line-strong bg-raised px-5 py-3 text-[14px]">
           <Landmark aria-hidden className="size-5 shrink-0 text-text-2" />

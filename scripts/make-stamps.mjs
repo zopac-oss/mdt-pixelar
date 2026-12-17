@@ -26,8 +26,8 @@ const scales = (cx, cy, s, c) => `<g fill="none" stroke="${c}" stroke-width="${s
 
 /** Grain d'encre : le tampon n'est jamais parfaitement plein. */
 const ink = `<filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
-  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.4" result="m"/>
+  <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="m"/>
   <feComposite in="SourceGraphic" in2="m" operator="in"/>
 </filter>`;
 
@@ -118,6 +118,9 @@ const MARKS = {
   "filigrane-doj": { top: "DEPARTMENT OF JUSTICE", bottom: "STATE OF SAN ANDREAS", glyph: "scales", color: "#1c2b47" },
   "filigrane-division-doj": { top: "DIVISION DOJ", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "DOJ", color: "#1c2b47" },
   "filigrane-academy": { top: "POLICE ACADEMY", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "PA", color: "#1c2b47" },
+  "filigrane-metro": { top: "METROPOLITAN DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "METRO", color: "#1c2b47" },
+  "filigrane-traffic": { top: "TRAFFIC DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "TD", color: "#1c2b47" },
+  "filigrane-command-staff": { top: "COMMAND STAFF", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "CS", color: "#1c2b47" },
 };
 
 for (const [k, v] of Object.entries(STAMPS)) writeFileSync(`public/tampons/${k}.svg`, stamp(v));
