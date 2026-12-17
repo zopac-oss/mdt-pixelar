@@ -22,7 +22,13 @@ export function CitizenCombo({
   onPick,
   hideLabel,
   defaultId,
+  freeName,
+  required,
 }: {
+  /** Nom du champ caché qui reçoit le nom, choisi ou écrit à la main : accepte une personne non recensée. */
+  freeName?: string;
+  /** Affiche l'astérisque ; avec `freeName`, le navigateur refuse aussi l'envoi d'un champ vide. */
+  required?: boolean;
   /** Citoyen déjà choisi (modification). */
   defaultId?: string;
   label: string;
@@ -87,13 +93,18 @@ export function CitizenCombo({
     } else if (e.key === "Enter" && open) {
       e.preventDefault(); // ne pas envoyer le formulaire en choisissant
       if (matches[active]) choose(matches[active]);
+      else if (freeName) setOpen(false);
     } else if (e.key === "Escape") setOpen(false);
   };
 
   return (
-    <div ref={box} className="relative block space-y-1.5">
-      <label htmlFor={id} className={hideLabel ? "sr-only" : "block text-[13px] font-medium text-text-2"}>{label}</label>
+    <div ref={box} className="relative grid grid-cols-1 content-start gap-1.5">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "block text-[13px] font-medium text-text-2"}>
+        {label}
+        {required && <span aria-hidden className="text-danger"> *</span>}
+      </label>
       <input type="hidden" name={name} value={picked?.id ?? ""} />
+      {freeName && <input type="hidden" name={freeName} value={picked?.name ?? query.trim()} />}
       {picked ? (
         <div className="flex h-10 items-center gap-2 rounded-md border border-accent bg-accent-soft px-3 text-[13.5px]">
           <span className="min-w-0 flex-1 truncate font-medium">{picked.name}</span>
@@ -120,6 +131,7 @@ export function CitizenCombo({
           aria-autocomplete="list"
           aria-activedescendant={open && matches[active] ? `${listId}-${matches[active].id}` : undefined}
           autoComplete="off"
+          required={required && !!freeName}
           value={query}
           placeholder={placeholder}
           onChange={(e) => {

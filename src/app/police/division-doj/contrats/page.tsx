@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { FilePlus2 } from "lucide-react";
-import { listSimple } from "@/lib/data";
+import { fullName, listCitizens, listSimple } from "@/lib/data";
 import { list } from "@/lib/store";
 import { Gate } from "@/components/Gate";
 import { Modal } from "@/components/Modal";
+import { CitizenCombo } from "@/components/CitizenCombo";
 import { ActionForm } from "@/components/ActionForm";
 import { Input, Select, Textarea } from "@/components/form";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
@@ -17,7 +18,8 @@ export const metadata: Metadata = { title: "Contrats d'entreprise" };
 const tone = (s: BizContract["status"]) => (s === "Actif" ? "ok" : s === "Rompu" ? "danger" : "neutral");
 
 async function Contracts() {
-  const [contracts, companies] = await Promise.all([list<BizContract>("biz-contract"), listSimple("company")]);
+  const [contracts, companies, citizens] = await Promise.all([list<BizContract>("biz-contract"), listSimple("company"), listCitizens()]);
+  const people = citizens.map((c) => ({ id: c.id, name: fullName(c) }));
   const byCompany = new Map<string, BizContract[]>();
   for (const c of [...contracts].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) byCompany.set(c.company, [...(byCompany.get(c.company) ?? []), c]);
   const groups = [...byCompany.entries()].sort((a, b) => a[0].localeCompare(b[0], "fr"));
@@ -34,8 +36,8 @@ async function Contracts() {
                 <Input label="Ou nom de l'entreprise" name="company" placeholder="Si elle n'est pas au registre" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Input label="Représentant de l'entreprise" name="employer" required placeholder="Prénom Nom, gérant" />
-                <Input label="Employé" name="employee" required placeholder="Prénom Nom" />
+                <CitizenCombo label="Représentant de l'entreprise" name="employerId" freeName="employer" required citizens={people} placeholder="Tapez le nom du représentant…" emptyText="Non recensé : le nom écrit sera gardé." />
+                <CitizenCombo label="Employé" name="employeeId" freeName="employee" required citizens={people} placeholder="Tapez le nom de l'employé…" emptyText="Non recensé : le nom écrit sera gardé." />
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <Input label="Poste" name="position" required placeholder="Ex. Mécanicien" />

@@ -14,6 +14,7 @@ export const UPDATES: Update[] = [
     items: [
       { area: "Menu", text: "Le tableau de bord sort des catégories : c'est la page d'accueil, toujours en haut du menu." },
       { area: "Menu", text: "Catégories réorganisées : Terrain (incidents actifs, citoyens, liaison EMS), Procédures (rapports d'arrestation, plaintes, dépositions, interrogatoires, convocations, tickets, saisies), Registres (véhicules, armes, entreprises, mandats, bracelets, prison, registre des incidents), puis Ressources. Chaque division commence par « Accueil »." },
+      { area: "Justice", text: "Contrats d'entreprise : le représentant et l'employé se cherchent au clavier parmi les citoyens. Un nom non recensé peut toujours être écrit à la main." },
       { area: "Menu", text: "Un seul groupe ouvert à la fois, Terrain compris : en ouvrir un autre le referme." },
       { area: "Menu", text: "Deux groupes distincts : « Supervision (SPV) » (rapports d'incident agents, statistiques), ouvert à la Supervisor team, et « Command Staff (CS) » pour le reste de la gestion." },
       { area: "Menu", text: "Le DOJ s'appelle maintenant « DOJ Division » partout : menu, tchat, statut « Transmis DOJ Division », rapports, fiches agents, rôles et tampons. « Metro » devient « Metropolitan Division » partout." },

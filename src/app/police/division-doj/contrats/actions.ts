@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { get, newId, nextNumber, put } from "@/lib/store";
 import { canReview, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { logAction, trash } from "@/lib/audit";
+import { fullName, type Citizen } from "@/lib/data";
 import type { ActionState } from "@/components/ActionForm";
 import type { SimpleEntry } from "@/app/police/registry/simple";
 import { CONTRACT_KINDS, CONTRACT_STATES, PAY_RHYTHMS, type BizContract } from "./model";
@@ -23,8 +24,11 @@ export async function createBizContract(_: ActionState, form: FormData): Promise
   const start = date(text(form, "start"));
   const end = date(text(form, "end"));
   if (!company) return { error: "Choisissez ou écrivez l'entreprise." };
-  if (!text(form, "employer")) return { error: "Indiquez le représentant de l'entreprise." };
-  if (!text(form, "employee")) return { error: "Indiquez le nom de l'employé." };
+  const [employerCard, employeeCard] = await Promise.all(["employerId", "employeeId"].map((k) => (text(form, k) ? get<Citizen>("citizen", text(form, k)) : null)));
+  const employer = employerCard ? fullName(employerCard) : text(form, "employer");
+  const employee = employeeCard ? fullName(employeeCard) : text(form, "employee");
+  if (!employer) return { error: "Indiquez le représentant de l'entreprise." };
+  if (!employee) return { error: "Indiquez le nom de l'employé." };
   if (!text(form, "position")) return { error: "Indiquez le poste." };
   if (!CONTRACT_KINDS.includes(kind)) return { error: "Choisissez le type de contrat." };
   if (!start) return { error: "Indiquez la date de début." };
@@ -38,8 +42,10 @@ export async function createBizContract(_: ActionState, form: FormData): Promise
     company: company.slice(0, 80),
     companyId: registered ? registered.id : undefined,
     sector: registered?.sector,
-    employer: text(form, "employer").slice(0, 80),
-    employee: text(form, "employee").slice(0, 80),
+    employer: employer.slice(0, 80),
+    employerCitizenId: employerCard?.id,
+    employee: employee.slice(0, 80),
+    employeeCitizenId: employeeCard?.id,
     position: text(form, "position").slice(0, 80),
     kind,
     start,

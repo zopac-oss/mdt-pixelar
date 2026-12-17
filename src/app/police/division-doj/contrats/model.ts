@@ -7,6 +7,8 @@ export type BizContract = {
   companyId?: string;
   sector?: string;
   employer: string;
+  /** Fiches citoyens, quand les personnes sont recensées. */
+  employerCitizenId?: string;
   employee: string;
   employeeCitizenId?: string;
   position: string;
