@@ -27,7 +27,7 @@ export default async function PlansPage() {
             fields={[
               { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Prise d'otage en banque" },
               { name: "category", label: "Type d'intervention", type: "select", options: PLAN_CATEGORIES, required: true },
-              { name: "units", label: "Unités engagées", type: "text", placeholder: "Ex. 4 patrouilles, négociateur, Metro" },
+              { name: "units", label: "Unités engagées", type: "text", placeholder: "Ex. 4 patrouilles, négociateur, Metropolitan Division" },
               { name: "url", label: "Lien d'un schéma (facultatif)", type: "text", placeholder: "https://…" },
               { name: "note", label: "Situation", type: "textarea", placeholder: "Quand appliquer ce plan : le contexte, les risques." },
               { name: "steps", label: "Étapes (une par ligne)", type: "textarea", required: true, placeholder: "Boucler le périmètre et couper la circulation\nÉtablir le contact avec les preneurs d'otage\n…" },

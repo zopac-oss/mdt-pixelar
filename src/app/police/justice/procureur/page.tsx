@@ -28,7 +28,7 @@ const th = "py-3 pr-4 text-left text-[11.5px] font-semibold uppercase tracking-w
 
 async function Content() {
   const [me, reports, dir, statements] = await Promise.all([requireMe(), listReports(), directory(), listStatements()]);
-  // Le procureur ne voit que les rapports où il est désigné (la Division DOJ voit tout)
+  // Le procureur ne voit que les rapports où il est désigné (le DOJ voit tout)
   const mine = canReview(me) ? reports : reports.filter((r) => r.doj?.prosecutor === me.username);
   const sent = mine.filter((r) => ["Transmis DOJ", "Jugé", "Clôturé"].includes(r.status) && (r.status === "Transmis DOJ" || r.dojStatus || r.judgement));
   const open = sent.filter((r) => r.status === "Transmis DOJ");

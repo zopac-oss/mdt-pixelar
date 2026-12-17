@@ -36,9 +36,9 @@ async function Contract({ id }: { id: string }) {
           <Trash2 aria-hidden className="size-4" />
         </ConfirmAction>
       </div>
-      <PrintViewer fileName={`Contrat ${c.number} - ${c.company} - ${c.employee}`} title="Contrat de travail" pages={["le contrat"]} description={`${c.company} · ${c.employee} · ${c.position}. Filigrane et tampon de la Division DOJ.`}>
+      <PrintViewer fileName={`Contrat ${c.number} - ${c.company} - ${c.employee}`} title="Contrat de travail" pages={["le contrat"]} description={`${c.company} · ${c.employee} · ${c.position}. Filigrane et tampon du DOJ.`}>
         <Sheet label="le contrat">
-          <DocHeader service="LSPD" title="Contrat de travail" note={`${c.company} · ${c.kind} · visé par la Division DOJ`} reference={c.number} date={formatDate(c.createdAt)} />
+          <DocHeader service="LSPD" title="Contrat de travail" note={`${c.company} · ${c.kind} · visé par le DOJ`} reference={c.number} date={formatDate(c.createdAt)} />
           <DocBody>
             <Block title="Résumé">
               <div className="grid grid-cols-3 gap-x-4 gap-y-2.5">
@@ -61,7 +61,7 @@ async function Contract({ id }: { id: string }) {
             <div className="flex gap-4 py-6">
               <Signature label="L'employeur" name={c.employer} date={formatDate(c.createdAt)} stamp="" />
               <Signature label="L'employé" name={c.employee} date={formatDate(c.createdAt)} stamp="" />
-              <Signature label="Visa Division DOJ" name={c.createdBy.split("|")[1]?.trim()} date={formatDate(c.createdAt)} />
+              <Signature label="Visa DOJ" name={c.createdBy.split("|")[1]?.trim()} date={formatDate(c.createdAt)} />
             </div>
           </DocBody>
           <DocFooter service="LSPD" reference={c.number} />

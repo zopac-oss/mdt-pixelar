@@ -46,7 +46,7 @@ export function AgentEditor({ account, profile, lists, self }: { account: Accoun
         </div>
       </Section>
 
-      <Section title="Rôles" hint="Command Staff : gère les comptes et les agents. Procureur, Juge, Avocat : ouvrent leur espace Justice. La validation des rapports se fait par la division « Division DOJ ».">
+      <Section title="Rôles" hint="Command Staff : gère les comptes et les agents. Procureur, Juge, Avocat : ouvrent leur espace Justice. La validation des rapports se fait par la division « DOJ ».">
         <div className={grid}>
           {lists.roles.map((r) => (
             <Box key={r} name="roles" value={r} label={r} checked={profile.roles.includes(r)} />

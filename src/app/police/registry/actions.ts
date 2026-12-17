@@ -5,7 +5,7 @@ import { directory } from "@/lib/data";
 import { notifyLabel } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
-import { inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { canFlagCitizen, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { can, gradeDefault, type Level, DIVISION_WRITE } from "@/lib/service";
 
 /** Page du menu de chaque registre (pour les réglages de Permissions). */
@@ -29,7 +29,7 @@ function allowed(me: Me, kind: RegisterKind) {
   if (kind === "pa-doc") return inDivision(me, "Police Academy");
   if (kind === "plan") return inDivision(me, "Metropolitan Division");
   if (kind === "sanction") return isHighRank(me);
-  if (kind === "agent-incident") return isHighRank(me);
+  if (kind === "agent-incident") return canFlagCitizen(me);
   return true;
 }
 import { get, list, newId, put } from "@/lib/store";

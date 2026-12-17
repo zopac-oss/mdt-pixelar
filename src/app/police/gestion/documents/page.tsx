@@ -8,7 +8,7 @@ import { StampGallery, type Preset } from "./StampGallery";
 
 const PRESETS: Preset[] = [
   { file: "tampon-lspd.svg", label: "LSPD", kind: "stamp" },
-  { file: "tampon-division-doj.svg", label: "Division DOJ", kind: "stamp" },
+  { file: "tampon-division-doj.svg", label: "DOJ", kind: "stamp" },
   { file: "tampon-tribunal.svg", label: "Tribunal (juge)", kind: "stamp" },
   { file: "tampon-parquet.svg", label: "Parquet (procureur)", kind: "stamp" },
   { file: "tampon-avocat.svg", label: "Barreau (avocat)", kind: "stamp" },
@@ -21,7 +21,7 @@ const PRESETS: Preset[] = [
   { file: "tampon-urgent.svg", label: "Urgent", kind: "stamp" },
   { file: "filigrane-lspd.svg", label: "Filigrane LSPD", kind: "watermark" },
   { file: "filigrane-doj.svg", label: "Filigrane DOJ", kind: "watermark" },
-  { file: "filigrane-division-doj.svg", label: "Filigrane Division DOJ", kind: "watermark" },
+  { file: "filigrane-division-doj.svg", label: "Filigrane DOJ", kind: "watermark" },
   { file: "filigrane-academy.svg", label: "Filigrane Police Academy", kind: "watermark" },
 ];
 

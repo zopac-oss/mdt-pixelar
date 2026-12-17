@@ -13,7 +13,7 @@ import { PLATOONS, POLE_ROOMS, inPlatoon, platoonsFor } from "../platoons";
 import { poleMessages } from "../messages";
 import { postPoleMessage } from "../actions";
 
-export const metadata: Metadata = { title: "Pôle Metro" };
+export const metadata: Metadata = { title: "Pôle de la Metropolitan Division" };
 
 async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[pole]">) {
   const [{ pole }, { salon }, me] = await Promise.all([params, searchParams, requireMe()]);

@@ -1,13 +1,14 @@
 import { Lock } from "lucide-react";
 import { headers } from "next/headers";
-import { canReview, getMe, inDivision, isHighRank, isOfficer } from "@/lib/me";
+import { canFlagCitizen, canReview, getMe, inDivision, isHighRank, isOfficer } from "@/lib/me";
 import { NAV } from "@/lib/nav";
 import { pageOf, permRules, ruleOf } from "@/lib/service";
 
-export type GateRule = { division: string } | { role: string } | "review" | "high" | "officer";
+export type GateRule = { division: string } | { role: string } | "review" | "spv" | "high" | "officer";
 
 const MESSAGES = {
-  review: "Cette partie est réservée à la Division DOJ.",
+  review: "Cette partie est réservée au DOJ.",
+  spv: "Cette partie est réservée à la Supervisor team (SPV) et au Command Staff.",
   high: "Cette partie est réservée au Command Staff et aux Lieutenants et plus.",
   officer: "Cette partie est réservée aux Officers et plus.",
 };
@@ -15,7 +16,7 @@ const MESSAGES = {
 /** Bloque une partie du MDT côté serveur, pas seulement dans le menu. */
 export async function Gate({ rule, children }: { rule: GateRule; children: React.ReactNode }) {
   const me = await getMe();
-  const ok = rule === "review" ? canReview(me) : rule === "high" ? isHighRank(me) : rule === "officer" ? isOfficer(me) : "role" in rule ? !!me?.roles.includes(rule.role) : inDivision(me, rule.division);
+  const ok = rule === "review" ? canReview(me) : rule === "high" ? isHighRank(me) : rule === "spv" ? canFlagCitizen(me) : rule === "officer" ? isOfficer(me) : "role" in rule ? !!me?.roles.includes(rule.role) : inDivision(me, rule.division);
   if (ok) return children;
   // Le commandement peut ouvrir la page à un grade (Permissions, niveau « Voir »)
   const path = (await headers()).get("x-mdt-path") ?? "";

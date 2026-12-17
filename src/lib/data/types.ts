@@ -115,7 +115,7 @@ export type TrainingEvent = {
   createdAt: string;
 };
 
-/** Audience au tribunal, affichée dans la Division DOJ. `at` : « AAAA-MM-JJTHH:MM », heure du serveur de jeu. */
+/** Audience au tribunal, affichée dans le DOJ. `at` : « AAAA-MM-JJTHH:MM », heure du serveur de jeu. */
 export type Hearing = {
   id: string;
   title: string;

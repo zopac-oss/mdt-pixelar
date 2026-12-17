@@ -24,17 +24,17 @@ export const ROLE_HINTS: Record<string, string> = {
   Procureur: "Ouvre l'espace Procureur (Justice) : suivi des rapports, peines demandées, audiences.",
   Juge: "Ouvre l'espace Juge (Justice) : jugement des rapports et audiences.",
   Avocat: "Ouvre l'espace Avocat (Justice) : dossiers de ses clients.",
-  "B Platoon": "Pôle Metro Tactical Response Team : ouvre ses salons.",
-  "C Platoon": "Pôle Metro Criminal Investigations : ouvre ses salons.",
-  "D Platoon": "Pôle Metro Bomb Squad : ouvre ses salons.",
-  "K9 Platoon": "Pôle Metro Canine Operations : ouvre ses salons.",
-  "H Platoon": "Pôle Metro Executive Protection : ouvre ses salons.",
+  "B Platoon": "Tactical Response Team (Metropolitan Division) : ouvre ses salons.",
+  "C Platoon": "Criminal Investigations (Metropolitan Division) : ouvre ses salons.",
+  "D Platoon": "Bomb Squad (Metropolitan Division) : ouvre ses salons.",
+  "K9 Platoon": "Canine Operations (Metropolitan Division) : ouvre ses salons.",
+  "H Platoon": "Executive Protection (Metropolitan Division) : ouvre ses salons.",
 };
 
 /** Rôles que le commandement (lead, co-lead) d'une division donne ou retire lui-même. */
 export const DIVISION_ROLES: Record<string, string[]> = {
   "Metropolitan Division": ["B Platoon", "C Platoon", "D Platoon", "K9 Platoon", "H Platoon"],
-  "Division DOJ": ["Procureur", "Juge", "Avocat"],
+  DOJ: ["Procureur", "Juge", "Avocat"],
 };
 
 /** Anciens noms de rôles. */
@@ -47,7 +47,7 @@ export const DIVISIONS = [
   "Police Academy",
   "Metropolitan Division",
   "Traffic Division",
-  "Division DOJ",
+  "DOJ",
 ];
 
 /** Formations validées. */
@@ -97,8 +97,13 @@ const OLD_DIVISIONS: Record<string, { training?: string; role?: string }> = {
   K9: { role: "K9 Platoon" },
 };
 
+/** Divisions renommées. */
+const RENAMED_DIVISIONS: Record<string, string> = { "Division DOJ": "DOJ" };
+
 /** Profil lu avec les anciennes divisions converties (la base n'est pas réécrite tant que le profil n'est pas enregistré). */
 export function normProfile(p: AgentProfile): AgentProfile {
+  const rename = (list: string[] = []) => [...new Set(list.map((d) => RENAMED_DIVISIONS[d] ?? d))];
+  p = { ...p, divisions: rename(p.divisions), commands: p.commands && rename(p.commands) };
   const old = (p.divisions ?? []).filter((d) => OLD_DIVISIONS[d]);
   const roles = normRoles([...(p.roles ?? []), ...old.map((d) => OLD_DIVISIONS[d].role ?? "")]);
   if (!old.length) return { ...p, roles };

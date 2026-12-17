@@ -46,13 +46,13 @@ export const isOfficer = (me: Me | null) => !!me && me.grade !== "Rookie";
 
 export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
 
-/** Seule la Division DOJ (le lien entre le poste et le DOJ) valide, refuse et modifie les rapports d'arrestation. */
+/** Seule la division DOJ (le lien entre le poste et la justice) valide, refuse et modifie les rapports d'arrestation. */
 /** Décédé et Most Wanted sur la fiche citoyen : Supervisor team (SPV) et Lieutenants et plus. */
 export const canFlagCitizen = (me: Me | null) => !!me && (me.roles.includes("Supervisor team") || isHighRank(me));
 
-export const canReview = (me: Me | null) => !!me && me.divisions.includes("Division DOJ");
+export const canReview = (me: Me | null) => !!me && me.divisions.includes("DOJ");
 
-/** Tchat DOJ : la Division DOJ et les membres du DOJ (procureurs, juges, avocats). */
+/** Tchat DOJ : le DOJ et les membres du DOJ (procureurs, juges, avocats). */
 export const inDojChat = (me: Me | null) => canReview(me) || (!!me && me.roles.some((r) => r === "Procureur" || r === "Juge" || r === "Avocat"));
 
 /** Agents actifs qui ont ce rôle ou cette formation, pour les listes (Lead Terrain, Juge…). */

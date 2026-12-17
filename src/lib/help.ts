@@ -25,7 +25,7 @@ const R: [RegExp, PageHelp][] = [
   [/^\/police\/justice\/juge/, { title: "Espace Juge", tips: [
     "« Prêts à juger » : dossiers passés en « Attente de jugement » par le procureur.",
     "« Juger » enregistre l'amende et la peine retenues : le rapport passe en « Jugé ».",
-    "Planifiez une audience depuis l'accueil de la Division DOJ.",
+    "Planifiez une audience depuis l'accueil du DOJ.",
   ] }],
   [/^\/police\/justice\/avocat/, { title: "Espace Avocat", tips: [
     "« Sans avocat » : dossiers au DOJ sans défense. « Prendre le dossier » vous ajoute comme avocat.",
@@ -143,7 +143,7 @@ const R: [RegExp, PageHelp][] = [
     "Un dossier peut être imprimé au format LSPD, et préparer une descente.",
   ] }],
   [/^\/police\/enquete\/interrogatoires$/, { title: "Interrogatoires", tips: ["Liez l'interrogatoire à un groupuscule ; il s'imprime en PDF au format LSPD."] }],
-  [/^\/police\/enquete(\/.*)?$/, { title: "Metro", tips: ["L'espace enquête de la Metropolitan Division : groupuscules, territoire, drogues, dossiers et interrogatoires."] }],
+  [/^\/police\/enquete(\/.*)?$/, { title: "Metropolitan Division", tips: ["L'espace enquête de la Metropolitan Division : groupuscules, territoire, drogues, dossiers et interrogatoires."] }],
 
   /* ---------- Command Staff ---------- */
   [/^\/police\/procedure-verification$/, { title: "Vérification procédure", tips: [
@@ -172,12 +172,12 @@ const R: [RegExp, PageHelp][] = [
     "Le tableau de bord, le profil et cette page ne se ferment jamais.",
   ] }],
   [/^\/police\/justice\/tchat$/, { title: "Tchat DOJ", tips: [
-    "Général : toute la Division DOJ et tout le DOJ. Parquet, Juges, Avocats : la Division DOJ et ce seul métier.",
+    "Général : tout le DOJ. Parquet, Juges, Avocats : le DOJ et ce seul métier.",
     "Entrée envoie le message, Maj + Entrée va à la ligne. Un son joue quand un message arrive (à couper dans la cloche).",
   ] }],
-  [/^\/police\/division-doj$/, { title: "Division DOJ", tips: [
-    "La Division DOJ fait le lien entre les agents du poste et le DOJ : elle seule valide, refuse ou modifie les rapports d'arrestation.",
-    "On entre dans la division par la fiche agent (Gestion des agents, case « Division DOJ »).",
+  [/^\/police\/division-doj$/, { title: "DOJ", tips: [
+    "La division DOJ fait le lien entre les agents du poste et la justice (parquet, juges, avocats) : elle seule valide, refuse ou modifie les rapports d'arrestation.",
+    "On entre dans la division par la fiche agent (Gestion des agents, case « DOJ »).",
   ] }],
   [/^\/police\/gestion\/documents$/, { title: "Documents imprimés", tips: [
     "Collez une image avec Ctrl + V au-dessus d'un bloc, ou cliquez sur l'aperçu.",

@@ -97,7 +97,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
   if (d.id && !existing) return { error: "Ce rapport n'existe plus." };
   const checker = await can(me, "/police/registry/arrest-reports", "admin", canReview(me));
   if (!existing && !(await can(me, "/police/registry/arrest-reports", "create", true))) return { error: "Votre grade ne peut pas rédiger de rapport d'arrestation." };
-  if (existing && existing.authorId !== me.username && !checker && !(await can(me, "/police/registry/arrest-reports", "edit", false))) return { error: "Seul l'auteur ou la Division DOJ peut modifier ce rapport." };
+  if (existing && existing.authorId !== me.username && !checker && !(await can(me, "/police/registry/arrest-reports", "edit", false))) return { error: "Seul l'auteur ou le DOJ peut modifier ce rapport." };
   if (existing && !checker && existing.status !== "Brouillon" && existing.status !== "Refusé") return { error: "Ce rapport n'est plus modifiable." };
 
   const now = nowIso();
@@ -168,7 +168,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   const { me, r } = await load(form);
   const reason = text(form, "reason");
   if (!r) return { error: "Ce rapport n'existe plus." };
-  if (!(await can(me, "/police/registry/arrest-reports", "admin", canReview(me)))) return { error: "Seule la Division DOJ peut refuser un rapport." };
+  if (!(await can(me, "/police/registry/arrest-reports", "admin", canReview(me)))) return { error: "Seule le DOJ peut refuser un rapport." };
   if (r.status !== "Soumis") return { error: "Ce rapport n'est plus en attente de vérification." };
   if (reason.length < 5) return { error: "Expliquez le motif du refus pour que l'auteur puisse corriger." };
   r.status = "Refusé";

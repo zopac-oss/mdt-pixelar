@@ -12,9 +12,9 @@ import { showWhen } from "@/lib/when";
 import { STATUS_TONE } from "../justice/mandats/progress";
 import { DeleteHearingButton, HearingModal } from "../justice/JusticeForms";
 
-export const metadata: Metadata = { title: "Division DOJ" };
+export const metadata: Metadata = { title: "DOJ" };
 
-/** Accueil de la Division DOJ : le lien entre les agents du poste et le DOJ (parquet, juges, avocats). */
+/** Accueil du DOJ : le lien entre les agents du poste et le DOJ (parquet, juges, avocats). */
 async function DivisionDoj() {
   const [, reports, requests, hearings, dir] = await Promise.all([requireMe(), listReports(), list<WarrantRequest>("warrant-request"), list<Hearing>("hearing"), directory()]);
   const now = nowIso().slice(0, 16);
@@ -33,8 +33,8 @@ async function DivisionDoj() {
   return (
     <>
       <PageHeader
-        title="Division DOJ"
-        description="Le lien entre les agents du poste et le DOJ : vérifier les rapports, suivre les dossiers et les mandats, échanger avec le parquet, les juges et les avocats."
+        title="DOJ"
+        description="Le lien entre les agents du poste et la justice : vérifier les rapports, suivre les dossiers et les mandats, échanger avec le parquet, les juges et les avocats."
         actions={
           <Link href="/police/justice/tchat" className="btn btn-primary h-10">
             <MessagesSquare size={16} aria-hidden /> Tchat DOJ

@@ -131,7 +131,7 @@ async function Stats() {
 export default function StatistiquesPage() {
   return (
     <Suspense fallback={null}>
-      <Gate rule="high">
+      <Gate rule="spv">
         <Stats />
       </Gate>
     </Suspense>

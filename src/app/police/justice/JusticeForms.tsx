@@ -100,7 +100,7 @@ function PenForm({
   );
 }
 
-/** Nouvelle audience (accueil de la Division DOJ). */
+/** Nouvelle audience (accueil du DOJ). */
 export function HearingModal({ reports }: { reports: { value: string; label: string }[] }) {
   return (
     <Modal trigger={<><CalendarPlus aria-hidden className="size-4" />Nouvelle audience</>} title="Nouvelle audience" width={560}>

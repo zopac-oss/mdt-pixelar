@@ -35,7 +35,7 @@ export function TrainingsForm({ username, all, current }: { username: string; al
 }
 
 /** Commanding Officer : ajouter ou retirer l'agent des divisions qu'il commande. */
-export function DivisionsForm({ username, mine, current, roles = [], currentRoles = [] }: { username: string; mine: string[]; current: string[]; /** Rôles que ces divisions donnent (pôles Metro, rôles DOJ). */ roles?: string[]; currentRoles?: string[] }) {
+export function DivisionsForm({ username, mine, current, roles = [], currentRoles = [] }: { username: string; mine: string[]; current: string[]; /** Rôles que ces divisions donnent (pôles de la Metropolitan Division, rôles DOJ). */ roles?: string[]; currentRoles?: string[] }) {
   const [state, action] = useActionState(saveDivisions, {});
   return (
     <Panel title="Ma division">

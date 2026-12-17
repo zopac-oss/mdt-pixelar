@@ -4,7 +4,7 @@ import { Gate } from "@/components/Gate";
 export default function AgentIncidentsLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={null}>
-      <Gate rule="high">{children}</Gate>
+      <Gate rule="spv">{children}</Gate>
     </Suspense>
   );
 }

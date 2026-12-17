@@ -110,7 +110,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
                   ))}
                 </ul>
               ) : (
-                <p className="text-[13px] text-text-3">{file.confidential ? "Seul l'auteur et le Command Staff y ont accès." : "Dossier visible par toute la Metro."}</p>
+                <p className="text-[13px] text-text-3">{file.confidential ? "Seul l'auteur et le Command Staff y ont accès." : "Dossier visible par toute la Metropolitan Division."}</p>
               )}
             </Modal>
           )}

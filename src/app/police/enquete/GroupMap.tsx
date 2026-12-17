@@ -105,7 +105,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
     <div className="grid gap-4 lg:h-[calc(100dvh-112px)] lg:grid-cols-[290px_minmax(0,1fr)]">
       <aside className="card order-2 flex max-h-[80vh] min-h-0 flex-col overflow-hidden lg:order-none lg:max-h-none">
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-          <h2 className="flex-1 text-[15px] font-semibold">Metro</h2>
+          <h2 className="flex-1 text-[15px] font-semibold">Metropolitan Division</h2>
           <Modal title="Gestion des gangs (INV)" width={560} triggerClass="btn btn-ghost h-8 px-3 text-[12.5px]" trigger={<><Layers aria-hidden className="size-3.5" /> Gangs</>}>
             <GangManager groups={groups} count={count} />
           </Modal>

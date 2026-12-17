@@ -1,4 +1,4 @@
-/** Contrat de travail entre une entreprise de la ville et un employé, rédigé par la Division DOJ. */
+/** Contrat de travail entre une entreprise de la ville et un employé, rédigé par le DOJ. */
 export type BizContract = {
   id: string;
   number: string;
@@ -58,6 +58,6 @@ export function contractPlainText(c: BizContract) {
     ...contractArticles(c).flatMap((a) => [a.title, a.text, ""]),
     `Fait à Los Santos, le ${day(c.createdAt.slice(0, 10))}.`,
     `L'employeur : ${c.employer}        L'employé : ${c.employee}`,
-    "Visé par la Division DOJ.",
+    "Visé par le DOJ.",
   ].join("\n");
 }

@@ -20,7 +20,7 @@ async function openReport(id: string) {
 /** Membre du DOJ désigné sur le rapport (procureur, juge ou avocat). */
 export const designated = async (me: Me, r: Pick<ArrestReport, "doj">, key: "prosecutor" | "judge" | "lawyer") => r.doj?.[key] === me.username;
 
-/** Statut du dossier : seule la Division DOJ le change (procureur et avocat consultent). */
+/** Statut du dossier : seule le DOJ le change (procureur et avocat consultent). */
 export async function setDojStatus(id: string, status: string) {
   const me = await requireMe();
   if (!canReview(me)) return;

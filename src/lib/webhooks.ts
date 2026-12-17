@@ -8,7 +8,7 @@ import { headers } from "next/headers";
 import { get } from "@/lib/store";
 
 export const HOOKS = [
-  { id: "arrest-report", group: "Rapports", label: "Rapports d'arrestation", hint: "Quand la Division DOJ valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
+  { id: "arrest-report", group: "Rapports", label: "Rapports d'arrestation", hint: "Quand le DOJ valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
   { id: "incident", group: "Rapports", label: "Rapports d'incident", hint: "Quand un incident est clôturé.", fields: ["Infos épinglées", "Lieu", "Lead terrain", "Agents", "Personnes", "Durée"], title: "Incident clôturé · {titre}" },
   { id: "grade", group: "Rapports", label: "Rapports de grade", hint: "Promotion ou rétrogradation dans Gestion des agents.", fields: ["Ancien grade", "Nouveau grade", "Décidé par"], title: "{titre}" },
   { id: "complaint", group: "Plaintes et dépositions", label: "Plaintes", hint: "À chaque plainte enregistrée.", fields: ["Résumé", "Rôle", "Recueillie par"], title: "{titre}" },
@@ -18,7 +18,7 @@ export const HOOKS = [
   { id: "warrant", group: "Justice", label: "Mandats", hint: "Avec le bouton « Envoyer sur Discord » du mandat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
   { id: "record", group: "Justice", label: "Casiers et dossiers d'arrestation", hint: "Avec le bouton « Envoyer sur Discord » du casier ou du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
   { id: "registry", group: "Justice", label: "Contraventions, prison et bracelets", hint: "Avec le bouton « Envoyer sur Discord » du document.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
-  { id: "case", group: "Metro", label: "Dossiers d'enquête", hint: "Avec le bouton « Envoyer sur Discord » du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "case", group: "Metropolitan Division", label: "Dossiers d'enquête", hint: "Avec le bouton « Envoyer sur Discord » du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
   { id: "sanction", group: "Service", label: "Sanctions", hint: "À chaque sanction ou convocation d'un agent.", fields: ["Agent", "Motif", "Sanction", "Décideur", "Date"], title: "{titre}" },
   { id: "contract", group: "Service", label: "Contrats de travail", hint: "Avec le bouton « Envoyer sur Discord » du contrat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
 ] as const;

@@ -19,7 +19,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "
     return (
       <>
         <PageHeader title="Tchat DOJ" />
-        <p className="card p-6 text-[14px] text-text-2">Ce tchat est réservé à la Division DOJ et aux procureurs, juges et avocats.</p>
+        <p className="card p-6 text-[14px] text-text-2">Ce tchat est réservé au DOJ et aux procureurs, juges et avocats.</p>
       </>
     );
   const current = mine.find((c) => c.id === canal) ?? mine[0];
@@ -27,7 +27,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/police/justice/tchat">, "
 
   return (
     <>
-      <PageHeader title="Tchat DOJ" description="Les échanges entre la Division DOJ et le DOJ. Chaque salon n'est lu que par ses membres." />
+      <PageHeader title="Tchat DOJ" description="Les échanges entre la division DOJ, les procureurs, les juges et les avocats. Chaque salon n'est lu que par ses membres." />
       <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Salons" className="flex gap-1 overflow-x-auto md:flex-col">
           {mine.map((c) => (

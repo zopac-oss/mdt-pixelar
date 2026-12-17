@@ -18,7 +18,7 @@ const ITEMS: Partial<Record<Kind, { division: string; label: string; back: strin
   "pa-doc": { division: "Police Academy", label: "Ressource P.A supprimée", back: "/police/academy/ressources" },
   "td-report": { division: "Traffic Division", label: "Signalement TD supprimé", back: "/police/traffic/signalement" },
   "td-infraction": { division: "Traffic Division", label: "Infraction TD supprimée", back: "/police/registry/tickets" },
-  hearing: { division: "Division DOJ", label: "Audience supprimée", back: "/police/division-doj" },
+  hearing: { division: "DOJ", label: "Audience supprimée", back: "/police/division-doj" },
 };
 
 /** Le Commanding Officer (lead, co-lead) d'une division, ou le Command Staff, supprime une fiche de sa division. */

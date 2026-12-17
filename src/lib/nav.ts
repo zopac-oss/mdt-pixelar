@@ -37,7 +37,7 @@ import {
   Gauge,
   Shield, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
-export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h";
+export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "spv" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -111,10 +111,10 @@ export const NAV: NavGroup[] = [
   },
   {
     key: "division-doj",
-    label: "Division DOJ",
+    label: "DOJ",
     access: "review",
     items: [
-      { label: "Accueil Division DOJ", href: "/police/division-doj", icon: Landmark, ready: true },
+      { label: "Accueil DOJ", href: "/police/division-doj", icon: Landmark, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
       { label: "Contrats d'entreprise", href: "/police/division-doj/contrats", icon: FileSignature, ready: true },
     ],
@@ -142,7 +142,7 @@ export const NAV: NavGroup[] = [
   },
   {
     key: "metro",
-    label: "Metro",
+    label: "Metropolitan Division",
     access: "metro",
     items: [
       { label: "Accueil", href: "/police/enquete", icon: LayoutDashboard, ready: true },
@@ -161,15 +161,22 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
+    key: "supervision",
+    label: "Supervision (SPV)",
+    access: "spv",
+    items: [
+      { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
+      { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true },
+    ],
+  },
+  {
     key: "command-staff",
-    label: "Command Staff",
+    label: "Command Staff (CS)",
     access: "all",
     items: [
-      { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true, access: "high" },
       { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
       { label: "Contrats de travail", href: "/police/gestion/contrats", icon: FileSignature, ready: true, access: "high" },
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },
-      { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true, access: "high" },
       { label: "Journal des actions", href: "/police/journal", icon: History, ready: true, access: "high" },
       { label: "Permissions", href: "/police/gestion/permissions", icon: LockKeyhole, ready: true, access: "high" },
       { label: "Documents imprimés", href: "/police/gestion/documents", icon: Printer, ready: true, access: "high" },

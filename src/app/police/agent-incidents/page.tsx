@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { directory, formatDateTime, listSimple } from "@/lib/data";
-import { requireMe, isHighRank } from "@/lib/me";
+import { requireMe, canFlagCitizen } from "@/lib/me";
 import { PageHeader, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { EntryForm, StatusSelect } from "../registry/EntryForm";
@@ -12,7 +12,7 @@ const STATUS = SIMPLE["agent-incident"].statuses;
 export default async function AgentIncidentsPage() {
   const me = await requireMe();
   const [rows, dir] = await Promise.all([listSimple("agent-incident"), directory()]);
-  const reviewer = isHighRank(me);
+  const reviewer = canFlagCitizen(me);
   return (
     <>
       <PageHeader title="Rapports d'incident agents" description="Conflits entre agents. Réservé au Command Staff."

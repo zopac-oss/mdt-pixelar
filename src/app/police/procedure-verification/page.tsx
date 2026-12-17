@@ -16,7 +16,7 @@ async function Verification() {
   const recent = reports.filter((r) => r.status !== "Soumis" && r.status !== "Brouillon").slice(0, 8);
   return (
     <>
-      <PageHeader title="Vérification procédure" description={reviewer ? "Relire, valider ou refuser les rapports. Un refus renvoie le rapport à son auteur avec le motif." : "Les rapports en attente. Seule la Division DOJ peut les valider ou les refuser."} />
+      <PageHeader title="Vérification procédure" description={reviewer ? "Relire, valider ou refuser les rapports. Un refus renvoie le rapport à son auteur avec le motif." : "Les rapports en attente. Seule le DOJ peut les valider ou les refuser."} />
       <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">À vérifier <Badge tone="accent">{queue.length}</Badge></h2>
       {queue.length ? (
         <ul className="mb-8 space-y-4">
