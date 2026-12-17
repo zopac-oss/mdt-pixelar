@@ -14,8 +14,8 @@ export default async function PaResourcesPage() {
   const cats = PA_DOC_CATEGORIES.filter((c) => docs.some((d) => d.category === c));
   return (
     <>
-      <PageHeader title="Ressources Police Academy" description="Documents de formation, tenue, procédures et vidéos, rangés par thème." />
-      {pa && <div className="mb-6 flex">
+      <PageHeader title="Ressources Police Academy" description="Documents de formation, rangés par thème."
+        actions={pa && (
         <EntryForm
           kind="pa-doc"
           button="Ajouter un document"
@@ -28,7 +28,8 @@ export default async function PaResourcesPage() {
             { name: "note", label: "Description", type: "textarea" },
           ]}
         />
-      </div>}
+        )}
+        />
       {cats.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
           {cats.map((cat) => (

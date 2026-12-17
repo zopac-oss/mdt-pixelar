@@ -33,9 +33,13 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
           if (!list.length) return null;
           return (
             <section key={cat} className="card">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-                <h2 className="text-[14.5px] font-semibold">{cat}</h2>
-                <span className="tabular text-[12.5px] text-text-3">{list.length}</span>
+              <div className="sticky top-[var(--topbar-h)] z-[1] flex items-center gap-4 rounded-t-[var(--radius-lg)] border-b border-line bg-panel px-5 py-3.5">
+                <h2 className="flex min-w-0 flex-1 items-baseline gap-2 text-[14.5px] font-semibold">
+                  {cat}
+                  <span className="tabular text-[12.5px] font-normal text-text-3">{list.length}</span>
+                </h2>
+                <span className="w-16 shrink-0 sm:w-24 text-right text-[12px] font-medium text-text-3">Amende</span>
+                <span className="w-12 shrink-0 sm:w-16 text-right text-[12px] font-medium text-text-3">Prison</span>
               </div>
               <ul className="divide-y divide-line">
                 {list.map((c) => {
@@ -49,13 +53,13 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
                           onChange={() => setSel((s) => { const n = new Set(s); if (n.has(c.code)) n.delete(c.code); else n.add(c.code); return n; })}
                           className="size-4 accent-[var(--accent)]"
                         />
-                        <span className="w-12 shrink-0 font-mono text-[12px] text-text-3">{c.code}</span>
+                        <span className="w-12 shrink-0 font-mono text-[12px] text-text-3 max-sm:hidden">{c.code}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-[13.5px]">{c.label}</span>
                           {c.note && <span className="block text-[12.5px] text-text-3">{c.note}</span>}
                         </span>
-                        <span className="tabular w-24 shrink-0 text-right text-[13px] text-text-2">{c.fine ? money(c.fine) : "—"}</span>
-                        <span className="tabular w-16 shrink-0 text-right text-[13px] text-text-2">{span(c.minutes)}</span>
+                        <span className="tabular w-16 shrink-0 sm:w-24 text-right text-[13px] text-text-2">{c.fine ? money(c.fine) : "—"}</span>
+                        <span className="tabular w-12 shrink-0 sm:w-16 text-right text-[13px] text-text-2">{span(c.minutes)}</span>
                       </label>
                     </li>
                   );
@@ -65,20 +69,21 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
           );
         })}
       </div>
-      <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
-        <div className="card p-5">
-          <h2 className="text-[14.5px] font-semibold">Calcul de peine</h2>
+      {/* Toujours visible : à droite sur grand écran, collé en bas de l'écran sinon */}
+      <aside className="sticky bottom-3 z-10 shadow-[0_-12px_40px_-12px_rgba(0,0,0,0.7)] xl:top-[calc(var(--topbar-h)+24px)] xl:bottom-auto xl:self-start xl:shadow-none">
+        <div className="card p-5 max-xl:p-4">
+          <h2 className="text-[14.5px] font-semibold">Calcul de peine{picked.length > 0 && <span className="font-normal text-text-3"> · {picked.length} chef{picked.length > 1 ? "s" : ""}</span>}</h2>
           {picked.length ? (
             <>
-              <ul className="mt-3 space-y-1.5 text-[13px] text-text-2">
+              <ul className="mt-3 space-y-1.5 text-[13px] text-text-2 max-xl:hidden">
                 {picked.map((c) => <li key={c.code}>{c.label}</li>)}
               </ul>
-              <dl className="mt-4 divide-y divide-line border-t border-line text-[13.5px]">
+              <dl className="mt-4 max-xl:mt-1 divide-y divide-line border-t border-line text-[13.5px]">
                 <div className="flex justify-between py-2.5"><dt className="text-text-3">Amende</dt><dd className="tabular font-semibold">{money(fine)}</dd></div>
                 <div className="flex justify-between py-2.5"><dt className="text-text-3">Peine</dt><dd className="tabular font-semibold">{span(minutes)}</dd></div>
                 <div className="flex items-center justify-between py-2.5"><dt className="text-text-3">Qualification</dt><dd><CategoryBadge category={CATS[worst]} /></dd></div>
               </dl>
-              <button type="button" onClick={() => setSel(new Set())} className="btn btn-ghost mt-3 h-9 w-full justify-center">Tout décocher</button>
+              <button type="button" onClick={() => setSel(new Set())} className="btn btn-ghost mt-3 h-9 w-full justify-center max-xl:mt-1 max-xl:h-8">Tout décocher</button>
             </>
           ) : (
             <p className="mt-2 text-[13.5px] text-text-3">Cochez des chefs pour voir l&apos;amende et la peine.</p>

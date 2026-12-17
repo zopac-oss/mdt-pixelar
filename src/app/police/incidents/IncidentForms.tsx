@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { CitizenCombo } from "@/components/CitizenCombo";
+import { Modal } from "@/components/Modal";
 import { addClaim, addInfo, addPerson, addVehicle, openIncident, type IncidentState } from "./actions";
 
 function useResetOnOk(state: IncidentState) {
@@ -15,18 +16,17 @@ function useResetOnOk(state: IncidentState) {
 }
 
 export function OpenIncidentForm() {
-  const [open, setOpen] = useState(false);
-  const [state, action] = useActionState<IncidentState, FormData>(openIncident, {});
-  if (!open)
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
-        <Plus aria-hidden className="size-4" />
-        Ouvrir un incident
-      </button>
-    );
   return (
-    <form action={action} className="mb-6 w-full card p-5">
-      <h2 className="mb-4 text-[14.5px] font-semibold">Nouvel incident</h2>
+    <Modal trigger={<><Plus aria-hidden className="size-4" />Ouvrir un incident</>} title="Nouvel incident" width={560}>
+      {(close) => <OpenIncidentBody onClose={close} />}
+    </Modal>
+  );
+}
+
+function OpenIncidentBody({ onClose }: { onClose: () => void }) {
+  const [state, action] = useActionState<IncidentState, FormData>(openIncident, {});
+  return (
+    <form action={action}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Titre" name="title" required autoFocus placeholder="Ex. Braquage de la Fleeca" hint="La date est ajoutée toute seule." />
         <Input label="Lieu" name="location" required placeholder="Ex. Legion Square" />
@@ -36,7 +36,7 @@ export function OpenIncidentForm() {
       </div>
       <div className="mt-4 flex gap-2">
         <SubmitButton>Ouvrir l&apos;incident</SubmitButton>
-        <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost h-10">Annuler</button>
+        <button type="button" onClick={onClose} className="btn btn-ghost h-10">Annuler</button>
       </div>
     </form>
   );

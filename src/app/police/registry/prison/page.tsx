@@ -15,10 +15,11 @@ export default async function PrisonPage() {
   const [rows, dir, now] = await Promise.all([listSimple("prison"), directory(), nowIso()]);
   return (
     <>
-      <PageHeader title="Prison fédérale" description="Les peines longues purgées à Bolingbroke. Une peine arrivée à son terme apparaît comme libérée." />
-      <div className="mb-6 flex">
+      <PageHeader title="Prison fédérale" description="Peines longues purgées à Bolingbroke."
+        actions={
         <EntryForm kind="prison" button="Incarcérer" title="Nouvelle incarcération" citizens={citizenOptions(dir)} fields={prisonFields()} />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Détenu, motif ou rapport"
         filters={STATUS}

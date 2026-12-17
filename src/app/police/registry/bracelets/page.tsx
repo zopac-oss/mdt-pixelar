@@ -13,8 +13,8 @@ export default async function BraceletsPage() {
   const [rows, dir, now] = await Promise.all([listBracelets(), directory(), nowIso()]);
   return (
     <>
-      <PageHeader title="Bracelets électroniques" description="Une seule pose active par personne. Un bracelet arrivé à son terme se termine tout seul." />
-      <div className="mb-6 flex">
+      <PageHeader title="Bracelets électroniques" description="Une seule pose active par personne."
+        actions={
         <EntryForm
           kind="bracelet"
           button="Poser un bracelet"
@@ -22,7 +22,8 @@ export default async function BraceletsPage() {
           citizens={citizenOptions(dir)}
           fields={braceletFields()}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Citoyen"
         filters={["Actif", "Terminé"]}

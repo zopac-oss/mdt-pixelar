@@ -13,8 +13,8 @@ export default async function WeaponsPage() {
   const [rows, dir] = await Promise.all([listWeapons(), directory()]);
   return (
     <>
-      <PageHeader title="Registre des armes" description="Les armes déclarées, saisies ou volées." />
-      <div className="mb-6 flex">
+      <PageHeader title="Registre des armes" description="Armes déclarées, saisies ou volées."
+        actions={
         <EntryForm
           kind="weapon"
           button="Déclarer une arme"
@@ -28,7 +28,8 @@ export default async function WeaponsPage() {
             { name: "status", label: "Statut", type: "select", options: STATUS, defaultValue: "Déclarée" },
           ]}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="N° de série, modèle ou propriétaire"
         filters={STATUS}

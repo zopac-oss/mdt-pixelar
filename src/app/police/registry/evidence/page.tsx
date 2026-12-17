@@ -19,9 +19,8 @@ export default async function EvidencePage() {
   const byNumber = new Map(reports.map((r) => [r.number, r.id]));
   return (
     <>
-      <PageHeader title="Saisies & preuves" description="Chaque photo est reliée à un rapport ou à un citoyen. Une preuve fausse est invalidée, jamais effacée." />
-      <SeizureTabs current="evidence" />
-      <div className="mb-6 flex">
+      <PageHeader title="Saisies & preuves" description="Photos reliées à un rapport ou à un citoyen."
+        actions={
         <EntryForm
           kind="evidence"
           button="Ajouter une preuve"
@@ -37,7 +36,9 @@ export default async function EvidencePage() {
             { name: "note", label: "Note", type: "textarea" },
           ]}
         />
-      </div>
+        }
+        />
+      <SeizureTabs current="evidence" />
       <DataTable
         searchPlaceholder="Titre, rapport ou citoyen"
         filters={STATUS}

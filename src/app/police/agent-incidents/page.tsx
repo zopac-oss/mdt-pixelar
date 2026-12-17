@@ -15,8 +15,8 @@ export default async function AgentIncidentsPage() {
   const reviewer = isHighRank(me);
   return (
     <>
-      <PageHeader title="Rapports d'incident agents" description="Conflits entre agents : propos, comportement, insubordination. Réservé au Command Staff." />
-      <div className="mb-6 flex">
+      <PageHeader title="Rapports d'incident agents" description="Conflits entre agents. Réservé au Command Staff."
+        actions={
         <EntryForm
           kind="agent-incident"
           button="Déclarer un incident"
@@ -29,7 +29,8 @@ export default async function AgentIncidentsPage() {
             { name: "summary", label: "Ce qui s'est passé", type: "textarea", required: true },
           ]}
         />
-      </div>
+        }
+        />
       {!reviewer ? (
         <Panel title="Qui voit les déclarations">
           <p className="px-5 py-4 text-[13.5px] text-text-2">Tous les agents peuvent déclarer un incident. Seul le Command Staff consulte la liste et suit chaque déclaration.</p>

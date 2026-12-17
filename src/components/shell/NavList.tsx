@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>> };
 
-/* Groupes ouverts, gardés dans le navigateur d'une session à l'autre */
+/* Groupe ouvert à la main (un seul à la fois, en plus de celui de la page en cours), gardé dans le navigateur */
 const KEY = "mdt:nav-open";
 const EVENT = "mdt:nav-open";
 const DEFAULT = "terrain";
@@ -25,7 +25,7 @@ function subscribe(cb: () => void) {
 const readOpen = () => localStorage.getItem(KEY) ?? DEFAULT;
 
 function toggle(key: string, current: string[]) {
-  const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
+  const next = current.includes(key) ? [] : [key];
   localStorage.setItem(KEY, next.join(","));
   window.dispatchEvent(new Event(EVENT));
 }

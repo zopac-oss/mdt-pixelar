@@ -14,8 +14,8 @@ async function Sanctions() {
   const [rows, dir] = await Promise.all([listSimple("sanction"), directory()]);
   return (
     <>
-      <PageHeader title="Convocations et sanctions" description="Le disciplinaire des agents, gardé dans le MDT avec l'auteur et la date." />
-      <div className="mb-6 flex">
+      <PageHeader title="Convocations et sanctions" description="Le disciplinaire des agents."
+        actions={
         <EntryForm
           kind="sanction"
           button="Convoquer ou sanctionner"
@@ -29,7 +29,8 @@ async function Sanctions() {
             { name: "reason", label: "Motif", type: "textarea", required: true },
           ]}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Agent, type ou motif"
         filters={STATUS}

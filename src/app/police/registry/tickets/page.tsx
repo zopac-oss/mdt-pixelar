@@ -15,10 +15,11 @@ export default async function TicketsPage() {
   const [rows, dir] = await Promise.all([listSimple("ticket"), directory()]);
   return (
     <>
-      <PageHeader title="Tickets routiers" description="Les contraventions remises en main propre à un conducteur. Le montant vient du Code pénal." />
-      <div className="mb-6 flex">
+      <PageHeader title="Tickets routiers" description="Contraventions remises en main propre."
+        actions={
         <EntryForm kind="ticket" button="Écrire un ticket" title="Nouveau ticket routier" citizens={citizenOptions(dir)} fields={ticketFields()} />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Contrevenant, infraction, plaque ou lieu"
         filters={STATUS}

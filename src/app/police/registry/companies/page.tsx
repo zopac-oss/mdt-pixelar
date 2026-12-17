@@ -14,8 +14,8 @@ export default async function CompaniesPage() {
   const [rows, dir, vehicles] = await Promise.all([listSimple("company"), directory(), listVehicles()]);
   return (
     <>
-      <PageHeader title="Registre des entreprises" description="Les entreprises de la ville, séparées des citoyens, avec leur gérant." />
-      <div className="mb-6 flex">
+      <PageHeader title="Registre des entreprises" description="Entreprises de la ville et leur gérant."
+        actions={
         <EntryForm
           kind="company"
           button="Créer l'entreprise"
@@ -30,7 +30,8 @@ export default async function CompaniesPage() {
             { name: "note", label: "Note", type: "textarea", placeholder: "Horaires, activité, remarques…" },
           ]}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Nom, secteur, quartier ou gérant"
         filters={STATUS}

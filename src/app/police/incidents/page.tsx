@@ -20,11 +20,11 @@ export default async function IncidentsPage() {
       <LiveRefresh seconds={20} />
       <PageHeader
         title="Incidents actifs"
-        description="Un incident ouvert depuis plus de 24 h est clôturé automatiquement."
-      />
-      <div className="mb-6 flex">
+        description="Clôturés tout seuls après 24 h."
+        actions={
         <OpenIncidentForm />
-      </div>
+        }
+        />
 
       <Panel title="En cours" action={<Badge tone="danger">{active.length}</Badge>} className="mb-6">
         {active.length ? (

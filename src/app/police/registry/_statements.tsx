@@ -16,8 +16,8 @@ export async function StatementRegister({ kind, title, description, action }: { 
   const withRole = kind !== "Plainte";
   return (
     <>
-      <PageHeader title={title} description={description} />
-      <div className="mb-6 flex">
+      <PageHeader title={title} description={description}
+        actions={
         <EntryForm
           kind="statement"
           button={action}
@@ -25,7 +25,8 @@ export async function StatementRegister({ kind, title, description, action }: { 
           citizens={citizenOptions(dir)}
           fields={statementFields(kind)}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Citoyen, agent ou mot du résumé"
         filters={withRole ? ["Victime", "Témoin", "Suspect"] : undefined}

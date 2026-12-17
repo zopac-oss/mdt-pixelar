@@ -17,10 +17,11 @@ export default async function SummonsPage() {
   const [rows, dir] = await Promise.all([listSimple("summons"), directory()]);
   return (
     <>
-      <PageHeader title="Convocations" description="Les citoyens convoqués au poste : motif, date et suite donnée. Chaque convocation s'imprime." />
-      <div className="mb-6 flex">
+      <PageHeader title="Convocations" description="Citoyens convoqués au poste."
+        actions={
         <EntryForm kind="summons" button="Écrire une convocation" title="Nouvelle convocation" citizens={citizenOptions(dir)} fields={summonsFields()} />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Citoyen, motif ou lieu"
         filters={STATUS}

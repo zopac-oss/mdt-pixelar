@@ -14,8 +14,8 @@ export default async function WarrantsPage() {
   const [rows, dir] = await Promise.all([listWarrants(), directory()]);
   return (
     <>
-      <PageHeader title="Mandats" description="Un mandat actif s'affiche sur le dossier du citoyen et sur le tableau de bord." />
-      <div className="mb-6 flex">
+      <PageHeader title="Mandats" description="Un mandat actif apparaît sur le dossier et dans le Most wanted."
+        actions={
         <EntryForm
           kind="warrant"
           button="Enregistrer un mandat"
@@ -23,7 +23,8 @@ export default async function WarrantsPage() {
           citizens={citizenOptions(dir)}
           fields={warrantFields()}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Citoyen ou motif"
         filters={STATUS}

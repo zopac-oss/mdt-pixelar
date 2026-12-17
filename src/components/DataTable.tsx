@@ -191,7 +191,8 @@ export function DataTable({
         {toolbar}
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Défilement horizontal seulement sur petit écran : au-delà, les titres de colonnes restent collés en haut */}
+      <div className="max-lg:overflow-x-auto">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-line text-[12.5px] text-text-3">
@@ -200,7 +201,7 @@ export function DataTable({
                   key={c.label || i}
                   scope="col"
                   className={cn(
-                    "py-2.5 font-medium whitespace-nowrap",
+                    "py-2.5 font-medium whitespace-nowrap lg:sticky lg:top-[var(--topbar-h)] lg:z-[1] lg:bg-panel lg:shadow-[inset_0_-1px_0_var(--line)]",
                     i === 0 && "pl-5",
                     i === columns.length - 1 && "pr-5",
                     i > 0 && "pl-4",

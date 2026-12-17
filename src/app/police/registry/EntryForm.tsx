@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { addEntry, setEntryStatus, type EntryState, type RegisterKind } from "./actions";
 import { PhotoInput } from "@/components/PhotoInput";
+import { Modal } from "@/components/Modal";
 
 export type FieldSpec =
   | { name: string; label: string; type: "text" | "number" | "datetime-local"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
@@ -14,7 +15,7 @@ export type FieldSpec =
   | { name: string; label: string; type: "photos"; required?: boolean; max?: number }
   | { name: string; type: "hidden"; value: string };
 
-/** Bouton « Ajouter » qui déplie un petit formulaire au-dessus du registre. */
+/** Bouton « Ajouter » (en haut à droite de la page) qui ouvre le formulaire dans une fenêtre. */
 export function EntryForm({
   kind,
   button,
@@ -28,18 +29,10 @@ export function EntryForm({
   fields: FieldSpec[];
   citizens: { id: string; name: string }[];
 }) {
-  const [open, setOpen] = useState(false);
-  if (!open)
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="btn btn-primary">
-        <Plus aria-hidden className="size-4" />
-        {button}
-      </button>
-    );
   return (
-    <div className="mb-6 w-full card p-5">
-      <EntryFormBody kind={kind} title={title} fields={fields} citizens={citizens} onClose={() => setOpen(false)} />
-    </div>
+    <Modal trigger={<><Plus aria-hidden className="size-4" />{button}</>} title={title} width={720}>
+      {(close) => <EntryFormBody kind={kind} title="" fields={fields} citizens={citizens} onClose={close} onDone={close} wide={false} />}
+    </Modal>
   );
 }
 
@@ -71,7 +64,7 @@ export function EntryFormBody({
 
   return (
     <form ref={ref} action={action}>
-      <h2 className="mb-4 text-[15px] font-semibold">{title}</h2>
+      {title && <h2 className="mb-4 text-[15px] font-semibold">{title}</h2>}
       <div className={wide ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
         {fields.map((f) => {
           if (f.type === "hidden") return <input key={f.name} type="hidden" name={f.name} value={f.value} />;

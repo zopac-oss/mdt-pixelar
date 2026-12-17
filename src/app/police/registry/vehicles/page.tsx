@@ -17,8 +17,8 @@ export default async function VehiclesPage() {
   const fines = (plate: string) => infractions.filter((i) => i.plate === normPlate(plate)).length;
   return (
     <>
-      <PageHeader title="Véhicules" description="Les plaques citées dans les rapports et les incidents renvoient ici." />
-      <div className="mb-6 flex">
+      <PageHeader title="Véhicules" description="Plaques, propriétaires et statut."
+        actions={
         <EntryForm
           kind="vehicle"
           button="Enregistrer un véhicule"
@@ -32,7 +32,8 @@ export default async function VehiclesPage() {
             { name: "status", label: "Statut", type: "select", options: STATUS, defaultValue: "En règle" },
           ]}
         />
-      </div>
+        }
+        />
       <DataTable
         searchPlaceholder="Plaque, modèle ou propriétaire"
         filters={STATUS}
