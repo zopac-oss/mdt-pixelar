@@ -37,6 +37,17 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
   const phone = text(form, "phone");
   if (!/^555-?\d{3,7}$/.test(phone)) return { error: "Indiquez le téléphone au format 555-123456.", values };
   const job = text(form, "job");
+  const homeIds = form.getAll("homeId").map(String);
+  const homeKinds = form.getAll("homeKind").map(String);
+  const homes: NonNullable<Citizen["homes"]> = [];
+  for (const [i, raw] of form.getAll("homeAddress").map(String).entries()) {
+    const address = raw.trim().slice(0, 120);
+    if (!address) continue;
+    const kind = homeKinds[i];
+    if (kind !== "Location" && kind !== "Achat") return { error: "Choisissez Location ou Achat pour chaque lieu d'habitation.", values };
+    const id = homeIds[i];
+    homes.push({ id: id && !id.startsWith("new-") ? id : newId(), address, kind });
+  }
 
   const existing = id ? await get<Citizen>("citizen", id) : null;
   if (id && !existing) return { error: "Ce citoyen n'existe plus.", values };
@@ -69,7 +80,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     // Décédé et Most Wanted : seulement la SPV et les Lieutenants et plus, sinon on garde l'existant
     deceased: canFlagCitizen(me) ? form.get("deceased") === "on" || undefined : existing?.deceased,
     mostWanted: canFlagCitizen(me) ? form.get("mostWanted") === "on" || undefined : existing?.mostWanted,
-    homes: existing?.homes,
+    homes: homes.length ? homes : undefined,
     photo,
     createdAt: existing?.createdAt ?? nowIso(),
     createdBy: existing?.createdBy ?? me.username,
@@ -98,26 +109,4 @@ export async function setCitizenPhoto(id: string, photo: string | null): Promise
   await put<Citizen>("citizen", { ...c, photo: photo ?? undefined });
   revalidatePath("/police", "layout");
   return {};
-}
-
-/** Lieux d'habitation (onglet Biens) : ajout et retrait. */
-export async function addHome(_: CitizenState, form: FormData): Promise<CitizenState> {
-  await requireMe();
-  const c = await get<Citizen>("citizen", text(form, "citizen"));
-  if (!c) return { error: "Ce citoyen n'existe plus." };
-  const address = text(form, "address").slice(0, 120);
-  const kind = text(form, "kind");
-  if (!address) return { error: "Indiquez l'adresse." };
-  if (kind !== "Location" && kind !== "Achat") return { error: "Choisissez Location ou Achat." };
-  await put("citizen", { ...c, homes: [...(c.homes ?? []), { id: newId(), address, kind }] });
-  revalidatePath(`/police/citizens/${c.id}`);
-  return {};
-}
-
-export async function removeHome(form: FormData) {
-  await requireMe();
-  const c = await get<Citizen>("citizen", text(form, "citizen"));
-  if (!c) return;
-  await put("citizen", { ...c, homes: (c.homes ?? []).filter((h) => h.id !== text(form, "home")) });
-  revalidatePath(`/police/citizens/${c.id}`);
 }

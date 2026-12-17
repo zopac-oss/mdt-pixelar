@@ -7,6 +7,7 @@ import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/
 import { saveCitizen, type CitizenState } from "./actions";
 import { ETHNICITIES, JOBS } from "./options";
 import { PhotoField } from "./PhotoField";
+import { HomesField } from "./HomesField";
 
 export function CitizenForm({ citizen, licenses, companies = [], canFlag = false }: { citizen?: Citizen; licenses: string[]; companies?: string[]; /** Supervisor team (SPV) et Lieutenants et plus. */ canFlag?: boolean }) {
   const [state, action] = useActionState<CitizenState, FormData>(saveCitizen, {});
@@ -59,6 +60,11 @@ export function CitizenForm({ citizen, licenses, companies = [], canFlag = false
               <Input label="Téléphone" name="phone" type="tel" required pattern="555-?[0-9]{3,7}" title="Format 555-123456" placeholder="555-123456" defaultValue={val("phone", citizen?.phone) || "555-"} />
               <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
             </div>
+          </section>
+
+          <section className="card p-5">
+            <h2 className="mb-4 text-[14.5px] font-semibold">Lieux d&apos;habitation</h2>
+            <HomesField initial={citizen?.homes} />
           </section>
 
           <section className="card p-5">

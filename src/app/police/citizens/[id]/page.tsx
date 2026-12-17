@@ -39,8 +39,7 @@ import {
 import { getMe } from "@/lib/me";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { isHighRank } from "@/lib/me";
-import { deleteCitizen, removeHome } from "../actions";
-import { HomeForm } from "./HomeForm";
+import { deleteCitizen } from "../actions";
 import { ImageZoom } from "@/components/ImageZoom";
 import { Pencil, Trash2 } from "lucide-react";
 import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge, BackLink } from "@/components/ui";
@@ -531,20 +530,12 @@ function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
               <li key={h.id} className="flex items-center gap-3 px-5 py-3">
                 <span className="min-w-0 flex-1 text-[13.5px]">{h.address}</span>
                 <Badge tone={h.kind === "Achat" ? "ok" : "accent"}>{h.kind}</Badge>
-                <form action={removeHome}>
-                  <input type="hidden" name="citizen" value={citizen.id} />
-                  <input type="hidden" name="home" value={h.id} />
-                  <button type="submit" aria-label={`Retirer ${h.address}`} title="Retirer" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
-                    <Trash2 aria-hidden className="size-4" />
-                  </button>
-                </form>
               </li>
             ))}
           </ul>
         ) : (
-          <Empty>Aucun lieu d&apos;habitation.</Empty>
+          <Empty>Aucun lieu d&apos;habitation. Ils se saisissent en modifiant le recensement.</Empty>
         )}
-        <HomeForm citizen={citizen.id} />
       </Panel>
       <Panel title="Véhicules">
         {vehicles.length ? (
