@@ -12,7 +12,7 @@ export type PermLevel = { id: Level; label: string; hint: string };
 export type PermGroup = {
   label: string;
   open: boolean;
-  items: { href: string; label: string; who: string; locked: boolean; defaults: Record<Level, boolean | null> }[];
+  items: { href: string; label: string; who: string; locked: boolean; /** Écriture fixée par division : seul « Utiliser » se règle. */ fixed?: boolean; defaults: Record<Level, boolean | null> }[];
 };
 
 /** Un niveau : refusé, règle habituelle (barre oblique), permis. */
@@ -109,7 +109,7 @@ export function PermEditor({ grade, groups, levels, initial }: { grade: string; 
                           label={`${l.label} : ${i.label}`}
                           value={rules[i.href]?.[l.id]}
                           fallback={i.defaults[l.id]}
-                          locked={l.id === "view" && i.locked}
+                          locked={(l.id === "view" && i.locked) || (!!i.fixed && l.id !== "view" && l.id !== "use")}
                           onChange={(v) => set(i.href, l.id, v)}
                         />
                       </div>

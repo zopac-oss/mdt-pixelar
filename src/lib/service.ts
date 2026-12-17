@@ -43,6 +43,14 @@ export async function permRules(): Promise<PermRules> {
 
 /** Groupes du menu ouverts à tous : « voir » ne s'y ferme jamais. */
 export const OPEN_GROUPS = ["terrain", "registres", "ressources"];
+/** Ressources en lecture seule : personne n'y écrit, sauf la division nommée (réglage fixe, hors grades). */
+export const DIVISION_WRITE: Record<string, string | null> = {
+  "/police/penal-code": null,
+  "/police/rules": null,
+  "/police/organization": null,
+  "/police/plans": "Metropolitan Division",
+  "/police/academy/ressources": "Police Academy",
+};
 const RANK = ["Rookie", "Officer I", "Officer II", "Officer III", "SLO - Officier III + I", "Sergeant I", "Sergeant II", "Lieutenant", "Captain"];
 
 /**

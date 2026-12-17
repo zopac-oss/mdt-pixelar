@@ -5,7 +5,7 @@ import { Gate } from "@/components/Gate";
 import { PageHeader } from "@/components/ui";
 import { GRADES, listAccounts, RANK_ORDER } from "@/lib/accounts";
 import { NAV, type NavAccess } from "@/lib/nav";
-import { gradeDefault, LEVELS, LOCKED_PAGES, OPEN_GROUPS, permRules, type Level } from "@/lib/service";
+import { DIVISION_WRITE, gradeDefault, LEVELS, LOCKED_PAGES, OPEN_GROUPS, permRules, type Level } from "@/lib/service";
 import { cn } from "@/lib/cn";
 import { PermEditor, type PermGroup } from "./PermEditor";
 
@@ -46,9 +46,10 @@ async function Permissions({ searchParams }: Pick<PageProps<"/police/gestion/per
       items: g.items.map((i) => ({
         href: i.href,
         label: i.label,
-        who: WHO[i.access ?? g.access],
+        who: i.href in DIVISION_WRITE ? `lecture pour tous ; écriture : ${DIVISION_WRITE[i.href] ?? "personne"}` : WHO[i.access ?? g.access],
         locked: open || LOCKED_PAGES.includes(i.href),
-        defaults: defaults(i.access ?? g.access, grade),
+        fixed: i.href in DIVISION_WRITE,
+        defaults: i.href in DIVISION_WRITE ? { ...defaults(i.access ?? g.access, grade), create: DIVISION_WRITE[i.href] ? null : false, edit: DIVISION_WRITE[i.href] ? null : false, admin: DIVISION_WRITE[i.href] ? null : false } : defaults(i.access ?? g.access, grade),
       })),
     };
   });

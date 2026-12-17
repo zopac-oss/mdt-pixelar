@@ -6,7 +6,7 @@ import { notifyLabel } from "@/lib/notify";
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
-import { can, gradeDefault, type Level } from "@/lib/service";
+import { can, gradeDefault, type Level, DIVISION_WRITE } from "@/lib/service";
 
 /** Page du menu de chaque registre (pour les réglages de Permissions). */
 const PAGE: Partial<Record<RegisterKind, string>> = {
@@ -18,6 +18,8 @@ const PAGE: Partial<Record<RegisterKind, string>> = {
 const STATEMENT_PAGE: Record<string, string> = { Plainte: "/police/registry/complaints", "Déposition": "/police/registry/depositions", Interrogatoire: "/police/registry/interrogations" };
 /** Droit d'un niveau sur un registre : le réglage du commandement, sinon la règle du MDT. */
 async function may(me: Me, kind: RegisterKind, level: Level, fallback: boolean, page = PAGE[kind]) {
+  // Ressources : seule la division décide, les réglages par grade ne comptent pas
+  if (page && page in DIVISION_WRITE) return allowed(me, kind);
   return page ? can(me, page, level, fallback) : fallback;
 }
 
