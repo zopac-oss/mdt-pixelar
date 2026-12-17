@@ -9,8 +9,9 @@ import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[]; shown?: string[] };
 
-/* Un seul groupe ouvert à la fois (Terrain compris), gardé dans le navigateur.
+/* Terrain reste toujours ouvert. Les autres groupes : un seul ouvert à la fois, gardé dans le navigateur.
    Ouvrir un groupe referme l'autre ; arriver sur une page ouvre son groupe. */
+const PINNED = "terrain";
 const KEY = "mdt:nav-open";
 const EVENT = "mdt:nav-open";
 const DEFAULT = "terrain";
@@ -53,11 +54,15 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
         // Une page peut avoir sa propre règle : le groupe s'affiche dès qu'une de ses pages est permise
         const items = group.items.filter((i) => (allowed(i.access ?? group.access) || shown.includes(i.href)) && !hidden.includes(i.href));
         if (!items.length) return null;
-        const expanded = stored === group.key;
+        const pinned = group.key === PINNED;
+        const expanded = pinned || stored === group.key;
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
         const id = `nav-${group.key}`;
         return (
           <div key={group.key}>
+            {pinned ? (
+              <p className="flex h-8 items-center px-3 text-[12.5px] font-medium text-text-3">{group.label}</p>
+            ) : (
             <button
               type="button"
               aria-expanded={expanded}
@@ -72,6 +77,7 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
               <span className="flex-1 text-[12.5px] font-medium text-text-3 group-hover:text-text-2">{group.label}</span>
               {!expanded && waiting > 0 && <Count n={waiting} />}
             </button>
+            )}
             <div id={id} className="fold" data-open={expanded}>
               <ul className="space-y-px pt-0.5 pb-2" inert={!expanded}>
                 {items.map((item) => {
