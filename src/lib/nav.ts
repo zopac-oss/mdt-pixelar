@@ -53,17 +53,32 @@ export type NavItem = {
 
 export type NavGroup = { key: string; label: string; access: NavAccess; items: NavItem[] };
 
+/** Page d'accueil : hors des catégories, toujours en haut du menu. */
+export const HOME: NavItem = { label: "Tableau de bord", href: "/police/dashboard", icon: LayoutDashboard, ready: true };
+
 export const NAV: NavGroup[] = [
   {
     key: "terrain",
     label: "Terrain",
     access: "all",
     items: [
-      { label: "Tableau de bord", href: "/police/dashboard", icon: LayoutDashboard, ready: true },
       { label: "Incidents actifs", href: "/police/incidents", icon: Siren, ready: true },
-      { label: "Rapports d'arrestation", href: "/police/registry/arrest-reports", icon: FileText, ready: true },
       { label: "Citoyens", href: "/police/citizens", icon: Users, ready: true },
       { label: "Liaison EMS", href: "/police/liaison-ems", icon: HeartPulse, ready: true },
+    ],
+  },
+  {
+    key: "procedures",
+    label: "Procédures",
+    access: "all",
+    items: [
+      { label: "Rapports d'arrestation", href: "/police/registry/arrest-reports", icon: FileText, ready: true },
+      { label: "Plaintes", href: "/police/registry/complaints", icon: MessageSquareWarning, ready: true },
+      { label: "Dépositions", href: "/police/registry/depositions", icon: ScrollText, ready: true },
+      { label: "Interrogatoires", href: "/police/registry/interrogations", icon: MessagesSquare, ready: true },
+      { label: "Convocations", href: "/police/registry/convocations", icon: CalendarClock, ready: true },
+      { label: "Tickets routiers", href: "/police/registry/tickets", icon: Receipt, ready: true },
+      { label: "Saisies & preuves", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
     ],
   },
   {
@@ -74,16 +89,10 @@ export const NAV: NavGroup[] = [
       { label: "Véhicules", href: "/police/registry/vehicles", icon: Car, ready: true },
       { label: "Armes", href: "/police/registry/weapons", icon: Crosshair, ready: true },
       { label: "Entreprises", href: "/police/registry/companies", icon: Building2, ready: true },
-      { label: "Plaintes", href: "/police/registry/complaints", icon: MessageSquareWarning, ready: true },
-      { label: "Dépositions", href: "/police/registry/depositions", icon: ScrollText, ready: true },
-      { label: "Interrogatoires", href: "/police/registry/interrogations", icon: MessagesSquare, ready: true },
-      { label: "Convocations", href: "/police/registry/convocations", icon: CalendarClock, ready: true },
-      { label: "Tickets routiers", href: "/police/registry/tickets", icon: Receipt, ready: true },
+      { label: "Mandats", href: "/police/justice/mandats", icon: Stamp, ready: true },
       { label: "Bracelets", href: "/police/registry/bracelets", icon: Watch, ready: true },
       { label: "Prison fédérale", href: "/police/registry/prison", icon: Landmark, ready: true },
-      { label: "Mandats", href: "/police/justice/mandats", icon: Stamp, ready: true },
-      { label: "Registre des incidents", href: "/police/registry/incidents", icon: Siren, ready: true },
-      { label: "Saisies & preuves", href: "/police/registry/seizures", icon: PackageOpen, ready: true },
+      { label: "Registre des incidents", href: "/police/registry/incidents", icon: History, ready: true },
     ],
   },
   {
@@ -114,7 +123,7 @@ export const NAV: NavGroup[] = [
     label: "DOJ Division",
     access: "review",
     items: [
-      { label: "Accueil DOJ Division", href: "/police/division-doj", icon: Landmark, ready: true },
+      { label: "Accueil", href: "/police/division-doj", icon: Landmark, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
       { label: "Contrats d'entreprise", href: "/police/division-doj/contrats", icon: FileSignature, ready: true },
     ],
@@ -124,8 +133,8 @@ export const NAV: NavGroup[] = [
     label: "Police Academy",
     access: "academy",
     items: [
-      { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true, access: "officer" },
       { label: "Sessions", href: "/police/academy", icon: CalendarRange, ready: true },
+      { label: "Suivi rookie", href: "/police/academy/rookies", icon: ListChecks, ready: true, access: "officer" },
       { label: "Banque à questions", href: "/police/academy/questions", icon: MessageSquare, ready: true },
       { label: "Template critères", href: "/police/academy/criteres", icon: ListChecks, ready: true },
     ],
@@ -135,7 +144,7 @@ export const NAV: NavGroup[] = [
     label: "Traffic Division",
     access: "traffic",
     items: [
-      { label: "Accueil TD", href: "/police/traffic", icon: Gauge, ready: true },
+      { label: "Accueil", href: "/police/traffic", icon: Gauge, ready: true },
       { label: "Signaler un véhicule", href: "/police/traffic/signalement", icon: Flag, ready: true },
       { label: "Sabots", href: "/police/traffic/sabots", icon: Ban, ready: true },
     ],
@@ -198,7 +207,7 @@ export const isActive = (pathname: string, href: string) => under(pathname, href
 
 export function findNavItem(pathname: string): NavItem | undefined {
   let best: NavItem | undefined;
-  for (const i of [...NAV.flatMap((g) => g.items), ...EXTRA])
+  for (const i of [HOME, ...NAV.flatMap((g) => g.items), ...EXTRA])
     if (isActive(pathname, i.href) && (!best || i.href.length > best.href.length)) best = i;
   return best;
 }

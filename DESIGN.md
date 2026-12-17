@@ -45,6 +45,7 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 - Tout le texte de l'interface est en français.
 - Menu latéral : un seul groupe ouvert à la fois, Terrain compris (ouvrir un groupe referme les autres, Terrain aussi). Choix de Kiwis : ne pas rendre Terrain toujours ouvert.
 - Tableau de bord : tient dans l'écran sans défilement, avec des blocs compacts.
+- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Ordre des catégories : Terrain (intervention en cours), Procédures (documents que l'agent rédige), Registres (fichiers consultés), Ressources, puis Justice, les divisions (page « Accueil » en premier), Supervision et Command Staff.
 
 ## Reprendre l'UI avec Claude
 

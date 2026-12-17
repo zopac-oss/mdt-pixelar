@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
-import { NAV, isActive, type NavAccess, type NavBadge } from "@/lib/nav";
+import { HOME, NAV, isActive, type NavAccess, type NavBadge } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[]; shown?: string[] };
@@ -38,7 +38,7 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
   const stored = useSyncExternalStore(subscribe, readOpen, () => DEFAULT);
   const allowed = (a: NavAccess) => a === "all" || access.includes(a);
   // Une seule page active : celle dont l’adresse colle le mieux
-  const current = NAV.flatMap((g) => g.items)
+  const current = [HOME, ...NAV.flatMap((g) => g.items)]
     .filter((i) => isActive(pathname, i.href))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const hereGroup = NAV.find((g) => g.items.some((i) => i.href === current))?.key;
@@ -47,8 +47,22 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
     if (hereGroup) setOpen(hereGroup);
   }, [hereGroup]);
 
+  const home = current === HOME.href;
+
   return (
     <div className="space-y-0.5">
+      {/* Page d'accueil : hors des catégories */}
+      <Link
+        href={HOME.href}
+        aria-current={home ? "page" : undefined}
+        className={cn(
+          "mb-2 flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13.5px] transition-colors duration-150",
+          home ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:bg-hover hover:text-text",
+        )}
+      >
+        <HOME.icon aria-hidden className={cn("size-4 shrink-0", home ? "text-text" : "text-text-3")} />
+        <span className="truncate">{HOME.label}</span>
+      </Link>
       {NAV.map((group) => {
         // Une page peut avoir sa propre règle : le groupe s'affiche dès qu'une de ses pages est permise
         const items = group.items.filter((i) => (allowed(i.access ?? group.access) || shown.includes(i.href)) && !hidden.includes(i.href));

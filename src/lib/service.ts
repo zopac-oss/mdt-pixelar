@@ -42,7 +42,7 @@ export async function permRules(): Promise<PermRules> {
 }
 
 /** Groupes du menu ouverts à tous : « voir » ne s'y ferme jamais. */
-export const OPEN_GROUPS = ["terrain", "registres", "ressources"];
+export const OPEN_GROUPS = ["terrain", "procedures", "registres", "ressources"];
 /** Ressources en lecture seule : personne n'y écrit, sauf la division nommée (réglage fixe, hors grades). */
 export const DIVISION_WRITE: Record<string, string | null> = {
   "/police/penal-code": null,
