@@ -198,13 +198,34 @@ export type Warrant = {
 };
 
 /** Demande de mandat : agent → procureur (parquet) → juge → exécution. */
-export const WARRANT_REQUEST_KINDS = ["Mandat d'arrêt", "Mandat de perquisition"] as const;
+export const WARRANT_REQUEST_KINDS = ["Mandat d'arrêt", "Mandat d'amener", "Mandat de perquisition", "Mandat de réquisition"] as const;
+export type WarrantKind = (typeof WARRANT_REQUEST_KINDS)[number];
+/** Mandats qui visent la personne : accordés, elle devient recherchée (fiche citoyen, Most wanted). */
+export const WANTED_KINDS: readonly WarrantKind[] = ["Mandat d'arrêt", "Mandat d'amener"];
+/** Champ en plus selon le type : lieu à perquisitionner, objet de la réquisition. */
+export const WARRANT_TARGET: Partial<Record<WarrantKind, { label: string; placeholder: string; error: string }>> = {
+  "Mandat de perquisition": { label: "Lieu à perquisitionner", placeholder: "Ex. Maison, 12 Grove Street", error: "Indiquez le lieu à perquisitionner." },
+  "Mandat de réquisition": { label: "Objet de la réquisition", placeholder: "Ex. Relevés téléphoniques, auprès de l'opérateur", error: "Indiquez ce qui est requis et auprès de qui." },
+};
+/** Ce que le juge ordonne, pour le document imprimé. */
+export const WARRANT_DECISION: Record<WarrantKind, (name: string) => string> = {
+  "Mandat d'arrêt": (n) => `ordonne l'interpellation de ${n} et sa présentation devant l'autorité judiciaire.`,
+  "Mandat d'amener": (n) => `ordonne que ${n} soit conduit(e) devant le juge pour y être entendu(e), par la force publique si nécessaire.`,
+  "Mandat de perquisition": (n) => `autorise la perquisition du lieu indiqué ci-dessus, en présence ou en l'absence de ${n}.`,
+  "Mandat de réquisition": (n) => `requiert la remise des éléments indiqués ci-dessus, concernant ${n}, aux agents porteurs du présent mandat.`,
+};
+export const WARRANT_MENTIONS: Record<WarrantKind, string> = {
+  "Mandat d'arrêt": "Ce mandat autorise tout agent des forces de l'ordre à interpeller la personne visée, sur présentation du présent document. Il reste valable jusqu'à son exécution ou son annulation par l'autorité judiciaire.",
+  "Mandat d'amener": "Ce mandat autorise tout agent des forces de l'ordre à conduire la personne visée devant le juge. Il ne vaut pas placement en détention : la personne est entendue puis le juge décide de la suite.",
+  "Mandat de perquisition": "Ce mandat autorise la fouille du lieu indiqué et la saisie de tout élément en rapport avec les faits. Les objets saisis sont inscrits au registre des saisies.",
+  "Mandat de réquisition": "Toute personne ou entreprise requise est tenue de remettre les éléments demandés. Un refus de répondre peut être poursuivi pour entrave à la justice.",
+};
 export const WARRANT_REQUEST_STATUSES = ["Au parquet", "Renvoyé", "Au juge", "Accordé", "Refusé", "Exécuté"] as const;
 export type WarrantRequest = {
   id: string;
   /** « MA-001 » */
   number: string;
-  kind: (typeof WARRANT_REQUEST_KINDS)[number];
+  kind: WarrantKind;
   citizenId: string;
   /** Lieu visé (perquisition). */
   place?: string;

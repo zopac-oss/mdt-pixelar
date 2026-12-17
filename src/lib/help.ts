@@ -13,7 +13,7 @@ const R: [RegExp, PageHelp][] = [
     "Demande renvoyée : son auteur la corrige à droite et la retransmet.",
   ] }],
   [/^\/police\/justice\/mandats$/, { title: "Mandats", tips: [
-    "« Demander un mandat » : d'arrêt ou de perquisition. La demande part au parquet.",
+    "« Demander un mandat » : d'arrêt, d'amener, de perquisition ou de réquisition. La demande part au parquet.",
     "Les procureurs puis les juges sont prévenus sous la cloche quand une demande les attend.",
     "Filtrez par statut avec les onglets ; un clic ouvre la demande.",
   ] }],

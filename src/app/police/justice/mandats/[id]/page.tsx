@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Check, FileText, Gavel, History, MapPin, Scale, Printer, ScrollText, UserRound, X } from "lucide-react";
 import { directory, formatDate, formatDateTime, listWarrants, type ArrestReport } from "@/lib/data";
-import type { WarrantRequest } from "@/lib/data/types";
+import { WANTED_KINDS, WARRANT_TARGET, type WarrantRequest } from "@/lib/data/types";
 import { Avatar, BackLink, Badge, PageHeader, Panel } from "@/components/ui";
 import { get } from "@/lib/store";
 import { isOfficer, requireMe } from "@/lib/me";
@@ -55,7 +55,7 @@ async function Mandate({ params }: Pick<PageProps<"/police/justice/mandats/[id]"
       <Panel title="Décision du juge" icon={Gavel}>
         <div className="space-y-3 px-5 pb-5">
           <p className="text-[13px] text-text-2">
-            {w.kind === "Mandat d'arrêt" ? "Accordé, le mandat devient actif : il apparaît sur la fiche du citoyen et dans le Most wanted." : "Accordé, la perquisition peut avoir lieu."}
+            {WANTED_KINDS.includes(w.kind) ? "Accordé, le mandat devient actif : il apparaît sur la fiche du citoyen et dans le Most wanted." : w.kind === "Mandat de réquisition" ? "Accordé, la réquisition peut être présentée." : "Accordé, la perquisition peut avoir lieu."}
           </p>
           <DecisionForm id={w.id} action={decide} okLabel="Accorder le mandat" backLabel="Refuser" placeholder="Conditions, durée, ou motif du refus" />
         </div>
@@ -63,7 +63,7 @@ async function Mandate({ params }: Pick<PageProps<"/police/justice/mandats/[id]"
     ) : w.status === "Renvoyé" && w.requestedBy === me.username ? (
       <Panel title="Corriger la demande" icon={ScrollText}>
         <div className="px-5 pb-5">
-          <ResubmitForm id={w.id} reason={w.reason} facts={w.facts} place={w.kind === "Mandat de perquisition" ? (w.place ?? "") : undefined} />
+          <ResubmitForm id={w.id} reason={w.reason} facts={w.facts} place={WARRANT_TARGET[w.kind] ? (w.place ?? "") : undefined} placeLabel={WARRANT_TARGET[w.kind]?.label} />
         </div>
       </Panel>
     ) : w.status === "Accordé" && isOfficer(me) ? (
@@ -118,7 +118,7 @@ async function Mandate({ params }: Pick<PageProps<"/police/justice/mandats/[id]"
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
-          <Panel title={w.kind === "Mandat d'arrêt" ? "Personne recherchée" : "Personne visée"} icon={UserRound}>
+          <Panel title={WANTED_KINDS.includes(w.kind) ? "Personne recherchée" : "Personne visée"} icon={UserRound}>
             <div className="px-5 pb-5">
               <div className="flex items-center gap-3 rounded-md border border-line bg-raised p-3">
                 <Avatar name={name} size={44} photo={c ? photoSrc("citizen", c.id, c.photo) : undefined} />

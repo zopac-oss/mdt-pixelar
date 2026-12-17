@@ -6,7 +6,7 @@ import { listAgents } from "@/lib/data";
 import { notify } from "@/lib/notify";
 import { isOfficer, nowIso, requireMe, text, withRole, type Me } from "@/lib/me";
 import { get, newId, nextNumber, put } from "@/lib/store";
-import { WARRANT_REQUEST_KINDS, type Citizen, type Warrant, type WarrantRequest } from "@/lib/data/types";
+import { WANTED_KINDS, WARRANT_REQUEST_KINDS, WARRANT_TARGET, type Citizen, type Warrant, type WarrantRequest } from "@/lib/data/types";
 
 export type MandateState = { error?: string };
 
@@ -37,7 +37,8 @@ export async function requestWarrant(_: MandateState, form: FormData): Promise<M
   const place = text(form, "place");
   if (!WARRANT_REQUEST_KINDS.includes(kind)) return { error: "Choisissez le type de mandat." };
   if (!citizenId || !(await get<Citizen>("citizen", citizenId))) return { error: "Choisissez la personne visée." };
-  if (kind === "Mandat de perquisition" && !place) return { error: "Indiquez le lieu à perquisitionner." };
+  const target = WARRANT_TARGET[kind];
+  if (target && !place) return { error: target.error };
   if (!reason) return { error: "Indiquez le motif." };
   const n = await nextNumber("warrant-request");
   const w: WarrantRequest = {
@@ -89,7 +90,7 @@ export async function resubmit(_: MandateState, form: FormData): Promise<Mandate
   if (!reason) return { error: "Indiquez le motif." };
   w.reason = reason;
   w.facts = text(form, "facts") || undefined;
-  if (w.kind === "Mandat de perquisition") w.place = text(form, "place") || w.place;
+  if (WARRANT_TARGET[w.kind]) w.place = text(form, "place") || w.place;
   w.status = "Au parquet";
   step(w, me, "Demande corrigée et retransmise au parquet");
   await put("warrant-request", w);
@@ -106,7 +107,7 @@ export async function decide(form: FormData) {
   if (form.get("decision") === "ok") {
     w.status = "Accordé";
     w.judgeNote = note;
-    if (w.kind === "Mandat d'arrêt") {
+    if (WANTED_KINDS.includes(w.kind)) {
       const warrant: Warrant = { id: newId(), citizenId: w.citizenId, reason: `${w.reason} (${w.number})`, issuedAt: nowIso(), issuedBy: `${me.matricule} | ${me.firstName} ${me.lastName}`, status: "Actif" };
       await put("warrant", warrant);
       w.warrantId = warrant.id;

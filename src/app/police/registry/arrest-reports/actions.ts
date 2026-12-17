@@ -151,7 +151,7 @@ export async function validateReport(form: FormData) {
     title: `${r.number} · ${r.title}`,
     path: `/police/registry/arrest-reports/${r.id}`,
     fields: [
-      { name: r.citizenIds.length > 1 ? "Suspects" : "Suspect", value: r.citizenIds.map((c) => dir.citizenName(c)).join(", ") },
+      { name: "Suspect", value: r.citizenIds.map((c) => dir.citizenName(c)).join(", ") },
       { name: "Rédigé par", value: dir.agentName(r.authorId) },
       { name: "Validé par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` },
       { name: "Suite", value: doj ? "Transmis au DOJ" : "Clôturé" },

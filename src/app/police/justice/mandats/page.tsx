@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Home, UserRound } from "lucide-react";
+import { FileSearch, Home, UserRound } from "lucide-react";
 import { directory, formatDate, listReports } from "@/lib/data";
 import { WARRANT_REQUEST_STATUSES, type WarrantRequest } from "@/lib/data/types";
 import { Badge, Empty, PageHeader } from "@/components/ui";
@@ -72,7 +72,7 @@ async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandat
           <ul className="divide-y divide-line">
             {rows.map((w) => {
               const steps = progress(w);
-              const Icon = w.kind === "Mandat de perquisition" ? Home : UserRound;
+              const Icon = w.kind === "Mandat de perquisition" ? Home : w.kind === "Mandat de réquisition" ? FileSearch : UserRound;
               const c = dir.citizen(w.citizenId);
               const photo = c ? photoSrc("citizen", c.id, c.photo) : undefined;
               return (

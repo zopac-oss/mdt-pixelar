@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { GRADES } from "@/lib/accounts";
 import { logAction } from "@/lib/audit";
-import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { NAV } from "@/lib/nav";
 import { DOC_IMAGES, forgetPerms, LEVELS, LOCKED_PAGES, OPEN_GROUPS, serviceDocs, type DocImage, type Level, type PagePerms, type PermRules } from "@/lib/service";
-import { HOOKS, WEBHOOK_RE, type Webhooks } from "@/lib/webhooks";
+import { entriesOf, HOOKS, hookOf, SAMPLE, sendHook, WEBHOOK_RE, type HookFormat, type Webhooks } from "@/lib/webhooks";
+import { newId } from "@/lib/store";
 import { get, put } from "@/lib/store";
 
 export type GestionState = { error?: string; ok?: string };
@@ -60,24 +61,83 @@ export async function saveDocImage(_: GestionState, form: FormData): Promise<Ges
   return { ok: data ? "Image enregistrée." : "Image retirée." };
 }
 
-/** Adresses des webhooks Discord, une par type de document (vide : rien n'est envoyé). */
-export async function saveWebhooks(_: GestionState, form: FormData): Promise<GestionState> {
+async function hooksCfg(): Promise<Webhooks> {
+  const cur = (await get<Webhooks>("service", "webhooks")) ?? { id: "webhooks" };
+  // L'ancien format (une adresse par type) passe dans la liste
+  const hooks: Webhooks["hooks"] = {};
+  for (const h of HOOKS) hooks[h.id] = entriesOf(cur, h.id).map((e) => (e.id === "ancien" ? { ...e, id: newId() } : e));
+  return { ...cur, urls: undefined, hooks };
+}
+async function saveHooks(cfg: Webhooks, me: Me, log: string) {
+  await put<Webhooks>("service", { ...cfg, updatedAt: nowIso(), updatedBy: who(me) });
+  await logAction("Webhooks Discord", log);
+  revalidatePath("/police/gestion/webhooks");
+}
+
+/** Ajoute un salon Discord à un type de document. */
+export async function addWebhook(_: GestionState, form: FormData): Promise<GestionState> {
   const me = await requireMe();
   if (!isHighRank(me)) return { error: "Réservé au commandement." };
-  const cur = await get<Webhooks>("service", "webhooks");
-  const urls: Webhooks["urls"] = {};
-  for (const h of HOOKS) {
-    const v = text(form, h.id);
-    if (v === "__keep__") {
-      if (cur?.urls[h.id]) urls[h.id] = cur.urls[h.id];
-      continue;
-    }
-    if (!v) continue;
-    if (!WEBHOOK_RE.test(v)) return { error: `${h.label} : collez l'adresse du webhook Discord (https://discord.com/api/webhooks/…).` };
-    urls[h.id] = v;
-  }
-  await put<Webhooks>("service", { id: "webhooks", urls, updatedAt: nowIso(), updatedBy: who(me) });
-  await logAction("Webhooks Discord modifiés", `${Object.keys(urls).length} salon(s) relié(s)`);
-  revalidatePath("/police/gestion/webhooks");
-  return { ok: `${Object.keys(urls).length} salon${Object.keys(urls).length > 1 ? "s" : ""} relié${Object.keys(urls).length > 1 ? "s" : ""}.` };
+  const h = hookOf(text(form, "hook"));
+  if (!h) return { error: "Type inconnu." };
+  const url = text(form, "url");
+  if (!WEBHOOK_RE.test(url)) return { error: "Collez l'adresse du webhook Discord (https://discord.com/api/webhooks/…)." };
+  const cfg = await hooksCfg();
+  const list = cfg.hooks![h.id] ?? [];
+  if (list.some((e) => e.url === url)) return { error: "Ce webhook est déjà ajouté." };
+  if (list.length >= 5) return { error: "Cinq salons au plus par type." };
+  cfg.hooks![h.id] = [...list, { id: newId(), url, name: text(form, "name").slice(0, 60) || undefined, addedAt: nowIso(), addedBy: who(me) }];
+  await saveHooks(cfg, me, `${h.label} : salon ajouté`);
+  return { ok: "Webhook ajouté." };
+}
+
+export async function removeWebhook(form: FormData) {
+  const me = await requireMe();
+  if (!isHighRank(me)) return;
+  const h = hookOf(text(form, "hook"));
+  if (!h) return;
+  const cfg = await hooksCfg();
+  // Une entrée de l'ancien format change d'id à chaque lecture : on la retrouve par sa position
+  const list = cfg.hooks![h.id] ?? [];
+  const at = Number(text(form, "index"));
+  cfg.hooks![h.id] = list.filter((_, i) => i !== at);
+  await saveHooks(cfg, me, `${h.label} : salon retiré`);
+}
+
+/** Mise en forme du message d'un type. */
+export async function saveHookFormat(_: GestionState, form: FormData): Promise<GestionState> {
+  const me = await requireMe();
+  if (!isHighRank(me)) return { error: "Réservé au commandement." };
+  const h = hookOf(text(form, "hook"));
+  if (!h) return { error: "Type inconnu." };
+  const color = text(form, "color");
+  if (color && !/^#[0-9a-f]{6}$/i.test(color)) return { error: "Couleur illisible." };
+  const fmt: HookFormat = {
+    title: text(form, "title").slice(0, 200) || undefined,
+    author: text(form, "author").slice(0, 80) || undefined,
+    color: color || undefined,
+    footer: text(form, "footer").slice(0, 200) || undefined,
+    link: form.get("link") === "on",
+    hide: h.fields.filter((name) => form.get(`show:${name}`) !== "on"),
+  };
+  const cfg = await hooksCfg();
+  cfg.formats = { ...(cfg.formats ?? {}), [h.id]: fmt };
+  await saveHooks(cfg, me, `${h.label} : mise en forme modifiée`);
+  return { ok: "Mise en forme enregistrée." };
+}
+
+/** Envoie un exemple au salon choisi. */
+export async function testWebhook(form: FormData) {
+  const me = await requireMe();
+  if (!isHighRank(me)) return;
+  const h = hookOf(text(form, "hook"));
+  if (!h) return;
+  const at = Number(text(form, "index"));
+  const target = (await hooksCfg()).hooks![h.id]?.[at];
+  if (!target) return;
+  // L'ancien format a un id provisoire : on enregistre d'abord la liste
+  const cfg = await hooksCfg();
+  cfg.hooks![h.id]![at] = target;
+  await put<Webhooks>("service", cfg);
+  await sendHook(h.id, { ...SAMPLE[h.id], title: `[Essai] ${SAMPLE[h.id].title}` }, target.id);
 }

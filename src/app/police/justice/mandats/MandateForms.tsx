@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { Stamp } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
-import { WARRANT_REQUEST_KINDS } from "@/lib/data/types";
+import { WARRANT_REQUEST_KINDS, WARRANT_TARGET, type WarrantKind } from "@/lib/data/types";
 import { requestWarrant, resubmit, type MandateState } from "./actions";
 
 type Opt = { value: string; label: string };
@@ -26,7 +26,7 @@ function RequestForm({ citizens, reports }: { citizens: Opt[]; reports: Opt[] })
         <Select label="Type" name="kind" required options={[...WARRANT_REQUEST_KINDS]} defaultValue={kind} onChange={(e) => setKind(e.target.value)} />
         <Select label="Personne visée" name="citizenId" required options={citizens} placeholder="Choisir un citoyen…" />
       </div>
-      {kind === "Mandat de perquisition" && <Input label="Lieu à perquisitionner" name="place" required placeholder="Ex. Maison, 12 Grove Street" />}
+      {WARRANT_TARGET[kind as WarrantKind] && <Input label={WARRANT_TARGET[kind as WarrantKind]!.label} name="place" required placeholder={WARRANT_TARGET[kind as WarrantKind]!.placeholder} />}
       <Input label="Motif" name="reason" required placeholder="Ex. Braquage de la Fleeca de Vinewood" />
       <Textarea label="Faits et éléments" name="facts" placeholder="Ce qui justifie le mandat : témoignages, preuves, rapports…" className="min-h-28" />
       <Select label="Rapport lié" name="reportId" options={reports} allowEmpty placeholder="Aucun" />
@@ -74,12 +74,12 @@ export function DecisionForm({
   );
 }
 
-export function ResubmitForm({ id, reason, facts, place }: { id: string; reason: string; facts?: string; place?: string }) {
+export function ResubmitForm({ id, reason, facts, place, placeLabel = "Lieu à perquisitionner" }: { id: string; reason: string; facts?: string; place?: string; placeLabel?: string }) {
   const [state, action] = useActionState<MandateState, FormData>(resubmit, {});
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="id" value={id} />
-      {place !== undefined && <Input label="Lieu à perquisitionner" name="place" defaultValue={place} />}
+      {place !== undefined && <Input label={placeLabel} name="place" defaultValue={place} />}
       <Input label="Motif" name="reason" required defaultValue={reason} />
       <Textarea label="Faits et éléments" name="facts" defaultValue={facts} className="min-h-28" />
       <FormMessage state={state} />

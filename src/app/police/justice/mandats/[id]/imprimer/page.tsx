@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/ui";
 import { directory, formatDate, formatDateTime, fullName } from "@/lib/data";
-import type { ArrestReport, WarrantRequest } from "@/lib/data/types";
+import { WARRANT_DECISION, WARRANT_MENTIONS, WARRANT_TARGET, type ArrestReport, type WarrantRequest } from "@/lib/data/types";
 import { get } from "@/lib/store";
 import { requireMe } from "@/lib/me";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, NAVY, Sheet, Signature } from "@/components/print/Sheet";
@@ -30,7 +30,7 @@ export default async function WarrantPrintPage({ params }: PageProps<"/police/ju
   const prosecutor = dir.agent([...w.history].reverse().find((h) => h.action.startsWith("Validé par le parquet"))?.by);
   const requester = dir.agent(w.requestedBy);
   const executed = w.status === "Exécuté" ? [...w.history].reverse().find((h) => h.action === "Mandat exécuté") : undefined;
-  const arrest = w.kind === "Mandat d'arrêt";
+  const target = WARRANT_TARGET[w.kind];
   const service = requester?.service ?? me.service ?? "LSPD";
   const name = c ? fullName(c) : "Citoyen supprimé";
 
@@ -54,7 +54,7 @@ export default async function WarrantPrintPage({ params }: PageProps<"/police/ju
                   <Item label="Date de naissance">{c?.birthDate ? formatDate(c.birthDate) : undefined}</Item>
                   <Item label="Téléphone">{c?.phone}</Item>
                   <Item label="Adresse" wide>{c?.address}</Item>
-                  {!arrest && <Item label="Lieu à perquisitionner" tone={NAVY} wide>{w.place}</Item>}
+                  {target && <Item label={target.label} tone={NAVY} wide>{w.place}</Item>}
                 </div>
               </div>
             </Block>
@@ -63,9 +63,7 @@ export default async function WarrantPrintPage({ params }: PageProps<"/police/ju
               <p className="text-[12px] leading-relaxed">
                 Vu la demande de {requester ? `${requester.matricule} | ${fullName(requester)}` : "l'agent demandeur"}
                 {prosecutor ? `, validée par le parquet (${fullName(prosecutor)})` : ""}, le juge
-                {arrest
-                  ? ` ordonne l'interpellation de ${name} et sa présentation devant l'autorité judiciaire.`
-                  : ` autorise la perquisition du lieu indiqué ci-dessus, en présence ou en l'absence de ${name}.`}
+                {" "}{WARRANT_DECISION[w.kind](name)}
               </p>
               <p className="mt-2 rounded border-l-[3px] bg-[#f6f7f9] px-3 py-2 text-[12px] font-semibold" style={{ borderColor: NAVY }}>
                 {w.reason}
@@ -85,9 +83,7 @@ export default async function WarrantPrintPage({ params }: PageProps<"/police/ju
 
             <Block title="Mentions">
               <p className="text-[10.5px] leading-relaxed text-[#444]">
-                {arrest
-                  ? "Ce mandat autorise tout agent des forces de l'ordre à interpeller la personne visée, sur présentation du présent document. Il reste valable jusqu'à son exécution ou son annulation par l'autorité judiciaire."
-                  : "Ce mandat autorise la fouille du lieu indiqué et la saisie de tout élément en rapport avec les faits. Les objets saisis sont inscrits au registre des saisies."}
+                {WARRANT_MENTIONS[w.kind]}
               </p>
             </Block>
 
