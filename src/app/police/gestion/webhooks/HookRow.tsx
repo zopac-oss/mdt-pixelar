@@ -7,7 +7,7 @@ import { Checkbox, FormMessage, Input, SubmitButton } from "@/components/form";
 import { addWebhook, removeWebhook, saveHookFormat, testWebhook, type GestionState } from "../actions";
 
 type Fmt = { title?: string; color?: string; hide?: string[]; link?: boolean; footer?: string; author?: string };
-type Sample = { title: string; description?: string; fields?: { name: string; value?: string; inline?: boolean }[] };
+type Sample = { lines?: boolean; title: string; description?: string; fields?: { name: string; value?: string; inline?: boolean }[] };
 export type HookView = {
   id: string;
   label: string;
@@ -37,7 +37,20 @@ function Preview({ h, f }: { h: HookView; f: Required<Pick<Fmt, "title" | "color
       <div className="rounded border-l-4 bg-[#232428] px-3 py-2.5" style={{ borderColor: f.color }}>
         <p className={f.link ? "font-semibold text-[#00a8fc]" : "font-semibold text-white"}>{title}</p>
         {desc && <p className="mt-1 text-[12.5px] whitespace-pre-line">{desc}</p>}
-        {fields.length > 0 && (
+        {h.sample.lines && (
+          <div className="mt-1.5 flex items-start gap-3">
+            <ul className="min-w-0 flex-1 space-y-0.5 text-[12.5px]">
+              {fields.map((x) => (
+                <li key={x.name}>
+                  <span className="font-semibold text-white">{x.name} :</span> {String(x.value).replace(/`/g, "")}
+                </li>
+              ))}
+            </ul>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/lspd.png" alt="" className="size-12 shrink-0 object-contain" />
+          </div>
+        )}
+        {!h.sample.lines && fields.length > 0 && (
           <div className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2">
             {fields.map((x) => (
               <div key={x.name} className={x.inline === false ? "col-span-3" : ""}>

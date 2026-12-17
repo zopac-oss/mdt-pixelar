@@ -102,6 +102,13 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
         fields: [{ name: "Rendez-vous", value: entry.at }, { name: "Lieu", value: entry.place }, { name: "Par", value: entry.createdBy }, { name: "Note", value: entry.note, inline: false }],
       });
     }
+    if (kind === "sanction")
+      await sendHook("sanction", {
+        title: entry.type ?? "Sanction",
+        path: "/police/sanctions",
+        lines: true,
+        fields: [{ name: "Agent", value: entry.agent }, { name: "Motif", value: entry.reason }, { name: "Sanction", value: entry.type }, { name: "Décideur", value: entry.createdBy }, { name: "Date", value: [entry.date, entry.place].filter(Boolean).join(", ") || undefined }],
+      });
     if (kind === "sanction") await notifyLabel(entry.agent, `${entry.type ?? "Convocation"} : ${entry.reason ?? ""}${entry.date ? ` (${entry.date}${entry.place ? `, ${entry.place}` : ""})` : ""}`.slice(0, 200));
     revalidatePath("/police", "layout");
     return { ok: "Enregistré." };

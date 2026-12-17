@@ -6,6 +6,7 @@ import type { AgentProfile } from "@/lib/unit";
 import type { Statement } from "@/lib/data/types";
 import { BackLink } from "@/components/ui";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, Sheet, Signature } from "@/components/print/Sheet";
 
 const TITLES: Record<Statement["kind"], string> = {
@@ -46,7 +47,7 @@ export default async function PrintStatementPage({ params, searchParams }: PageP
   return (
     <>
       <BackLink href={from.startsWith("/police/") ? from : BACK[s.kind]} className="no-print">{s.kind === "Interrogatoire" ? "Interrogatoires" : s.kind === "Déposition" ? "Dépositions" : "Plaintes"}</BackLink>
-      <PrintViewer fileName={`${title} - ${name}`} title={`Imprimer : ${title.toLowerCase()}`} pages={["le document"]} description="Identité, déroulement et déclaration, signés par l'agent.">
+      <PrintViewer discord={await discordDoc({ hook: s.kind === "Plainte" ? "complaint" : s.kind === "Déposition" ? "deposition" : "interrogation", title: `${title} · ${name}`, subject: name, reference, path: BACK[s.kind] })} fileName={`${title} - ${name}`} title={`Imprimer : ${title.toLowerCase()}`} pages={["le document"]} description="Identité, déroulement et déclaration, signés par l'agent.">
         <Sheet label="le document">
           <DocHeader service={service} title={title} reference={reference} date={formatDate(s.date)} />
           <DocBody>

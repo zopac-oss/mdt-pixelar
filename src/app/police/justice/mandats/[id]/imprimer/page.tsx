@@ -7,6 +7,7 @@ import { get } from "@/lib/store";
 import { requireMe } from "@/lib/me";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, NAVY, Sheet, Signature } from "@/components/print/Sheet";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 
 export const metadata: Metadata = { title: "Imprimer le mandat" };
 
@@ -38,6 +39,7 @@ export default async function WarrantPrintPage({ params }: PageProps<"/police/ju
     <>
       {back}
       <PrintViewer
+        discord={await discordDoc({ hook: "warrant", title: `${w.kind} · ${name}`, subject: name, reference: w.number, path: `/police/justice/mandats/${w.id}` })}
         fileName={`${w.kind} ${w.number} - ${name}`}
         title="Imprimer le mandat"
         pages={["le mandat"]}

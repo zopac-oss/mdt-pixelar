@@ -5,6 +5,7 @@ import { get } from "@/lib/store";
 import type { AgentProfile } from "@/lib/unit";
 import { BackLink } from "@/components/ui";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, Sheet, Signature } from "@/components/print/Sheet";
 import { prisonEnd } from "../../../simple";
 
@@ -73,7 +74,7 @@ export default async function PrintEntryPage({ params }: PageProps<"/police/regi
   return (
     <>
       <BackLink href={k.back} className="no-print">{k.list}</BackLink>
-      <PrintViewer fileName={`${k.title} - ${name}`} title={`Imprimer : ${k.title.toLowerCase()}`} pages={["le document"]} description="Document officiel, prêt à imprimer ou à enregistrer en PDF.">
+      <PrintViewer discord={await discordDoc({ hook: kind === "warrant" ? "warrant" : "registry", title: `${k.title} · ${name}`, subject: name, reference, path: k.back })} fileName={`${k.title} - ${name}`} title={`Imprimer : ${k.title.toLowerCase()}`} pages={["le document"]} description="Document officiel, prêt à imprimer ou à enregistrer en PDF.">
         <Sheet label="le document">
           <DocHeader service={service} title={k.title} reference={reference} date={formatDate(doc.date)} />
           <DocBody>

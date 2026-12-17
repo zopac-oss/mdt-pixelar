@@ -7,6 +7,7 @@ import { Cover, coverClass, Sheet } from "@/components/print/Sheet";
 import { RecordDoc } from "@/components/print/RecordDoc";
 import { ReportDoc } from "@/components/print/ReportDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 
 export async function generateMetadata({ params }: PageProps<"/police/citizens/[id]/dossier">): Promise<Metadata> {
   const c = await getCitizen((await params).id);
@@ -31,6 +32,7 @@ export default async function ArrestFilePage({ params }: PageProps<"/police/citi
     <>
       <BackLink href={`/police/citizens/${c.id}`} className="no-print">{fullName(c)}</BackLink>
       <PrintViewer
+        discord={await discordDoc({ hook: "record", title: `Dossier d'arrestation · ${fullName(c)}`, subject: fullName(c), reference: ref, path: `/police/citizens/${c.id}` })}
         fileName={`Dossier d'arrestation - ${fullName(c)}`}
         title="Dossier d'arrestation"
         pages={pages}

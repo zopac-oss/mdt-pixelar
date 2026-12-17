@@ -5,6 +5,7 @@ import { fullName, getCitizen, isOnRecord, listReports, listSimple, listWarrants
 import { getMe } from "@/lib/me";
 import { RecordDoc } from "@/components/print/RecordDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 
 export async function generateMetadata({ params }: PageProps<"/police/citizens/[id]/casier">): Promise<Metadata> {
   const c = await getCitizen((await params).id);
@@ -20,7 +21,7 @@ export default async function PrintRecordPage({ params }: PageProps<"/police/cit
   return (
     <>
       <BackLink href={`/police/citizens/${c.id}`} className="no-print">{fullName(c)}</BackLink>
-      <PrintViewer fileName={`Extrait casier judiciaire - ${fullName(c)}`} title="Imprimer le casier judiciaire" pages={["le casier"]} description="Extrait du casier : identité, mandats actifs, condamnations, prison fédérale et tickets.">
+      <PrintViewer discord={await discordDoc({ hook: "record", title: `Extrait de casier judiciaire · ${fullName(c)}`, subject: fullName(c), reference: `CJ-${c.id.slice(0, 8).toUpperCase()}`, path: `/police/citizens/${c.id}` })} fileName={`Extrait casier judiciaire - ${fullName(c)}`} title="Imprimer le casier judiciaire" pages={["le casier"]} description="Extrait du casier : identité, mandats actifs, condamnations, prison fédérale et tickets.">
         <RecordDoc
           c={c}
           record={reports.filter((r) => r.citizenIds.includes(c.id) && isOnRecord(r)).reverse()}

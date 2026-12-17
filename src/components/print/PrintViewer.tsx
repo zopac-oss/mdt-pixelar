@@ -1,7 +1,10 @@
 "use client";
 
-import { Children, useEffect, useRef, useState } from "react";
-import { Check, Copy, Printer } from "lucide-react";
+import { Children, useEffect, useRef, useState, useTransition } from "react";
+import { Check, Copy, Printer, Send } from "lucide-react";
+import { sendToDiscord } from "@/app/police/discord/actions";
+
+import type { DiscordDoc } from "@/lib/webhooks";
 
 /**
  * Aperçu des pages A4 et leurs actions : imprimer (ou enregistrer en PDF)
@@ -12,8 +15,10 @@ export function PrintViewer({
   description,
   pages,
   fileName,
+  discord,
   children,
 }: {
+  discord?: DiscordDoc;
   title: string;
   description: string;
   pages: string[];
@@ -24,6 +29,34 @@ export function PrintViewer({
   const root = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState<{ label: string; how: string }>();
   const [error, setError] = useState<string>();
+  const [sending, startSend] = useTransition();
+  const [sent, setSent] = useState<string>();
+
+  /** Les pages en JPEG (plus légères qu'en PNG), puis l'envoi au serveur qui poste sur Discord. */
+  function send() {
+    if (!discord) return;
+    setError(undefined);
+    setSent(undefined);
+    startSend(async () => {
+      const form = new FormData();
+      for (const [k, v] of Object.entries(discord)) if (v) form.append(k, v);
+      try {
+        const { toJpeg } = await import("html-to-image");
+        // Les pages de garde restent de côté : Discord montre le document lui-même
+        const all = [...(root.current?.querySelectorAll<HTMLElement>("[data-sheet]") ?? [])];
+        const sheets = (all.some((p) => !p.classList.contains("cover-sheet")) ? all.filter((p) => !p.classList.contains("cover-sheet")) : all).slice(0, 4);
+        for (const [i, page] of sheets.entries()) {
+          const url = await toJpeg(page, { pixelRatio: 1.5, quality: 0.85, backgroundColor: "#ffffff", style: { zoom: "1" } });
+          form.append("page", await (await fetch(url)).blob(), `page-${i + 1}.jpg`);
+        }
+      } catch {
+        // Sans image, le message part quand même avec son lien
+      }
+      const r = await sendToDiscord({}, form);
+      if (r.error) setError(r.error);
+      else setSent(r.ok);
+    });
+  }
 
   // Ctrl+P comme le bouton : le PDF prend le nom du document, puis la page retrouve son titre.
   useEffect(() => {
@@ -81,11 +114,20 @@ export function PrintViewer({
           <h1 className="text-[26px] font-semibold tracking-[-0.02em]">{title}</h1>
           <p className="mt-1 text-[13.5px] text-text-2">{description}</p>
         </div>
-        <button type="button" onClick={() => window.print()} className="btn btn-primary h-10">
-          <Printer aria-hidden className="size-4" />
-          Imprimer ou enregistrer en PDF
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {discord && (
+            <button type="button" onClick={send} disabled={sending} className="btn btn-ghost h-10 disabled:opacity-60">
+              {sent ? <Check aria-hidden className="size-4 text-ok" /> : <Send aria-hidden className="size-4" />}
+              {sending ? "Envoi…" : sent ? "Envoyé" : "Envoyer sur Discord"}
+            </button>
+          )}
+          <button type="button" onClick={() => window.print()} className="btn btn-primary h-10">
+            <Printer aria-hidden className="size-4" />
+            Imprimer ou enregistrer en PDF
+          </button>
+        </div>
       </div>
+      {sent && <p role="status" className="no-print mb-3 text-[13px] text-ok">{sent}</p>}
       {error && <p className="no-print mb-3 text-[13px] text-danger">{error}</p>}
       <div ref={root} className="print-pages card flex flex-wrap justify-center gap-6 p-6">
         {Children.toArray(children).map((node, i) => (

@@ -5,6 +5,7 @@ import { directory, fullName, getIncident, getReport, listReportPhotos, nowIso }
 import { Cover, coverClass, Sheet } from "@/components/print/Sheet";
 import { ReportDoc, reportService } from "@/components/print/ReportDoc";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 
 export async function generateMetadata({ params }: PageProps<"/police/registry/arrest-reports/[id]/imprimer">): Promise<Metadata> {
   const { id } = await params;
@@ -30,7 +31,7 @@ export default async function PrintReportPage({ params }: PageProps<"/police/reg
   return (
     <>
       <BackLink href={`/police/registry/arrest-reports/${r.id}`} className="no-print">{r.number}</BackLink>
-      <PrintViewer fileName={reportFileName(r, dir)} title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel avec ses photos. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
+      <PrintViewer discord={await discordDoc({ hook: "arrest-report", title: `${r.number} · ${r.title}`, subject, reference: r.number, path: `/police/registry/arrest-reports/${r.id}` })} fileName={reportFileName(r, dir)} title="Imprimer le rapport" pages={["la page de garde", "le rapport"]} description="Une page de garde, puis le rapport officiel avec ses photos. À l'impression, il se répartit sur autant de pages A4 que nécessaire.">
         <Sheet label="la page de garde" className={coverClass}>
           <Cover service={service} number={r.number} kind="Rapport d'arrestation" subject={`Rapport d'arrestation de ${subject}`} form={`${service}-RA`} />
         </Sheet>

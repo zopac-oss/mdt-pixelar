@@ -4,6 +4,7 @@ import { formatDate, formatDateTime, getFile } from "@/lib/data";
 import { getMe } from "@/lib/me";
 import { BackLink } from "@/components/ui";
 import { PrintViewer } from "@/components/print/PrintViewer";
+import { discordDoc } from "@/lib/webhooks";
 import { Block, DocBody, Item, NAVY, Sheet } from "@/components/print/Sheet";
 import { canOpenFile } from "../../../model";
 import { raidAuto } from "../../../raid-data";
@@ -86,7 +87,7 @@ export default async function PrintRaidPage({ params }: PageProps<"/police/enque
   return (
     <>
       <BackLink href={`/police/enquete/dossiers/${file.id}/descente`} className="no-print">Dossier de descente</BackLink>
-      <PrintViewer fileName={`Dossier d'enquête - Metropolitan Division - ${target}`} title="Imprimer le dossier d'enquête et de descente" pages={["le dossier"]} description="Toutes les rubriques du modèle de la Metropolitan Division, avec les éléments du dossier.">
+      <PrintViewer discord={await discordDoc({ hook: "case", title: `Dossier d'enquête · ${target}`, subject: target, reference, path: `/police/enquete/dossiers/${file.id}` })} fileName={`Dossier d'enquête - Metropolitan Division - ${target}`} title="Imprimer le dossier d'enquête et de descente" pages={["le dossier"]} description="Toutes les rubriques du modèle de la Metropolitan Division, avec les éléments du dossier.">
         <Sheet label="le dossier">
           <div className="h-[6px]" style={{ background: NAVY }} />
           <div className="h-[2px]" style={{ background: RED }} />
