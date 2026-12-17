@@ -9,7 +9,8 @@ import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[]; shown?: string[] };
 
-/* Groupe ouvert à la main (un seul à la fois, en plus de celui de la page en cours), gardé dans le navigateur */
+/* Groupe ouvert à la main (un seul à la fois, en plus de celui de la page en cours), gardé dans le navigateur.
+   « !clé » : groupe de la page en cours refermé à la main. */
 const KEY = "mdt:nav-open";
 const EVENT = "mdt:nav-open";
 const DEFAULT = "terrain";
@@ -24,8 +25,10 @@ function subscribe(cb: () => void) {
 }
 const readOpen = () => localStorage.getItem(KEY) ?? DEFAULT;
 
-function toggle(key: string, current: string[]) {
-  const next = current.includes(key) ? [] : [key];
+function toggle(key: string, expanded: boolean, here: boolean, current: string[]) {
+  const rest = current.filter((k) => k !== key && k !== `!${key}`);
+  // Ouvrir un groupe referme l'autre groupe ouvert à la main ; refermer celui de la page en cours s'en souvient
+  const next = expanded ? (here ? [...rest, `!${key}`] : rest) : [...rest.filter((k) => k.startsWith("!")), key];
   localStorage.setItem(KEY, next.join(","));
   window.dispatchEvent(new Event(EVENT));
 }
@@ -50,9 +53,8 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
         const items = group.items.filter((i) => (allowed(i.access ?? group.access) || shown.includes(i.href)) && !hidden.includes(i.href));
         if (!items.length) return null;
         const here = items.some((i) => i.href === current);
-        // Terrain reste toujours ouvert : ce sont les pages de tous les jours.
-        const pinned = group.key === "terrain";
-        const expanded = pinned || here || open.includes(group.key);
+        // Tous les groupes se referment, même Terrain (ouvert par défaut) et celui de la page en cours.
+        const expanded = !open.includes(`!${group.key}`) && (here || open.includes(group.key));
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
         const id = `nav-${group.key}`;
         return (
@@ -61,15 +63,14 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
               type="button"
               aria-expanded={expanded}
               aria-controls={id}
-              disabled={here || pinned}
-              onClick={() => toggle(group.key, open)}
+              onClick={() => toggle(group.key, expanded, here, open)}
               className="group flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left"
             >
               <ChevronDown
                 aria-hidden
                 className={cn("size-3.5 text-text-3 transition-transform duration-150 ease-[var(--ease-out)]", !expanded && "-rotate-90")}
               />
-              <span className="flex-1 text-[12.5px] font-medium text-text-3 group-enabled:group-hover:text-text-2">{group.label}</span>
+              <span className="flex-1 text-[12.5px] font-medium text-text-3 group-hover:text-text-2">{group.label}</span>
               {!expanded && waiting > 0 && <Count n={waiting} />}
             </button>
             <div id={id} className="fold" data-open={expanded}>
