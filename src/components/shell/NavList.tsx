@@ -9,8 +9,11 @@ import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[]; shown?: string[] };
 
-/* Un seul groupe ouvert à la fois (Terrain compris), gardé dans le navigateur.
-   Ouvrir un groupe referme l'autre ; arriver sur une page ouvre son groupe. */
+/* Terrain reste ouvert tant que l'agent ne le replie pas lui-même ; son choix est gardé dans le navigateur.
+   Les autres groupes : un seul ouvert à la fois. En ouvrir un referme l'autre (jamais Terrain) ;
+   arriver sur une page ouvre son groupe. */
+const PINNED = "terrain";
+const PINNED_KEY = "mdt:nav-terrain-ferme";
 const KEY = "mdt:nav-open";
 const EVENT = "mdt:nav-open";
 const DEFAULT = "terrain";
@@ -25,6 +28,15 @@ function subscribe(cb: () => void) {
 }
 const readOpen = () => localStorage.getItem(KEY) ?? DEFAULT;
 
+const readPinned = () => localStorage.getItem(PINNED_KEY) !== "1";
+
+/** Seul un clic sur Terrain passe par ici. */
+function setPinned(open: boolean) {
+  if (open) localStorage.removeItem(PINNED_KEY);
+  else localStorage.setItem(PINNED_KEY, "1");
+  window.dispatchEvent(new Event(EVENT));
+}
+
 function setOpen(key: string) {
   localStorage.setItem(KEY, key);
   window.dispatchEvent(new Event(EVENT));
@@ -36,6 +48,7 @@ export function ActiveNav(props: NavRights) {
 
 export function NavList({ pathname, access, badges, hidden = [], shown = [] }: NavRights & { pathname: string }) {
   const stored = useSyncExternalStore(subscribe, readOpen, () => DEFAULT);
+  const pinnedOpen = useSyncExternalStore(subscribe, readPinned, () => true);
   const allowed = (a: NavAccess) => a === "all" || access.includes(a);
   // Une seule page active : celle dont l’adresse colle le mieux
   const current = NAV.flatMap((g) => g.items)
@@ -53,7 +66,8 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
         // Une page peut avoir sa propre règle : le groupe s'affiche dès qu'une de ses pages est permise
         const items = group.items.filter((i) => (allowed(i.access ?? group.access) || shown.includes(i.href)) && !hidden.includes(i.href));
         if (!items.length) return null;
-        const expanded = stored === group.key;
+        const pinned = group.key === PINNED;
+        const expanded = pinned ? pinnedOpen : stored === group.key;
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
         const id = `nav-${group.key}`;
         return (
@@ -62,7 +76,7 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
               type="button"
               aria-expanded={expanded}
               aria-controls={id}
-              onClick={() => setOpen(expanded ? "" : group.key)}
+              onClick={() => (pinned ? setPinned(!expanded) : setOpen(expanded ? "" : group.key))}
               className="group flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left"
             >
               <ChevronDown

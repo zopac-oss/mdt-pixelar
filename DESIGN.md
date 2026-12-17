@@ -43,6 +43,8 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 - Animations courtes (moins de 250 ms, courbe `--ease-out`), seulement à l'ouverture des fenêtres et sur les boutons.
 - Documents imprimés : charte LSPD (`/lspd.png`, bleu `#1c2b47`, or `#d4ad3a`).
 - Tout le texte de l'interface est en français.
+- Menu latéral : « Terrain » reste ouvert tant que l'agent ne le replie pas lui-même. Les autres groupes : un seul ouvert à la fois. (Voir avec zopac-oss avant de changer.)
+- Tableau de bord : tient dans l'écran sans défilement, avec des blocs compacts.
 
 ## Reprendre l'UI avec Claude
 
