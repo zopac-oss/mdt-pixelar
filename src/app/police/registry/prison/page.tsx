@@ -18,7 +18,7 @@ export default async function PrisonPage() {
     <>
       <PageHeader title="Prison fédérale" description="Peines longues purgées à Bolingbroke."
         actions={
-        <EntryForm kind="prison" button="Incarcérer" title="Nouvelle incarcération" citizens={citizenOptions(dir)} fields={prisonFields(undefined, reportOptions((await listReports()).filter((r) => r.status !== "Brouillon").sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60)))} />
+        <EntryForm kind="prison" button="Incarcérer" title="Nouvelle incarcération" citizens={citizenOptions(dir)} fields={prisonFields(undefined, reportOptions((await listReports()).filter((r) => r.status !== "Brouillon")))} />
         }
         />
       <DataTable

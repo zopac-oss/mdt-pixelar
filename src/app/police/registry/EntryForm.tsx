@@ -8,6 +8,7 @@ import { PhotoInput } from "@/components/PhotoInput";
 import { Modal } from "@/components/Modal";
 import { CitizenCombo } from "@/components/CitizenCombo";
 import { QaField } from "./QaField";
+import { ReportPick, type ReportOpt } from "./ReportPick";
 
 export type FieldSpec =
   | { name: string; label: string; type: "text" | "number" | "datetime-local"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
@@ -16,6 +17,7 @@ export type FieldSpec =
   | { name: string; label: string; type: "citizen"; required?: boolean }
   | { name: string; label: string; type: "photos"; required?: boolean; max?: number }
   | { name: string; type: "qa" }
+  | { name: string; label: string; type: "report"; reports: ReportOpt[]; citizen?: string }
   | { name: string; type: "hidden"; value: string };
 
 /** Bouton « Ajouter » (en haut à droite de la page) qui ouvre le formulaire dans une fenêtre. */
@@ -76,6 +78,7 @@ export function EntryFormBody({
         {fields.map((f) => {
           if (f.type === "hidden") return <input key={f.name} type="hidden" name={f.name} value={f.value} />;
           if (f.type === "qa") return <QaField key={f.name} />;
+          if (f.type === "report") return <ReportPick key={f.name} name={f.name} label={f.label} reports={f.reports} citizen={f.citizen} />;
           const dv = values?.[f.name];
           if (f.type === "textarea")
             return (

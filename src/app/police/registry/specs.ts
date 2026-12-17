@@ -1,6 +1,7 @@
 /** Champs des formulaires partagés entre les registres et la fiche citoyen. */
 import { chargeRef, charges } from "@/lib/data/penal-code";
 import type { FieldSpec } from "./EntryForm";
+import type { ReportOpt } from "./ReportPick";
 
 /** Le citoyen : choisi dans la liste, ou déjà connu (fiche citoyen). */
 const who = (label: string, citizenId?: string): FieldSpec =>
@@ -25,14 +26,13 @@ export const ticketFields = (citizenId?: string): FieldSpec[] => [
 ];
 
 /** Rapports proposés pour une incarcération : « RA-2026-0001 · titre », le numéro seul est gardé. */
-export const reportOptions = (reports: { number: string; title: string }[]) => reports.map((r) => `${r.number} · ${r.title}`.slice(0, 90));
+export const reportOptions = (reports: { number: string; title: string; citizenIds: string[]; createdAt: string }[]): ReportOpt[] =>
+  [...reports].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r) => ({ value: r.number, label: `${r.number} · ${r.title}`.slice(0, 90), citizens: r.citizenIds }));
 
-export const prisonFields = (citizenId?: string, reports: string[] = []): FieldSpec[] => [
+export const prisonFields = (citizenId?: string, reports: ReportOpt[] = []): FieldSpec[] => [
   who("Détenu", citizenId),
   { name: "days", label: "Durée (jours)", type: "number", required: true, defaultValue: "7" },
-  reports.length
-    ? { name: "report", label: "Rapport lié", type: "select", options: reports }
-    : { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
+  { name: "report", label: "Rapport lié", type: "report", reports, citizen: citizenId },
   { name: "reason", label: "Motif", type: "textarea", required: true },
 ];
 

@@ -37,7 +37,7 @@ export const UPDATES: Update[] = [
       { area: "Citoyens", text: "Onglet Biens : lieux d'habitation (location ou achat). Onglet Déclarations : plaintes, dépositions et interrogatoires séparés. « Individu dangereux » remplacé par « Décédé » et « Most Wanted », réglés par la Supervisor team." },
       { area: "Registres", text: "Véhicules et armes : modifier ou supprimer une fiche. Armes : catégories A, B et C ajoutées. Tous les choix de citoyen se font au clavier en tapant le nom." },
       { area: "Registres", text: "Plaintes et dépositions avec photos. Interrogatoire en écriture libre ou en questions / réponses. Convocation au « Poste de Mission Row » par défaut." },
-      { area: "Registres", text: "Bracelet électronique : n° de série et motifs, durée en heures (72 h au plus). Prison : rapport lié choisi dans une liste, durée en jours." },
+      { area: "Registres", text: "Bracelet électronique : n° de série et motifs, durée en heures (72 h au plus). Prison : durée en jours ; le rapport lié se choisit dans la liste des rapports du détenu, le plus récent déjà sélectionné." },
       { area: "Documents", text: "Zoom de l'aperçu pour mieux lire un document avant de l'imprimer." },
       { area: "Incidents", text: "Les véhicules ajoutés à un incident ne vont plus dans le registre des véhicules. Les revendications indiquent le nombre d'otages. Les photos s'ouvrent en grand dans le MDT, sans nouvel onglet." },
     ],
