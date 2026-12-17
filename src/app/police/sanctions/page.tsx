@@ -25,7 +25,7 @@ async function Sanctions() {
           fields={[
             { name: "agent", label: "Agent", type: "select", required: true, options: dir.agents.map((a) => `${a.matricule} | ${a.firstName} ${a.lastName}`) },
             { name: "type", label: "Type", type: "select", required: true, options: SANCTION_TYPES },
-            { name: "date", label: "Date de convocation", type: "datetime-local", hint: "Affichée dans le calendrier de l'agent." },
+            { name: "date", label: "Date de convocation", type: "datetime-local", hint: "L'agent est prévenu par une notification." },
             { name: "place", label: "Lieu", type: "text", placeholder: "Ex. Bureau du Captain" },
             { name: "reason", label: "Motif", type: "textarea", required: true },
           ]}

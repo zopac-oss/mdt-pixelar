@@ -152,8 +152,8 @@ export async function sendDocument(hook: HookId, post: Post, pages: Blob[]): Pro
   return results.filter(Boolean).length;
 }
 
-export type DiscordDoc = { hook: HookId; title: string; subject?: string; reference?: string; path: string };
-/** Le document pour le bouton « Envoyer sur Discord », seulement si un salon est relié. */
-export async function discordDoc(doc: DiscordDoc): Promise<DiscordDoc | undefined> {
-  return (await hookReady(doc.hook)) ? doc : undefined;
+export type DiscordDoc = { hook: HookId; title: string; subject?: string; reference?: string; path: string; ready?: boolean };
+/** Le document pour le bouton « Envoyer sur Discord » ; `ready` : au moins un salon relié. */
+export async function discordDoc(doc: DiscordDoc): Promise<DiscordDoc> {
+  return { ...doc, ready: await hookReady(doc.hook) };
 }

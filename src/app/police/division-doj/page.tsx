@@ -10,6 +10,7 @@ import { list } from "@/lib/store";
 import { nowIso, requireMe } from "@/lib/me";
 import { showWhen } from "@/lib/when";
 import { STATUS_TONE } from "../justice/mandats/progress";
+import { DeleteHearingButton, HearingModal } from "../justice/JusticeForms";
 
 export const metadata: Metadata = { title: "Division DOJ" };
 
@@ -25,7 +26,7 @@ async function DivisionDoj() {
     { label: "Rapports à vérifier", value: toCheck.length, href: "/police/procedure-verification", icon: ShieldCheck },
     { label: "Dossiers au DOJ", value: atDoj.length, href: "/police/registry/arrest-reports", icon: Gavel },
     { label: "Mandats en cours", value: mandates.length, href: "/police/justice/mandats", icon: Stamp },
-    { label: "Audiences à venir", value: upcoming.length, href: "/police/calendrier", icon: MessagesSquare },
+    { label: "Audiences à venir", value: upcoming.length, href: "#audiences", icon: MessagesSquare },
   ];
   const name = (id?: string) => (id ? dir.agentName(id) : "—");
 
@@ -93,7 +94,7 @@ async function DivisionDoj() {
           </ul>
         </Panel>
 
-        <Panel title="Audiences à venir" className="lg:col-span-2">
+        <Panel title="Audiences à venir" className="lg:col-span-2 scroll-mt-4" action={<HearingModal reports={reports.filter((r) => r.status === "Transmis DOJ").map((r) => ({ value: r.id, label: `${r.number} · ${r.title}` }))} />}>
           {!upcoming.length && <Empty>Aucune audience prévue.</Empty>}
           <ul className="divide-y divide-line">
             {upcoming.map((h) => (
@@ -101,6 +102,7 @@ async function DivisionDoj() {
                 <span className="tabular w-[150px] shrink-0 text-text-2">{showWhen(h.at)}</span>
                 <span className="min-w-0 flex-1 font-medium">{h.title}</span>
                 <span className="text-[12.5px] text-text-3">{h.place}</span>
+                <DeleteHearingButton id={h.id} />
                 {h.reportId && (
                   <Link href={`/police/registry/arrest-reports/${h.reportId}`} className="flex items-center gap-1 text-[12.5px] text-accent-ink hover:underline">
                     Rapport <ArrowRight size={13} aria-hidden />

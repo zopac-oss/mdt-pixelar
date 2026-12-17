@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Check, X } from "lucide-react";
+import { Check, X, Send } from "lucide-react";
 import {
   directory,
   fullName,
@@ -263,6 +263,10 @@ async function ReportView({
               >
                 <Printer aria-hidden className="size-4" />
                 Imprimer
+              </Link>
+              <Link href={`/police/registry/arrest-reports/${r.id}/imprimer?discord=1`} className="btn btn-ghost">
+                <Send aria-hidden className="size-4" />
+                Envoyer sur Discord
               </Link>
               {editable && (
                 <Link

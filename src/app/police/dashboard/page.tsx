@@ -12,6 +12,7 @@ import { HOME_IMAGES, serviceDocs } from "@/lib/service";
 import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
+import { TrainingsPanel } from "../academy/formations/TrainingsPanel";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -243,6 +244,7 @@ export default async function Dashboard() {
           <Panel title="Mes notes" icon={NotebookPen} className="h-full">
             <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
           </Panel>
+          <TrainingsPanel me={me} className="lg:col-span-2" />
           {mine.length > 0 && (
           <div id="reprendre" className="scroll-mt-24 lg:col-span-2">
           <Panel title="Mes rapports à reprendre" icon={RotateCcw}>

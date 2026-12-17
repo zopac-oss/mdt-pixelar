@@ -25,17 +25,11 @@ const R: [RegExp, PageHelp][] = [
   [/^\/police\/justice\/juge/, { title: "Espace Juge", tips: [
     "« Prêts à juger » : dossiers passés en « Attente de jugement » par le procureur.",
     "« Juger » enregistre l'amende et la peine retenues : le rapport passe en « Jugé ».",
-    "Planifiez une audience depuis le Calendrier.",
+    "Planifiez une audience depuis l'accueil de la Division DOJ.",
   ] }],
   [/^\/police\/justice\/avocat/, { title: "Espace Avocat", tips: [
     "« Sans avocat » : dossiers au DOJ sans défense. « Prendre le dossier » vous ajoute comme avocat.",
     "Vos dossiers apparaissent dans « Mes dossiers » ; « Consulter » ouvre le rapport complet.",
-  ] }],
-  [/^\/police\/calendrier/, { title: "Calendrier", tips: [
-    "Formations en vert, sessions PA en cyan (membres de la Police Academy), convocations d'agents en rouge, audiences en bleu, convocations de citoyens en orange.",
-    "Une convocation d'agent n'est visible que par l'agent convoqué et les gradés. Elle apparaît dès qu'elle a une date (Convocations et sanctions).",
-    "Gradés, Supervisor team et Commanding Officers ajoutent une formation ; juges, procureurs et gradés une audience.",
-    "Les flèches changent de mois ; la liste en dessous détaille le mois affiché.",
   ] }],
   [/^\/police\/dashboard$/, { title: "Tableau de bord", tips: [
     "Ce qui vous concerne pendant ce service : vos incidents, vos rapports en vérification ou refusés, les personnes recherchées.",

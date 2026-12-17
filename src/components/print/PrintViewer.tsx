@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useEffect, useRef, useState, useTransition } from "react";
+import { Children, useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { Check, Copy, Printer, Send } from "lucide-react";
 import { sendToDiscord } from "@/app/police/discord/actions";
 
@@ -35,11 +35,15 @@ export function PrintViewer({
   /** Les pages en JPEG (plus légères qu'en PNG), puis l'envoi au serveur qui poste sur Discord. */
   function send() {
     if (!discord) return;
-    setError(undefined);
     setSent(undefined);
+    if (!discord.ready) {
+      setError("Aucun salon Discord n'est relié à ce type de document. Un gradé l'ajoute dans Command Staff › Webhooks Discord.");
+      return;
+    }
+    setError(undefined);
     startSend(async () => {
       const form = new FormData();
-      for (const [k, v] of Object.entries(discord)) if (v) form.append(k, v);
+      for (const [k, v] of Object.entries(discord)) if (typeof v === "string" && v) form.append(k, v);
       try {
         const { toJpeg } = await import("html-to-image");
         // Les pages de garde restent de côté : Discord montre le document lui-même
@@ -57,6 +61,20 @@ export function PrintViewer({
       else setSent(r.ok);
     });
   }
+
+  // Arrivée depuis le bouton « Envoyer sur Discord » d'une fiche : envoi une seule fois,
+  // une fois les images chargées, puis l'adresse est nettoyée (recharger ne renvoie pas).
+  const autoSend = useEffectEvent(() => send());
+  useEffect(() => {
+    if (new URL(window.location.href).searchParams.get("discord") !== "1") return;
+    const t = setTimeout(() => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("discord");
+      window.history.replaceState(null, "", url);
+      autoSend();
+    }, 700);
+    return () => clearTimeout(t);
+  }, []);
 
   // Ctrl+P comme le bouton : le PDF prend le nom du document, puis la page retrouve son titre.
   useEffect(() => {

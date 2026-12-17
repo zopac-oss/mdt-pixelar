@@ -24,7 +24,7 @@ export async function saveTraining(_: CalState, form: FormData): Promise<CalStat
   if (trainer && !(await get<AgentProfile>("agent", trainer))?.divisions?.includes("Police Academy")) return { error: "Le formateur doit être membre de la Police Academy." };
   const t: TrainingEvent = { id: newId(), training, at, place, trainer: trainer || undefined, note: text(form, "note") || undefined, createdBy: me.username, createdAt: nowIso() };
   await put("training", t);
-  revalidatePath("/police/calendrier");
+  revalidatePath("/police/academy");
   return { ok: "Formation ajoutée." };
 }
 
@@ -33,5 +33,5 @@ export async function deleteTraining(id: string) {
   const t = await get<TrainingEvent>("training", id);
   if (!t || (t.createdBy !== me.username && !isHighRank(me))) return;
   await remove("training", id);
-  revalidatePath("/police/calendrier");
+  revalidatePath("/police/academy");
 }

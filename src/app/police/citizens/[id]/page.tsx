@@ -5,7 +5,7 @@ import { braceletFields, warrantFields, prisonFields, statementFields, summonsFi
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BadgeCheck, CalendarClock, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert } from "lucide-react";
+import { BadgeCheck, CalendarClock, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert, Send } from "lucide-react";
 import {
   ageAt,
   directory,
@@ -101,7 +101,6 @@ async function CitizenView({
   };
   const jailed = data.prison.find((p) => p.status === "Incarcéré" && prisonEnd(p) > now);
   const braceleted = data.bracelets.find((b) => b.status === "Actif" && b.endsAt > now);
-  const warrants = data.warrants.filter((w) => w.status === "Actif");
   const counts: Record<TabId, number> = {
     identite: 0,
     judiciaire: data.reports.length + data.warrants.length + data.incidents.length + data.summons.length + data.tickets.length + data.prison.length,
@@ -113,27 +112,6 @@ async function CitizenView({
     <>
       <BackLink href="/police/citizens">Citoyens</BackLink>
 
-      {warrants.length > 0 && (
-        <section role="alert" aria-label="Recherché" className="mb-4 overflow-hidden rounded-[var(--radius-lg)] border border-warn/35 bg-[linear-gradient(90deg,rgba(245,185,71,0.13),rgba(245,185,71,0.04))]">
-          <header className="flex items-center gap-2.5 border-b border-warn/20 px-5 py-3">
-            <TriangleAlert aria-hidden className="size-5 shrink-0 text-warn" />
-            <h2 className="text-[14px] font-semibold tracking-wide text-warn uppercase">Recherché</h2>
-            <span className="tabular rounded-full bg-warn/15 px-2 text-[12px] font-medium text-warn">
-              {warrants.length} mandat{warrants.length > 1 ? "s" : ""} actif{warrants.length > 1 ? "s" : ""}
-            </span>
-          </header>
-          <ul className="divide-y divide-warn/15">
-            {warrants.map((w) => (
-              <li key={w.id} className="px-5 py-2.5 text-[14px]">
-                <span className="font-medium">{w.reason}</span>
-                <span className="block text-[12.5px] text-text-2">
-                  Émis par {w.issuedBy} le {formatDateTime(w.issuedAt)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {jailed && (
         <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-line-strong bg-raised px-5 py-3 text-[14px]">
           <Landmark aria-hidden className="size-5 shrink-0 text-text-2" />
@@ -214,6 +192,10 @@ async function CitizenView({
               <Printer aria-hidden className="size-4" />
               Imprimer le casier judiciaire
             </Link>
+            <Link href={`/police/citizens/${c.id}/casier?discord=1`} className="btn btn-ghost h-10">
+              <Send aria-hidden className="size-4" />
+              Envoyer le casier sur Discord
+            </Link>
             {isHighRank(me) && (
               <form action={deleteCitizen}>
                 <input type="hidden" name="id" value={c.id} />
@@ -248,8 +230,21 @@ type CitizenData = {
 function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
   const record = d.reports.filter(isOnRecord).slice(0, 5);
   const open = d.reports.filter((r) => !isOnRecord(r) && r.status !== "Brouillon");
+  const wanted = d.warrants.filter((w) => w.status === "Actif");
   return (
     <div className="space-y-4">
+      {wanted.length > 0 && (
+        <Panel title="Recherché" icon={TriangleAlert} className="border-warn/40" action={<Badge tone="warn">{wanted.length} mandat{wanted.length > 1 ? "s" : ""} actif{wanted.length > 1 ? "s" : ""}</Badge>}>
+          <ul className="divide-y divide-line px-5 pb-3">
+            {wanted.map((w) => (
+              <li key={w.id} className="py-2.5 text-[14px]">
+                <span className="font-medium">{w.reason}</span>
+                <span className="block text-[12.5px] text-text-3">Émis par {w.issuedBy} le {formatDateTime(w.issuedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       <Panel title="Coordonnées" icon={Contact}>
         <dl className="grid gap-x-8 gap-y-4 px-5 pb-5 sm:grid-cols-2">
           {([

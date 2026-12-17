@@ -96,7 +96,7 @@ export type ArrestReport = {
 export const DOJ_STATUSES = ["En attente", "Attente de jugement", "Classé sans suite"] as const;
 export type DojStatus = (typeof DOJ_STATUSES)[number] | "Jugé";
 
-/** Formation programmée (Radio, MDT, Terrain…), affichée dans le calendrier. */
+/** Formation programmée (Radio, MDT, Terrain…), affichée dans la Police Academy. */
 export type TrainingEvent = {
   id: string;
   training: string;
@@ -108,7 +108,7 @@ export type TrainingEvent = {
   createdAt: string;
 };
 
-/** Audience au tribunal, affichée dans le calendrier. `at` : « AAAA-MM-JJTHH:MM », heure du serveur de jeu. */
+/** Audience au tribunal, affichée dans la Division DOJ. `at` : « AAAA-MM-JJTHH:MM », heure du serveur de jeu. */
 export type Hearing = {
   id: string;
   title: string;

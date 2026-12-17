@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Printer } from "lucide-react";
+import { Printer, Send } from "lucide-react";
 import { formatDate, formatDateTime, getFile } from "@/lib/data";
 import { getMe } from "@/lib/me";
 import { BackLink } from "@/components/ui";
@@ -56,9 +56,14 @@ export default async function RaidPage({ params }: PageProps<"/police/enquete/do
             {file.raid && ` · enregistré le ${formatDateTime(file.raid.updatedAt)} par ${auto.dir.agentName(file.raid.updatedBy)}`}
           </p>
         </div>
-        <Link href={`/police/enquete/dossiers/${file.id}/descente/imprimer`} className="btn btn-primary">
-          <Printer aria-hidden className="size-4" /> Imprimer ou PDF
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/police/enquete/dossiers/${file.id}/descente/imprimer?discord=1`} className="btn btn-ghost">
+            <Send aria-hidden className="size-4" /> Envoyer sur Discord
+          </Link>
+          <Link href={`/police/enquete/dossiers/${file.id}/descente/imprimer`} className="btn btn-primary">
+            <Printer aria-hidden className="size-4" /> Imprimer ou PDF
+          </Link>
+        </div>
       </header>
       <p className="mb-4 text-[13px] text-text-3">Les rubriques en pointillés se remplissent seules avec les membres, incidents, photos, documents et interrogatoires du dossier. Une rubrique vide sort « N/A » à l&apos;impression.</p>
       <RaidForm file={file.id} values={values} defaults={defaults} autos={autos} />
