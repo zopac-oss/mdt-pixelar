@@ -27,15 +27,17 @@ export default async function BraceletsPage() {
       <DataTable
         searchPlaceholder="Citoyen"
         filters={["Actif", "Terminé"]}
-        columns={[{ label: "Citoyen" }, { label: "Début" }, { label: "Fin" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
+        columns={[{ label: "Citoyen" }, { label: "N° de série" }, { label: "Motifs", className: "max-w-[280px]" }, { label: "Début" }, { label: "Fin" }, { label: "Statut", align: "right" }, { label: "", className: "w-10" }]}
         rows={rows.map((b) => {
           const status = b.status === "Actif" && b.endsAt > now ? "Actif" : "Terminé";
           return {
             id: b.id,
             filter: status,
-            search: dir.citizenName(b.citizenId),
+            search: `${dir.citizenName(b.citizenId)} ${b.serial ?? ""} ${b.reason ?? ""}`,
             cells: [
               <CitizenLink key="c" id={b.citizenId} name={dir.citizenName(b.citizenId)} />,
+              <span key="n" className="font-mono text-[13px]">{b.serial ?? "—"}</span>,
+              <span key="r" className="line-clamp-2 text-[13px] text-text-2">{b.reason ?? "—"}</span>,
               <span key="s" className="tabular">{formatDateTime(b.startedAt)}</span>,
               <span key="e" className="tabular">{formatDateTime(b.endsAt)}</span>,
               status === "Actif" ? (

@@ -30,7 +30,7 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     formats: {
       // Une photo ajoutée dans le MDT (JPEG réduit, 700 Ko au plus) ; les anciennes preuves gardent leur lien https.
       url: { re: /^(https:\/\/\S+|data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,700000})$/, error: "Photo illisible ou trop lourde." },
-      report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.toUpperCase() },
+      report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.trim().split(/\s/)[0].toUpperCase() },
     },
   },
   "agent-incident": {
@@ -86,7 +86,7 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     statuses: ["Incarcéré", "Libéré", "Évadé"],
     formats: {
       days: { re: /^[1-9]\d{0,3}$/, error: "La durée est un nombre de jours (1 à 9999)." },
-      report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.toUpperCase() },
+      report: { re: /^RA-\d{4}-\d{4}$/, error: "Le rapport s'écrit RA-AAAA-0000.", clean: (v) => v.trim().split(/\s/)[0].toUpperCase() },
     },
   },
   "ems-message": {

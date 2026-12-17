@@ -8,7 +8,7 @@ import { saveCitizen, type CitizenState } from "./actions";
 import { ETHNICITIES, JOBS } from "./options";
 import { PhotoField } from "./PhotoField";
 
-export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: Citizen; licenses: string[]; companies?: string[] }) {
+export function CitizenForm({ citizen, licenses, companies = [], canFlag = false }: { citizen?: Citizen; licenses: string[]; companies?: string[]; /** Supervisor team (SPV) et Lieutenants et plus. */ canFlag?: boolean }) {
   const [state, action] = useActionState<CitizenState, FormData>(saveCitizen, {});
   const v = state.values;
   const val = (k: string, fallback?: string | number) => v?.[k] ?? (fallback === undefined ? "" : String(fallback));
@@ -86,9 +86,14 @@ export function CitizenForm({ citizen, licenses, companies = [] }: { citizen?: C
           <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Notes</h2>
             <Textarea label="Notes sur le citoyen" name="notes" defaultValue={val("notes", citizen?.notes)} placeholder="Signes distinctifs, habitudes, informations utiles…" />
-            <div className="mt-4">
-              <Checkbox label="Individu dangereux" name="dangerous" defaultChecked={v ? v.dangerous === "on" : !!citizen?.dangerous} />
-            </div>
+            {canFlag ? (
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+                <Checkbox label="Décédé" name="deceased" defaultChecked={v ? v.deceased === "on" : !!citizen?.deceased} />
+                <Checkbox label="Most Wanted" name="mostWanted" defaultChecked={v ? v.mostWanted === "on" : !!citizen?.mostWanted} />
+              </div>
+            ) : (
+              <p className="mt-4 text-[12.5px] text-text-3">« Décédé » et « Most Wanted » sont réglés par la Supervisor team.</p>
+            )}
           </section>
 
           <FormMessage state={state} />

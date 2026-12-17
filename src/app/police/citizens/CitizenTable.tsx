@@ -13,7 +13,8 @@ type Row = {
   phone?: string;
   job?: string;
   wanted: boolean;
-  dangerous: boolean;
+  deceased: boolean;
+  mostWanted: boolean;
 };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -74,7 +75,8 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
               <td className="py-3 pr-5">
                 <span className="flex justify-end gap-1.5">
                   {r.wanted && <Badge tone="danger">Mandat actif</Badge>}
-                  {r.dangerous && <Badge tone="warn">Dangereux</Badge>}
+                  {r.mostWanted && <Badge tone="danger">Most Wanted</Badge>}
+                  {r.deceased && <Badge>Décédé</Badge>}
                 </span>
               </td>
             </tr>

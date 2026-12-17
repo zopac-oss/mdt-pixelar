@@ -18,7 +18,8 @@ export default async function CitizensPage() {
     phone: c.phone,
     job: c.job,
     wanted: wanted.has(c.id),
-    dangerous: !!c.dangerous,
+    deceased: !!c.deceased,
+    mostWanted: !!c.mostWanted,
   }));
 
   return (

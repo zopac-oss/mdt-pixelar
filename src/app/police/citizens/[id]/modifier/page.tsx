@@ -1,3 +1,4 @@
+import { canFlagCitizen, getMe } from "@/lib/me";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fullName, getCitizen, listSimple } from "@/lib/data";
@@ -15,7 +16,7 @@ export default async function EditCitizenPage({ params }: PageProps<"/police/cit
     <>
       <BackLink href={`/police/citizens/${c.id}`}>{fullName(c)}</BackLink>
       <PageHeader title={`Modifier ${fullName(c)}`} />
-      <CitizenForm citizen={c} licenses={LICENSES} companies={(await listSimple("company")).map((c) => c.name ?? "").filter(Boolean)} />
+      <CitizenForm canFlag={canFlagCitizen(await getMe())} citizen={c} licenses={LICENSES} companies={(await listSimple("company")).map((c) => c.name ?? "").filter(Boolean)} />
     </>
   );
 }

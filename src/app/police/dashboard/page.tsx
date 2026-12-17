@@ -54,7 +54,9 @@ export default async function Dashboard() {
   );
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date(await nowIso())));
   const hello = hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
-  const wanted = [...byCitizen.values()].sort((a, b) => Number(!!b.c.dangerous) - Number(!!a.c.dangerous) || b.warrants.length - a.warrants.length);
+  // Les fiches cochées « Most Wanted » par la SPV y figurent même sans mandat ; jamais un décédé
+  for (const c of dir.citizens) if (c.mostWanted && !byCitizen.has(c.id)) byCitizen.set(c.id, { c, warrants: [] });
+  const wanted = [...byCitizen.values()].filter((x) => !x.c.deceased).sort((a, b) => Number(!!b.c.mostWanted) - Number(!!a.c.mostWanted) || b.warrants.length - a.warrants.length);
 
   return (
     <>
@@ -106,9 +108,9 @@ export default async function Dashboard() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
                       <span className="truncate text-[13.5px] font-semibold">{fullName(c)}</span>
-                      {c.dangerous && <Badge tone="danger">Dangereux</Badge>}
+                      {c.mostWanted && <Badge tone="danger">Most Wanted</Badge>}
                     </span>
-                    <span className="block truncate text-[12px] text-text-2">{ws[0].reason}</span>
+                    <span className="block truncate text-[12px] text-text-2">{ws[0]?.reason ?? "Recherché par la Supervisor team"}</span>
                     {ws.length > 1 && <span className="block text-[11.5px] text-text-3">{ws.length} mandats actifs</span>}
                   </span>
                 </Link>

@@ -6,6 +6,8 @@ import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components
 import { addEntry, setEntryStatus, type EntryState, type RegisterKind } from "./actions";
 import { PhotoInput } from "@/components/PhotoInput";
 import { Modal } from "@/components/Modal";
+import { CitizenCombo } from "@/components/CitizenCombo";
+import { QaField } from "./QaField";
 
 export type FieldSpec =
   | { name: string; label: string; type: "text" | "number" | "datetime-local"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
@@ -13,6 +15,7 @@ export type FieldSpec =
   | { name: string; label: string; type: "textarea"; required?: boolean; placeholder?: string }
   | { name: string; label: string; type: "citizen"; required?: boolean }
   | { name: string; label: string; type: "photos"; required?: boolean; max?: number }
+  | { name: string; type: "qa" }
   | { name: string; type: "hidden"; value: string };
 
 /** Bouton « Ajouter » (en haut à droite de la page) qui ouvre le formulaire dans une fenêtre. */
@@ -45,10 +48,13 @@ export function EntryFormBody({
   onClose,
   onDone,
   wide = true,
+  values,
 }: {
   kind: RegisterKind;
   title: string;
   fields: FieldSpec[];
+  /** Valeurs de la fiche modifiée (avec son id). */
+  values?: Record<string, string>;
   citizens: { id: string; name: string }[];
   onClose: () => void;
   onDone?: () => void;
@@ -65,17 +71,20 @@ export function EntryFormBody({
   return (
     <form ref={ref} action={action}>
       {title && <h2 className="mb-4 text-[15px] font-semibold">{title}</h2>}
+      {values?.id && <input type="hidden" name="id" value={values.id} />}
       <div className={wide ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
         {fields.map((f) => {
           if (f.type === "hidden") return <input key={f.name} type="hidden" name={f.name} value={f.value} />;
+          if (f.type === "qa") return <QaField key={f.name} />;
+          const dv = values?.[f.name];
           if (f.type === "textarea")
             return (
               <div key={f.name} className="col-span-full">
-                <Textarea label={f.label} name={f.name} required={f.required} placeholder={f.placeholder} className="min-h-20" />
+                <Textarea label={f.label} name={f.name} required={f.required} placeholder={f.placeholder} defaultValue={dv} className="min-h-20" />
               </div>
             );
           if (f.type === "select")
-            return <Select key={f.name} label={f.label} name={f.name} required={f.required} allowEmpty={!f.required} placeholder={f.required ? "Choisir…" : "—"} defaultValue={f.defaultValue ?? ""} options={f.options} />;
+            return <Select key={f.name} label={f.label} name={f.name} required={f.required} allowEmpty={!f.required} placeholder={f.required ? "Choisir…" : "—"} defaultValue={dv ?? f.defaultValue ?? ""} options={dv && !f.options.includes(dv) ? [dv, ...f.options] : f.options} />;
           if (f.type === "photos")
             return (
               <div key={f.name} className="col-span-full">
@@ -84,17 +93,9 @@ export function EntryFormBody({
             );
           if (f.type === "citizen")
             return (
-              <label key={f.name} className="block space-y-1.5">
-                <span className="block text-[13px] font-medium text-text-2">{f.label}</span>
-                <select name={f.name} required={f.required} defaultValue="" className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent">
-                  <option value="" disabled={f.required}>{citizens.length ? (f.required ? "Choisir un citoyen…" : "Aucun") : "Aucun citoyen recensé"}</option>
-                  {citizens.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-              </label>
+              <CitizenCombo key={f.name} label={f.label} name={f.name} citizens={citizens} defaultId={dv} placeholder={citizens.length ? (f.required ? "Tapez le nom du citoyen…" : "Tapez un nom (facultatif)…") : "Aucun citoyen recensé"} />
             );
-          return <Input key={f.name} label={f.label} name={f.name} type={f.type} required={f.required} placeholder={f.placeholder} hint={f.hint} defaultValue={f.defaultValue} min={f.type === "number" ? 1 : undefined} />;
+          return <Input key={f.name} label={f.label} name={f.name} type={f.type} required={f.required} placeholder={f.placeholder} hint={f.hint} defaultValue={dv ?? f.defaultValue} min={f.type === "number" ? 1 : undefined} />;
         })}
       </div>
       <div className="mt-4">

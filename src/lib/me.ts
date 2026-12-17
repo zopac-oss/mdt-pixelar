@@ -47,6 +47,9 @@ export const isOfficer = (me: Me | null) => !!me && me.grade !== "Rookie";
 export const isHighRank = (me: Me | null) => !!me && (canManageAccounts(me.grade) || me.roles.includes("Command Staff"));
 
 /** Seule la Division DOJ (le lien entre le poste et le DOJ) valide, refuse et modifie les rapports d'arrestation. */
+/** Décédé et Most Wanted sur la fiche citoyen : Supervisor team (SPV) et Lieutenants et plus. */
+export const canFlagCitizen = (me: Me | null) => !!me && (me.roles.includes("Supervisor team") || isHighRank(me));
+
 export const canReview = (me: Me | null) => !!me && me.divisions.includes("Division DOJ");
 
 /** Tchat DOJ : la Division DOJ et les membres du DOJ (procureurs, juges, avocats). */

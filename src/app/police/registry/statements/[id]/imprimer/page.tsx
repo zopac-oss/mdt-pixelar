@@ -72,9 +72,30 @@ export default async function PrintStatementPage({ params, searchParams }: PageP
                 {group && <Item label="Groupuscule lié">{group.name}</Item>}
               </div>
             </Block>
-            <Block title={s.kind === "Interrogatoire" ? "Motif et déclaration" : "Déclaration"} long>
-              <p className="text-[11px] leading-relaxed whitespace-pre-line">{s.summary}</p>
+            <Block title={s.kind === "Interrogatoire" ? (s.qa ? "Questions et réponses" : "Retranscription") : "Déclaration"} long>
+              {s.qa ? (
+                <ol className="space-y-2.5">
+                  {s.qa.map((p, i) => (
+                    <li key={i} className="text-[11px] leading-relaxed">
+                      <p className="font-semibold">Q{i + 1}. {p.q}</p>
+                      <p className="pl-4 whitespace-pre-line text-[#333]">R. {p.a || "(pas de réponse)"}</p>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-[11px] leading-relaxed whitespace-pre-line">{s.summary}</p>
+              )}
             </Block>
+            {!!s.photos?.length && (
+              <Block title="Photos jointes">
+                <div className="grid grid-cols-2 gap-3">
+                  {s.photos.map((p, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={i} src={p} alt={`Photo ${i + 1}`} className="max-h-[300px] w-full rounded border border-[#e3e5ea] object-contain" />
+                  ))}
+                </div>
+              </Block>
+            )}
             <div className="flex gap-4 py-6">
               <Signature label="Signature de l'agent" name={agent ? fullName(agent) : undefined} date={formatDate(s.date)} font={profile?.signatureFont} />
               <Signature label={s.kind === "Plainte" ? "Signature du plaignant" : "Signature de la personne entendue"} />

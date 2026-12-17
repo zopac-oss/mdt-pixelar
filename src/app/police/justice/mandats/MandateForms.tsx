@@ -3,6 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { Stamp } from "lucide-react";
 import { Modal } from "@/components/Modal";
+import { CitizenCombo } from "@/components/CitizenCombo";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { WARRANT_REQUEST_KINDS, WARRANT_TARGET, type WarrantKind } from "@/lib/data/types";
 import { requestWarrant, resubmit, type MandateState } from "./actions";
@@ -24,7 +25,7 @@ function RequestForm({ citizens, reports }: { citizens: Opt[]; reports: Opt[] })
     <form action={action} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Select label="Type" name="kind" required options={[...WARRANT_REQUEST_KINDS]} defaultValue={kind} onChange={(e) => setKind(e.target.value)} />
-        <Select label="Personne visée" name="citizenId" required options={citizens} placeholder="Choisir un citoyen…" />
+        <CitizenCombo label="Personne visée" name="citizenId" citizens={citizens.map((c) => ({ id: c.value, name: c.label }))} placeholder="Tapez le nom du citoyen…" />
       </div>
       {WARRANT_TARGET[kind as WarrantKind] && <Input label={WARRANT_TARGET[kind as WarrantKind]!.label} name="place" required placeholder={WARRANT_TARGET[kind as WarrantKind]!.placeholder} />}
       <Input label="Motif" name="reason" required placeholder="Ex. Braquage de la Fleeca de Vinewood" />

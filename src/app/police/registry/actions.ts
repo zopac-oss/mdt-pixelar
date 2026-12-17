@@ -117,19 +117,27 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     return { ok: "Enregistré." };
   }
 
+  // Modification d'une fiche existante (véhicules, armes)
+  const editId = text(form, "id");
+  if (editId && !(await may(me, kind, "edit", allowed(me, kind) && gradeDefault(me.grade, "edit")))) return { error: "Votre grade ne peut pas modifier cette fiche." };
+
   if (kind === "vehicle") {
     const plate = text(form, "plate").toUpperCase().replace(/\s+/g, "");
     if (!plate) return { error: "Indiquez la plaque." };
-    if ((await list<Vehicle>("vehicle")).some((v) => v.plate === plate)) return { error: `La plaque ${plate} est déjà enregistrée.` };
+    if ((await list<Vehicle>("vehicle")).some((v) => v.plate === plate && v.id !== editId)) return { error: `La plaque ${plate} est déjà enregistrée.` };
     const model = text(form, "model");
     if (!model) return { error: "Indiquez le modèle." };
-    await put<Vehicle>("vehicle", { id: newId(), plate, model, color: text(form, "color") || "—", ownerId: owner || undefined, status: (text(form, "status") || "En règle") as Vehicle["status"] });
+    const old = editId ? await get<Vehicle>("vehicle", editId) : null;
+    if (editId && !old) return { error: "Ce véhicule n'existe plus." };
+    await put<Vehicle>("vehicle", { ...old, id: old?.id ?? newId(), plate, model, color: text(form, "color") || "—", ownerId: owner || undefined, status: (text(form, "status") || "En règle") as Vehicle["status"] });
   } else if (kind === "weapon") {
     const serial = text(form, "serial").toUpperCase();
     const model = text(form, "model");
     if (!serial || !model) return { error: "Indiquez le numéro de série et le modèle." };
-    if ((await list<Weapon>("weapon")).some((w) => w.serial === serial)) return { error: `Le numéro ${serial} est déjà enregistré.` };
-    await put<Weapon>("weapon", { id: newId(), serial, model, category: text(form, "category") || "—", ownerId: owner || undefined, status: (text(form, "status") || "Déclarée") as Weapon["status"] });
+    if ((await list<Weapon>("weapon")).some((w) => w.serial === serial && w.id !== editId)) return { error: `Le numéro ${serial} est déjà enregistré.` };
+    const old = editId ? await get<Weapon>("weapon", editId) : null;
+    if (editId && !old) return { error: "Cette arme n'existe plus." };
+    await put<Weapon>("weapon", { ...old, id: old?.id ?? newId(), serial, model, category: text(form, "category") || "—", ownerId: owner || undefined, status: (text(form, "status") || "Déclarée") as Weapon["status"] });
   } else if (kind === "warrant") {
     if (!owner) return { error: "Choisissez le citoyen visé." };
     const reason = text(form, "reason");
@@ -141,18 +149,29 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     const hours = text(form, "hours") ? Number(text(form, "hours")) : Number(text(form, "days")) * 24;
     if (!Number.isInteger(hours) || hours <= 0) return { error: "Indiquez la durée en heures." };
     if (hours > 72) return { error: "Un bracelet électronique dure 72 h (3 jours) au plus." };
+    const serial = text(form, "serial").toUpperCase().slice(0, 30);
+    const reason = text(form, "reason").slice(0, 1000);
+    if (!serial) return { error: "Indiquez le numéro de série du bracelet." };
+    if (!reason) return { error: "Indiquez les motifs de la pose." };
     if ((await list<Bracelet>("bracelet")).some((b) => b.citizenId === owner && b.status === "Actif" && b.endsAt > now))
       return { error: "Ce citoyen porte déjà un bracelet actif." };
     const ends = new Date(new Date(now).getTime() + hours * 3600000).toISOString();
-    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif", agentId: me.username });
+    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif", agentId: me.username, serial, reason });
   } else {
     const k = text(form, "statementKind") as Statement["kind"];
     if (!["Plainte", "Déposition", "Interrogatoire"].includes(k)) return { error: "Type de déclaration inconnu." };
     if (!owner) return { error: "Choisissez le citoyen." };
-    const summary = text(form, "summary");
-    if (!summary) return { error: "Écrivez le résumé." };
+    // Interrogatoire en questions / réponses : la retranscription est écrite à partir des paires
+    const qs = form.getAll("q").map(String);
+    const as = form.getAll("a").map(String);
+    const qa = text(form, "mode") === "qa" ? qs.map((q, i) => ({ q: q.trim().slice(0, 500), a: (as[i] ?? "").trim().slice(0, 2000) })).filter((p) => p.q) : [];
+    if (text(form, "mode") === "qa" && !qa.length) return { error: "Écrivez au moins une question." };
+    const summary = qa.length ? qa.map((p) => `Q : ${p.q}\nR : ${p.a || "(pas de réponse)"}`).join("\n\n") : text(form, "summary");
+    if (!summary) return { error: k === "Interrogatoire" ? "Écrivez la retranscription." : "Écrivez le résumé." };
+    const photos = form.getAll("photos").filter((v): v is string => typeof v === "string" && v.startsWith("data:image/")).slice(0, 4);
+    if (photos.some((p) => p.length > 900_000)) return { error: "Une photo est trop lourde." };
     const role = text(form, "role") as Statement["role"] | "";
-    const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, summary, date: now, agentId: me.username };
+    const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, summary, date: now, agentId: me.username, qa: qa.length ? qa : undefined, photos: photos.length ? photos : undefined };
     await put<Statement>("statement", st);
     if (k === "Plainte" || k === "Déposition") {
       const dir = await directory();

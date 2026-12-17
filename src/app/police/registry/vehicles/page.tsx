@@ -7,12 +7,25 @@ import { DataTable } from "@/components/DataTable";
 import { CitizenLink, Plate } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
+import { RowActions } from "../RowActions";
+import type { FieldSpec } from "../EntryForm";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
 
 export const metadata: Metadata = { title: "Véhicules" };
 const STATUS = ["En règle", "Volé", "Recherché", "Fourrière"];
+const FIELDS: FieldSpec[] = [
+  { name: "plate", label: "Plaque", type: "text", required: true, placeholder: "Ex. 12ABC345" },
+  { name: "model", label: "Modèle", type: "text", required: true, placeholder: "Ex. Sultan RS" },
+  { name: "color", label: "Couleur", type: "text" },
+  { name: "citizen", label: "Propriétaire", type: "citizen" },
+  { name: "status", label: "Statut", type: "select", options: STATUS, defaultValue: "En règle" },
+];
 
 export default async function VehiclesPage() {
-  const [rows, dir, boots, infractions] = await Promise.all([listVehicles(), directory(), listBoots(), listInfractions()]);
+  const [rows, dir, boots, infractions, me] = await Promise.all([listVehicles(), directory(), listBoots(), listInfractions(), requireMe()]);
+  const canDelete = await can(me, "/police/registry/vehicles", "admin", isHighRank(me));
+  const citizens = citizenOptions(dir);
   const booted = new Set(boots.filter((b) => !b.removed).map((b) => b.plate));
   const fines = (plate: string) => infractions.filter((i) => i.plate === normPlate(plate)).length;
   return (
@@ -23,21 +36,15 @@ export default async function VehiclesPage() {
           kind="vehicle"
           button="Enregistrer un véhicule"
           title="Nouveau véhicule"
-          citizens={citizenOptions(dir)}
-          fields={[
-            { name: "plate", label: "Plaque", type: "text", required: true, placeholder: "Ex. 12ABC345" },
-            { name: "model", label: "Modèle", type: "text", required: true, placeholder: "Ex. Sultan RS" },
-            { name: "color", label: "Couleur", type: "text" },
-            { name: "citizen", label: "Propriétaire", type: "citizen" },
-            { name: "status", label: "Statut", type: "select", options: STATUS, defaultValue: "En règle" },
-          ]}
+          citizens={citizens}
+          fields={FIELDS}
         />
         }
         />
       <DataTable
         searchPlaceholder="Plaque, modèle ou propriétaire"
         filters={STATUS}
-        columns={[{ label: "Plaque" }, { label: "Modèle" }, { label: "Couleur" }, { label: "Propriétaire" }, { label: "Traffic" }, { label: "Statut", align: "right" }]}
+        columns={[{ label: "Plaque" }, { label: "Modèle" }, { label: "Couleur" }, { label: "Propriétaire" }, { label: "Traffic" }, { label: "Statut", align: "right" }, { label: "", className: "w-20" }]}
         rows={rows.map((v) => ({
           id: v.id,
           filter: v.status,
@@ -53,6 +60,7 @@ export default async function VehiclesPage() {
               {!booted.has(normPlate(v.plate)) && !fines(v.plate) && <span className="text-text-3">—</span>}
             </span>,
             <StatusSelect key="s" kind="vehicle" id={v.id} status={v.status} options={STATUS} />,
+            <RowActions key="a" kind="vehicle" id={v.id} label={`le véhicule ${v.plate}`} title={`Modifier le véhicule ${v.plate}`} fields={FIELDS} citizens={citizens} canDelete={canDelete} values={{ plate: v.plate, model: v.model, color: v.color === "—" ? "" : v.color, citizen: v.ownerId ?? "", status: v.status }} />,
           ],
         }))}
         empty="Aucun véhicule enregistré."

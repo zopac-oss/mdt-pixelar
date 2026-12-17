@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
-import { Check, Copy, Printer, Send } from "lucide-react";
+import { Check, Copy, Printer, Send, ZoomIn, ZoomOut } from "lucide-react";
 import { sendToDiscord } from "@/app/police/discord/actions";
 
 import type { DiscordDoc } from "@/lib/webhooks";
@@ -31,6 +31,11 @@ export function PrintViewer({
   const [error, setError] = useState<string>();
   const [sending, startSend] = useTransition();
   const [sent, setSent] = useState<string>();
+  /** Zoom de l'aperçu (sans effet sur l'impression). */
+  const [zoom, setZoom] = useState<number | null>(null);
+  const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5];
+  const z = zoom ?? 0.5;
+  const step = (d: number) => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, ZOOMS.findIndex((x) => x >= z) + d))]);
 
   /** Les pages en JPEG (plus légères qu'en PNG), puis l'envoi au serveur qui poste sur Discord. */
   function send() {
@@ -147,10 +152,15 @@ export function PrintViewer({
       </div>
       {sent && <p role="status" className="no-print mb-3 text-[13px] text-ok">{sent}</p>}
       {error && <p className="no-print mb-3 text-[13px] text-danger">{error}</p>}
-      <div ref={root} className="print-pages card flex flex-wrap justify-center gap-6 p-6">
+      <div className="no-print mb-2 flex items-center justify-end gap-1" role="group" aria-label="Zoom de l'aperçu">
+        <button type="button" onClick={() => step(-1)} disabled={z <= ZOOMS[0]} aria-label="Dézoomer" className="grid size-8 place-items-center rounded-full border border-line-strong text-text-2 transition-colors duration-150 hover:bg-hover hover:text-text disabled:opacity-40"><ZoomOut aria-hidden className="size-4" /></button>
+        <button type="button" onClick={() => setZoom(null)} className="tabular h-8 min-w-14 rounded-md px-2 text-[12.5px] text-text-2 hover:bg-hover hover:text-text" title="Taille par défaut">{Math.round(z * 200)} %</button>
+        <button type="button" onClick={() => step(1)} disabled={z >= ZOOMS[ZOOMS.length - 1]} aria-label="Zoomer" className="grid size-8 place-items-center rounded-full border border-line-strong text-text-2 transition-colors duration-150 hover:bg-hover hover:text-text disabled:opacity-40"><ZoomIn aria-hidden className="size-4" /></button>
+      </div>
+      <div ref={root} className="print-pages card flex flex-wrap justify-center gap-6 overflow-x-auto p-6">
         {Children.toArray(children).map((node, i) => (
           <figure key={i} className="flex shrink-0 flex-col items-center gap-3">
-            <div className="sheet-frame overflow-hidden rounded-[4px] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.8)]">{node}</div>
+            <div className="sheet-frame overflow-hidden rounded-[4px] shadow-[0_18px_40px_-16px_rgba(0,0,0,0.8)]" style={zoom ? { zoom } : undefined}>{node}</div>
             <button type="button" onClick={() => copy(i)} className="no-print btn btn-ghost h-8 text-[12.5px]">
               {done?.label === pages[i] ? <Check aria-hidden className="size-3.5 text-ok" /> : <Copy aria-hidden className="size-3.5" />}
               {done?.label === pages[i] ? done.how : `Copier ${pages[i] ?? "la page"}`}

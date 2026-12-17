@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { SendHorizontal } from "lucide-react";
 import { FormMessage } from "@/components/form";
+import { CitizenCombo } from "@/components/CitizenCombo";
 import { addEntry, type EntryState } from "../registry/actions";
 
 /** Zone d'écriture en bas du canal ; se vide après l'envoi. */
@@ -30,12 +31,9 @@ export function Composer({ citizens }: { citizens: { id: string; name: string }[
         className="w-full resize-none rounded-md border border-line bg-raised px-3 py-2.5 text-[13.5px] outline-none focus:border-accent"
       />
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <select name="citizen" defaultValue="" aria-label="Patient concerné" className="h-9 rounded-md border border-line bg-raised px-2 text-[13px] outline-none focus:border-accent">
-          <option value="">Aucun patient lié</option>
-          {citizens.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
+        <div className="w-64">
+          <CitizenCombo label="Patient concerné" hideLabel name="citizen" citizens={citizens} placeholder="Patient lié (tapez un nom)…" />
+        </div>
         <span className="text-[12px] text-text-3">Entrée pour envoyer, Maj + Entrée pour aller à la ligne.</span>
         <button type="submit" disabled={pending} className="btn btn-primary ml-auto">
           <SendHorizontal aria-hidden className="size-4" />

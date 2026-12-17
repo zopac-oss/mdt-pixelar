@@ -3,7 +3,7 @@
 import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { canFlagCitizen, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { get, newId, put } from "@/lib/store";
 import type { Citizen } from "@/lib/data/types";
 import { LICENSES } from "./licenses";
@@ -65,7 +65,11 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
       return v === "Valide" || v === "Suspendue" ? [{ label, valid: v === "Valide" }] : [];
     }),
     notes: text(form, "notes") || undefined,
-    dangerous: form.get("dangerous") === "on",
+    dangerous: existing?.dangerous,
+    // Décédé et Most Wanted : seulement la SPV et les Lieutenants et plus, sinon on garde l'existant
+    deceased: canFlagCitizen(me) ? form.get("deceased") === "on" || undefined : existing?.deceased,
+    mostWanted: canFlagCitizen(me) ? form.get("mostWanted") === "on" || undefined : existing?.mostWanted,
+    homes: existing?.homes,
     photo,
     createdAt: existing?.createdAt ?? nowIso(),
     createdBy: existing?.createdBy ?? me.username,
@@ -94,4 +98,26 @@ export async function setCitizenPhoto(id: string, photo: string | null): Promise
   await put<Citizen>("citizen", { ...c, photo: photo ?? undefined });
   revalidatePath("/police", "layout");
   return {};
+}
+
+/** Lieux d'habitation (onglet Biens) : ajout et retrait. */
+export async function addHome(_: CitizenState, form: FormData): Promise<CitizenState> {
+  await requireMe();
+  const c = await get<Citizen>("citizen", text(form, "citizen"));
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  const address = text(form, "address").slice(0, 120);
+  const kind = text(form, "kind");
+  if (!address) return { error: "Indiquez l'adresse." };
+  if (kind !== "Location" && kind !== "Achat") return { error: "Choisissez Location ou Achat." };
+  await put("citizen", { ...c, homes: [...(c.homes ?? []), { id: newId(), address, kind }] });
+  revalidatePath(`/police/citizens/${c.id}`);
+  return {};
+}
+
+export async function removeHome(form: FormData) {
+  await requireMe();
+  const c = await get<Citizen>("citizen", text(form, "citizen"));
+  if (!c) return;
+  await put("citizen", { ...c, homes: (c.homes ?? []).filter((h) => h.id !== text(form, "home")) });
+  revalidatePath(`/police/citizens/${c.id}`);
 }

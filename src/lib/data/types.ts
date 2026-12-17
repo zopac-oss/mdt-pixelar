@@ -47,6 +47,11 @@ export type Citizen = {
   licenses: { label: string; valid: boolean }[];
   notes?: string;
   dangerous?: boolean;
+  /** Décédé et Most Wanted : réglés par la Supervisor team (SPV) et les Lieutenants et plus. */
+  deceased?: boolean;
+  mostWanted?: boolean;
+  /** Lieux d'habitation : location ou achat. */
+  homes?: { id: string; address: string; kind: "Location" | "Achat" }[];
   address?: string;
   createdAt?: string;
   createdBy?: string; // identifiant de l'agent
@@ -254,6 +259,8 @@ export type Bracelet = {
   status: "Actif" | "Terminé";
   /** Agent qui a posé le bracelet (signe le document). */
   agentId?: string;
+  serial?: string;
+  reason?: string;
 };
 
 export type Statement = {
@@ -266,6 +273,10 @@ export type Statement = {
   agentId: string;
   /** Groupuscule lié (page Interrogatoires de la Metro). */
   groupId?: string;
+  /** Interrogatoire saisi en questions / réponses. */
+  qa?: { q: string; a: string }[];
+  /** Photos jointes (plaintes, dépositions), JPEG réduits en data URL. */
+  photos?: string[];
 };
 
 /* Metro : dossiers d'enquête */

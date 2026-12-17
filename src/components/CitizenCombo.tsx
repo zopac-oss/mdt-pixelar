@@ -21,7 +21,10 @@ export function CitizenCombo({
   emptyText = "Aucun citoyen trouvé.",
   onPick,
   hideLabel,
+  defaultId,
 }: {
+  /** Citoyen déjà choisi (modification). */
+  defaultId?: string;
   label: string;
   name: string;
   citizens: Citizen[];
@@ -34,7 +37,7 @@ export function CitizenCombo({
   const id = useId();
   const listId = `${id}-list`;
   const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<Citizen | null>(null);
+  const [picked, setPicked] = useState<Citizen | null>(() => citizens.find((c) => c.id === defaultId) ?? null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);

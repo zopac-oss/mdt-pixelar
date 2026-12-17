@@ -1,7 +1,7 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
 import { prisonEnd, type SimpleEntry } from "../../registry/simple";
-import { braceletFields, warrantFields, prisonFields, statementFields, summonsFields, ticketFields } from "../../registry/specs";
+import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields } from "../../registry/specs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -39,7 +39,9 @@ import {
 import { getMe } from "@/lib/me";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { isHighRank } from "@/lib/me";
-import { deleteCitizen } from "../actions";
+import { deleteCitizen, removeHome } from "../actions";
+import { HomeForm } from "./HomeForm";
+import { ImageZoom } from "@/components/ImageZoom";
 import { Pencil, Trash2 } from "lucide-react";
 import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge, BackLink } from "@/components/ui";
 import Loading from "../../loading";
@@ -128,10 +130,16 @@ async function CitizenView({
           </span>
         </div>
       )}
-      {c.dangerous && (
+      {c.deceased && (
+        <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-line-strong bg-raised px-5 py-3 text-[14px]">
+          <TriangleAlert aria-hidden className="size-5 shrink-0 text-text-2" />
+          <span className="font-semibold">Décédé.</span>
+        </div>
+      )}
+      {c.mostWanted && !c.deceased && (
         <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-lg)] border border-danger/30 bg-danger-soft px-5 py-3 text-[14px]">
           <TriangleAlert aria-hidden className="size-5 shrink-0 text-danger" />
-          <span className="font-semibold">Individu dangereux.</span>
+          <span className="font-semibold">Most Wanted.</span>
         </div>
       )}
 
@@ -158,7 +166,7 @@ async function CitizenView({
 
           {tab === "identite" && <Identity c={c} now={now} d={data} />}
           {tab === "judiciaire" && <Judicial d={data} />}
-          {tab === "biens" && <Assets d={data} />}
+          {tab === "biens" && <Assets d={data} citizen={c} />}
           {tab === "declarations" && <Statements d={data} />}
         </div>
 
@@ -180,7 +188,7 @@ async function CitizenView({
                 complaint: statementFields("Plainte", c.id),
                 deposition: statementFields("Déposition", c.id),
                 bracelet: braceletFields(c.id),
-                prison: prisonFields(c.id),
+                prison: prisonFields(c.id, reportOptions(data.reports.filter((r) => r.status !== "Brouillon"))),
                 wanted: warrantFields(c.id),
               }}
             />
@@ -511,10 +519,33 @@ function Judicial({ d }: { d: CitizenData }) {
   );
 }
 
-function Assets({ d }: { d: CitizenData }) {
+function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
   const { vehicles, weapons } = d;
+  const homes = citizen.homes ?? [];
   return (
     <div className="grid gap-5 lg:grid-cols-2">
+      <Panel title="Lieux d'habitation" className="lg:col-span-2" action={<span className="tabular text-[12.5px] text-text-3">{homes.length}</span>}>
+        {homes.length ? (
+          <ul className="divide-y divide-line">
+            {homes.map((h) => (
+              <li key={h.id} className="flex items-center gap-3 px-5 py-3">
+                <span className="min-w-0 flex-1 text-[13.5px]">{h.address}</span>
+                <Badge tone={h.kind === "Achat" ? "ok" : "accent"}>{h.kind}</Badge>
+                <form action={removeHome}>
+                  <input type="hidden" name="citizen" value={citizen.id} />
+                  <input type="hidden" name="home" value={h.id} />
+                  <button type="submit" aria-label={`Retirer ${h.address}`} title="Retirer" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
+                    <Trash2 aria-hidden className="size-4" />
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Aucun lieu d&apos;habitation.</Empty>
+        )}
+        <HomeForm citizen={citizen.id} />
+      </Panel>
       <Panel title="Véhicules">
         {vehicles.length ? (
           <ul className="divide-y divide-line">
@@ -550,28 +581,49 @@ function Assets({ d }: { d: CitizenData }) {
 }
 
 function Statements({ d }: { d: CitizenData }) {
-  const list = d.statements;
   return (
-    <Panel title="Plaintes, dépositions et interrogatoires">
+    <div className="grid gap-5">
+      {(["Plainte", "Déposition", "Interrogatoire"] as const).map((k) => (
+        <StatementPanel key={k} d={d} kind={k} />
+      ))}
+    </div>
+  );
+}
+
+function StatementPanel({ d, kind }: { d: CitizenData; kind: "Plainte" | "Déposition" | "Interrogatoire" }) {
+  const list = d.statements.filter((s) => s.kind === kind);
+  const title = { Plainte: "Plaintes", "Déposition": "Dépositions", Interrogatoire: "Interrogatoires" }[kind];
+  return (
+    <Panel title={title} action={<span className="tabular text-[12.5px] text-text-3">{list.length}</span>}>
       {list.length ? (
         <ul className="divide-y divide-line">
           {list.map((s) => {
             return (
               <li key={s.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="accent">{s.kind}</Badge>
                   {s.role && <Badge>{s.role}</Badge>}
+                  {s.qa && <Badge tone="accent">Questions / réponses</Badge>}
                   <span className="ml-auto text-[12.5px] text-text-3">
                     {formatDateTime(s.date)} · {d.dir.agentName(s.agentId)}
                   </span>
                 </div>
-                <p className="mt-2 max-w-[75ch] text-[13.5px] text-text-2">{s.summary}</p>
+                <p className="mt-2 line-clamp-4 max-w-[75ch] text-[13.5px] whitespace-pre-line text-text-2">{s.summary}</p>
+                {!!s.photos?.length && (
+                  <ul className="mt-3 grid max-w-md grid-cols-4 gap-2">
+                    {s.photos.map((p, i) => (
+                      <li key={i} className="overflow-hidden rounded-md border border-line">
+                        <ImageZoom src={p} alt={`Photo ${i + 1} · ${s.kind}`} className="aspect-square w-full object-cover" />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href={`/police/registry/statements/${s.id}/imprimer`} className="mt-2 inline-block text-[12.5px] text-accent-ink hover:underline">Ouvrir le document</Link>
               </li>
             );
           })}
         </ul>
       ) : (
-        <Empty>Aucune déclaration.</Empty>
+        <Empty>{kind === "Plainte" ? "Aucune plainte." : kind === "Déposition" ? "Aucune déposition." : "Aucun interrogatoire."}</Empty>
       )}
     </Panel>
   );

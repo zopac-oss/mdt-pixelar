@@ -12,7 +12,7 @@ export const summonsFields = (citizenId?: string): FieldSpec[] => [
   who("Citoyen convoqué", citizenId),
   { name: "reason", label: "Motif", type: "text", required: true, placeholder: "Ex. audition dans l'affaire du braquage de la Fleeca" },
   { name: "at", label: "Date du rendez-vous", type: "datetime-local", required: true },
-  { name: "place", label: "Lieu", type: "text", required: true, defaultValue: "Commissariat de Mission Row" },
+  { name: "place", label: "Lieu", type: "text", required: true, defaultValue: "Poste de Mission Row" },
   { name: "note", label: "Précisions", type: "textarea" },
 ];
 
@@ -24,23 +24,37 @@ export const ticketFields = (citizenId?: string): FieldSpec[] => [
   { name: "note", label: "Remarque", type: "textarea" },
 ];
 
-export const prisonFields = (citizenId?: string): FieldSpec[] => [
+/** Rapports proposés pour une incarcération : « RA-2026-0001 · titre », le numéro seul est gardé. */
+export const reportOptions = (reports: { number: string; title: string }[]) => reports.map((r) => `${r.number} · ${r.title}`.slice(0, 90));
+
+export const prisonFields = (citizenId?: string, reports: string[] = []): FieldSpec[] => [
   who("Détenu", citizenId),
-  { name: "hours", label: "Durée (heures)", type: "number", required: true, defaultValue: "24", hint: "72 h au plus (3 jours)." },
-  { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
+  { name: "days", label: "Durée (jours)", type: "number", required: true, defaultValue: "7" },
+  reports.length
+    ? { name: "report", label: "Rapport lié", type: "select", options: reports }
+    : { name: "report", label: "Rapport lié", type: "text", placeholder: "RA-2026-0001" },
   { name: "reason", label: "Motif", type: "textarea", required: true },
 ];
 
 export const braceletFields = (citizenId?: string): FieldSpec[] => [
   who("Citoyen", citizenId),
-  { name: "days", label: "Durée (jours)", type: "number", required: true, defaultValue: "7" },
+  { name: "hours", label: "Durée (heures)", type: "number", required: true, defaultValue: "24", hint: "72 h au plus (3 jours)." },
+  { name: "serial", label: "N° de série du bracelet", type: "text", required: true, placeholder: "Ex. BR-0042" },
+  { name: "reason", label: "Motifs", type: "textarea", required: true, placeholder: "Ex. Libération conditionnelle, interdiction de quitter Los Santos" },
 ];
+
+export const WEAPON_CATEGORIES = ["Cat A", "Cat B", "Cat C", "Cat D", "Cat E", "Cat F", "PPA", "PPA pro", "Police", "Arme blanche", "Autre"];
 
 export const statementFields = (kind: "Plainte" | "Déposition" | "Interrogatoire", citizenId?: string): FieldSpec[] => [
   { name: "statementKind", type: "hidden", value: kind },
   who(kind === "Plainte" ? "Plaignant" : "Citoyen", citizenId),
   ...(kind !== "Plainte" ? [{ name: "role", label: "Rôle", type: "select" as const, options: ["Victime", "Témoin", "Suspect"] }] : []),
-  { name: "summary", label: "Résumé", type: "textarea", required: true },
+  ...(kind === "Interrogatoire"
+    ? [{ name: "summary", type: "qa" as const }]
+    : [
+        { name: "summary", label: "Résumé", type: "textarea" as const, required: true },
+        { name: "photos", label: "Photos", type: "photos" as const, max: 4 },
+      ]),
 ];
 
 /** Mandat d'arrêt : un mandat actif place le citoyen dans les Most wanted du tableau de bord. */

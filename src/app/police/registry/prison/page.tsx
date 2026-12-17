@@ -6,7 +6,8 @@ import { CitizenLink, PrintLink } from "../_cells";
 import { EntryForm, StatusSelect } from "../EntryForm";
 import { citizenOptions } from "../options";
 import { prisonEnd, SIMPLE } from "../simple";
-import { prisonFields } from "../specs";
+import { prisonFields, reportOptions } from "../specs";
+import { listReports } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Prison fédérale" };
 const STATUS = SIMPLE.prison.statuses;
@@ -17,7 +18,7 @@ export default async function PrisonPage() {
     <>
       <PageHeader title="Prison fédérale" description="Peines longues purgées à Bolingbroke."
         actions={
-        <EntryForm kind="prison" button="Incarcérer" title="Nouvelle incarcération" citizens={citizenOptions(dir)} fields={prisonFields()} />
+        <EntryForm kind="prison" button="Incarcérer" title="Nouvelle incarcération" citizens={citizenOptions(dir)} fields={prisonFields(undefined, reportOptions((await listReports()).filter((r) => r.status !== "Brouillon").sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60)))} />
         }
         />
       <DataTable
