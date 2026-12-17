@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import { NAV, isActive, type NavAccess, type NavBadge } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 
 export type NavRights = { access: NavAccess[]; badges: Partial<Record<NavBadge, number>>; hidden?: string[]; shown?: string[] };
 
-/* Groupe ouvert à la main (un seul à la fois, en plus de celui de la page en cours), gardé dans le navigateur.
-   « !clé » : groupe de la page en cours refermé à la main. */
+/* Un seul groupe ouvert à la fois (Terrain compris), gardé dans le navigateur.
+   Ouvrir un groupe referme l'autre ; arriver sur une page ouvre son groupe. */
 const KEY = "mdt:nav-open";
 const EVENT = "mdt:nav-open";
 const DEFAULT = "terrain";
@@ -25,11 +25,8 @@ function subscribe(cb: () => void) {
 }
 const readOpen = () => localStorage.getItem(KEY) ?? DEFAULT;
 
-function toggle(key: string, expanded: boolean, here: boolean, current: string[]) {
-  const rest = current.filter((k) => k !== key && k !== `!${key}`);
-  // Ouvrir un groupe referme l'autre groupe ouvert à la main ; refermer celui de la page en cours s'en souvient
-  const next = expanded ? (here ? [...rest, `!${key}`] : rest) : [...rest.filter((k) => k.startsWith("!")), key];
-  localStorage.setItem(KEY, next.join(","));
+function setOpen(key: string) {
+  localStorage.setItem(KEY, key);
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -39,12 +36,16 @@ export function ActiveNav(props: NavRights) {
 
 export function NavList({ pathname, access, badges, hidden = [], shown = [] }: NavRights & { pathname: string }) {
   const stored = useSyncExternalStore(subscribe, readOpen, () => DEFAULT);
-  const open = stored ? stored.split(",") : [];
   const allowed = (a: NavAccess) => a === "all" || access.includes(a);
   // Une seule page active : celle dont l’adresse colle le mieux
   const current = NAV.flatMap((g) => g.items)
     .filter((i) => isActive(pathname, i.href))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const hereGroup = NAV.find((g) => g.items.some((i) => i.href === current))?.key;
+  // En changeant de page, le groupe de la nouvelle page s'ouvre (et referme les autres)
+  useEffect(() => {
+    if (hereGroup) setOpen(hereGroup);
+  }, [hereGroup]);
 
   return (
     <div className="space-y-0.5">
@@ -52,9 +53,7 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
         // Une page peut avoir sa propre règle : le groupe s'affiche dès qu'une de ses pages est permise
         const items = group.items.filter((i) => (allowed(i.access ?? group.access) || shown.includes(i.href)) && !hidden.includes(i.href));
         if (!items.length) return null;
-        const here = items.some((i) => i.href === current);
-        // Tous les groupes se referment, même Terrain (ouvert par défaut) et celui de la page en cours.
-        const expanded = !open.includes(`!${group.key}`) && (here || open.includes(group.key));
+        const expanded = stored === group.key;
         const waiting = items.reduce((n, i) => n + (i.badge ? (badges[i.badge] ?? 0) : 0), 0);
         const id = `nav-${group.key}`;
         return (
@@ -63,7 +62,7 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
               type="button"
               aria-expanded={expanded}
               aria-controls={id}
-              onClick={() => toggle(group.key, expanded, here, open)}
+              onClick={() => setOpen(expanded ? "" : group.key)}
               className="group flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left"
             >
               <ChevronDown
