@@ -204,6 +204,14 @@ export async function setEntryStatus(form: FormData) {
 export async function deleteEntry(form: FormData) {
   const me = await requireMe();
   const kind = text(form, "kind") as RegisterKind;
+  if (kind === "statement") {
+    // Plaintes, dépositions, interrogatoires : le droit « administrer » de leur page (hauts gradés par défaut)
+    const s = await get<Statement>("statement", text(form, "id"));
+    if (!s || !(await may(me, kind, "admin", isHighRank(me), STATEMENT_PAGE[s.kind]))) return;
+    await trash("statement", s.id, `${s.kind} supprimée`, (e) => [e.kind, e.summary].filter(Boolean).map(String).join(" · ").slice(0, 120));
+    revalidatePath("/police", "layout");
+    return;
+  }
   if (!(await may(me, kind, "admin", isHighRank(me)))) return;
   if (!(kind in STATUSES) || kind === "evidence") return;
   await trash(kind, text(form, "id"), "Fiche de registre supprimée", (e) => [kind, e.plate, e.name, e.agent, e.type, e.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));

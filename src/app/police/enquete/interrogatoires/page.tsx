@@ -5,11 +5,16 @@ import { directory, formatDateTime, listGroups, listStatements } from "@/lib/dat
 import { DataTable } from "@/components/DataTable";
 import { MetroTitle } from "../MetroTitle";
 import { GroupCell, ViewStatement } from "./StatementRow";
+import { DeleteStatement } from "../../registry/DeleteStatement";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
 
 export const metadata: Metadata = { title: "Interrogatoires" };
 
 export default async function InterrogationsPage() {
-  const [all, groups, dir] = await Promise.all([listStatements(), listGroups(), directory()]);
+  const [all, groups, dir, me] = await Promise.all([listStatements(), listGroups(), directory(), requireMe()]);
+  // Même droit que la page Interrogatoires des registres
+  const canDelete = await can(me, "/police/registry/interrogations", "admin", isHighRank(me));
   const rows = all.filter((s) => s.kind === "Interrogatoire");
   const options = groups.map((g) => ({ id: g.id, name: g.name, color: g.color }));
   return (
@@ -17,7 +22,7 @@ export default async function InterrogationsPage() {
       <MetroTitle icon={MessageSquare} title="Interrogatoires" count={rows.length} />
       <DataTable
         searchPlaceholder="Rechercher par individu, motif..."
-        columns={[{ label: "Individu" }, { label: "Motif" }, { label: "Date" }, { label: "Groupe" }, { label: "", className: "w-20" }]}
+        columns={[{ label: "Individu" }, { label: "Motif" }, { label: "Date" }, { label: "Groupe" }, { label: "", className: canDelete ? "w-28" : "w-20" }]}
         rows={rows.map((s) => {
           const who = dir.citizenName(s.citizenId);
           const g = groups.find((x) => x.id === s.groupId);
@@ -35,6 +40,7 @@ export default async function InterrogationsPage() {
                 <Link href={`/police/registry/statements/${s.id}/imprimer?retour=/police/enquete/interrogatoires`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                   <Printer aria-hidden className="size-4" />
                 </Link>
+                {canDelete && <DeleteStatement id={s.id} label="cet interrogatoire" />}
               </div>,
             ],
           };

@@ -7,11 +7,18 @@ import { CitizenLink } from "./_cells";
 import { EntryForm } from "./EntryForm";
 import { citizenOptions } from "./options";
 import { statementFields } from "./specs";
+import { DeleteStatement } from "./DeleteStatement";
+import { isHighRank, requireMe } from "@/lib/me";
+import { can } from "@/lib/service";
+
+const PAGE: Record<Kind, string> = { Plainte: "/police/registry/complaints", "Déposition": "/police/registry/depositions", Interrogatoire: "/police/registry/interrogations" };
+const LABEL: Record<Kind, string> = { Plainte: "cette plainte", "Déposition": "cette déposition", Interrogatoire: "cet interrogatoire" };
 
 type Kind = "Plainte" | "Déposition" | "Interrogatoire";
 
 export async function StatementRegister({ kind, title, description, action }: { kind: Kind; title: string; description: string; action: string }) {
-  const [all, dir] = await Promise.all([listStatements(), directory()]);
+  const [all, dir, me] = await Promise.all([listStatements(), directory(), requireMe()]);
+  const canDelete = await can(me, PAGE[kind], "admin", isHighRank(me));
   const rows = all.filter((s) => s.kind === kind);
   const withRole = kind !== "Plainte";
   return (
@@ -36,7 +43,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
           { label: "Résumé", className: "max-w-[420px]" },
           { label: "Agent" },
           { label: "Date", align: "right" as const },
-          { label: "", className: "w-10" },
+          { label: "", className: canDelete ? "w-20" : "w-10" },
         ]}
         rows={rows.map((s) => ({
           id: s.id,
@@ -49,9 +56,12 @@ export async function StatementRegister({ kind, title, description, action }: { 
             <span key="s" className="line-clamp-2">{s.summary}</span>,
             dir.agentName(s.agentId),
             <span key="d" className="tabular whitespace-nowrap">{formatDateTime(s.date)}</span>,
-            <Link key="p" href={`/police/registry/statements/${s.id}/imprimer`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
-              <Printer aria-hidden className="size-4" />
-            </Link>,
+            <div key="p" className="flex justify-end gap-0.5">
+              <Link href={`/police/registry/statements/${s.id}/imprimer`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                <Printer aria-hidden className="size-4" />
+              </Link>
+              {canDelete && <DeleteStatement id={s.id} label={LABEL[kind]} />}
+            </div>,
           ],
         }))}
         empty="Aucune entrée pour le moment."
