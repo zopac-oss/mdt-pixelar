@@ -52,7 +52,8 @@ export type Kind =
   | "dash-note"
   | "agent-seen"
   | "hearing"
-  | "training";
+  | "training"
+  | "warrant-request";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

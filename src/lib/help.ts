@@ -6,6 +6,17 @@ export type PageHelp = { title: string; tips: string[] };
 
 const R: [RegExp, PageHelp][] = [
   /* ---------- Terrain ---------- */
+  [/^\/police\/justice\/mandats\/[^/]+$/, { title: "Demande de mandat", tips: [
+    "Les étapes en haut montrent où en est la demande : parquet, juge, exécution.",
+    "Procureur : validez pour l'envoyer au juge, ou renvoyez-la au demandeur avec ce qu'il doit revoir.",
+    "Juge : un mandat d'arrêt accordé devient actif (fiche du citoyen et Most wanted).",
+    "Demande renvoyée : son auteur la corrige à droite et la retransmet.",
+  ] }],
+  [/^\/police\/justice\/mandats$/, { title: "Mandats", tips: [
+    "« Demander un mandat » : d'arrêt ou de perquisition. La demande part au parquet.",
+    "Les procureurs puis les juges sont prévenus sous la cloche quand une demande les attend.",
+    "Filtrez par statut avec les onglets ; un clic ouvre la demande.",
+  ] }],
   [/^\/police\/justice\/procureur/, { title: "Espace Procureur", tips: [
     "Rapports d'arrestation : tous les rapports transmis au DOJ. « Modifier les peines » enregistre la peine que vous demandez ; le juge part de celle-ci.",
     "Statut : « Attente de jugement » envoie le dossier dans la liste « Prêts à juger » du juge. « Classé sans suite » clôt le rapport.",

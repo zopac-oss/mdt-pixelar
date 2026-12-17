@@ -1,0 +1,103 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Home, UserRound } from "lucide-react";
+import { directory, formatDate, listReports } from "@/lib/data";
+import { WARRANT_REQUEST_STATUSES, type WarrantRequest } from "@/lib/data/types";
+import { Badge, Empty, PageHeader } from "@/components/ui";
+import { list } from "@/lib/store";
+import { isOfficer, requireMe } from "@/lib/me";
+import { cn } from "@/lib/cn";
+import Loading from "../../loading";
+import { RequestModal } from "./MandateForms";
+import { STATUS_TONE, progress } from "./progress";
+
+export const metadata: Metadata = { title: "Mandats" };
+
+const FILTERS = [{ id: "", label: "Tous" }, ...WARRANT_REQUEST_STATUSES.map((s) => ({ id: s, label: s }))];
+
+export default function MandatesPage({ searchParams }: PageProps<"/police/justice/mandats">) {
+  return (
+    <Suspense fallback={<><PageHeader title="Mandats" /><Loading /></>}>
+      <Mandates searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandats">, "searchParams">) {
+  const sp = await searchParams;
+  const [me, all, dir, reports] = await Promise.all([requireMe(), list<WarrantRequest>("warrant-request"), directory(), listReports()]);
+  const sorted = all.sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
+  const current = FILTERS.find((f) => f.id === sp.statut)?.id ?? "";
+  const rows = current ? sorted.filter((w) => w.status === current) : sorted;
+
+  return (
+    <>
+      <PageHeader
+        title="Mandats"
+        description="Demandes de mandat : le procureur les valide ou les renvoie, puis un juge les accorde ou les refuse."
+        actions={
+          isOfficer(me) ? (
+            <RequestModal
+              citizens={dir.citizens.map((c) => ({ value: c.id, label: dir.citizenName(c.id) }))}
+              reports={reports.filter((r) => r.status !== "Brouillon").slice(0, 200).map((r) => ({ value: r.id, label: `${r.number} · ${r.title}` }))}
+            />
+          ) : undefined
+        }
+      />
+      <div className="card">
+        <nav aria-label="Filtrer par statut" className="flex flex-wrap gap-1 border-b border-line px-3 py-2.5">
+          {FILTERS.map((f) => {
+            const n = f.id ? sorted.filter((w) => w.status === f.id).length : sorted.length;
+            const on = f.id === current;
+            return (
+              <Link
+                key={f.id || "tous"}
+                href={f.id ? `/police/justice/mandats?statut=${encodeURIComponent(f.id)}` : "/police/justice/mandats"}
+                replace
+                scroll={false}
+                aria-current={on ? "page" : undefined}
+                className={cn("flex h-8 items-center gap-2 rounded-md px-3 text-[13px] transition-colors duration-150", on ? "bg-raised font-medium text-text" : "text-text-2 hover:bg-hover hover:text-text")}
+              >
+                {f.label}
+                <span className="tabular text-[12px] text-text-3">{n}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        {rows.length ? (
+          <ul className="divide-y divide-line">
+            {rows.map((w) => {
+              const steps = progress(w);
+              const Icon = w.kind === "Mandat de perquisition" ? Home : UserRound;
+              return (
+                <li key={w.id} className="row-link relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-md bg-raised text-text-2">
+                    <Icon aria-hidden className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/police/justice/mandats/${w.id}`} className="block truncate text-[14px] font-semibold after:absolute after:inset-0">
+                      {w.kind} contre {dir.citizenName(w.citizenId)}
+                    </Link>
+                    <span className="block truncate text-[12.5px] text-text-3">
+                      {w.reason} · demandé par {dir.agentName(w.requestedBy)} le {formatDate(w.requestedAt)}
+                    </span>
+                  </div>
+                  <span aria-hidden className="hidden gap-1 md:flex">
+                    {steps.map((s) => (
+                      <span key={s.label} className={cn("h-1 w-5 rounded-full", s.bad ? "bg-danger" : s.done ? "bg-accent" : "bg-line-strong")} />
+                    ))}
+                  </span>
+                  <Badge tone={STATUS_TONE[w.status]} className="shrink-0">{w.status}</Badge>
+                  <span className="shrink-0 font-mono text-[12px] text-text-3">{w.number}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <Empty>{current ? "Aucune demande avec ce statut." : "Aucune demande de mandat pour l'instant."}</Empty>
+        )}
+      </div>
+    </>
+  );
+}

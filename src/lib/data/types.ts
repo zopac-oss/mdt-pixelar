@@ -195,6 +195,30 @@ export type Warrant = {
   status: "Actif" | "Exécuté" | "Annulé";
 };
 
+/** Demande de mandat : agent → procureur (parquet) → juge → exécution. */
+export const WARRANT_REQUEST_KINDS = ["Mandat d'arrêt", "Mandat de perquisition"] as const;
+export const WARRANT_REQUEST_STATUSES = ["Au parquet", "Renvoyé", "Au juge", "Accordé", "Refusé", "Exécuté"] as const;
+export type WarrantRequest = {
+  id: string;
+  /** « MA-001 » */
+  number: string;
+  kind: (typeof WARRANT_REQUEST_KINDS)[number];
+  citizenId: string;
+  /** Lieu visé (perquisition). */
+  place?: string;
+  reason: string;
+  facts?: string;
+  reportId?: string;
+  requestedBy: string;
+  requestedAt: string;
+  status: (typeof WARRANT_REQUEST_STATUSES)[number];
+  prosecutorNote?: string;
+  judgeNote?: string;
+  /** Mandat créé dans le registre quand le juge accorde un mandat d'arrêt. */
+  warrantId?: string;
+  history: { at: string; by: string; action: string; note?: string }[];
+};
+
 export type Bracelet = {
   id: string;
   citizenId: string;
