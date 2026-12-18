@@ -232,12 +232,6 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                       <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
                     </Link>
                     <span className="flex flex-wrap items-center gap-1.5 pl-5 sm:pl-3">
-                      {ras.map((r) => (
-                        <Link key={r.id} href={`/police/registry/arrest-reports/${r.id}`} className="inline-flex items-center gap-1.5 rounded-md border border-line-strong px-2 py-1 font-mono text-[12px] hover:bg-hover">
-                          {r.number}
-                          <span className="font-sans text-text-3">{r.status}</span>
-                        </Link>
-                      ))}
                       {(p.role === "Suspect" || p.role === "Complice") && !ras.length && (
                         <Link href={`/police/registry/arrest-reports/nouveau?incident=${inc.id}&citizen=${c.id}`} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12.5px] text-accent hover:bg-hover">
                           <FilePen aria-hidden className="size-3.5" /> Rédiger son RA
