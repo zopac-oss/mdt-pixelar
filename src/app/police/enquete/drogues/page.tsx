@@ -5,11 +5,14 @@ import { DataTable } from "@/components/DataTable";
 import { DrugForm } from "../DrugForm";
 import { deleteDrug } from "../actions";
 import { MetroTitle } from "../MetroTitle";
+import { commands, requireMe } from "@/lib/me";
+import { ConfirmSubmit } from "@/components/ConfirmAction";
 
 export const metadata: Metadata = { title: "Drogues" };
 
 export default async function DrugsPage() {
-  const [drugs, groups] = await Promise.all([listDrugs(), listGroups()]);
+  const [drugs, groups, me] = await Promise.all([listDrugs(), listGroups(), requireMe()]);
+  const canDelete = commands(me, "Metropolitan Division");
   const options = groups.map((g) => ({ id: g.id, name: g.name }));
   return (
     <>
@@ -37,12 +40,14 @@ export default async function DrugsPage() {
               <span key="t" className="text-text-2">{d.territory ?? "—"}</span>,
               <div key="a" className="flex justify-end gap-0.5">
                 <DrugForm drug={d} groups={options} />
-                <form action={deleteDrug}>
-                  <input type="hidden" name="drug" value={d.id} />
-                  <button type="submit" aria-label={`Supprimer ${d.name}`} title="Supprimer" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
-                    <Trash2 aria-hidden className="size-4" />
-                  </button>
-                </form>
+                {canDelete && (
+                  <form action={deleteDrug}>
+                    <input type="hidden" name="drug" value={d.id} />
+                    <ConfirmSubmit ask={`Supprimer ${d.name} ? Une copie reste dans le journal.`} label={`Supprimer ${d.name}`} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                      <Trash2 aria-hidden className="size-4" />
+                    </ConfirmSubmit>
+                  </form>
+                )}
               </div>,
             ],
           };

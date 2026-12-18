@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { preconnect } from "react-dom";
 import { FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { cn } from "@/lib/cn";
@@ -47,6 +48,18 @@ function Body({ text }: { text: string }) {
   );
 }
 
+/** Affiché le temps que Google ou YouTube charge le document (quelques secondes, surtout dans la tablette en jeu). */
+function Loading() {
+  return (
+    <div role="status" className="absolute inset-0 z-10 grid place-items-center bg-panel">
+      <span className="flex items-center gap-2.5 text-[13.5px] text-text-2">
+        <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
+        Chargement du document…
+      </span>
+    </div>
+  );
+}
+
 export type Group = { cat: string; items: Resource[] };
 
 /** Liste des ressources à gauche, lecture à droite dans la page : rien ne s'ouvre hors du MDT. */
@@ -55,11 +68,23 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const [sel, setSel] = useState(all[0]?.id);
   const reader = useRef<HTMLElement>(null);
   const r = all.find((x) => x.id === sel) ?? all[0];
+  // Les documents Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
+  const [kept, setKept] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState<string[]>([]);
+  useEffect(() => {
+    // Ouvre la connexion vers Google et YouTube avant le premier clic
+    preconnect("https://docs.google.com");
+    preconnect("https://www.youtube-nocookie.com");
+  }, []);
   if (!r) return <div className="card p-8 text-center text-text-3">Aucune ressource pour l&apos;instant.</div>;
   const kind = kindOf(r);
   const { label, Icon } = KINDS[kind];
 
+  // Documents gardés chargés : les 4 derniers ouverts, plus celui affiché
+  const docs = kind === "doc" && !kept.includes(r.id) ? [...kept, r.id] : kept;
+
   const pick = (id: string) => {
+    if (kind === "doc") setKept(docs.filter((d) => d !== id).slice(-4));
     setSel(id);
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -119,20 +144,44 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             </ConfirmAction>
           )}
         </header>
-        {kind === "text" ? (
+        {kind === "text" && (
           <div className="flex-1 overflow-y-auto px-5 py-6">
             <Body text={r.body ?? ""} />
           </div>
-        ) : (
-          <div className={cn("flex flex-1 flex-col", kind === "video" ? "items-center justify-center bg-black" : "bg-white")}>
+        )}
+        {kind === "video" && (
+          <div className="relative flex flex-1 flex-col items-center justify-center bg-black">
+            {!loaded.includes(r.id) && <Loading />}
             <iframe
               key={r.id}
               src={embedUrl(r.url)}
               title={r.title}
-              className={kind === "video" ? "aspect-video max-h-full w-full" : "w-full flex-1"}
+              onLoad={() => setLoaded((l) => [...l, r.id])}
+              className="aspect-video max-h-full w-full"
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
             />
+          </div>
+        )}
+        {(kind === "doc" || kind === "link" || docs.length > 0) && (
+          <div className={cn("relative flex-1 bg-white", kind !== "doc" && kind !== "link" && "hidden")}>
+            {(kind === "doc" || kind === "link") && !loaded.includes(r.id) && <Loading />}
+            {kind === "link" && (
+              <iframe key={r.id} src={embedUrl(r.url)} title={r.title} onLoad={() => setLoaded((l) => [...l, r.id])} className="absolute inset-0 size-full" />
+            )}
+            {all
+              .filter((x) => docs.includes(x.id))
+              .map((x) => (
+                <iframe
+                  key={x.id}
+                  src={embedUrl(x.url)}
+                  title={x.title}
+                  onLoad={() => setLoaded((l) => [...l, x.id])}
+                  className={cn("absolute inset-0 size-full", x.id !== r.id && "invisible")}
+                  aria-hidden={x.id !== r.id || undefined}
+                  tabIndex={x.id !== r.id ? -1 : undefined}
+                />
+              ))}
           </div>
         )}
       </article>

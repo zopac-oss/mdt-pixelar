@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { commands, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, newId, put, remove } from "@/lib/store";
 import type { AgentProfile } from "@/lib/unit";
 import type { TrainingEvent } from "@/lib/data/types";
@@ -31,7 +31,8 @@ export async function saveTraining(_: CalState, form: FormData): Promise<CalStat
 export async function deleteTraining(id: string) {
   const me = await requireMe();
   const t = await get<TrainingEvent>("training", id);
-  if (!t || (t.createdBy !== me.username && !isHighRank(me))) return;
+  // Son auteur ou le Commanding Officer de la Police Academy (pas le grade seul)
+  if (!t || (t.createdBy !== me.username && !commands(me, "Police Academy"))) return;
   await remove("training", id);
   revalidatePath("/police/academy");
 }

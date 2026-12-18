@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { get, newId, nextNumber, put } from "@/lib/store";
-import { canReview, isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { canReview, commands, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { logAction, trash } from "@/lib/audit";
 import { fullName, type Citizen } from "@/lib/data";
 import type { ActionState } from "@/components/ActionForm";
@@ -76,7 +76,8 @@ export async function setBizContractStatus(id: string, status: string) {
 
 export async function deleteBizContract(id: string) {
   const me = await requireMe();
-  if (!canReview(me) && !isHighRank(me)) return;
+  // Seul le Commanding Officer de la DOJ Division supprime un contrat (pas le grade seul)
+  if (!commands(me, "DOJ Division")) return;
   await trash("biz-contract", id, "Contrat d'entreprise supprimé", (d) => `${d.number} · ${d.company}`);
   revalidatePath("/police/division-doj/contrats");
   redirect("/police/division-doj/contrats");

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { canReview, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
+import { canReview, commands, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, newId, put, remove } from "@/lib/store";
 import { getCharge } from "@/lib/data";
 import { notify } from "@/lib/notify";
@@ -120,7 +120,7 @@ export async function saveHearing(_: JusticeState, form: FormData): Promise<Just
 export async function deleteHearing(id: string) {
   const me = await requireMe();
   const h = await get<Hearing>("hearing", id);
-  if (!h || (h.createdBy !== me.username && !can(me, "Juge") && !isHighRank(me))) return;
+  if (!h || (h.createdBy !== me.username && !can(me, "Juge") && !commands(me, "DOJ Division"))) return;
   await remove("hearing", id);
   refresh();
 }

@@ -13,6 +13,8 @@ export const UPDATES: Update[] = [
     title: "Police Academy et tablette en jeu",
     items: [
       { area: "Police Academy", text: "Ressources : seul le Commanding Officer de la Police Academy voit le bouton « Retirer ». Le grade ou le Command Staff ne suffit plus." },
+      { area: "Divisions", text: "Supprimer dans une division est réservé à son Commanding Officer, plus aux hauts gradés : sessions, formations et fiches d'évaluation P.A, dossiers d'enquête, groupuscules, zones et drogues (Metropolitan), sabots et signalements (Traffic), contrats et audiences (DOJ). L'auteur d'une formation ou d'une audience peut toujours la supprimer. Les suppressions de la Metropolitan demandent un second clic." },
+      { area: "Police Academy", text: "Ressources : « Chargement du document… » pendant que Google ou YouTube charge, et les documents déjà ouverts restent prêts : y revenir est immédiat." },
       { area: "Tablette", text: "Tout reste dans le MDT : les photos (dossiers d'enquête, photos preuves des rapports, sabots) s'agrandissent dans la page, les schémas des plans et l'aperçu de la page de maintenance s'ouvrent dans une fenêtre du MDT. Plus aucun nouvel onglet." },
       { area: "Tablette", text: "Suppressions par un second clic « Confirmer ? » partout (formations, audiences, tchat DOJ, liaison EMS, registres). Éditeur de texte : l'adresse d'un lien se tape dans un petit champ sous la barre d'outils." },
       { area: "Police Academy", text: "Ressources : nouveaux thèmes PPA, Lead terrain, Droits Miranda, Protocole fusillade, Convoi, MDT, CQB et Contrôle routier. Un lien collé sans « https:// » est accepté et complété." },

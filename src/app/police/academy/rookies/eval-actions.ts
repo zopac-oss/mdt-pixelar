@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { get, newId, put } from "@/lib/store";
-import { inDivision, isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { commands, inDivision, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { trash } from "@/lib/audit";
 import type { ActionState } from "@/components/ActionForm";
 import { EVAL_CRITERIA, type Mark, type RookieEval } from "./eval";
@@ -29,11 +29,11 @@ export async function addRookieEval(rookieId: string, _: ActionState, form: Form
   return { ok: "Fiche enregistrée." };
 }
 
-/** Supprime une fiche (son auteur, la Police Academy ou le commandement). */
+/** Supprime une fiche : seulement le Commanding Officer de la Police Academy. */
 export async function deleteRookieEval(id: string) {
   const me = await requireMe();
   const e = await get<RookieEval>("rookie-eval", id);
-  if (!e || (!inDivision(me, "Police Academy") && !isHighRank(me))) return;
+  if (!e || !commands(me, "Police Academy")) return;
   await trash("rookie-eval", id, "Fiche d'évaluation rookie supprimée", (d) => `${d.rookieId} · ${d.at}`);
   revalidatePath("/police/academy/rookies");
 }

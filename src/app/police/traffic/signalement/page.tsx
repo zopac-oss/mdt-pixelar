@@ -8,8 +8,7 @@ import { Plate } from "../../registry/_cells";
 import { AutoSubmitSelect } from "../../academy/AutoSubmit";
 import { deleteTdReport, reportVehicle, setReportStatus } from "../actions";
 import { RowDelete } from "../../registry/RowDelete";
-import { isHighRank, requireMe } from "@/lib/me";
-import { can } from "@/lib/service";
+import { commands, requireMe } from "@/lib/me";
 
 import { listTdReports } from "../data";
 import { REPORT_REASONS, REPORT_STATUS } from "../model";
@@ -19,7 +18,7 @@ export const metadata: Metadata = { title: "Signaler un véhicule" };
 
 export default async function ReportVehiclePage() {
   const [reports, me] = await Promise.all([listTdReports(), requireMe()]);
-  const canDelete = await can(me, "/police/traffic/signalement", "admin", isHighRank(me));
+  const canDelete = commands(me, "Traffic Division");
   return (
     <>
       <PageHeader title="Signaler un véhicule" description="Un véhicule volé, recherché ou dangereux. Le modèle et la couleur sont repris du registre si la plaque y est." />

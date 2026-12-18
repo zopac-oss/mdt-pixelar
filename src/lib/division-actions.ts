@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { commands, isHighRank, requireMe } from "@/lib/me";
+import { commands, requireMe } from "@/lib/me";
 import { trash } from "@/lib/audit";
 import type { Kind } from "@/lib/store";
 
@@ -21,11 +21,11 @@ const ITEMS: Partial<Record<Kind, { division: string; label: string; back: strin
   hearing: { division: "DOJ Division", label: "Audience supprimée", back: "/police/division-doj" },
 };
 
-/** Le Commanding Officer (lead, co-lead) d'une division, ou le Command Staff, supprime une fiche de sa division. */
+/** Seul le Commanding Officer (lead, co-lead) d'une division supprime une fiche de sa division : le grade seul ne suffit pas. */
 export async function deleteDivisionItem(kind: Kind, id: string, stay = false) {
   const me = await requireMe();
   const item = ITEMS[kind];
-  if (!item || !(commands(me, item.division) || isHighRank(me))) return { error: "Réservé au commandement de la division." };
+  if (!item || !commands(me, item.division)) return { error: `Réservé au Commanding Officer de la ${item?.division ?? "division"}.` };
   await trash(kind, id, item.label, (d) => String(d.name ?? d.title ?? d.number ?? id));
   revalidatePath("/police", "layout");
   if (!stay) redirect(item.back);

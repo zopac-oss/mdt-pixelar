@@ -114,7 +114,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                 </section>
 
                 {tab === "fiches" ? (
-                  <EvalSheets rookieId={agent.id} evals={evals} canWrite={inDivision(me, "Police Academy") || isHighRank(me)} />
+                  <EvalSheets rookieId={agent.id} evals={evals} canWrite={inDivision(me, "Police Academy") || isHighRank(me)} canDelete={commands(me, "Police Academy")} />
                 ) : tab === "criteres" ? (
                   <Panel title="Progression globale" action={<span className="ident text-[13px] text-accent-ink">{done}/{total} ({pct} %)</span>}>
                     <div className="h-1.5 bg-raised"><div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} /></div>

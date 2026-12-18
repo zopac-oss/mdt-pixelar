@@ -7,6 +7,7 @@ import { SHAPES, makeShape, type ShapeId } from "./shapes";
 
 const SHAPE_ICON = { free: Spline, rect: Square, circle: Circle, triangle: Triangle, diamond: Diamond, pentagon: Pentagon, hexagon: Hexagon, star: Star } as const;
 import { Modal } from "@/components/Modal";
+import { ConfirmSubmit } from "@/components/ConfirmAction";
 import type { GroupRecord, GroupZone } from "@/lib/data/types";
 import { removeZone, saveGroup, saveZone, deleteGroup, type GroupState } from "./actions";
 import { GroupForm, field } from "./GroupForms";
@@ -17,7 +18,7 @@ const GtaMap = dynamic(() => import("./GtaMap").then((m) => m.GtaMap), { ssr: fa
 const plural = (n: number) => `${n} zone${n > 1 ? "s" : ""}`;
 
 /** Gestion des gangs (fenêtre ouverte par « Gangs ») : créer, modifier, supprimer. */
-function GangManager({ groups, count }: { groups: GroupRecord[]; count: (id: string) => number }) {
+function GangManager({ groups, count, canDelete }: { groups: GroupRecord[]; count: (id: string) => number; canDelete: boolean }) {
   const [state, action] = useActionState<GroupState, FormData>(saveGroup, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -44,12 +45,14 @@ function GangManager({ groups, count }: { groups: GroupRecord[]; count: (id: str
             <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{g.name}</span>
             <span className="tabular text-[12px] text-text-3">{plural(count(g.id))}</span>
             <GroupForm group={g} />
-            <form action={deleteGroup}>
-              <input type="hidden" name="group" value={g.id} />
-              <button type="submit" aria-label={`Supprimer ${g.name}`} title="Supprimer" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
-                <Trash2 aria-hidden className="size-4" />
-              </button>
-            </form>
+            {canDelete && (
+              <form action={deleteGroup}>
+                <input type="hidden" name="group" value={g.id} />
+                <ConfirmSubmit ask={`Supprimer ${g.name} et ses zones ?`} label={`Supprimer ${g.name}`} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                  <Trash2 aria-hidden className="size-4" />
+                </ConfirmSubmit>
+              </form>
+            )}
           </li>
         ))}
       </ul>
@@ -58,7 +61,7 @@ function GangManager({ groups, count }: { groups: GroupRecord[]; count: (id: str
 }
 
 /** Carte de territoire : légende des gangs, zones dessinées (polygones), ajout d'une zone point par point. */
-export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[]; zones: GroupZone[]; initial?: string }) {
+export function GroupMap({ groups, zones: all, initial, canDelete }: { groups: GroupRecord[]; zones: GroupZone[]; initial?: string; canDelete: boolean }) {
   // Seules les zones tracées sur la carte GTA V (les anciennes étaient sur le plan dessiné)
   const zones = useMemo(() => all.filter((z) => z.map === "gta"), [all]);
   const [filter, setFilter] = useState(initial ?? "");
@@ -107,7 +110,7 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
           <h2 className="flex-1 text-[15px] font-semibold">Metropolitan Division</h2>
           <Modal title="Gestion des gangs (INV)" width={560} triggerClass="btn btn-ghost h-8 px-3 text-[12.5px]" trigger={<><Layers aria-hidden className="size-3.5" /> Gangs</>}>
-            <GangManager groups={groups} count={count} />
+            <GangManager groups={groups} count={count} canDelete={canDelete} />
           </Modal>
         </div>
         <div className="px-4 py-3">
@@ -138,12 +141,14 @@ export function GroupMap({ groups, zones: all, initial }: { groups: GroupRecord[
                   <li key={z.id} className="flex items-center gap-2 text-[12.5px]">
                     <span aria-hidden className="size-2.5 shrink-0 rounded-sm" style={{ background: g.color }} />
                     <span className="min-w-0 flex-1 truncate">{z.name ?? g.name}</span>
-                    <form action={removeZone}>
-                      <input type="hidden" name="zone" value={z.id} />
-                      <button type="submit" aria-label="Supprimer la zone" title="Supprimer la zone" className="grid size-6 place-items-center rounded text-text-3 hover:bg-hover hover:text-danger">
-                        <X aria-hidden className="size-3.5" />
-                      </button>
-                    </form>
+                    {canDelete && (
+                      <form action={removeZone}>
+                        <input type="hidden" name="zone" value={z.id} />
+                        <ConfirmSubmit ask="Supprimer la zone ?" label="Supprimer la zone" className="grid size-6 place-items-center rounded text-text-3 hover:bg-hover hover:text-danger">
+                          <X aria-hidden className="size-3.5" />
+                        </ConfirmSubmit>
+                      </form>
+                    )}
                   </li>
                 );
               })}

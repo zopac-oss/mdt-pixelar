@@ -89,7 +89,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           {file.summary && <p className="mt-2 max-w-3xl text-[13.5px] whitespace-pre-line text-text-2">{file.summary}</p>}
         </div>
         <div className="flex flex-wrap items-start gap-2">
-          {(commands(me, "Metropolitan Division") || isHighRank(me)) && (
+          {commands(me, "Metropolitan Division") && (
             <ConfirmAction danger action={deleteDivisionItem.bind(null, "metro-file", file.id, false)} ask={`Supprimer le dossier « ${file.name} » ? Une copie reste dans le journal.`}>
               <Trash2 aria-hidden className="size-4" /> Supprimer
             </ConfirmAction>

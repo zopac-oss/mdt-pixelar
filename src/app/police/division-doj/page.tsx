@@ -7,7 +7,7 @@ import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { directory, formatDateTime, listReports } from "@/lib/data";
 import type { Hearing, WarrantRequest } from "@/lib/data/types";
 import { list } from "@/lib/store";
-import { nowIso, requireMe } from "@/lib/me";
+import { commands, nowIso, requireMe } from "@/lib/me";
 import { showWhen } from "@/lib/when";
 import { STATUS_TONE } from "../justice/mandats/progress";
 import { DeleteHearingButton, HearingModal } from "../justice/JusticeForms";
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "DOJ Division" };
 
 /** Accueil du DOJ : le lien entre les agents du poste et le DOJ (parquet, juges, avocats). */
 async function DivisionDoj() {
-  const [, reports, requests, hearings, dir] = await Promise.all([requireMe(), listReports(), list<WarrantRequest>("warrant-request"), list<Hearing>("hearing"), directory()]);
+  const [me, reports, requests, hearings, dir] = await Promise.all([requireMe(), listReports(), list<WarrantRequest>("warrant-request"), list<Hearing>("hearing"), directory()]);
   const now = nowIso().slice(0, 16);
   const toCheck = reports.filter((r) => r.status === "Soumis");
   const atDoj = reports.filter((r) => r.status === "Transmis DOJ Division" && r.dojStatus !== "Jugé" && r.dojStatus !== "Classé sans suite");
@@ -102,7 +102,7 @@ async function DivisionDoj() {
                 <span className="tabular w-[150px] shrink-0 text-text-2">{showWhen(h.at)}</span>
                 <span className="min-w-0 flex-1 font-medium">{h.title}</span>
                 <span className="text-[12.5px] text-text-3">{h.place}</span>
-                <DeleteHearingButton id={h.id} />
+                {(h.createdBy === me.username || me.roles.includes("Juge") || commands(me, "DOJ Division")) && <DeleteHearingButton id={h.id} />}
                 {h.reportId && (
                   <Link href={`/police/registry/arrest-reports/${h.reportId}`} className="flex items-center gap-1 text-[12.5px] text-accent-ink hover:underline">
                     Rapport <ArrowRight size={13} aria-hidden />

@@ -6,11 +6,14 @@ import { Badge, Empty, Panel } from "@/components/ui";
 import { GroupForm } from "../GroupForms";
 import { deleteGroup } from "../actions";
 import { MetroTitle } from "../MetroTitle";
+import { commands, requireMe } from "@/lib/me";
+import { ConfirmSubmit } from "@/components/ConfirmAction";
 
 export const metadata: Metadata = { title: "Groupuscules" };
 
 export default async function GroupsPage() {
-  const [groups, dir] = await Promise.all([listGroups(), directory()]);
+  const [groups, dir, me] = await Promise.all([listGroups(), directory(), requireMe()]);
+  const canDelete = commands(me, "Metropolitan Division");
   return (
     <>
       <MetroTitle icon={TriangleAlert} tone="danger" title="Groupuscules" count={groups.length} actions={<GroupForm />} />
@@ -40,12 +43,14 @@ export default async function GroupsPage() {
               {g.createdBy && <p className="mt-2 text-[12px] text-text-3">Créé par {dir.agentName(g.createdBy)}</p>}
             </div>
             <GroupForm group={g} />
-            <form action={deleteGroup}>
-              <input type="hidden" name="group" value={g.id} />
-              <button type="submit" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger" aria-label={`Supprimer ${g.name}`} title="Supprimer">
-                <Trash2 aria-hidden className="size-4" />
-              </button>
-            </form>
+            {canDelete && (
+              <form action={deleteGroup}>
+                <input type="hidden" name="group" value={g.id} />
+                <ConfirmSubmit ask={`Supprimer ${g.name} et ses zones ? Une copie reste dans le journal.`} label={`Supprimer ${g.name}`} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                  <Trash2 aria-hidden className="size-4" />
+                </ConfirmSubmit>
+              </form>
+            )}
           </li>
         ))}
       </ul>

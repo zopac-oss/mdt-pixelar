@@ -13,7 +13,7 @@ import { GROUPS, SESSION_STEPS, candidateStatus, scoreOf, sessionName } from "..
 import { GroupDot, StatusTone, YesNo } from "../../StatusTone";
 import { CitizenPicker } from "./CitizenPicker";
 import { Trash2 } from "lucide-react";
-import { commands, isHighRank, requireMe } from "@/lib/me";
+import { commands, requireMe } from "@/lib/me";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { deleteDivisionItem } from "@/lib/division-actions";
 
@@ -40,7 +40,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
   ]);
   const candidates = all.filter((c) => c.sessionId === id);
   const me = await requireMe();
-  const canDelete = commands(me, "Police Academy") || isHighRank(me);
+  const canDelete = commands(me, "Police Academy");
   const testIds = session.testQuestions ?? [];
   const taken = new Set(candidates.map((c) => c.citizenId));
 

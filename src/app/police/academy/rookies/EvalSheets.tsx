@@ -10,7 +10,7 @@ import { EVAL_CRITERIA, MARKS, evalVerdict, type RookieEval } from "./eval";
 const tone = (m?: string) => MARKS.find((x) => x.v === m);
 
 /** Onglet « Fiches d'évaluation » : le tableau de suivi, la nouvelle fiche et l'historique. */
-export function EvalSheets({ rookieId, evals, canWrite }: { rookieId: string; evals: RookieEval[]; canWrite: boolean }) {
+export function EvalSheets({ rookieId, evals, canWrite, canDelete }: { rookieId: string; evals: RookieEval[]; canWrite: boolean; canDelete: boolean }) {
   const shown = evals.slice(0, 8).reverse();
   const verdict = evalVerdict(evals);
   return (
@@ -105,7 +105,7 @@ export function EvalSheets({ rookieId, evals, canWrite }: { rookieId: string; ev
                 <div className="flex items-center gap-2">
                   <p className="min-w-0 flex-1 text-[12px] text-text-3">{e.by} · {formatDateTime(e.at)}</p>
                   {e.ready && <Badge tone="ok">Prêt FL</Badge>}
-                  {canWrite && (
+                  {canDelete && (
                     <ConfirmAction action={deleteRookieEval.bind(null, e.id)} ask="Supprimer cette fiche ?" label="Supprimer la fiche" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
                       <Trash2 aria-hidden className="size-4" />
                     </ConfirmAction>

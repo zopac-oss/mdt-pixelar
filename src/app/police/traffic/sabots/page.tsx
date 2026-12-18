@@ -8,8 +8,7 @@ import { Tabs } from "@/components/Tabs";
 import { Plate } from "../../registry/_cells";
 import { deleteBoot, poseBoot, removeBoot } from "../actions";
 import { RowDelete } from "../../registry/RowDelete";
-import { isHighRank, requireMe } from "@/lib/me";
-import { can } from "@/lib/service";
+import { commands, requireMe } from "@/lib/me";
 
 import { listBoots } from "../data";
 import { photosOf } from "../model";
@@ -21,7 +20,7 @@ export const metadata: Metadata = { title: "Sabots" };
 
 export default async function BootsPage() {
   const [boots, me] = await Promise.all([listBoots(), requireMe()]);
-  const canDelete = await can(me, "/police/traffic/sabots", "admin", isHighRank(me));
+  const canDelete = commands(me, "Traffic Division");
   const posed = boots.filter((b) => !b.removed);
   const history = boots.filter((b) => b.removed);
 

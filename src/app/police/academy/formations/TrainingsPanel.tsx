@@ -2,7 +2,7 @@ import { GraduationCap } from "lucide-react";
 import { Empty, Panel } from "@/components/ui";
 import { listAgents } from "@/lib/data";
 import type { TrainingEvent } from "@/lib/data/types";
-import { isHighRank, nowIso, type Me } from "@/lib/me";
+import { commands, isHighRank, nowIso, type Me } from "@/lib/me";
 import { list } from "@/lib/store";
 import { TRAININGS } from "@/lib/unit";
 import { showWhen } from "@/lib/when";
@@ -38,7 +38,7 @@ export async function TrainingsPanel({ me, className }: { me: Me; className?: st
               {name(t.trainer) && <span className="font-normal text-text-2"> · {name(t.trainer)}</span>}
             </span>
             <span className="text-[12.5px] text-text-3">{t.place}</span>
-            {(t.createdBy === me.username || high) && <DeleteTrainingButton id={t.id} />}
+            {(t.createdBy === me.username || commands(me, "Police Academy")) && <DeleteTrainingButton id={t.id} />}
           </li>
         ))}
       </ul>

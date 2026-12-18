@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { get } from "@/lib/store";
+import { commands, requireMe } from "@/lib/me";
 import { formatDate } from "@/lib/data";
 import { Gate } from "@/components/Gate";
 import { BackLink } from "@/components/ui";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Contrat d'entreprise" };
 const day = (d?: string) => (d ? formatDate(d) : "—");
 
 async function Contract({ id }: { id: string }) {
-  const c = await get<BizContract>("biz-contract", id);
+  const [c, me] = await Promise.all([get<BizContract>("biz-contract", id), requireMe()]);
   if (!c) notFound();
   return (
     <>
@@ -32,9 +33,11 @@ async function Contract({ id }: { id: string }) {
             </ConfirmAction>
           ))}
         </div>
-        <ConfirmAction danger action={deleteBizContract.bind(null, c.id)} ask={`Supprimer le contrat ${c.number} ? Une copie reste dans le journal.`} label="Supprimer le contrat">
-          <Trash2 aria-hidden className="size-4" />
-        </ConfirmAction>
+        {commands(me, "DOJ Division") && (
+          <ConfirmAction danger action={deleteBizContract.bind(null, c.id)} ask={`Supprimer le contrat ${c.number} ? Une copie reste dans le journal.`} label="Supprimer le contrat">
+            <Trash2 aria-hidden className="size-4" />
+          </ConfirmAction>
+        )}
       </div>
       <PrintViewer fileName={`Contrat ${c.number} - ${c.company} - ${c.employee}`} title="Contrat de travail" pages={["le contrat"]} description={`${c.company} · ${c.employee} · ${c.position}. Filigrane et tampon de la DOJ Division.`}>
         <Sheet label="le contrat">
