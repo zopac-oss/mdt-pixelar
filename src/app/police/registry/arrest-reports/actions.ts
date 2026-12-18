@@ -135,7 +135,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
       { at: now, by: me.username, action: existing && existing.status !== "Brouillon" && existing.status !== "Refusé" ? "Modifié par la Vérification procédure" : submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
     ],
   };
-  if (existing && d.doj && (checker || isHighRank(me))) await applyDoj(report, d.doj, me.username);
+  if (d.doj && (checker || isHighRank(me))) await applyDoj(report, d.doj, me.username);
   await put("report", report);
   await linkToIncident(report);
   if (report.status !== "Brouillon") await registerWeapons(report);
@@ -228,27 +228,6 @@ async function applyDoj(r: ArrestReport, want: { prosecutor?: string; judge?: st
     const to = next[key];
     if (to && to !== before[key]) await notify(to, `Vous êtes désigné ${role} sur le rapport ${r.number}.`, `/police/registry/arrest-reports/${r.id}`);
   }
-}
-
-/** Affectation DOJ : un procureur, un juge, un avocat, choisis parmi ceux qui ont le rôle. */
-export async function assignDoj(form: FormData) {
-  const { me, r } = await load(form);
-  if (!r || !(canReview(me) || isHighRank(me))) return;
-  const agents = await listAgents();
-  const pick = (name: string, role: string) => {
-    const id = text(form, name);
-    return id && withRole(agents, role).some((a) => a.id === id) ? id : undefined;
-  };
-  const before = r.doj ?? {};
-  r.doj = { prosecutor: pick("prosecutor", "Procureur"), judge: pick("judge", "Juge"), lawyer: pick("lawyer", "Avocat") };
-  r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Affectation DOJ Division modifiée" }];
-  await put("report", r);
-  // Chaque personne nouvellement désignée reçoit une notification
-  for (const [key, role] of [["prosecutor", "procureur"], ["judge", "juge"], ["lawyer", "avocat"]] as const) {
-    const to = r.doj[key];
-    if (to && to !== before[key]) await notify(to, `Vous êtes désigné ${role} sur le rapport ${r.number}.`, `/police/registry/arrest-reports/${r.id}`);
-  }
-  done(r.id);
 }
 
 export async function closeReport(form: FormData) {

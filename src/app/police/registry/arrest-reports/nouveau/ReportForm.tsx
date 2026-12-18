@@ -87,7 +87,7 @@ function Picker({ label, options, selected, onChange }: { label: string; options
   );
 }
 
-/** Accréditation DOJ (modification d'un rapport, DOJ Division ou gradé) : choix possibles et valeurs actuelles. */
+/** Affectation Justice (DOJ Division ou gradé) : choix possibles et valeurs actuelles. */
 export type DojChoices = {
   prosecutors: Option[];
   judges: Option[];
@@ -305,7 +305,7 @@ export function ReportForm({
   incidents: IncidentOption[];
   /** Noms de la page Drogues, proposés dans les objets saisis. */
   drugs?: string[];
-  /** Présent seulement en modification, pour qui peut accréditer procureur, juge et avocat. */
+  /** Présent pour qui peut affecter procureur, juge et avocat (création et modification). */
   doj?: DojChoices;
 }) {
   const router = useRouter();
@@ -699,7 +699,7 @@ export function ReportForm({
             </div>
           </Panel>
           {doj && (
-            <Panel title="Accréditation DOJ" className="mt-5">
+            <Panel title="Affectation Justice" className="mt-5">
               <div className="grid gap-4 p-5 sm:grid-cols-3">
                 {(
                   [

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { activeIncidents, directory, fullName, getIncident, listCharges, listDrugs, listGroups } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { options } from "./options";
-import { requireMe } from "@/lib/me";
+import { canReview, isHighRank, requireMe, withRole } from "@/lib/me";
 import { ReportForm, type ReportPrefill } from "./ReportForm";
 
 export const metadata: Metadata = { title: "Nouveau rapport" };
@@ -16,6 +16,10 @@ export default async function NewReportPage({ searchParams }: PageProps<"/police
   const citizenId = person ? person.id : undefined;
   // Titre affiché de l'incident (date, gangs, motif), suivi de la personne quand le RA est rédigé pour elle
   const title = inc ? incidentTitle(inc, groups) + (person ? ` - ${fullName(person)}` : "") : "";
+
+  // Affectation Justice : DOJ Division ou gradé
+  const pick = (role: string) => withRole(dir.agents, role).map((a) => ({ id: a.id, name: `${a.matricule} | ${fullName(a)}` }));
+  const doj = canReview(me) || isHighRank(me) ? { prosecutors: pick("Procureur"), judges: pick("Juge"), lawyers: pick("Avocat"), current: {} } : undefined;
 
   // « Rédiger le RA » depuis un incident : titre, patrouille et personnes pré-remplis
   const prefill: ReportPrefill = inc
@@ -32,7 +36,7 @@ export default async function NewReportPage({ searchParams }: PageProps<"/police
   return (
     <>
       <BackLink href="/police/registry/arrest-reports">Rapports d&apos;arrestation</BackLink>
-      <ReportForm key={`${inc?.id ?? ""}-${citizenId ?? ""}`} prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: incidentTitle(i, groups), location: i.location }))} drugs={drugs.map((d) => d.name)} />
+      <ReportForm doj={doj} key={`${inc?.id ?? ""}-${citizenId ?? ""}`} prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: incidentTitle(i, groups), location: i.location }))} drugs={drugs.map((d) => d.name)} />
     </>
   );
 }

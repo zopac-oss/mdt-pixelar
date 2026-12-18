@@ -23,9 +23,8 @@ import {
   type ReportPhoto,
 } from "@/lib/data";
 import { getMe } from "@/lib/me";
-import { canReview, isHighRank, withRole } from "@/lib/me";
+import { canReview, isHighRank } from "@/lib/me";
 import {
-  assignDoj,
   closeReport,
   deleteReport,
   validateReport,
@@ -779,69 +778,22 @@ async function ReportView({
                     </Panel>
                   )}
                   {needsJudgement(r) && (
-                    <Panel title="Affectation DOJ Division">
-                      <form action={assignDoj} className="space-y-3 p-5">
-                        <input type="hidden" name="id" value={r.id} />
+                    <Panel title="Affectation Justice">
+                      {/* Lecture seule : l'affectation se change avec « Modifier » */}
+                      <dl className="divide-y divide-line">
                         {(
                           [
-                            ["prosecutor", "Procureur", r.doj?.prosecutor],
-                            ["judge", "Juge", r.doj?.judge],
-                            ["lawyer", "Avocat", r.doj?.lawyer],
+                            ["Procureur", r.doj?.prosecutor],
+                            ["Juge", r.doj?.judge],
+                            ["Avocat", r.doj?.lawyer],
                           ] as const
-                        ).map(([name, role, value]) => {
-                          const people = withRole(dir.agents, role);
-                          const edit = reviewer || isHighRank(me);
-                          return edit ? (
-                            <label key={name} className="block space-y-1.5">
-                              <span className="block text-[13px] font-medium text-text-2">
-                                {role}
-                              </span>
-                              <select
-                                key={value ?? ""}
-                                name={name}
-                                defaultValue={value ?? ""}
-                                className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
-                              >
-                                <option value="">
-                                  {people.length
-                                    ? "Non choisi"
-                                    : "Aucun agent avec ce rôle"}
-                                </option>
-                                {people.map((a) => (
-                                  <option key={a.id} value={a.id}>
-                                    {fullName(a)}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                          ) : (
-                            <p
-                              key={name}
-                              className="flex justify-between text-[13.5px]"
-                            >
-                              <span className="text-text-3">{role}</span>
-                              <span>
-                                {value
-                                  ? fullName(
-                                      dir.agent(value) ?? {
-                                        firstName: "Agent",
-                                        lastName: "supprimé",
-                                      },
-                                    )
-                                  : "Non choisi"}
-                              </span>
-                            </p>
-                          );
-                        })}
-                        {(reviewer || isHighRank(me)) && (
-                          <button
-                            type="submit"
-                            className="btn btn-ghost h-10 w-full justify-center"
-                          >
-                            Enregistrer
-                          </button>
-                        )}
-                      </form>
+                        ).map(([role, value]) => (
+                          <div key={role} className="flex items-center justify-between px-5 py-3 text-[13.5px]">
+                            <dt className="text-text-3">{role}</dt>
+                            <dd>{value ? (dir.agent(value) ? `${dir.agent(value)!.matricule} | ${fullName(dir.agent(value)!)}` : "Agent supprimé") : "Non choisi"}</dd>
+                          </div>
+                        ))}
+                      </dl>
                     </Panel>
                   )}
                 </>
