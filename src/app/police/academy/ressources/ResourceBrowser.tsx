@@ -2,10 +2,10 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { preconnect } from "react-dom";
-import { FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { cn } from "@/lib/cn";
-import { embedUrl, kindOf, type Resource } from "./builtin";
+import { embedUrl, gdocId, kindOf, type Resource } from "./builtin";
 import { deletePaResource } from "./actions";
 
 const KINDS = {
@@ -68,23 +68,52 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const [sel, setSel] = useState(all[0]?.id);
   const reader = useRef<HTMLElement>(null);
   const r = all.find((x) => x.id === sel) ?? all[0];
-  // Les documents Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
+  // Google Docs : le texte est lu par le serveur et affiché avec la mise en page du MDT (bien plus rapide
+  // que l'aperçu Google). Tous sont chargés d'avance, l'un après l'autre. null : échec, on montre l'aperçu Google.
+  const [texts, setTexts] = useState<Record<string, string | null>>({});
+  // Lien cliqué dans un document : affiché dans le lecteur, avec un retour au document
+  const [sub, setSub] = useState<string | null>(null);
+  const native = (x?: Resource) => !!x && kindOf(x) === "doc" && !!gdocId(x.url) && texts[x.id] !== null;
+  const firstId = r?.id;
+  const docIds = all.filter((x) => kindOf(x) === "doc" && gdocId(x.url)).map((x) => x.id).join(",");
+  useEffect(() => {
+    // Ouvre la connexion vers YouTube et Google avant le premier clic
+    preconnect("https://www.youtube-nocookie.com");
+    preconnect("https://docs.google.com");
+    const ids = docIds ? docIds.split(",") : [];
+    const order = firstId && ids.includes(firstId) ? [firstId, ...ids.filter((i) => i !== firstId)] : ids;
+    let stop = false;
+    (async () => {
+      for (const id of order) {
+        if (stop) return;
+        const html = await fetch(`/api/pa-doc?id=${encodeURIComponent(id)}`)
+          .then((res) => res.json() as Promise<{ html: string | null }>)
+          .then((d) => d.html)
+          .catch(() => null);
+        if (!stop) setTexts((t) => ({ ...t, [id]: html }));
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+    // Une seule fois par liste de documents : le choix d'un document ne relance pas le chargement
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docIds]);
+  // Les autres documents en aperçu Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
   const [kept, setKept] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<string[]>([]);
-  useEffect(() => {
-    // Ouvre la connexion vers Google et YouTube avant le premier clic
-    preconnect("https://docs.google.com");
-    preconnect("https://www.youtube-nocookie.com");
-  }, []);
   if (!r) return <div className="card p-8 text-center text-text-3">Aucune ressource pour l&apos;instant.</div>;
   const kind = kindOf(r);
   const { label, Icon } = KINDS[kind];
+  const own = native(r);
+  const frame = kind === "doc" && !own;
 
-  // Documents gardés chargés : les 4 derniers ouverts, plus celui affiché
-  const docs = kind === "doc" && !kept.includes(r.id) ? [...kept, r.id] : kept;
+  // Aperçus Google gardés chargés : les 4 derniers ouverts, plus celui affiché
+  const docs = frame && !kept.includes(r.id) ? [...kept, r.id] : kept;
 
   const pick = (id: string) => {
-    if (kind === "doc") setKept(docs.filter((d) => d !== id).slice(-4));
+    if (frame) setKept(docs.filter((d) => d !== id).slice(-4));
+    setSub(null);
     setSel(id);
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -163,9 +192,38 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             />
           </div>
         )}
-        {(kind === "doc" || kind === "link" || docs.length > 0) && (
-          <div className={cn("relative flex-1 bg-white", kind !== "doc" && kind !== "link" && "hidden")}>
-            {(kind === "doc" || kind === "link") && !loaded.includes(r.id) && <Loading />}
+        {own && sub && (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <button type="button" onClick={() => setSub(null)} className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-5 text-left text-[13px] text-accent-ink hover:bg-hover">
+              <ArrowLeft aria-hidden className="size-4" />
+              Retour au document
+            </button>
+            <iframe key={sub} src={embedUrl(sub)} title="Lien du document" className="min-h-0 w-full flex-1 bg-white" allow="autoplay; encrypted-media; fullscreen" allowFullScreen />
+          </div>
+        )}
+        {own && !sub && (
+          <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6">
+            {texts[r.id] === undefined ? (
+              <Loading />
+            ) : (
+              <div
+                className="rich gdoc mx-auto max-w-[75ch]"
+                // Liens : ouverts dans le lecteur, jamais hors du MDT
+                onClick={(e) => {
+                  const a = (e.target as HTMLElement).closest("a");
+                  const href = a?.getAttribute("href");
+                  if (!a || !href) return;
+                  e.preventDefault();
+                  if (/^https?:\/\//i.test(href)) setSub(href);
+                }}
+                dangerouslySetInnerHTML={{ __html: texts[r.id] ?? "" }}
+              />
+            )}
+          </div>
+        )}
+        {(frame || kind === "link" || docs.length > 0) && (
+          <div className={cn("relative flex-1 bg-white", !frame && kind !== "link" && "hidden")}>
+            {(frame || kind === "link") && !loaded.includes(r.id) && <Loading />}
             {kind === "link" && (
               <iframe key={r.id} src={embedUrl(r.url)} title={r.title} onLoad={() => setLoaded((l) => [...l, r.id])} className="absolute inset-0 size-full" />
             )}

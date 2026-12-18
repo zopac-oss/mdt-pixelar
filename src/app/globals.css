@@ -454,6 +454,17 @@ main .grid > * {
 .rich font[size="5"] { font-size: 1.3em; }
 .rich font[size="6"] { font-size: 1.6em; }
 
+/* Google Docs des ressources PA, affichés avec la mise en page du MDT */
+.gdoc { font-size: 14.5px; line-height: 1.65; color: var(--text-2); }
+.gdoc p { margin: 0.55em 0; }
+.gdoc h2 { color: var(--text); margin-top: 1.2em; }
+.gdoc h3 { color: var(--text); margin-top: 1em; }
+.gdoc strong { color: var(--text); font-weight: 600; }
+.gdoc li { margin: 0.3em 0; }
+.gdoc img { display: block; height: auto; margin: 0.8em auto; }
+.gdoc table { width: 100%; border-collapse: collapse; margin: 0.8em 0; }
+.gdoc td, .gdoc th { border: 1px solid var(--line-strong); padding: 0.5em 0.7em; vertical-align: top; }
+
 /* Carte GTA V (Leaflet) : fond océan et boutons au thème sombre */
 .leaflet-container.gta-map { background: #163a5f; font-family: inherit; }
 .gta-map .leaflet-bar { border: 1px solid var(--line-strong); box-shadow: none; }

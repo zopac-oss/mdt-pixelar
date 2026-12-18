@@ -84,3 +84,6 @@ export function kindOf(r: Pick<Resource, "url" | "body">): "video" | "doc" | "te
   if (/docs\.google|drive\.google/i.test(r.url)) return "doc";
   return "link";
 }
+
+/** Identifiant d'un Google Doc (document texte) dans un lien, sinon null : ces documents s'affichent avec la mise en page du MDT. */
+export const gdocId = (url = "") => url.match(/docs\.google\.com\/document\/d\/([\w-]{20,})/)?.[1] ?? null;

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Crown } from "lucide-react";
 import { useActionState } from "react";
 import { FormMessage, Input, Select, SubmitButton } from "@/components/form";
 import type { AgentProfile } from "@/lib/unit";
@@ -54,16 +55,17 @@ export function AgentEditor({ account, profile, lists, self }: { account: Accoun
         </div>
       </Section>
 
-      <Section title="Divisions" hint="Cochez la division, puis « CO » si l'agent en est Commanding Officer.">
+      <Section title="Divisions" hint="Cochez la division, puis la couronne si l'agent en est lead ou co-lead (Commanding Officer).">
         <ul className="grid gap-2 lg:grid-cols-2">
           {lists.divisions.map((d) => (
             <li key={d} className="flex gap-2">
               <div className="flex-1">
                 <Box name="divisions" value={d} label={d} checked={profile.divisions.includes(d)} />
               </div>
-              <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-raised px-3 text-[12.5px] text-text-2 select-none hover:border-line-strong has-[:checked]:border-warn has-[:checked]:text-text" title={`Commanding Officer · ${d}`}>
-                <input type="checkbox" name="commands" value={d} defaultChecked={profile.commands.includes(d)} className="size-4 accent-[var(--warn)]" aria-label={`Commanding Officer ${d}`} />
-                CO
+              <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-raised px-3 text-[12.5px] text-text-2 select-none hover:border-line-strong has-[:checked]:border-warn has-[:checked]:text-text" title={`Lead / co-lead · ${d}`}>
+                <input type="checkbox" name="commands" value={d} defaultChecked={profile.commands.includes(d)} className="peer size-4 accent-[var(--warn)]" aria-label={`Lead ou co-lead de la ${d}`} />
+                <Crown aria-hidden className="size-4 text-text-3 peer-checked:text-warn" />
+                Lead
               </label>
             </li>
           ))}

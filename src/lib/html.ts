@@ -2,7 +2,7 @@
  * Nettoie le HTML des documents d'enquête : seules les balises de mise en forme
  * de l'éditeur passent, sans script, sans gestionnaire d'événement, sans lien javascript:.
  */
-const TAGS = new Set(["p", "br", "h1", "h2", "h3", "blockquote", "pre", "code", "b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "a", "img", "hr", "span", "font", "div", "mark", "sub", "sup"]);
+const TAGS = new Set(["p", "br", "h1", "h2", "h3", "blockquote", "pre", "code", "b", "strong", "i", "em", "u", "s", "strike", "ul", "ol", "li", "a", "img", "hr", "span", "font", "div", "mark", "sub", "sup", "table", "thead", "tbody", "tr", "td", "th"]);
 const DROP_WITH_CONTENT = /<(script|style|iframe|object|embed|template|noscript|svg|math|textarea|select|button|form)[\s\S]*?<\/\1\s*>/gi;
 
 function cleanStyle(v: string) {
@@ -27,6 +27,10 @@ function cleanAttrs(tag: string, raw: string) {
       out.push(`href="${value}"`, `rel="noopener noreferrer"`);
     } else if (tag === "img" && name === "src" && /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(value.trim())) {
       out.push(`src="${value}"`);
+    } else if (tag === "img" && name === "width" && /^\d{1,4}$/.test(value)) {
+      out.push(`width="${value}"`);
+    } else if (tag === "ol" && name === "start" && /^\d{1,4}$/.test(value)) {
+      out.push(`start="${value}"`);
     } else if (tag === "img" && name === "alt") {
       out.push(`alt="${value}"`);
     } else if (tag === "font" && (name === "color" || name === "size") && /^[#\w]+$/.test(value)) {

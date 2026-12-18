@@ -34,7 +34,7 @@ export default async function CommandStaffPage() {
           <ul className="divide-y divide-line">
             {rows.map((acc) => {
               const p = byId.get(acc.username)?.profile;
-              const tags = [...(p?.roles ?? []), ...(p?.commands ?? []).map((d) => `CO ${d}`)];
+              const tags = [...(p?.roles ?? []), ...(p?.commands ?? []).map((d) => `Lead ${d}`)];
               const divisions = (p?.divisions ?? []).filter((d) => !p?.commands.includes(d));
               return (
                 <li key={acc.username}>
