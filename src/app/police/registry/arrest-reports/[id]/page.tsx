@@ -28,6 +28,7 @@ import {
   validateReport,
 } from "../actions";
 import { RefuseForm } from "./ReviewForms";
+import { ImageZoom } from "@/components/ImageZoom";
 import { JudgeModal } from "@/app/police/justice/JusticeForms";
 import {
   Crosshair,
@@ -588,22 +589,16 @@ async function ReportView({
                         <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
                           {evidence.map((e) => (
                             <li key={e.id}>
-                              <a
-                                href={e.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="block overflow-hidden rounded-lg border border-line bg-raised"
-                              >
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={e.url}
-                                  alt={e.title ?? ""}
+                              <div className="overflow-hidden rounded-lg border border-line bg-raised">
+                                <ImageZoom
+                                  src={e.url ?? ""}
+                                  alt={e.title || "Photo preuve"}
                                   className="aspect-[4/3] w-full object-cover"
                                 />
                                 <span className="block truncate px-2.5 py-2 text-[12.5px]">
                                   {e.title}
                                 </span>
-                              </a>
+                              </div>
                             </li>
                           ))}
                         </ul>

@@ -65,8 +65,18 @@ export function ChatBox({
       await pull(false);
     });
 
+  // Suppression en deux clics : le premier affiche « Confirmer ? » sur le message (confirm() ne s'affiche pas en jeu)
+  const [armed, setArmed] = useState<string>();
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(undefined), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+
   const drop = (id: string) => {
-    if (!remove || !confirm("Supprimer ce message ? Une copie reste dans le journal.")) return;
+    if (!remove) return;
+    if (armed !== id) return setArmed(id);
+    setArmed(undefined);
     start(async () => {
       const r = await remove(id);
       if (r.error) return setError(r.error);
@@ -87,8 +97,18 @@ export function ChatBox({
                 {m.tag && <span className="text-accent-ink">{m.tag}</span>}
                 <span className="tabular text-text-3">{time(m.at)}</span>
                 {remove && (
-                  <button type="button" onClick={() => drop(m.id)} disabled={pending} aria-label="Supprimer le message" title="Supprimer" className="ml-auto grid size-6 place-items-center self-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
-                    <Trash2 aria-hidden className="size-3.5" />
+                  <button
+                    type="button"
+                    onClick={() => drop(m.id)}
+                    disabled={pending}
+                    aria-label={armed === m.id ? "Confirmer la suppression du message" : "Supprimer le message"}
+                    title={armed === m.id ? "Supprimer ce message ? Une copie reste dans le journal." : "Supprimer"}
+                    className={cn(
+                      "ml-auto self-center rounded-md",
+                      armed === m.id ? "btn btn-danger h-7 px-2.5 text-[12px] whitespace-nowrap" : "grid size-6 place-items-center text-text-3 hover:bg-danger-soft hover:text-danger",
+                    )}
+                  >
+                    {armed === m.id ? "Confirmer ?" : <Trash2 aria-hidden className="size-3.5" />}
                   </button>
                 )}
               </p>

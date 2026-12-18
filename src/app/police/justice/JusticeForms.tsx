@@ -2,6 +2,7 @@
 
 import { useActionState, useTransition, type ReactNode } from "react";
 import { CalendarPlus, Gavel, Timer, Trash2 } from "lucide-react";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { Modal } from "@/components/Modal";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { DOJ_STATUSES } from "@/lib/data/types";
@@ -131,16 +132,14 @@ function HearingForm({ reports, onDone }: { reports: { value: string; label: str
 }
 
 export function DeleteHearingButton({ id }: { id: string }) {
-  const [pending, start] = useTransition();
   return (
-    <button
-      type="button"
-      aria-label="Supprimer l'audience"
-      disabled={pending}
-      onClick={() => confirm("Supprimer cette audience ?") && start(() => deleteHearing(id))}
-      className="grid size-8 place-items-center rounded-md text-text-3 transition-colors duration-150 hover:bg-danger-soft hover:text-danger disabled:opacity-60"
+    <ConfirmAction
+      action={() => deleteHearing(id)}
+      ask="Supprimer cette audience ?"
+      label="Supprimer l'audience"
+      className="grid size-8 place-items-center rounded-md text-text-3 transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
     >
       <Trash2 aria-hidden className="size-4" />
-    </button>
+    </ConfirmAction>
   );
 }

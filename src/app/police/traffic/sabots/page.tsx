@@ -15,6 +15,7 @@ import { listBoots } from "../data";
 import { photosOf } from "../model";
 import { PlateList } from "../Plates";
 import { PhotoInput } from "@/components/PhotoInput";
+import { ImageZoom } from "@/components/ImageZoom";
 
 export const metadata: Metadata = { title: "Sabots" };
 
@@ -31,10 +32,9 @@ export default async function BootsPage() {
           {photosOf(b).length > 0 && (
             <span className="flex shrink-0 gap-1.5">
               {photosOf(b).map((src, n) => (
-                <a key={n} href={src} target="_blank" rel="noreferrer" aria-label={`Photo ${n + 1} du sabot sur ${b.plate}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="size-14 rounded-md object-cover" />
-                </a>
+                <span key={n} className="block size-14 overflow-hidden rounded-md">
+                  <ImageZoom src={src} alt={`Photo ${n + 1} du sabot sur ${b.plate}`} className="size-14 object-cover" />
+                </span>
               ))}
             </span>
           )}

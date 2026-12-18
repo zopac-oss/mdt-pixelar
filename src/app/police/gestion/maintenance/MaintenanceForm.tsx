@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { FormMessage, Input, Textarea } from "@/components/form";
+import { LinkViewer } from "@/components/LinkViewer";
 import { saveMaintenance, type MaintState } from "./actions";
 
 export function MaintenanceForm({ on, message, until }: { on: boolean; message?: string; until?: string }) {
@@ -20,7 +21,7 @@ export function MaintenanceForm({ on, message, until }: { on: boolean; message?:
         ) : (
           <button type="submit" name="on" value="1" disabled={pending} className="btn btn-danger h-10">Mettre le MDT en maintenance</button>
         )}
-        <a href="/maintenance" target="_blank" rel="noreferrer" className="btn btn-ghost h-10">Voir la page</a>
+        <LinkViewer url="/maintenance" title="Page de maintenance" className="btn btn-ghost h-10">Voir la page</LinkViewer>
       </div>
     </form>
   );

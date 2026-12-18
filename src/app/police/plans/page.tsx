@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
+import { Map as MapIcon } from "lucide-react";
+import { LinkViewer } from "@/components/LinkViewer";
 import { listSimple } from "@/lib/data";
 import { inDivision, requireMe } from "@/lib/me";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
@@ -63,10 +64,10 @@ export default async function PlansPage() {
                           </ol>
                         )}
                         {d.url && (
-                          <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-accent-ink hover:underline">
-                            <ExternalLink aria-hidden className="size-3.5" />
-                            Ouvrir le schéma
-                          </a>
+                          <LinkViewer url={d.url} title={`Schéma · ${d.title}`} className="btn btn-ghost h-10 gap-2">
+                            <MapIcon aria-hidden className="size-4" />
+                            Voir le schéma
+                          </LinkViewer>
                         )}
                         <p className="text-[11.5px] text-text-3">Rédigé par {d.createdBy}</p>
                       </div>

@@ -83,6 +83,9 @@ export function RichEditor({ name, placeholder, minHeight = 260 }: { name: strin
   const [code, setCode] = useState(false);
   const [source, setSource] = useState("");
   const [empty, setEmpty] = useState(true);
+  // Ajout d'un lien : petit champ sous la barre d'outils (window.prompt ne s'affiche pas dans la tablette en jeu)
+  const [link, setLink] = useState<string | null>(null);
+  const saved = useRef<Range | null>(null);
 
   const sync = () => {
     const html = code ? source : (area.current?.innerHTML ?? "");
@@ -119,6 +122,34 @@ export function RichEditor({ name, placeholder, minHeight = 260 }: { name: strin
       setSource(area.current?.innerHTML ?? "");
       setCode(true);
     }
+  };
+
+  const openLink = () => {
+    // Garde la sélection du texte : le clic dans le champ du lien la ferait perdre
+    const sel = window.getSelection();
+    const r = sel?.rangeCount ? sel.getRangeAt(0) : null;
+    saved.current = r && area.current?.contains(r.commonAncestorContainer) ? r.cloneRange() : null;
+    setLink(link === null ? "https://" : null);
+  };
+
+  const addLink = () => {
+    const raw = (link ?? "").trim();
+    const url = /^https?:\/\/\S+\.\S+/i.test(raw) ? raw : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw) ? `https://${raw}` : "";
+    if (!url) return;
+    area.current?.focus();
+    const sel = window.getSelection();
+    if (saved.current && sel) {
+      sel.removeAllRanges();
+      sel.addRange(saved.current);
+    }
+    if (sel && !sel.isCollapsed) run("createLink", url);
+    else {
+      // Rien de sélectionné : l'adresse devient le texte du lien
+      const safe = url.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      run("insertHTML", `<a href="${safe}">${safe}</a>`);
+    }
+    sync();
+    setLink(null);
   };
 
   const addImage = async (f?: File) => {
@@ -183,13 +214,7 @@ export function RichEditor({ name, placeholder, minHeight = 260 }: { name: strin
           {SIZES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         <Sep />
-        <Tool
-          label="Lien"
-          onClick={() => {
-            const url = window.prompt("Adresse du lien (https://...)");
-            if (url && /^https?:\/\//i.test(url)) act("createLink", url);
-          }}
-        >
+        <Tool label="Lien" onClick={openLink} active={link !== null}>
           <Link2 className={ico} />
         </Tool>
         <Tool label="Image" onClick={() => file.current?.click()}><ImagePlus className={ico} /></Tool>
@@ -198,6 +223,28 @@ export function RichEditor({ name, placeholder, minHeight = 260 }: { name: strin
         <Tool label="Effacer la mise en forme" onClick={() => act("removeFormat")}><RemoveFormatting className={ico} /></Tool>
         <Tool label="Code HTML" onClick={toggleCode} active={code}><Code2 className={ico} /></Tool>
       </div>
+      {link !== null && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-2 py-1.5">
+          <label htmlFor={`${name}-link`} className="text-[12.5px] text-text-2">Adresse du lien</label>
+          <input
+            id={`${name}-link`}
+            autoFocus
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            onKeyDown={(e) => {
+              // Entrée ajoute le lien sans envoyer le formulaire du document
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addLink();
+              } else if (e.key === "Escape") setLink(null);
+            }}
+            placeholder="https://..."
+            className="h-9 min-w-0 flex-1 rounded-md border border-line bg-raised px-2.5 text-[13px] outline-none focus:border-accent"
+          />
+          <button type="button" onClick={addLink} className="btn btn-primary h-9">Ajouter</button>
+          <button type="button" onClick={() => setLink(null)} className="btn btn-ghost h-9">Annuler</button>
+        </div>
+      )}
       <div className="relative">
         {code ? (
           <textarea

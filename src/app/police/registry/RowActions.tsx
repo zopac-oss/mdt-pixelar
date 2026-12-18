@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
+import { ConfirmSubmit } from "@/components/ConfirmAction";
 import { Modal } from "@/components/Modal";
 import { EntryFormBody, type FieldSpec } from "./EntryForm";
 import { deleteEntry, type RegisterKind } from "./actions";
@@ -13,12 +14,12 @@ export function RowActions({ kind, id, title, fields, values, citizens, canDelet
         {(close) => <EntryFormBody kind={kind} title="" fields={fields} values={{ ...values, id }} citizens={citizens} onClose={close} onDone={close} wide={false} />}
       </Modal>
       {canDelete && (
-        <form action={deleteEntry} onSubmit={(e) => !confirm(`Supprimer ${label} du registre ? Une copie reste dans le journal.`) && e.preventDefault()}>
+        <form action={deleteEntry}>
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="id" value={id} />
-          <button type="submit" aria-label={`Supprimer ${label}`} title="Supprimer" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
+          <ConfirmSubmit ask={`Supprimer ${label} du registre ? Une copie reste dans le journal.`} label={`Supprimer ${label}`} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-danger-soft hover:text-danger">
             <Trash2 aria-hidden className="size-4" />
-          </button>
+          </ConfirmSubmit>
         </form>
       )}
     </span>

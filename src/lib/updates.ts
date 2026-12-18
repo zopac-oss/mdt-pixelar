@@ -10,8 +10,10 @@ export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
     date: "2026-12-18",
-    title: "Police Academy",
+    title: "Police Academy et tablette en jeu",
     items: [
+      { area: "Tablette", text: "Tout reste dans le MDT : les photos (dossiers d'enquête, photos preuves des rapports, sabots) s'agrandissent dans la page, les schémas des plans et l'aperçu de la page de maintenance s'ouvrent dans une fenêtre du MDT. Plus aucun nouvel onglet." },
+      { area: "Tablette", text: "Suppressions par un second clic « Confirmer ? » partout (formations, audiences, tchat DOJ, liaison EMS, registres). Éditeur de texte : l'adresse d'un lien se tape dans un petit champ sous la barre d'outils." },
       { area: "Police Academy", text: "Ressources : nouveaux thèmes PPA, Lead terrain, Droits Miranda, Protocole fusillade, Convoi, MDT, CQB et Contrôle routier. Un lien collé sans « https:// » est accepté et complété." },
       { area: "Police Academy", text: "Ressources : liste à gauche, lecture à droite dans la page (plus de fenêtre pop-up). Le lead de la Police Academy peut retirer une ressource." },
       { area: "Tablette", text: "Les confirmations (supprimer, retirer…) se font dans le bouton par un second clic : les fenêtres du navigateur ne s'affichent pas en jeu." },

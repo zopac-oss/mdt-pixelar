@@ -23,7 +23,8 @@ function cleanAttrs(tag: string, raw: string) {
       const s = cleanStyle(value);
       if (s) out.push(`style="${s}"`);
     } else if (tag === "a" && name === "href" && /^(https?:|mailto:|#)/i.test(value.trim())) {
-      out.push(`href="${value}"`, `target="_blank"`, `rel="noopener noreferrer"`);
+      // Pas de nouvel onglet : la tablette en jeu n'en a pas
+      out.push(`href="${value}"`, `rel="noopener noreferrer"`);
     } else if (tag === "img" && name === "src" && /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(value.trim())) {
       out.push(`src="${value}"`);
     } else if (tag === "img" && name === "alt") {

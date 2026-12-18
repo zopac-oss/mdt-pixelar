@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useActionState } from "react";
 import { GraduationCap, Trash2 } from "lucide-react";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { Modal } from "@/components/Modal";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { deleteTraining, saveTraining, type CalState } from "./actions";
@@ -36,16 +37,14 @@ function TrainingForm({ trainings, trainers, onDone }: { trainings: string[]; tr
 }
 
 export function DeleteTrainingButton({ id }: { id: string }) {
-  const [pending, start] = useTransition();
   return (
-    <button
-      type="button"
-      aria-label="Supprimer la formation"
-      disabled={pending}
-      onClick={() => confirm("Supprimer cette formation ?") && start(() => deleteTraining(id))}
-      className="grid size-8 place-items-center rounded-md text-text-3 transition-colors duration-150 hover:bg-danger-soft hover:text-danger disabled:opacity-60"
+    <ConfirmAction
+      action={() => deleteTraining(id)}
+      ask="Supprimer cette formation ?"
+      label="Supprimer la formation"
+      className="grid size-8 place-items-center rounded-md text-text-3 transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
     >
       <Trash2 aria-hidden className="size-4" />
-    </button>
+    </ConfirmAction>
   );
 }
