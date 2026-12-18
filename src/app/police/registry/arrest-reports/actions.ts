@@ -135,7 +135,8 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
       { at: now, by: me.username, action: existing && existing.status !== "Brouillon" && existing.status !== "Refusé" ? "Modifié par la Vérification procédure" : submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
     ],
   };
-  if (d.doj && (checker || isHighRank(me))) await applyDoj(report, d.doj, me.username);
+  // Tout agent qui rédige ou modifie le rapport choisit le procureur, le juge et l'avocat
+  if (d.doj) await applyDoj(report, d.doj, me.username);
   await put("report", report);
   await linkToIncident(report);
   if (report.status !== "Brouillon") await registerWeapons(report);

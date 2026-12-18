@@ -87,7 +87,7 @@ function Picker({ label, options, selected, onChange }: { label: string; options
   );
 }
 
-/** Affectation Justice (DOJ Division ou gradé) : choix possibles et valeurs actuelles. */
+/** Affectation Justice (tout agent qui rédige ou modifie le rapport) : choix possibles et valeurs actuelles. */
 export type DojChoices = {
   prosecutors: Option[];
   judges: Option[];
@@ -305,7 +305,7 @@ export function ReportForm({
   incidents: IncidentOption[];
   /** Noms de la page Drogues, proposés dans les objets saisis. */
   drugs?: string[];
-  /** Présent pour qui peut affecter procureur, juge et avocat (création et modification). */
+  /** Choix du procureur, du juge et de l'avocat (création et modification). */
   doj?: DojChoices;
 }) {
   const router = useRouter();

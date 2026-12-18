@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-18",
     title: "Police Academy et tablette en jeu",
     items: [
+      { area: "Rapports d’arrestation", text: "Tout agent choisit le procureur, le juge et l’avocat en rédigeant ou en modifiant son rapport d’arrestation." },
       { area: "Documents", text: "PDF du rapport d’arrestation : nouveau bloc « Décision de justice » (procureur, juge, avocat, comparution immédiate, réquisition, peine retenue, juge et date, conclusion). L’ancien message « La DOJ Division doit être prévenue » est remplacé par le vrai parcours : validé par la DOJ Division, puis jugé par la Justice. Les montants indiquent s’ils viennent du code pénal ou du jugement." },
       { area: "Rapports d’arrestation", text: "Le procureur, le juge et l’avocat se choisissent dès la création du rapport (bloc « Affectation Justice »). Sur la fiche, l’affectation est en lecture seule : on la change avec « Modifier »." },
       { area: "Rapports d’arrestation", text: "En modifiant un rapport, la DOJ Division et les gradés peuvent encore accréditer un procureur, un juge et un avocat (onglet « Peine et DOJ Division »). « Rédiger le RA » depuis un incident pré-remplit toujours le titre et l’incident lié, même après avoir ouvert un autre rapport." },
