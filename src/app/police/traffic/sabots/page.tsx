@@ -14,7 +14,7 @@ import { listBoots } from "../data";
 import { photosOf } from "../model";
 import { PlateList } from "../Plates";
 import { PhotoInput } from "@/components/PhotoInput";
-import { ImageZoom } from "@/components/ImageZoom";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 
 export const metadata: Metadata = { title: "Sabots" };
 
@@ -25,6 +25,7 @@ export default async function BootsPage() {
   const history = boots.filter((b) => b.removed);
 
   const current = posed.length ? (
+    <ZoomArea>
     <ul className="divide-y divide-line card">
       {posed.map((b) => (
         <li key={b.id} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
@@ -57,6 +58,7 @@ export default async function BootsPage() {
         </li>
       ))}
     </ul>
+    </ZoomArea>
   ) : (
     <div className="card"><Empty>Aucun sabot posé.</Empty></div>
   );

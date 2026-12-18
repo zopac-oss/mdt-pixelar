@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Archive, Ban, History, Pencil } from "lucide-react";
 import { FormMessage } from "@/components/form";
 import { Modal, ModalActions } from "@/components/Modal";
+import { Reveal } from "@/components/Reveal";
 import { area, field, lbl } from "@/app/police/enquete/GroupForms";
 import { closeEvidence, editEvidence, type EvidenceState } from "./actions";
 
@@ -81,8 +82,9 @@ function CloseForm({ p, close }: { p: Props; close: () => void }) {
 /** Suivi d'une preuve, modification (24 h, auteur) puis archivage ou invalidation. */
 export function EvidenceActions(p: Props) {
   return (
-    <div className="relative z-[1] flex items-center justify-end gap-1">
-      <Modal title="Suivi de la preuve" subtitle={p.title} triggerLabel="Suivi de la preuve" triggerClass={icon} trigger={<History aria-hidden className="size-4" />}>
+    <div className="relative z-[1] flex flex-wrap items-center justify-end gap-1">
+      {/* Le suivi se déplie sous les boutons, dans la page : pas de fenêtre pop-up */}
+      <Reveal label="Suivi de la preuve" triggerClass={icon} trigger={<History aria-hidden className="size-4" />} className="order-last basis-full rounded-lg border border-line bg-raised px-3 py-2.5 text-left">
         <ol className="space-y-3">
           {p.trail.map((t, i) => (
             <li key={i} className="text-[13.5px]">
@@ -92,7 +94,7 @@ export function EvidenceActions(p: Props) {
             </li>
           ))}
         </ol>
-      </Modal>
+      </Reveal>
       {p.mine && !p.locked && (
         <Modal title="Modifier la preuve" triggerLabel="Modifier la preuve" triggerClass={icon} trigger={<Pencil aria-hidden className="size-4" />}>
           {(close) => <EditForm p={p} close={close} />}

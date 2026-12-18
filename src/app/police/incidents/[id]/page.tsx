@@ -1,6 +1,6 @@
 import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
-import { ImageZoom } from "@/components/ImageZoom";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilePen, MapPin, UserPlus } from "lucide-react";
@@ -288,7 +288,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
 
           <Panel title="Photos" action={<span className="tabular text-[12.5px] text-text-3">{photos.length}</span>}>
             {photos.length ? (
-              <ul className="grid grid-cols-2 gap-3 px-5 pt-5 sm:grid-cols-3 lg:grid-cols-4">
+              <ZoomArea className="px-5 pt-5">
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {photos.map((p) => (
                   <li key={p.id} className="overflow-hidden rounded-[var(--radius)] border border-line">
                     <ImageZoom src={p.data} alt={p.caption ?? "Photo de l'incident"} caption={`${p.caption ?? "Photo de l'incident"} · ${dir.agentName(p.by)}`} className="aspect-[4/3] w-full object-cover" />
@@ -305,6 +306,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                   </li>
                 ))}
               </ul>
+              </ZoomArea>
             ) : null}
             <IncidentPhotoDrop incident={inc.id} empty={!photos.length} />
           </Panel>

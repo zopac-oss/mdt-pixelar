@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { preconnect } from "react-dom";
-import { ArrowLeft, FileText, Link2, Play, ScrollText, Trash2, X } from "lucide-react";
+import { ArrowLeft, FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { cn } from "@/lib/cn";
 import { embedUrl, gdocId, kindOf, type Resource } from "./builtin";
@@ -116,6 +116,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const pick = (id: string) => {
     if (frame) setKept(docs.filter((d) => d !== id).slice(-4));
     setSub(null);
+    setZoom(null);
     setSel(id);
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -203,8 +204,20 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             <iframe key={sub} src={embedUrl(sub)} title="Lien du document" className="min-h-0 w-full flex-1 bg-white" allow="autoplay; encrypted-media; fullscreen" allowFullScreen />
           </div>
         )}
+        {own && !sub && zoom && (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <button type="button" onClick={() => setZoom(null)} className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-5 text-left text-[13px] text-accent-ink hover:bg-hover">
+              <ArrowLeft aria-hidden className="size-4" />
+              Retour au document
+            </button>
+            <div className="grid min-h-0 flex-1 place-items-center bg-black p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={zoom} alt="Capture du document" className="max-h-full max-w-full rounded-lg object-contain" />
+            </div>
+          </div>
+        )}
         {own && !sub && (
-          <div className="relative min-h-0 flex-1 overflow-y-auto px-5 py-6">
+          <div className={cn("relative min-h-0 flex-1 overflow-y-auto px-5 py-6", zoom && "hidden")}>
             {texts[r.id] === undefined ? (
               <Loading />
             ) : (
@@ -247,16 +260,6 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           </div>
         )}
       </article>
-      {zoom && (
-        <div role="dialog" aria-modal="true" aria-label="Image agrandie" onClick={() => setZoom(null)} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/80 p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={zoom} alt="" className="max-h-[calc(100dvh-96px)] max-w-full rounded-xl border border-line-strong bg-raised object-contain" />
-          <button type="button" onClick={() => setZoom(null)} className="btn btn-ghost h-10 bg-panel">
-            <X aria-hidden className="size-4" />
-            Fermer
-          </button>
-        </div>
-      )}
     </div>
   );
 }

@@ -28,7 +28,7 @@ import {
   validateReport,
 } from "../actions";
 import { RefuseForm } from "./ReviewForms";
-import { ImageZoom } from "@/components/ImageZoom";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { JudgeModal } from "@/app/police/justice/JusticeForms";
 import {
   Crosshair,
@@ -586,6 +586,7 @@ async function ReportView({
                         <p className="mb-2 text-[13px] font-medium text-text-2">
                           Registre des photos preuves
                         </p>
+                        <ZoomArea>
                         <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
                           {evidence.map((e) => (
                             <li key={e.id}>
@@ -602,6 +603,7 @@ async function ReportView({
                             </li>
                           ))}
                         </ul>
+                        </ZoomArea>
                       </div>
                     )}
                     {!general.length && !evidence.length && !canPhoto && (

@@ -6,7 +6,8 @@ import { directory, formatDateTime, fullName, getFile, listGroups, listIncidents
 import { incidentTitle } from "@/lib/data/incident-title";
 import { commands, getMe, isHighRank } from "@/lib/me";
 import { ConfirmAction } from "@/components/ConfirmAction";
-import { ImageZoom } from "@/components/ImageZoom";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
+import { Reveal } from "@/components/Reveal";
 import { deleteDivisionItem } from "@/lib/division-actions";
 import { Avatar, Badge, BackLink } from "@/components/ui";
 import { Modal } from "@/components/Modal";
@@ -194,14 +195,24 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           {file.documents.length ? (
             <ul className="grid gap-3 md:grid-cols-2">
               {file.documents.map((d) => (
-                <li key={d.id} className="card flex items-start gap-3 px-4 py-3">
+                <li key={d.id} className="card flex items-start gap-3 px-4 py-3 md:has-[[data-open]]:col-span-2">
                   <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
                   <div className="min-w-0 flex-1">
-                    <Modal title={d.title} subtitle={`${d.category ?? "Document libre"} · ${dir.agentName(d.by)} · ${formatDateTime(d.at)}`} width={820} triggerClass="block w-full text-left" trigger={<span className="block truncate text-[14px] font-medium hover:underline">{d.title}</span>}>
+                    {/* Le document se lit dans la carte, qui s'élargit : pas de fenêtre pop-up */}
+                    <Reveal
+                      label={`Lire ${d.title}`}
+                      triggerClass="block w-full text-left"
+                      className="mt-3 border-t border-line pt-3"
+                      trigger={
+                        <>
+                          <span className="block truncate text-[14px] font-medium hover:underline">{d.title}</span>
+                          <span className="mt-0.5 block text-[12px] text-text-3">{d.category ?? "Document libre"} · {dir.agentName(d.by)} · {formatDateTime(d.at)}</span>
+                          <span className="mt-1.5 line-clamp-2 block text-[12.5px] text-text-2">{d.text}</span>
+                        </>
+                      }
+                    >
                       {d.html ? <div className="rich text-[13.5px] leading-relaxed" dangerouslySetInnerHTML={{ __html: d.html }} /> : <p className="text-[13.5px] whitespace-pre-line text-text-2">{d.text}</p>}
-                    </Modal>
-                    <p className="mt-0.5 text-[12px] text-text-3">{d.category ?? "Document libre"} · {dir.agentName(d.by)} · {formatDateTime(d.at)}</p>
-                    <p className="mt-1.5 line-clamp-2 text-[12.5px] text-text-2">{d.text}</p>
+                    </Reveal>
                   </div>
                   <Remove file={file.id} item={d.id} label={`Supprimer ${d.title}`} />
                 </li>
@@ -221,6 +232,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
               : "Les photos sont automatiquement ajoutées lorsqu'une photo preuve est liée au groupuscule du dossier (même nom que le dossier)."}
           </p>
           {photos.length ? (
+            <ZoomArea>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {photos.map((p) => (
                 <li key={p.id} className="card overflow-hidden">
@@ -232,6 +244,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
                 </li>
               ))}
             </ul>
+            </ZoomArea>
           ) : (
             <Empty icon={Folder}>Aucune photo</Empty>
           )}

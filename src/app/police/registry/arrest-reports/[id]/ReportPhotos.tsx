@@ -6,6 +6,8 @@ import { shrinkPhoto } from "@/app/police/citizens/photo";
 import { addReportPhoto, deleteReportPhoto } from "../photo-actions";
 import { cn } from "@/lib/cn";
 import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
+import { PhotoPanel } from "@/components/ImageZoom";
+import { ConfirmAction } from "@/components/ConfirmAction";
 
 export type PhotoView = { id: string; src: string; caption?: string; meta: string; canDelete: boolean };
 
@@ -140,28 +142,37 @@ export function PhotoAdd({ reportId, target, label = "Ajouter des photos", compa
   );
 }
 
-/** Vignettes ; un clic ouvre la photo en grand. */
+/** Vignettes ; un clic affiche la photo en grand au-dessus, dans la page (pas de fenêtre pop-up). */
 export function PhotoGrid({ photos, size = "md" }: { photos: PhotoView[]; size?: "sm" | "md" }) {
   const [open, setOpen] = useState<PhotoView | null>(null);
-  const [pending, start] = useTransition();
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  function show(p: PhotoView) {
-    setOpen(p);
-    requestAnimationFrame(() => dialog.current?.showModal());
-  }
-  function drop(p: PhotoView) {
+  const show = (p: PhotoView) => setOpen(open?.id === p.id ? null : p);
+  async function drop(p: PhotoView) {
     const fd = new FormData();
     fd.set("photo", p.id);
-    start(async () => {
-      await deleteReportPhoto(fd);
-      dialog.current?.close();
-    });
+    await deleteReportPhoto(fd);
+    setOpen(null);
   }
 
   if (!photos.length) return null;
   return (
-    <>
+    <div className="space-y-3">
+      {open && (
+        <PhotoPanel
+          src={open.src}
+          alt={open.caption ?? "Photo du rapport"}
+          caption={open.caption ?? "Sans légende"}
+          meta={open.meta}
+          onClose={() => setOpen(null)}
+          actions={
+            open.canDelete && (
+              <ConfirmAction action={() => drop(open)} ask="Retirer cette photo ?" label="Retirer la photo" className="btn btn-ghost h-10 text-danger">
+                <Trash2 aria-hidden className="size-4" />
+                Retirer
+              </ConfirmAction>
+            )
+          }
+        />
+      )}
       <ul className={cn("grid gap-2.5", size === "sm" ? "grid-cols-[repeat(auto-fill,minmax(84px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(150px,1fr))]")}>
         {photos.map((p) => (
           <li key={p.id}>
@@ -178,35 +189,6 @@ export function PhotoGrid({ photos, size = "md" }: { photos: PhotoView[]; size?:
           </li>
         ))}
       </ul>
-
-      <dialog
-        ref={dialog}
-        onClose={() => setOpen(null)}
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        className="m-auto max-h-[calc(100dvh-32px)] w-[min(1000px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-line-strong bg-panel p-0 text-text backdrop:bg-black/75"
-      >
-        {open && (
-          <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={open.src} alt={open.caption ?? "Photo du rapport"} className="max-h-[calc(100dvh-120px)] w-full bg-black object-contain" />
-            <figcaption className="flex items-center gap-3 px-4 py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-medium">{open.caption ?? "Sans légende"}</span>
-                <span className="block text-[12px] text-text-3">{open.meta}</span>
-              </span>
-              {open.canDelete && (
-                <button type="button" onClick={() => drop(open)} disabled={pending} className="btn btn-ghost h-9 text-danger disabled:opacity-60">
-                  <Trash2 aria-hidden className="size-4" />
-                  Retirer
-                </button>
-              )}
-              <button type="button" onClick={() => dialog.current?.close()} aria-label="Fermer" className="grid size-9 place-items-center rounded-full text-text-3 hover:bg-hover hover:text-text">
-                <X aria-hidden className="size-4" />
-              </button>
-            </figcaption>
-          </figure>
-        )}
-      </dialog>
-    </>
+    </div>
   );
 }

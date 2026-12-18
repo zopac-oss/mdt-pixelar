@@ -40,7 +40,7 @@ import { getMe } from "@/lib/me";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { isHighRank } from "@/lib/me";
 import { deleteCitizen } from "../actions";
-import { ImageZoom } from "@/components/ImageZoom";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { Pencil, Trash2 } from "lucide-react";
 import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge, BackLink } from "@/components/ui";
 import Loading from "../../loading";
@@ -600,13 +600,15 @@ function StatementPanel({ d, kind }: { d: CitizenData; kind: "Plainte" | "Dépos
                 </div>
                 <p className="mt-2 line-clamp-4 max-w-[75ch] text-[13.5px] whitespace-pre-line text-text-2">{s.summary}</p>
                 {!!s.photos?.length && (
-                  <ul className="mt-3 grid max-w-md grid-cols-4 gap-2">
-                    {s.photos.map((p, i) => (
-                      <li key={i} className="overflow-hidden rounded-md border border-line">
-                        <ImageZoom src={p} alt={`Photo ${i + 1} · ${s.kind}`} className="aspect-square w-full object-cover" />
-                      </li>
-                    ))}
-                  </ul>
+                  <ZoomArea className="mt-3 max-w-xl">
+                    <ul className="grid max-w-md grid-cols-4 gap-2">
+                      {s.photos.map((p, i) => (
+                        <li key={i} className="overflow-hidden rounded-md border border-line">
+                          <ImageZoom src={p} alt={`Photo ${i + 1} · ${s.kind}`} className="aspect-square w-full object-cover" />
+                        </li>
+                      ))}
+                    </ul>
+                  </ZoomArea>
                 )}
                 <Link href={`/police/registry/statements/${s.id}/imprimer`} className="mt-2 inline-block text-[12.5px] text-accent-ink hover:underline">Ouvrir le document</Link>
               </li>
