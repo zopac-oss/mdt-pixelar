@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { get } from "@/lib/store";
 import { listSimple } from "@/lib/data";
-import { commands, inDivision, isHighRank, requireMe } from "@/lib/me";
+import { commands, inDivision, requireMe } from "@/lib/me";
 import { PageHeader } from "@/components/ui";
 import { EntryForm } from "../../registry/EntryForm";
 import { PA_DOC_CATEGORIES } from "../../registry/simple";
@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: "Ressources Police Academy" };
 export default async function PaResourcesPage() {
   const me = await requireMe();
   const pa = inDivision(me, "Police Academy");
-  const lead = commands(me, "Police Academy") || isHighRank(me);
+  // Retirer une ressource : seulement le Commanding Officer de la Police Academy (pas le grade seul)
+  const lead = commands(me, "Police Academy");
   const [docs, hidden] = await Promise.all([listSimple("pa-doc"), get<HiddenResources>("pa-settings", "resources")]);
   const gone = new Set(hidden?.hidden ?? []);
   const items: Resource[] = [
