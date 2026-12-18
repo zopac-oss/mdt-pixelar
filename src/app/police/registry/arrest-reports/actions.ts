@@ -11,7 +11,7 @@ import { can } from "@/lib/service";
 import { directory, getCharge, listAgents } from "@/lib/data";
 import { get, list, newId, nextNumber, put } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
-import type { ArrestReport, ChargeCategory, Weapon } from "@/lib/data/types";
+import type { ArrestReport, ChargeCategory, Incident, Weapon } from "@/lib/data/types";
 import { splitWeaponType, WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
 
 export type ReportState = { error?: string; id?: string };
@@ -38,6 +38,17 @@ async function registerWeapons(r: ArrestReport) {
     if (same) await put("weapon", { ...same, status: "Saisie", ownerId: same.ownerId ?? r.citizenIds[0] });
     else await put("weapon", { id: newId(), serial: w.serial, model, category, ownerId: r.citizenIds[0], status: "Saisie" } satisfies Weapon);
   }
+}
+
+/** Rapport relié à un incident actif : ses individus rejoignent les personnes impliquées, comme suspects (un rôle déjà donné est gardé). */
+async function linkToIncident(r: ArrestReport) {
+  if (!r.incidentId) return;
+  const inc = await get<Incident>("incident", r.incidentId);
+  if (!inc) return;
+  const known = new Set(inc.people.map((p) => p.citizenId));
+  const added = r.citizenIds.filter((id) => !known.has(id));
+  if (!added.length) return;
+  await put<Incident>("incident", { ...inc, people: [...inc.people, ...added.map((citizenId) => ({ citizenId, role: "Suspect" as const }))] });
 }
 
 const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
@@ -121,6 +132,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
     ],
   };
   await put("report", report);
+  await linkToIncident(report);
   if (report.status !== "Brouillon") await registerWeapons(report);
   // Des photos attendent d'être envoyées : le formulaire les envoie puis ouvre le rapport lui-même
   if (form.get("stay") === "1") {

@@ -16,7 +16,7 @@ import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
 import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Pin, PinOff } from "lucide-react";
 import { Trash2, X } from "lucide-react";
-import { Avatar, Badge, Empty, Panel, BackLink } from "@/components/ui";
+import { Avatar, Badge, Empty, Panel, BackLink, StatusBadge } from "@/components/ui";
 import Loading from "../../loading";
 import { photoSrc } from "@/lib/photo";
 
@@ -58,6 +58,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   const claims = inc.claims ?? [];
   const open = !inc.closedAt;
   const involved = new Set(inc.people.map((p) => p.citizenId));
+  const linked = reports.filter((r) => r.incidentId === inc.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const gangs = incidentGangs(inc, groups);
   // Épinglées d'abord, puis les plus récentes
   const infos = [...(inc.infos ?? [])].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.time.localeCompare(a.time));
@@ -258,6 +259,29 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             </ul>
             {!inc.people.length && <Empty>Personne pour l&apos;instant.</Empty>}
             {open && <PersonForm incident={inc.id} total={dir.citizens.length} citizens={dir.citizens.filter((c) => !involved.has(c.id)).map((c) => ({ id: c.id, name: fullName(c) }))} />}
+          </Panel>
+
+          <Panel title="Rapports d'arrestation" action={<span className="tabular text-[12.5px] text-text-3">{linked.length}</span>}>
+            {linked.length ? (
+              <ul className="divide-y divide-line">
+                {linked.map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex min-h-12 items-center gap-3 px-5 py-2.5">
+                      <span className="font-mono text-[12.5px] text-text-2">{r.number}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                        <span className="block truncate text-[12px] text-text-3">
+                          {r.citizenIds.map((id) => { const c = dir.citizen(id); return c ? fullName(c) : null; }).filter(Boolean).join(", ") || "Aucun individu"}
+                        </span>
+                      </span>
+                      <StatusBadge status={r.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Aucun rapport d&apos;arrestation relié à cet incident.</Empty>
+            )}
           </Panel>
 
           <Panel title="Véhicules" action={<span className="tabular text-[12.5px] text-text-3">{(inc.vehicles ?? []).length}</span>}>
