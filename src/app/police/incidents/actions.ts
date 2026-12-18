@@ -15,7 +15,6 @@ import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole } from 
 import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
 import { photoError } from "../citizens/photo";
-import type { AgentProfile } from "@/lib/unit";
 import { PATROLS, callSign } from "./patrol";
 
 export type IncidentState = { error?: string; ok?: string };
@@ -47,7 +46,8 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
     title: `${formatDate(now)} · ${title}`,
     location,
     openedAt: now,
-    leadId: (await get<AgentProfile>("agent", me.username))?.trainings.includes("Lead Terrain") ? me.username : "",
+    // Le lead terrain est choisi ensuite dans « Leads » : celui qui ouvre l'incident ne l'est pas d'office
+    leadId: "",
     agentIds: [me.username],
     people: [],
     infos: [],
