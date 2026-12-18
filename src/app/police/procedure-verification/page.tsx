@@ -40,7 +40,7 @@ async function Verification() {
                       <Link href={`/police/registry/arrest-reports/${r.id}`} className="btn btn-ghost text-danger">Refuser avec un motif</Link>
                       <form action={validateReport}>
                         <input type="hidden" name="id" value={r.id} />
-                        <button type="submit" className="btn btn-primary">{needsJudgement(r) ? "Valider et transmettre à la DOJ Division" : "Valider"}</button>
+                        <button type="submit" className="btn btn-primary">{needsJudgement(r) ? "Valider et transmettre à la Justice" : "Valider"}</button>
                       </form>
                     </span>
                   )}

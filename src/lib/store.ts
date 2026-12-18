@@ -93,11 +93,15 @@ function mem(kind: Kind) {
 
 export const newId = () => randomUUID().slice(0, 8);
 
+import { datedTitle } from "@/lib/data/format";
+
 /** Anciens statuts renommés, convertis à la lecture (la base n'est réécrite qu'au prochain enregistrement). */
 const RENAMED_STATUS: Record<string, string> = { "Transmis DOJ": "Transmis DOJ Division" };
 function fix<T>(data: T): T {
-  const d = data as { status?: unknown };
+  const d = data as { status?: unknown; number?: unknown; title?: unknown; createdAt?: unknown };
   if (d && typeof d.status === "string" && RENAMED_STATUS[d.status]) d.status = RENAMED_STATUS[d.status];
+  // Rapport d'arrestation : titre toujours précédé de sa date (« JJ/MM/AAAA - Titre »)
+  if (d && typeof d.number === "string" && d.number.startsWith("RA-") && typeof d.title === "string" && typeof d.createdAt === "string") d.title = datedTitle(d.title, d.createdAt);
   return data;
 }
 

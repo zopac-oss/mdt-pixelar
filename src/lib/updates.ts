@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-18",
     title: "Police Academy et tablette en jeu",
     items: [
+      { area: "Rapports d’arrestation", text: "Le titre d’un rapport commence toujours par sa date (« 18/12/2026 - Braquage de banque »), ajoutée toute seule ; les anciens rapports s’affichent ainsi sans être réécrits. Le bouton de la DOJ Division devient « Valider et transmettre à la Justice »." },
       { area: "Incidents", text: "Titre d’un incident et du RA rédigé depuis l’incident écrit avec des tirets : « 18/12/2026 - Cartel Santa Luna - Braquage de fleeca ». Les anciens titres s’affichent ainsi sans être réécrits." },
       { area: "Rapports d’arrestation", text: "« Rédiger le RA » depuis un incident actif ne met dans les agents présents que ta patrouille (ou toi seul si tu n’en as pas), plus tous les agents de l’incident." },
       { area: "Incidents", text: "Les boutons de l’incident (Je suis sur place, Clôturer, Rédiger le RA) restent toujours sous le titre : ils ne changent plus de place quand on choisit les leads." },

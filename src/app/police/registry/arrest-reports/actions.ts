@@ -11,6 +11,7 @@ import { can } from "@/lib/service";
 import { directory, getCharge, listAgents } from "@/lib/data";
 import { get, list, newId, nextNumber, put } from "@/lib/store";
 import { charges } from "@/lib/data/penal-code";
+import { datedTitle } from "@/lib/data/format";
 import type { ArrestReport, ChargeCategory, Incident, Weapon } from "@/lib/data/types";
 import { splitWeaponType, WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
 
@@ -120,6 +121,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
   const report: ArrestReport = {
     ...(existing ?? {}),
     ...clean,
+    title: datedTitle(clean.title, existing?.createdAt ?? now),
     id: existing?.id ?? newId(),
     number,
     status: submit && (!existing || existing.status === "Brouillon" || existing.status === "Refusé") ? "Soumis" : (existing?.status ?? "Brouillon"),
@@ -169,7 +171,7 @@ export async function validateReport(form: FormData) {
       { name: "Suspect", value: r.citizenIds.map((c) => dir.citizenName(c)).join(", ") },
       { name: "Rédigé par", value: dir.agentName(r.authorId) },
       { name: "Validé par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` },
-      { name: "Suite", value: doj ? "Transmis à la DOJ Division" : "Clôturé" },
+      { name: "Suite", value: doj ? "Transmis à la Justice" : "Clôturé" },
       { name: "Charges", value: r.charges.map((c) => c.code).join(", "), inline: false },
     ],
   });

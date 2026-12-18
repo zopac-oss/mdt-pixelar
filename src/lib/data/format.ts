@@ -31,3 +31,10 @@ export function ageAt(birthDate: string, nowIso: string) {
   if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) age--;
   return age;
 }
+
+/** Titre précédé de la date (« JJ/MM/AAAA - Titre »), sauf s'il commence déjà par une date. */
+export function datedTitle(title: string, iso: string) {
+  const t = title.trim();
+  if (!t || /^\d{2}\/\d{2}\/\d{4}/.test(t)) return t;
+  return `${formatDate(iso)} - ${t}`;
+}

@@ -860,7 +860,7 @@ async function ReportView({
                           className="btn btn-primary h-10 w-full justify-center"
                         >
                           {needsJudgement(r)
-                            ? "Valider et transmettre à la DOJ Division"
+                            ? "Valider et transmettre à la Justice"
                             : "Valider le rapport"}
                         </button>
                       </form>
