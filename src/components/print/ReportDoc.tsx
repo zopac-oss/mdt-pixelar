@@ -1,5 +1,5 @@
 /* Le rapport d'arrestation au format officiel, réutilisé par le dossier d'arrestation. */
-import { formatDate, formatDateTime, fullName, getCharge, qualification, sentence, ageAt, type ArrestReport, type Directory, type Incident, type ReportPhoto } from "@/lib/data";
+import { formatDate, formatDateTime, fullName, getCharge, qualification, sentence, ageAt, REPORT_LABEL, type ArrestReport, type Directory, type Incident, type ReportPhoto } from "@/lib/data";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, NAVY, Sheet } from "./Sheet";
 
 const money = (n: number) => `${n.toLocaleString("fr-FR")} $`;
@@ -31,12 +31,19 @@ export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapp
     return ch ? [{ ...ch, count: c.count }] : [];
   });
   const checked = [...(r.history ?? [])].reverse().find((h) => h.action.startsWith("Validé"));
+  // Délit majeur ou crime : validé par la DOJ Division, puis jugé par la Justice
+  const toJustice = qualification(r) === "Délit majeur" || qualification(r) === "Crime";
+  const judged = !!r.judgement;
+  const closedNoCase = r.dojStatus === "Classé sans suite";
+  // Jugement : enregistré par le juge (ou, pour les anciens dossiers, par la comparution immédiate)
+  const verdict = [...(r.history ?? [])].reverse().find((h) => h.action === "Jugement enregistré" || (!r.requisition && h.action.startsWith("Comparution immédiate :")));
+  const name = (id?: string) => (id ? dir.agentName(id) : "Non désigné");
   return (
     <Sheet label={label} className="!px-0 !py-0">
       <DocHeader
         service={service}
         title="Rapport d'Arrestation"
-        note={checked ? `Validé par ${dir.agentName(checked.by)} · ${formatDateTime(checked.at)}` : undefined}
+        note={checked ? `Validé par ${dir.agentName(checked.by)}${toJustice ? " (DOJ Division)" : ""} · ${formatDateTime(checked.at)}` : undefined}
         reference={r.number}
         date={`Rédigé le ${formatDateTime(r.createdAt)}`}
       />
@@ -68,8 +75,8 @@ export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapp
             <Item label="Motif de l'incident">{incident?.title ?? r.title}</Item>
             <Item label="Lieu">{incident?.location}</Item>
             <Item label="Officier rédacteur">{author ? `${author.matricule} | ${fullName(author)}` : r.authorId}</Item>
-            <Item label="Amende totale" tone="#c0262d">{money(s.fine)}</Item>
-            <Item label="Temps de cellule" tone="#c05a12">{s.minutes} min</Item>
+            <Item label={judged ? "Amende retenue" : "Amende (code pénal)"} tone="#c0262d">{money(s.fine)}</Item>
+            <Item label={judged ? "Cellule retenue" : "Temps de cellule (code pénal)"} tone="#c05a12">{s.minutes} min</Item>
             <Item label="Agents mobilisés" wide>{r.agentIds.map((a) => dir.agentName(a)).join(", ")}</Item>
             <Item label="Objets saisis" wide>{r.seized?.length ? r.seized.map((z) => `${z.qty} ${z.item}`).join(", ") : "Aucun"}</Item>
           </div>
@@ -112,12 +119,40 @@ export function ReportDoc({ r, dir, incident, now, photos = [], label = "le rapp
               </li>
             ))}
           </ul>
-          {(qualification(r) === "Délit majeur" || qualification(r) === "Crime") && (
+          {toJustice && !judged && !closedNoCase && (
             <p className="mt-3 rounded border border-[#f2d27a] bg-[#fff8e1] px-3 py-2 font-semibold text-[#7a4b00]">
-              {qualification(r)} constaté. La DOJ Division doit être prévenue.
+              {qualification(r)} : le rapport est validé par la DOJ Division, puis transmis à la Justice pour être jugé.
             </p>
           )}
         </Block>
+
+        {toJustice && (
+          <Block title="Décision de justice" accent="#d4ad3a">
+            <div className="grid grid-cols-3 gap-x-4 gap-y-2.5">
+              <Item label="État du dossier">{closedNoCase ? "Classé sans suite" : judged ? "Jugé" : REPORT_LABEL[r.status]}</Item>
+              <Item label="Procureur">{name(r.doj?.prosecutor)}</Item>
+              <Item label="Juge">{name(r.doj?.judge)}</Item>
+              <Item label="Avocat">{name(r.doj?.lawyer)}</Item>
+              <Item label="Comparution immédiate">{r.ci ? `Oui · ${dir.agentName(r.ci.by)} · ${formatDateTime(r.ci.at)}` : "Non"}</Item>
+              <Item label="Réquisition du procureur">{r.requisition ? `${money(r.requisition.fine)} · ${r.requisition.minutes} min` : "Aucune"}</Item>
+            </div>
+            {judged ? (
+              <div className="mt-4 rounded border border-[#d4ad3a] bg-[#fbf6e6] px-4 py-3">
+                <p className="text-[8px] font-semibold tracking-[0.12em] text-[#8a7d5c]">PEINE RETENUE</p>
+                <p className="mt-1 text-[14px] font-semibold" style={{ color: NAVY }}>
+                  {money(r.judgement!.fine)} d&apos;amende · {r.judgement!.minutes} min de cellule
+                </p>
+                <p className="mt-1 text-[10px] text-[#555]">
+                  Jugé par {verdict ? dir.agentName(verdict.by) : name(r.doj?.judge)}
+                  {verdict && ` le ${formatDateTime(verdict.at)}`}
+                </p>
+                {r.judgement!.note && <p className="mt-2 text-[10.5px] leading-[1.6] whitespace-pre-line">{r.judgement!.note}</p>}
+              </div>
+            ) : (
+              <p className="mt-4 text-[10.5px] text-[#555]">{closedNoCase ? "Le procureur a classé le dossier sans suite." : "En attente du jugement."}</p>
+            )}
+          </Block>
+        )}
 
         <Block title="Corps du rapport" long>
           <p className="text-[10.5px] leading-[1.6] whitespace-pre-line">{r.facts?.trim() || "Non rédigé."}</p>
