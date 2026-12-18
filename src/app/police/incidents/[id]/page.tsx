@@ -70,7 +70,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
     <>
       <BackLink href="/police/incidents">Incidents</BackLink>
 
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <header className="mb-6 flex flex-col items-start gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {open ? <Badge tone="danger"><span className="size-1.5 rounded-full bg-current" />En cours</Badge> : <Badge>Clôturé</Badge>}

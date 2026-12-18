@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-18",
     title: "Police Academy et tablette en jeu",
     items: [
+      { area: "Incidents", text: "Les boutons de l’incident (Je suis sur place, Clôturer, Rédiger le RA) restent toujours sous le titre : ils ne changent plus de place quand on choisit les leads." },
       { area: "Rapports d’arrestation", text: "Nouvelle chronologie : Brouillon, Transmis DOJ Division (la DOJ Division valide), Validé, Transmis à la Justice, Jugé, Clôturé. Les rapports déjà enregistrés suivent les nouveaux noms sans être modifiés." },
       { area: "Justice", text: "Comparution immédiate : la peine du procureur devient une réquisition et le dossier part chez le juge désigné, qui juge l’individu (il est prévenu)." },
       { area: "Incidents", text: "Un rapport d’arrestation relié à un incident actif apparaît dans le nouveau bloc « Rapports d’arrestation » de l’incident, et ses individus sont ajoutés aux personnes impliquées comme suspects (un rôle déjà donné est gardé). Le numéro du rapport n’est plus répété sur la ligne de la personne." },
