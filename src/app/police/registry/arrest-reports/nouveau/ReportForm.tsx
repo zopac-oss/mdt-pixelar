@@ -6,7 +6,7 @@ import { useFormStatus } from "react-dom";
 import { Camera, Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
 import type { Charge, ChargeCategory } from "@/lib/data/types";
 import { Badge, CategoryBadge, Panel } from "@/components/ui";
-import { FormMessage } from "@/components/form";
+import { FormMessage, Select } from "@/components/form";
 import { saveReport, type ReportState } from "../actions";
 import { addReportPhoto } from "../photo-actions";
 import { shrinkPhoto } from "@/app/police/citizens/photo";
@@ -86,6 +86,14 @@ function Picker({ label, options, selected, onChange }: { label: string; options
     </div>
   );
 }
+
+/** Accréditation DOJ (modification d'un rapport, DOJ Division ou gradé) : choix possibles et valeurs actuelles. */
+export type DojChoices = {
+  prosecutors: Option[];
+  judges: Option[];
+  lawyers: Option[];
+  current: { prosecutor?: string; judge?: string; lawyer?: string };
+};
 
 export type ReportPrefill = {
   id?: string;
@@ -288,6 +296,7 @@ export function ReportForm({
   charges,
   incidents,
   drugs = [],
+  doj,
 }: {
   prefill: ReportPrefill;
   citizens: Option[];
@@ -296,8 +305,11 @@ export function ReportForm({
   incidents: IncidentOption[];
   /** Noms de la page Drogues, proposés dans les objets saisis. */
   drugs?: string[];
+  /** Présent seulement en modification, pour qui peut accréditer procureur, juge et avocat. */
+  doj?: DojChoices;
 }) {
   const router = useRouter();
+  const [dojPick, setDojPick] = useState(doj?.current ?? {});
   const [shots, setShots] = useState<string[]>([]);
   const [rowShots, setRowShots] = useState<Record<string, string[]>>({});
   const setRow = (key: string, list: string[]) => setRowShots((m) => ({ ...m, [key]: list }));
@@ -686,6 +698,30 @@ export function ReportForm({
               </div>
             </div>
           </Panel>
+          {doj && (
+            <Panel title="Accréditation DOJ" className="mt-5">
+              <div className="grid gap-4 p-5 sm:grid-cols-3">
+                {(
+                  [
+                    ["prosecutor", "Procureur", doj.prosecutors],
+                    ["judge", "Juge", doj.judges],
+                    ["lawyer", "Avocat", doj.lawyers],
+                  ] as const
+                ).map(([key, label, people]) => (
+                  <Select
+                    key={key}
+                    label={label}
+                    allowEmpty
+                    placeholder="Aucun"
+                    value={dojPick[key] ?? ""}
+                    onChange={(e) => setDojPick((p) => ({ ...p, [key]: e.target.value || undefined }))}
+                    options={people.map((a) => ({ value: a.id, label: a.name }))}
+                  />
+                ))}
+              </div>
+              <p className="px-5 pb-4 text-[12.5px] text-text-3">Enregistré avec le rapport. Chaque personne nouvellement désignée est prévenue.</p>
+            </Panel>
+          )}
         </div>
       </div>
 
@@ -725,6 +761,7 @@ export function ReportForm({
                 facts,
                 seized,
                 weapons: armed ? weapons : [],
+                ...(doj ? { doj: dojPick } : {}),
               })}
             />
             <Buttons disabled={missing.length > 0} />

@@ -27,6 +27,8 @@ type Draft = {
   seized: { item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[];
   weapons?: SeizedWeapon[];
   incidentId?: string;
+  /** Accréditation DOJ, envoyée seulement par le formulaire de modification. */
+  doj?: { prosecutor?: string; judge?: string; lawyer?: string };
 };
 
 /** Les armes d'un rapport soumis vont dans le registre des armes (saisies, propriétaire = premier individu). */
@@ -133,6 +135,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
       { at: now, by: me.username, action: existing && existing.status !== "Brouillon" && existing.status !== "Refusé" ? "Modifié par la Vérification procédure" : submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
     ],
   };
+  if (existing && d.doj && (checker || isHighRank(me))) await applyDoj(report, d.doj, me.username);
   await put("report", report);
   await linkToIncident(report);
   if (report.status !== "Brouillon") await registerWeapons(report);
@@ -210,6 +213,21 @@ export async function judgeReport(_: ReportState, form: FormData): Promise<Repor
   await put("report", r);
   done(r.id);
   return {};
+}
+
+/** Change l'accréditation DOJ d'un rapport (avant enregistrement) et prévient chaque nouvelle personne désignée. */
+async function applyDoj(r: ArrestReport, want: { prosecutor?: string; judge?: string; lawyer?: string }, by: string) {
+  const agents = await listAgents();
+  const ok = (id: unknown, role: string) => (typeof id === "string" && withRole(agents, role).some((a) => a.id === id) ? id : undefined);
+  const before = r.doj ?? {};
+  const next = { prosecutor: ok(want.prosecutor, "Procureur"), judge: ok(want.judge, "Juge"), lawyer: ok(want.lawyer, "Avocat") };
+  if (next.prosecutor === before.prosecutor && next.judge === before.judge && next.lawyer === before.lawyer) return;
+  r.doj = next;
+  r.history = [...(r.history ?? []), { at: nowIso(), by, action: "Affectation DOJ Division modifiée" }];
+  for (const [key, role] of [["prosecutor", "procureur"], ["judge", "juge"], ["lawyer", "avocat"]] as const) {
+    const to = next[key];
+    if (to && to !== before[key]) await notify(to, `Vous êtes désigné ${role} sur le rapport ${r.number}.`, `/police/registry/arrest-reports/${r.id}`);
+  }
 }
 
 /** Affectation DOJ : un procureur, un juge, un avocat, choisis parmi ceux qui ont le rôle. */

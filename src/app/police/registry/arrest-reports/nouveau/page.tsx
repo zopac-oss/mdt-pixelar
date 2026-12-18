@@ -32,7 +32,7 @@ export default async function NewReportPage({ searchParams }: PageProps<"/police
   return (
     <>
       <BackLink href="/police/registry/arrest-reports">Rapports d&apos;arrestation</BackLink>
-      <ReportForm prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: incidentTitle(i, groups), location: i.location }))} drugs={drugs.map((d) => d.name)} />
+      <ReportForm key={`${inc?.id ?? ""}-${citizenId ?? ""}`} prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: incidentTitle(i, groups), location: i.location }))} drugs={drugs.map((d) => d.name)} />
     </>
   );
 }
