@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { incidentTitle } from "@/lib/data/incident-title";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Check, X, Send } from "lucide-react";
@@ -9,6 +10,7 @@ import {
   formatMoney,
   getCharge,
   getIncident,
+  listGroups,
   getReport,
   listReportPhotos,
   listSimple,
@@ -185,7 +187,7 @@ async function ReportView({
     listSimple("evidence"),
   ]);
   if (!r) notFound();
-  const incident = r.incidentId ? await getIncident(r.incidentId) : null;
+  const [incident, groups] = r.incidentId ? await Promise.all([getIncident(r.incidentId), listGroups()]) : [null, []];
 
   const s = sentence(r);
   const author = dir.agent(r.authorId);
@@ -424,7 +426,7 @@ async function ReportView({
                               href={`/police/incidents/${incident.id}`}
                               className="text-accent hover:underline"
                             >
-                              {incident.title} · {incident.location}
+                              {incidentTitle(incident, groups)} · {incident.location}
                             </Link>
                           ) : (
                             <span className="text-text-3">Aucun</span>

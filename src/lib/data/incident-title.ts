@@ -19,15 +19,15 @@ const day = (iso: string) => {
 };
 
 /**
- * Titre affiché d'un incident. Avec un gang : « JJ/MM/AAAA - Gang1 | Gang2 | Titre ».
- * Sans gang, le titre reste tel quel.
+ * Titre affiché d'un incident : « JJ/MM/AAAA - Gang1 - Gang2 - Titre ».
+ * Sans gang : « JJ/MM/AAAA - Titre » (les anciens titres « JJ/MM/AAAA · Titre » s'affichent ainsi, sans être réécrits).
  */
 export function incidentTitle(inc: Pick<Incident, "title" | "openedAt" | "gang" | "gangs">, groups: G[]) {
   const gangs = incidentGangs(inc, groups).map((g) => g.name);
   // Ancien texte libre qui ne correspond à aucun groupuscule : on l'affiche quand même
   if (!gangs.length && !inc.gangs?.length && inc.gang?.trim()) gangs.push(inc.gang.trim());
-  if (!gangs.length) return inc.title;
   // Titre déjà daté à l'ouverture (« JJ/MM/AAAA · Motif ») : on garde sa date, sans la répéter
   const m = inc.title.match(/^(\d{2}\/\d{2}\/\d{4})\s*[·-]\s*(.+)$/);
-  return `${m ? m[1] : day(inc.openedAt)} - ${[...gangs, m ? m[2] : inc.title].join(" | ")}`;
+  if (!gangs.length && !m) return inc.title;
+  return [m ? m[1] : day(inc.openedAt), ...gangs, m ? m[2] : inc.title].join(" - ");
 }

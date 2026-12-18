@@ -43,7 +43,7 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
   const now = nowIso();
   const inc: Incident = {
     id: newId(),
-    title: `${formatDate(now)} · ${title}`,
+    title: `${formatDate(now)} - ${title}`,
     location,
     openedAt: now,
     // Le lead terrain est choisi ensuite dans « Leads » : celui qui ouvre l'incident ne l'est pas d'office
