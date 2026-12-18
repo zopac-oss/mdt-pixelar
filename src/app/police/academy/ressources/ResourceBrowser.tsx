@@ -1,29 +1,22 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
-import { ArrowLeft, FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { cn } from "@/lib/cn";
 import { embedUrl, gdocId, kindOf, type Resource } from "./builtin";
 import { deletePaResource } from "./actions";
+import { GuideView, inline, shotUrl } from "./Guide";
+import type { Shot } from "./guides";
 
 const KINDS = {
+  guide: { label: "Guide", Icon: BookOpenCheck },
   video: { label: "Vidéo", Icon: Play },
   doc: { label: "Document", Icon: FileText },
   text: { label: "Texte", Icon: ScrollText },
   link: { label: "Lien", Icon: Link2 },
 };
-
-/** Gras **…**, italique *…*, étiquette `…` : le reste est écrit tel quel. */
-function inline(line: string): ReactNode[] {
-  return line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).map((part, i) => {
-    if (/^\*\*.+\*\*$/.test(part)) return <strong key={i} className="font-semibold text-text">{part.slice(2, -2)}</strong>;
-    if (/^\*.+\*$/.test(part)) return <em key={i} className="text-text-2">{part.slice(1, -1)}</em>;
-    if (/^`.+`$/.test(part)) return <span key={i} className="rounded-md bg-accent/15 px-2 py-0.5 text-[12.5px] font-semibold text-accent-ink">{part.slice(1, -1)}</span>;
-    return <Fragment key={i}>{part}</Fragment>;
-  });
-}
 
 function Body({ text }: { text: string }) {
   return (
@@ -67,14 +60,15 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const all = groups.flatMap((g) => g.items);
   const [sel, setSel] = useState(all[0]?.id);
   const reader = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const r = all.find((x) => x.id === sel) ?? all[0];
   // Google Docs : le texte est lu par le serveur et affiché avec la mise en page du MDT (bien plus rapide
   // que l'aperçu Google). Tous sont chargés d'avance, l'un après l'autre. null : échec, on montre l'aperçu Google.
   const [texts, setTexts] = useState<Record<string, string | null>>({});
   // Lien cliqué dans un document : affiché dans le lecteur, avec un retour au document
   const [sub, setSub] = useState<string | null>(null);
-  // Capture d'un document agrandie par-dessus la page
-  const [zoom, setZoom] = useState<string | null>(null);
+  // Photo agrandie dans le lecteur (guide ou capture d'un Google Doc) ; le texte reste à sa place dessous
+  const [zoom, setZoom] = useState<Shot | null>(null);
   const native = (x?: Resource) => !!x && kindOf(x) === "doc" && !!gdocId(x.url) && texts[x.id] !== null;
   const firstId = r?.id;
   const docIds = all.filter((x) => kindOf(x) === "doc" && gdocId(x.url)).map((x) => x.id).join(",");
@@ -106,6 +100,12 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const [loaded, setLoaded] = useState<string[]>([]);
   if (!r) return <div className="card p-8 text-center text-text-3">Aucune ressource pour l&apos;instant.</div>;
   const kind = kindOf(r);
+  const remove = canDelete && (
+    <ConfirmAction action={() => deletePaResource(r.id)} ask={`Retirer « ${r.title} » ?`} label="Retirer cette ressource" className="btn btn-ghost h-10 shrink-0 gap-2">
+      <Trash2 aria-hidden className="size-4" />
+      Retirer
+    </ConfirmAction>
+  );
   const { label, Icon } = KINDS[kind];
   const own = native(r);
   const frame = kind === "doc" && !own;
@@ -118,6 +118,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     setSub(null);
     setZoom(null);
     setSel(id);
+    body.current?.scrollTo({ top: 0 });
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
@@ -158,6 +159,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
       </nav>
 
       <article ref={reader} aria-label={r.title} className="card flex h-[78dvh] min-h-[420px] scroll-mt-4 flex-col overflow-hidden lg:h-[calc(100dvh-236px)]">
+        {kind !== "guide" && (
         <header className="flex items-center gap-3 border-b border-line px-5 py-3">
           <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
             <Icon className="size-5" />
@@ -169,13 +171,23 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
               {r.note ? ` · ${r.note}` : ""}
             </p>
           </div>
-          {canDelete && (
-            <ConfirmAction action={() => deletePaResource(r.id)} ask={`Retirer « ${r.title} » ?`} label="Retirer cette ressource" className="btn btn-ghost h-10 shrink-0 gap-2">
-              <Trash2 aria-hidden className="size-4" />
-              Retirer
-            </ConfirmAction>
-          )}
+          {remove}
         </header>
+        )}
+        {kind === "guide" && r.guide && (
+          <div ref={body} className={cn("relative min-h-0 flex-1 overflow-y-auto", zoom && "hidden")}>
+            <GuideView
+              key={r.id}
+              id={r.id}
+              title={r.title}
+              category={r.category}
+              guide={r.guide}
+              actions={remove}
+              onZoom={(s) => setZoom({ ...s, src: shotUrl(s.src) })}
+              onOpen={(id) => all.some((x) => x.id === id) && pick(id)}
+            />
+          </div>
+        )}
         {kind === "text" && (
           <div className="flex-1 overflow-y-auto px-5 py-6">
             <Body text={r.body ?? ""} />
@@ -204,16 +216,18 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             <iframe key={sub} src={embedUrl(sub)} title="Lien du document" className="min-h-0 w-full flex-1 bg-white" allow="autoplay; encrypted-media; fullscreen" allowFullScreen />
           </div>
         )}
-        {own && !sub && zoom && (
+        {(own || kind === "guide") && !sub && zoom && (
           <div className="flex min-h-0 flex-1 flex-col">
             <button type="button" onClick={() => setZoom(null)} className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-5 text-left text-[13px] text-accent-ink hover:bg-hover">
               <ArrowLeft aria-hidden className="size-4" />
-              Retour au document
+              {kind === "guide" ? "Retour au guide" : "Retour au document"}
             </button>
-            <div className="grid min-h-0 flex-1 place-items-center bg-black p-3">
+            <figure className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 bg-black p-3">
+              {/* Photo d'origine, en pleine taille */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={zoom} alt="Capture du document" className="max-h-full max-w-full rounded-lg object-contain" />
-            </div>
+              <img src={zoom.src} alt={zoom.alt} className="min-h-0 max-w-full flex-1 rounded-lg object-contain" />
+              {zoom.caption && <figcaption className="shrink-0 text-[12.5px] text-white/70">{zoom.caption}</figcaption>}
+            </figure>
           </div>
         )}
         {own && !sub && (
@@ -226,7 +240,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
                 // Grandes images : agrandies dans la page ; liens : ouverts dans le lecteur, jamais hors du MDT
                 onClick={(e) => {
                   const t = e.target as HTMLElement;
-                  if (t instanceof HTMLImageElement && t.classList.contains("gdoc-big") && !t.closest("a")) return setZoom(t.src);
+                  if (t instanceof HTMLImageElement && t.classList.contains("gdoc-big") && !t.closest("a")) return setZoom({ src: t.src, alt: t.alt || "Capture du document" });
                   const a = t.closest("a");
                   const href = a?.getAttribute("href");
                   if (!a || !href) return;
