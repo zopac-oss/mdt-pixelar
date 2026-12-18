@@ -39,7 +39,7 @@ function penalty(form: FormData) {
   return Number.isFinite(fine) && fine >= 0 && Number.isFinite(minutes) && minutes >= 0 ? { fine: Math.round(fine), minutes: Math.round(minutes) } : null;
 }
 
-/** Procureur désigné : en comparution immédiate (CI) seulement, il fixe la peine et clôt le dossier. */
+/** Procureur désigné : après la comparution immédiate (CI), il requiert une peine ; le dossier part chez le juge, qui juge. */
 export async function immediateAppearance(_: JusticeState, form: FormData): Promise<JusticeState> {
   const me = await requireMe();
   const r = await openReport(text(form, "id"));
@@ -51,14 +51,14 @@ export async function immediateAppearance(_: JusticeState, form: FormData): Prom
   const at = nowIso();
   const note = text(form, "note") || undefined;
   r.ci = { by: me.username, at };
-  r.status = "Jugé";
-  r.dojStatus = "Jugé";
-  r.judgement = { ...p, note: `Comparution immédiate${note ? ` : ${note}` : ""}` };
-  r.history = [...(r.history ?? []), { at, by: me.username, action: `Comparution immédiate : ${p.fine} $, ${p.minutes} min`, note }];
+  r.dojStatus = "Attente de jugement";
+  r.requisition = { ...p, note: `Comparution immédiate${note ? ` : ${note}` : ""}`, by: me.username, at };
+  r.history = [...(r.history ?? []), { at, by: me.username, action: `Comparution immédiate : réquisition ${p.fine} $, ${p.minutes} min`, note }];
   await put("report", r);
-  await notify(r.authorId, `Ton rapport ${r.number} est jugé en comparution immédiate.`, `/police/registry/arrest-reports/${r.id}`);
+  await notify(r.authorId, `Comparution immédiate faite pour ton rapport ${r.number} : le juge doit maintenant juger.`, `/police/registry/arrest-reports/${r.id}`);
+  if (r.doj?.judge && r.doj.judge !== me.username) await notify(r.doj.judge, `Rapport ${r.number} : comparution immédiate faite, à juger.`, `/police/registry/arrest-reports/${r.id}`);
   refresh();
-  return { ok: "Comparution immédiate enregistrée." };
+  return { ok: "Comparution immédiate enregistrée : le dossier part chez le juge." };
 }
 
 /** Juge désigné : peine, chefs d'inculpation et conclusion finale. */

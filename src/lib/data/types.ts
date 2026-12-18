@@ -70,6 +70,20 @@ export const REPORT_STEPS = [
 
 export type ReportStatus = (typeof REPORT_STEPS)[number] | "Refusé";
 
+/**
+ * Nom affiché de chaque statut. Les valeurs enregistrées ne changent pas (la base n'est pas réécrite) :
+ * « Soumis » = transmis à la DOJ Division, qui valide ; « Transmis DOJ Division » = transmis à la Justice (procureur, juge).
+ */
+export const REPORT_LABEL: Record<ReportStatus, string> = {
+  Brouillon: "Brouillon",
+  Soumis: "Transmis DOJ Division",
+  Validé: "Validé",
+  "Transmis DOJ Division": "Transmis à la Justice",
+  Jugé: "Jugé",
+  Clôturé: "Clôturé",
+  Refusé: "Refusé",
+};
+
 export type ArrestReport = {
   id: string;
   number: string;
@@ -96,7 +110,7 @@ export type ArrestReport = {
   dojStatus?: DojStatus;
   /** Peine demandée par le procureur (le juge part de celle-ci). */
   requisition?: { fine: number; minutes: number; note?: string; by: string; at: string };
-  /** Comparution immédiate : le procureur désigné a fixé la peine lui-même. */
+  /** Comparution immédiate faite par le procureur désigné : sa peine est une réquisition, le juge juge ensuite. */
   ci?: { by: string; at: string };
 };
 

@@ -33,7 +33,7 @@ const small = "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5
 
 type Pen = { id: string; fine: number; minutes: number; note?: string; subtitle: string };
 
-/** Procureur désigné : comparution immédiate (seul cas où il fixe la peine). */
+/** Procureur désigné : comparution immédiate, avec la peine requise ; le juge juge ensuite. */
 export function CiModal({ id, fine, minutes, subtitle }: Pen) {
   return (
     <Modal trigger={<><Timer aria-hidden className="size-3.5" />Comparution immédiate</>} triggerClass={`${small} bg-accent-soft text-accent-ink hover:bg-hover`} title="Comparution immédiate" subtitle={subtitle}>
@@ -43,7 +43,7 @@ export function CiModal({ id, fine, minutes, subtitle }: Pen) {
             <input type="checkbox" name="ci" required className="size-4 accent-[var(--accent)]" />
             Comparution immédiate faite
           </label>
-          <p className="text-[12.5px] text-text-3">Hors comparution immédiate, seul le juge désigné fixe la peine.</p>
+          <p className="text-[12.5px] text-text-3">La peine indiquée est votre réquisition : le dossier part ensuite chez le juge désigné, qui juge.</p>
         </PenForm>
       )}
     </Modal>

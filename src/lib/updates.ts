@@ -12,6 +12,8 @@ export const UPDATES: Update[] = [
     date: "2026-12-18",
     title: "Police Academy et tablette en jeu",
     items: [
+      { area: "Rapports d’arrestation", text: "Nouvelle chronologie : Brouillon, Transmis DOJ Division (la DOJ Division valide), Validé, Transmis à la Justice, Jugé, Clôturé. Les rapports déjà enregistrés suivent les nouveaux noms sans être modifiés." },
+      { area: "Justice", text: "Comparution immédiate : la peine du procureur devient une réquisition et le dossier part chez le juge désigné, qui juge l’individu (il est prévenu)." },
       { area: "Incidents", text: "Un rapport d’arrestation relié à un incident actif apparaît dans le nouveau bloc « Rapports d’arrestation » de l’incident, et ses individus sont ajoutés aux personnes impliquées comme suspects (un rôle déjà donné est gardé). Le numéro du rapport n’est plus répété sur la ligne de la personne." },
       { area: "Police Academy", text: "Ressources : seul le Commanding Officer de la Police Academy voit le bouton « Retirer ». Le grade ou le Command Staff ne suffit plus." },
       { area: "Divisions", text: "Supprimer dans une division est réservé à son Commanding Officer, plus aux hauts gradés : sessions, formations et fiches d'évaluation P.A, dossiers d'enquête, groupuscules, zones et drogues (Metropolitan), sabots et signalements (Traffic), contrats et audiences (DOJ). L'auteur d'une formation ou d'une audience peut toujours la supprimer. Les suppressions de la Metropolitan demandent un second clic." },

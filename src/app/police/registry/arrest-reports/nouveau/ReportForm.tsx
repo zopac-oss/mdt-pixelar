@@ -705,7 +705,7 @@ export function ReportForm({
           {toDoj && (
             <p className="mt-3 rounded-md bg-doj-soft px-3 py-2.5 text-[13px]">
               <Badge tone="doj" className="mr-1.5">DOJ Division</Badge>
-              Ce rapport sera envoyé à la DOJ Division ({totals.category?.toLowerCase()}).
+              Ce rapport sera validé par la DOJ Division, puis transmis à la Justice pour être jugé ({totals.category?.toLowerCase()}).
             </p>
           )}
           {missing.length > 0 && (

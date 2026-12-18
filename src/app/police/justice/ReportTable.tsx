@@ -87,8 +87,8 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                   ) : "—"}
                 </td>
                 <td className="py-3.5 pr-4">
-                  {r.ci ? (
-                    <Badge tone="ok" className="whitespace-nowrap">Comparution immédiate</Badge>
+                  {r.ci && open ? (
+                    <Badge tone="warn" className="whitespace-nowrap">CI faite · à juger</Badge>
                   ) : r.dojStatus && r.dojStatus !== "Jugé" && open ? (
                     <Badge tone={r.dojStatus === "Attente de jugement" ? "warn" : "neutral"} className="whitespace-nowrap">{r.dojStatus}</Badge>
                   ) : r.dojStatus === "Classé sans suite" ? (
@@ -99,7 +99,7 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                 </td>
                 <td className="py-3.5 pr-5">
                   <div className="flex flex-col items-start gap-1.5">
-                    {open && mode === "procureur" && r.doj?.prosecutor === me && (
+                    {open && mode === "procureur" && r.doj?.prosecutor === me && !r.ci && (
                       <CiModal id={r.id} fine={s.fine} minutes={s.minutes} subtitle={`${r.number} · ${name}`} />
                     )}
                     {open && mode === "juge" && r.doj?.judge === me && (

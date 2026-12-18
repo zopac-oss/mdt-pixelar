@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
 import type { ChargeCategory, ReportStatus } from "@/lib/data";
+import { REPORT_LABEL } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
 
 export function PageHeader({
@@ -103,7 +104,7 @@ export function StatusBadge({ status }: { status: ReportStatus }) {
   return (
     <Badge tone={STATUS_TONE[status]}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
-      {status}
+      {REPORT_LABEL[status] ?? status}
     </Badge>
   );
 }

@@ -15,6 +15,7 @@ import {
   needsJudgement,
   qualification,
   REPORT_STEPS,
+  REPORT_LABEL,
   sentence,
   type ArrestReport,
   type ReportPhoto,
@@ -102,7 +103,7 @@ function Timeline({ report }: { report: ArrestReport }) {
         const done = i < reached || (i === reached && s === "Clôturé");
         const current = i === reached && !done;
         const isRefusal = refused && i === reached;
-        const label = isRefusal ? "Refusé" : s;
+        const label = isRefusal ? "Refusé" : REPORT_LABEL[s];
         return (
           <li
             key={s}
@@ -398,8 +399,8 @@ async function ReportView({
                 <Badge tone="doj" className="mr-2">
                   DOJ Division
                 </Badge>
-                Ce rapport contient un {q.toLowerCase()} : il est envoyé à la DOJ Division
-                à la validation.
+                Ce rapport contient un {q.toLowerCase()} : une fois validé par la DOJ Division,
+                il est transmis à la Justice pour être jugé.
               </p>
             )}
           </div>

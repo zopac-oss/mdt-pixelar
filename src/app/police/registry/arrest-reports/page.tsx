@@ -20,8 +20,8 @@ export const metadata: Metadata = { title: "Rapports d'arrestation" };
 
 const FILTERS: { id: string; label: string; test: (r: ArrestReport) => boolean }[] = [
   { id: "tous", label: "Tous", test: () => true },
-  { id: "a-verifier", label: "À vérifier", test: (r) => r.status === "Soumis" },
-  { id: "doj", label: "Transmis DOJ Division", test: (r) => r.status === "Transmis DOJ Division" },
+  { id: "a-verifier", label: "À valider (DOJ Division)", test: (r) => r.status === "Soumis" },
+  { id: "doj", label: "Transmis à la Justice", test: (r) => r.status === "Transmis DOJ Division" },
   { id: "refuses", label: "Refusés", test: (r) => r.status === "Refusé" },
   { id: "termines", label: "Jugés et clôturés", test: (r) => r.status === "Jugé" || r.status === "Clôturé" },
   { id: "brouillons", label: "Brouillons", test: (r) => r.status === "Brouillon" },

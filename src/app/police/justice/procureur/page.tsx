@@ -17,7 +17,7 @@ export default function ProsecutorPage() {
   return (
     <Suspense fallback={<Loading />}>
       <Gate rule={{ role: "Procureur" }}>
-        <PageHeader title="Espace Procureur" description="Les rapports où vous êtes désigné procureur, en consultation. Vous ne fixez la peine qu'en comparution immédiate (CI) ; le reste revient au juge." />
+        <PageHeader title="Espace Procureur" description="Les rapports où vous êtes désigné procureur, en consultation. Après une comparution immédiate (CI), vous requérez une peine, puis le juge désigné juge le dossier." />
         <Content />
       </Gate>
     </Suspense>
