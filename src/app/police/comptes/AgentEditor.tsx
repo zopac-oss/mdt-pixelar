@@ -65,7 +65,6 @@ export function AgentEditor({ account, profile, lists, self }: { account: Accoun
               <label className="flex cursor-pointer items-center gap-2 rounded-md border border-line bg-raised px-3 text-[12.5px] text-text-2 select-none hover:border-line-strong has-[:checked]:border-warn has-[:checked]:text-text" title={`Lead / co-lead · ${d}`}>
                 <input type="checkbox" name="commands" value={d} defaultChecked={profile.commands.includes(d)} className="peer size-4 accent-[var(--warn)]" aria-label={`Lead ou co-lead de la ${d}`} />
                 <Crown aria-hidden className="size-4 text-text-3 peer-checked:text-warn" />
-                Lead
               </label>
             </li>
           ))}
