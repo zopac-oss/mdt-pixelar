@@ -83,7 +83,7 @@ export default async function Dashboard() {
       </section>
 
       {/* Sur ordinateur et tablette la grille remplit l'écran : une longue liste défile dans son bloc, pas la page */}
-      <div className="grid gap-5 lg:grid-cols-2 fit:max-h-[392px] fit:min-h-0 fit:flex-1 fit:grid-cols-3 fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
+      <div className="grid gap-5 lg:grid-cols-2 fit:max-h-[392px] fit:min-h-0 fit:flex-1 fit:grid-cols-[1.3fr_1fr_1fr] fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
           <Panel
             className="h-full fit:min-h-0"
             title="Incidents en cours"
@@ -101,17 +101,16 @@ export default async function Dashboard() {
                   const hostages = i.people.filter((p) => p.role === "Otage").length;
                   return (
                     <li key={i.id}>
-                      <Link href={`/police/incidents/${i.id}`} className="row-link flex items-center gap-4 px-5 py-4 fit:gap-3 fit:py-3">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{incidentTitle(i, groups)}</span>
-                          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[12.5px] text-text-3">
-                            <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{i.location}</span>
-                            <span className="inline-flex items-center gap-1"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agents</span>
-                            <span>Lead terrain : {dir.agentName(i.leadId)}</span>
-                            <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{since(i.openedAt)}</span>
-                          </span>
+                      {/* Une colonne : le titre sur deux lignes, les infos, puis les badges, lisible même dans un bloc étroit */}
+                      <Link href={`/police/incidents/${i.id}`} className="row-link block px-5 py-4 fit:py-3">
+                        <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{incidentTitle(i, groups)}</span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-text-3">
+                          <span className="inline-flex min-w-0 items-center gap-1"><MapPin aria-hidden className="size-3.5 shrink-0" /><span className="truncate">{i.location}</span></span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agent{i.agentIds.length > 1 ? "s" : ""}</span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap"><Clock aria-hidden className="size-3.5" />{since(i.openedAt)}</span>
+                          <span className="min-w-0 truncate">Lead terrain : {dir.agentName(i.leadId)}</span>
                         </span>
-                        <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                        <span className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
                           {(i.agentIds.includes(me.username) || i.leadId === me.username) && <Badge tone="accent">J&apos;y suis</Badge>}
                           {suspects > 0 && <Badge tone="danger">{suspects} suspect{suspects > 1 ? "s" : ""}</Badge>}
                           {hostages > 0 && <Badge tone="warn">{hostages} otage{hostages > 1 ? "s" : ""}</Badge>}

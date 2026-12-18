@@ -9,6 +9,14 @@ export type Update = { version: string; date: string; title: string; items: { ar
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-19",
+    title: "Écrans étroits",
+    items: [
+      { area: "Tableau de bord", text: "« Incidents en cours » lisible sur un écran étroit : titre sur deux lignes, infos puis badges en dessous, première colonne un peu plus large. Partout dans le MDT, un bloc étroit cache son icône au lieu de couper son titre." },
+    ],
+  },
+  {
+    version: "2026.12.18",
     date: "2026-12-18",
     title: "Police Academy et tablette en jeu",
     items: [

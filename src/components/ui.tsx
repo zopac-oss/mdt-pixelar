@@ -46,16 +46,17 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn("card flex flex-col", className)}>
+    // @container : dans un bloc étroit, l'icône s'efface et le titre tient sur une ligne
+    <section className={cn("@container card flex flex-col", className)}>
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
-          <h2 className="flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
+          <h2 className="flex min-w-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
             {Icon && (
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-line-strong bg-raised text-text-2">
+              <span className="hidden size-7 shrink-0 place-items-center rounded-lg border border-line-strong bg-raised text-text-2 @[17rem]:grid">
                 <Icon aria-hidden className="size-3.5" />
               </span>
             )}
-            {title}
+            <span className="min-w-0 truncate">{title}</span>
           </h2>
           {action}
         </div>
