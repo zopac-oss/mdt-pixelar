@@ -56,11 +56,15 @@ export function cleanGdoc(page: string) {
     return out;
   });
 
-  // Images : largeur d'origine (au plus la page), liens : adresse réelle
+  // Images : largeur d'origine (au plus la page). Les captures (docs-images-rt) passent par le serveur du MDT :
+  // Google les refuse à un autre site (Cross-Origin-Resource-Policy). Les captures (300 px et plus) sont encadrées et s'agrandissent au clic ; logos et flèches restent dans le texte.
   html = html.replace(/<img([^>]*)>/g, (_, attrs: string) => {
-    const src = attrs.match(/src="([^"]+)"/)?.[1];
+    const raw = attrs.match(/src="([^"]+)"/)?.[1];
+    if (!raw) return "";
+    const url = decode(raw);
+    const src = url.startsWith(IMAGE_HOST) ? `/api/pa-doc/image?u=${encodeURIComponent(url)}` : raw;
     const w = Math.round(Number(attrs.match(/width:\s*([\d.]+)px/)?.[1] ?? 0));
-    return src ? `<img src="${src}" alt=""${w ? ` width="${w}"` : ""}>` : "";
+    return `<img src="${src.replace(/"/g, "&quot;")}" alt=""${w ? ` width="${w}"` : ""}${w >= 300 ? ' class="gdoc-big"' : ""}>`;
   });
   html = html.replace(/<a [^>]*href="([^"]+)"[^>]*>/g, (_, href: string) => `<a href="${realHref(href).replace(/"/g, "&quot;")}">`);
   // Listes numérotées coupées par un paragraphe : Google reprend la numérotation avec start="4"
@@ -85,4 +89,28 @@ export async function readGdoc(id: string): Promise<string | null> {
   // Un échec n'est gardé que 2 min, pour réessayer vite
   cache.set(id, { at: html ? Date.now() : Date.now() - TTL + 2 * 60 * 1000, html });
   return html;
+}
+
+/** Seules les images des Google Docs passent par le relais, pas n'importe quelle adresse. */
+export const IMAGE_HOST = "https://docs.google.com/docs-images-rt/";
+const IMG_TTL = 12 * 60 * 60 * 1000;
+const gi = globalThis as unknown as { __mdtGdocImages?: Map<string, { at: number; type: string; data: ArrayBuffer }> };
+const images = (gi.__mdtGdocImages ??= new Map());
+
+/** Image d'un Google Doc lue par le serveur (gardée 12 h, 300 images au plus), ou null. */
+export async function readGdocImage(url: string) {
+  if (!url.startsWith(IMAGE_HOST)) return null;
+  const hit = images.get(url);
+  if (hit && Date.now() - hit.at < IMG_TTL) return hit;
+  try {
+    const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    const type = r.headers.get("content-type") ?? "";
+    if (!r.ok || !type.startsWith("image/")) return null;
+    const item = { at: Date.now(), type, data: await r.arrayBuffer() };
+    if (images.size >= 300) images.delete(images.keys().next().value!);
+    images.set(url, item);
+    return item;
+  } catch {
+    return null;
+  }
 }

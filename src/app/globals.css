@@ -461,7 +461,9 @@ main .grid > * {
 .gdoc h3 { color: var(--text); margin-top: 1em; }
 .gdoc strong { color: var(--text); font-weight: 600; }
 .gdoc li { margin: 0.3em 0; }
-.gdoc img { display: block; height: auto; margin: 0.8em auto; }
+.gdoc img { display: inline-block; vertical-align: middle; height: auto; max-width: 100%; margin: 0 0.15em; border-radius: 0; }
+.gdoc img.gdoc-big { display: block; margin: 1em auto; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--raised); cursor: zoom-in; transition: border-color 150ms var(--ease-out); }
+.gdoc img.gdoc-big:hover { border-color: var(--accent); }
 .gdoc table { width: 100%; border-collapse: collapse; margin: 0.8em 0; }
 .gdoc td, .gdoc th { border: 1px solid var(--line-strong); padding: 0.5em 0.7em; vertical-align: top; }
 

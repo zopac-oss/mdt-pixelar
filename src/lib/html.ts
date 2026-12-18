@@ -25,10 +25,13 @@ function cleanAttrs(tag: string, raw: string) {
     } else if (tag === "a" && name === "href" && /^(https?:|mailto:|#)/i.test(value.trim())) {
       // Pas de nouvel onglet : la tablette en jeu n'en a pas
       out.push(`href="${value}"`, `rel="noopener noreferrer"`);
-    } else if (tag === "img" && name === "src" && /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(value.trim())) {
+    } else if (tag === "img" && name === "src" && /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);base64,|\/api\/pa-doc\/image\?u=)/i.test(value.trim())) {
+      // Relais du MDT pour les images des Google Docs PA
       out.push(`src="${value}"`);
     } else if (tag === "img" && name === "width" && /^\d{1,4}$/.test(value)) {
       out.push(`width="${value}"`);
+    } else if (tag === "img" && name === "class" && value === "gdoc-big") {
+      out.push(`class="gdoc-big"`);
     } else if (tag === "ol" && name === "start" && /^\d{1,4}$/.test(value)) {
       out.push(`start="${value}"`);
     } else if (tag === "img" && name === "alt") {

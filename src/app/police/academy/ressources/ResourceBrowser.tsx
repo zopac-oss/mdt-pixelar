@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { preconnect } from "react-dom";
-import { ArrowLeft, FileText, Link2, Play, ScrollText, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Link2, Play, ScrollText, Trash2, X } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { cn } from "@/lib/cn";
 import { embedUrl, gdocId, kindOf, type Resource } from "./builtin";
@@ -73,6 +73,8 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const [texts, setTexts] = useState<Record<string, string | null>>({});
   // Lien cliqué dans un document : affiché dans le lecteur, avec un retour au document
   const [sub, setSub] = useState<string | null>(null);
+  // Capture d'un document agrandie par-dessus la page
+  const [zoom, setZoom] = useState<string | null>(null);
   const native = (x?: Resource) => !!x && kindOf(x) === "doc" && !!gdocId(x.url) && texts[x.id] !== null;
   const firstId = r?.id;
   const docIds = all.filter((x) => kindOf(x) === "doc" && gdocId(x.url)).map((x) => x.id).join(",");
@@ -208,9 +210,11 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             ) : (
               <div
                 className="rich gdoc mx-auto max-w-[75ch]"
-                // Liens : ouverts dans le lecteur, jamais hors du MDT
+                // Grandes images : agrandies dans la page ; liens : ouverts dans le lecteur, jamais hors du MDT
                 onClick={(e) => {
-                  const a = (e.target as HTMLElement).closest("a");
+                  const t = e.target as HTMLElement;
+                  if (t instanceof HTMLImageElement && t.classList.contains("gdoc-big") && !t.closest("a")) return setZoom(t.src);
+                  const a = t.closest("a");
                   const href = a?.getAttribute("href");
                   if (!a || !href) return;
                   e.preventDefault();
@@ -243,6 +247,16 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           </div>
         )}
       </article>
+      {zoom && (
+        <div role="dialog" aria-modal="true" aria-label="Image agrandie" onClick={() => setZoom(null)} className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/80 p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoom} alt="" className="max-h-[calc(100dvh-96px)] max-w-full rounded-xl border border-line-strong bg-raised object-contain" />
+          <button type="button" onClick={() => setZoom(null)} className="btn btn-ghost h-10 bg-panel">
+            <X aria-hidden className="size-4" />
+            Fermer
+          </button>
+        </div>
+      )}
     </div>
   );
 }
