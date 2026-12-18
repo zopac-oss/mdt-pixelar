@@ -30,7 +30,7 @@ function Body({ text }: { text: string }) {
       {text.split(/\n{2,}/).map((block, i) => {
         const lines = block.split("\n");
         if (lines.every((l) => l.startsWith("> ")))
-          return <blockquote key={i} className="rounded-r-lg border-l-2 border-accent/60 bg-accent/[0.06] py-2.5 pr-3 pl-4 italic">{inline(lines.map((l) => l.slice(2)).join(" "))}</blockquote>;
+          return <blockquote key={i} className="rounded-lg border border-accent/25 bg-accent/[0.06] px-4 py-3 italic">{inline(lines.map((l) => l.slice(2)).join(" "))}</blockquote>;
         return (
           <div key={i} className="space-y-1.5">
             {lines.map((l, j) =>
