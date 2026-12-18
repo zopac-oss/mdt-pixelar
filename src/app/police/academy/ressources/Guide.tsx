@@ -29,32 +29,16 @@ const TONES: Record<Tone, { box: string; icon: string; Icon: typeof Info }> = {
 /** Photo encadrée : un appui l'agrandit dans le lecteur. */
 function Photo({ shot, onZoom, className }: { shot: Shot; onZoom: (s: Shot) => void; className?: string }) {
   const [w, h] = PA_IMAGES[shot.src] ?? [1600, 900];
-  const f = shot.focus;
   return (
     // Petite photo : pas trop agrandie, pour rester nette
-    <figure className={cn("mx-auto min-w-0", className)} style={f ? undefined : { maxWidth: Math.max(w * 1.5, 320) }}>
+    <figure className={cn("mx-auto min-w-0", className)} style={{ maxWidth: Math.max(w * 1.5, 320) }}>
       <button
         type="button"
         onClick={() => onZoom(shot)}
         aria-label={`Agrandir : ${shot.alt}`}
         className="group relative block w-full overflow-hidden rounded-xl border border-line-strong bg-raised transition-[border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-accent/60 active:scale-[0.99]"
       >
-        {f ? (
-          // Cadrage sur la zone utile : la photo entière est plus grande, décalée dans un cadre aux bonnes proportions
-          <span className="relative block overflow-hidden" style={{ aspectRatio: `${f.w * w} / ${f.h * h}` }}>
-            <Image
-              src={shotUrl(shot.src)}
-              alt={shot.alt}
-              width={w}
-              height={h}
-              sizes={`(min-width: 1024px) ${Math.round(760 / f.w)}px, ${Math.round(100 / f.w)}vw`}
-              className="absolute max-w-none"
-              style={{ width: `${100 / f.w}%`, left: `${(-f.x / f.w) * 100}%`, top: `${(-f.y / f.h) * 100}%` }}
-            />
-          </span>
-        ) : (
-          <Image src={shotUrl(shot.src)} alt={shot.alt} width={w} height={h} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto w-full" />
-        )}
+        <Image src={shotUrl(shot.src)} alt={shot.alt} width={w} height={h} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto w-full" />
         <span aria-hidden className="absolute top-2 right-2 grid size-8 place-items-center rounded-lg bg-black/55 text-white/90 opacity-80 transition-opacity duration-150 group-hover:opacity-100">
           <Expand className="size-4" />
         </span>
@@ -189,6 +173,32 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
             </ul>
           )}
         </section>
+      );
+    case "codes":
+      return (
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          {b.groups.map((g) => (
+            <div key={g.title} className="overflow-hidden rounded-xl border border-line">
+            <table className="w-full text-[13.5px]">
+              <caption className="border-b border-line bg-raised px-3 py-2.5 text-left text-[13px] font-semibold text-text">{g.title}</caption>
+              <thead className="text-left text-[11.5px] tracking-wide text-text-3 uppercase">
+                <tr>
+                  <th scope="col" className="w-[7.5rem] px-3 py-2 font-semibold">Code</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Signification</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {g.rows.map(([code, label]) => (
+                  <tr key={code}>
+                    <th scope="row" className="tabular px-3 py-2 text-left font-semibold whitespace-nowrap text-accent-ink">{code}</th>
+                    <td className="px-3 py-2 text-text">{label}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          ))}
+        </div>
       );
     case "see":
       return (

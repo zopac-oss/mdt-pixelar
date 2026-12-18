@@ -3,9 +3,7 @@
  * Texte : **gras**, *italique*, `étiquette`. Une photo se nomme par son chemin dans public/pa (ex. "arme/1-cliquez-sur-armes.png").
  */
 
-/** Zone de la photo montrée dans le guide (fractions de la largeur et de la hauteur) ; agrandie, la photo est entière. */
-export type Focus = { x: number; y: number; w: number; h: number };
-export type Shot = { src: string; alt: string; caption?: string; focus?: Focus };
+export type Shot = { src: string; alt: string; caption?: string };
 export type Step = { title: string; text?: string; points?: string[]; shot?: Shot };
 export type Tone = "info" | "warn" | "danger" | "ok";
 
@@ -25,16 +23,14 @@ export type Block =
   | { t: "facts"; items: [string, string][] }
   /** Texte à lire tel quel (droits Miranda). */
   | { t: "read"; title: string; text: string; questions?: string[] }
+  /** Tableaux de codes (code, signification), par groupe. */
+  | { t: "codes"; groups: { title: string; rows: [string, string][] }[] }
   /** Lien vers un autre guide, ouvert dans le lecteur. */
   | { t: "see"; id: string; text: string };
 
 export type Guide = { intro: string; blocks: Block[] };
 
-const shot = (src: string, alt: string, caption?: string, focus?: Focus): Shot => ({ src, alt, caption, focus });
-/** Captures du MDT en plein écran : le menu à gauche, le bouton en haut à droite, la page sans le menu. */
-const MENU: Focus = { x: 0, y: 0, w: 0.42, h: 0.5 };
-const BUTTON: Focus = { x: 0.5, y: 0, w: 0.5, h: 0.42 };
-const PAGE: Focus = { x: 0.11, y: 0, w: 0.89, h: 1 };
+const shot = (src: string, alt: string, caption?: string): Shot => ({ src, alt, caption });
 
 const MIRANDA_TEXT = `Monsieur / Madame …, nous sommes le …, il est … h ….
 Vous êtes en état d'arrestation pour : …
@@ -128,7 +124,16 @@ export const GUIDES: Record<string, Guide> = {
         tone: "info",
         title: "Photos à prendre",
         text: "Elles prouvent les faits dans le rapport :",
-        items: ["carte d'identité ;", "individu masqué et démasqué ;", "véhicule et sa plaque ;", "fouille ;", "numéro de série de chaque arme à feu."],
+        items: [
+          "carte d'identité ;",
+          "individu masqué et démasqué ;",
+          "individu présent sur les lieux ;",
+          "véhicule et sa plaque ;",
+          "propriétaire du véhicule ;",
+          "fouille de l'individu ;",
+          "fouille de la boîte à gants et du coffre ;",
+          "numéro de série de chaque arme à feu.",
+        ],
       },
       {
         t: "note",
@@ -189,7 +194,7 @@ export const GUIDES: Record<string, Guide> = {
         t: "note",
         tone: "info",
         title: "C'est vous qui le rédigez",
-        text: "Il sert beaucoup aux enquêteurs (GND, Detective Division). Notez dans l'incident :",
+        text: "Il sert beaucoup aux enquêteurs de la Metropolitan Division. Notez dans l'incident :",
         items: [
           "un court résumé de la situation et le contexte ;",
           "les véhicules de fuite ;",
@@ -272,7 +277,84 @@ export const GUIDES: Record<string, Guide> = {
       },
       { t: "p", text: "Prise d'otage sur agent : temporisez le plus possible en attendant les renforts." },
       { t: "h", id: "codes", text: "Codes radio" },
-      { t: "shot", shot: shot("radio/code-radio.png", "Tableau des codes radio", "Les codes radio du LSPD") },
+      {
+        t: "codes",
+        groups: [
+          {
+            title: "Radio et service",
+            rows: [
+              ["10-1", "Mauvaise réception"],
+              ["10-2", "Bonne réception"],
+              ["10-3", "Fin de transmission, silence radio"],
+              ["10-4", "Message reçu (copy)"],
+              ["10-5", "Relayez le message"],
+              ["10-6", "Occupé sauf urgence (stand-by)"],
+              ["10-7", "Astreinte"],
+              ["10-8", "Prise de service"],
+              ["10-9", "Répétez le dernier message"],
+              ["10-10", "Fin de service"],
+              ["10-12", "Présence de visiteurs sur la radio"],
+              ["10-13", "Connaître la météo"],
+              ["10-14", "Escorte ou convoi"],
+              ["10-15", "Suspect arrêté, transport du suspect"],
+              ["10-17", "Ajout de carburant"],
+              ["10-19", "En route vers (localisation)"],
+            ],
+          },
+          {
+            title: "Demandes et situations",
+            rows: [
+              ["10-20", "Votre localisation"],
+              ["10-22", "Annuler ou ignorer"],
+              ["10-23", "Stand-by, attente"],
+              ["10-24", "Demande une transmission"],
+              ["10-27", "Sujet recherché (mandat)"],
+              ["10-28", "Vérification d'immatriculation"],
+              ["10-31", "Tirs d'arme à feu"],
+              ["10-35", "Demande de renfort"],
+              ["10-37", "Cambriolage"],
+              ["10-38", "Contrôle routier (traffic stop)"],
+              ["10-39", "Vol de boîte aux lettres"],
+              ["10-40", "Braquage de supérette"],
+              ["10-41", "Début de patrouille"],
+              ["10-50", "Accident"],
+              ["10-51", "Demande de dépanneuse"],
+              ["10-52", "Demande d'ambulance"],
+              ["10-56", "Refus d'obtempérer"],
+            ],
+          },
+          {
+            title: "Délits et interventions",
+            rows: [
+              ["10-57", "Délit de fuite"],
+              ["10-59", "Vol de véhicule"],
+              ["10-60", "Vente de drogue"],
+              ["10-61", "Braquage d'ATM"],
+              ["10-62", "Vol de véhicule à main armée"],
+              ["10-91", "Braquage de banque"],
+              ["10-92", "Braquage de bijouterie"],
+              ["10-93", "Braquage de galerie d'art"],
+              ["10-97", "Arrivé sur les lieux (code 6)"],
+              ["10-98", "Disponible pour intervenir"],
+              ["Fourgon blindé", "Attaque de fourgon blindé"],
+              ["Go Fast", "Go Fast"],
+            ],
+          },
+          {
+            title: "Codes",
+            rows: [
+              ["ETA", "Estimation du temps d'arrivée"],
+              ["Code 2", "Demande de renfort légère (position)"],
+              ["Code 3", "Demande de renfort urgente"],
+              ["Code 4", "Situation stable, situation réglée"],
+              ["Code 4 Adam", "Suspect toujours en fuite, en recherche"],
+              ["Code 5", "En surveillance dans une zone (préciser le lieu)"],
+              ["Code 6", "Arrivé sur les lieux (10-97)"],
+              ["Code 99", "Officier à terre, toutes les unités demandées"],
+            ],
+          },
+        ],
+      },
       { t: "h", id: "unites", text: "Types d'unités" },
       {
         t: "facts",
@@ -283,12 +365,12 @@ export const GUIDES: Record<string, Guide> = {
           ["B · Bravo", "Bateau"],
           ["E · Edward", "Traffic Division, véhicule d'intervention rapide"],
           ["K-9", "Patrouille avec un officier canin"],
-          ["K · King", "GND, section Gang"],
+          ["K · King", "Metropolitan Division, gangs"],
           ["M · Mary", "Moto"],
           ["C · Cycle", "Vélo"],
           ["N · Nora", "Banalisé, ventes de drogue"],
-          ["W · William", "Banalisé de la Detective Division"],
-          ["Y · Young", "GND, section Narcotics"],
+          ["W · William", "Banalisé de la Metropolitan Division"],
+          ["Y · Young", "Metropolitan Division, stupéfiants"],
         ],
       },
     ],
@@ -612,9 +694,9 @@ export const GUIDES: Record<string, Guide> = {
           {
             title: "Aller dans « Incidents actifs »",
             text: "Dans le menu, groupe **Procédures**.",
-            shot: shot("incidents/1-cliquez-sur-incidents-actifs.png", "Menu du MDT, lien Incidents actifs souligné", "Menu › Procédures › Incidents actifs", MENU),
+            shot: shot("incidents/1-cliquez-sur-incidents-actifs.png", "Menu du MDT, lien Incidents actifs souligné", "Menu › Procédures › Incidents actifs"),
           },
-          { title: "Cliquer sur « Ouvrir un incident »", text: "En haut à droite.", shot: shot("incidents/2-ouvrir-un-incident-actif.png", "Page Incidents actifs, bouton Ouvrir un incident souligné", undefined, BUTTON) },
+          { title: "Cliquer sur « Ouvrir un incident »", text: "En haut à droite.", shot: shot("incidents/2-ouvrir-un-incident-actif.png", "Page Incidents actifs, bouton Ouvrir un incident souligné") },
           {
             title: "Donner un titre et un lieu",
             text: "Un titre compris par tous les agents, ex. « Braquage Fleeca Alta Street ». La date s'ajoute toute seule. Cliquez sur **Ouvrir l'incident**.",
@@ -630,7 +712,7 @@ export const GUIDES: Record<string, Guide> = {
           {
             title: "Cliquer sur « Je suis sur place »",
             text: "**Chaque agent présent** le fait. Tous ceux qui se notifient pourront être appelés à témoigner en cas d'enquête.",
-            shot: shot("incidents/4-je-suis-sur-place.png", "Page de l'incident, bouton Je suis sur place souligné", undefined, { x: 0.3, y: 0, w: 0.7, h: 0.55 }),
+            shot: shot("incidents/4-je-suis-sur-place.png", "Page de l'incident, bouton Je suis sur place souligné"),
           },
           {
             title: "Choisir sa patrouille",
@@ -686,9 +768,9 @@ export const GUIDES: Record<string, Guide> = {
           {
             title: "Aller dans « Rapports d'arrestation »",
             text: "Dans le menu, groupe **Procédures**.",
-            shot: shot("arrestation/1-cliquez-sur-rapports-d-arrestation.png", "Menu du MDT, lien Rapports d'arrestation souligné", "Menu › Procédures › Rapports d'arrestation", MENU),
+            shot: shot("arrestation/1-cliquez-sur-rapports-d-arrestation.png", "Menu du MDT, lien Rapports d'arrestation souligné", "Menu › Procédures › Rapports d'arrestation"),
           },
-          { title: "Cliquer sur « Nouveau rapport »", shot: shot("arrestation/2-créer-nouveau-rapport.png", "Page Rapports d'arrestation, bouton Nouveau rapport souligné", undefined, BUTTON) },
+          { title: "Cliquer sur « Nouveau rapport »", shot: shot("arrestation/2-créer-nouveau-rapport.png", "Page Rapports d'arrestation, bouton Nouveau rapport souligné") },
           {
             title: "Agents et individus",
             points: [
@@ -697,22 +779,22 @@ export const GUIDES: Record<string, Guide> = {
               "**Individus** : recherchez le ou les citoyens arrêtés.",
               "**Agents présents** : vous y êtes déjà, ajoutez vos collègues.",
             ],
-            shot: shot("arrestation/3-titre-individus-agents-présents.png", "Onglet Agents et individus du rapport", undefined, PAGE),
+            shot: shot("arrestation/3-titre-individus-agents-présents.png", "Onglet Agents et individus du rapport"),
           },
           {
             title: "Photos",
-            text: "Carte d'identité, individu masqué et démasqué, véhicule et plaque, fouille, numéro de série des armes.",
-            shot: shot("arrestation/4-photo.png", "Onglet Photos du rapport", undefined, PAGE),
+            text: "Carte d'identité, individu masqué et démasqué, individu présent sur les lieux, véhicule et plaque, propriétaire du véhicule, fouille de l'individu, de la boîte à gants et du coffre, numéro de série des armes.",
+            shot: shot("arrestation/4-photo.png", "Onglet Photos du rapport"),
           },
           {
             title: "Objets saisis",
             text: "Indiquez si des armes ont été saisies, puis ajoutez les autres objets. Une arme notée ici s'enregistre toute seule dans le registre des armes.",
-            shot: shot("arrestation/5-objets-saisies.png", "Onglet Objets saisis du rapport", undefined, PAGE),
+            shot: shot("arrestation/5-objets-saisies.png", "Onglet Objets saisis du rapport"),
           },
           {
             title: "Rapport et chefs d'inculpation",
             text: "Le modèle de rapport est déjà écrit : remplacez chaque X et supprimez les parties qui ne servent pas. Choisissez ensuite les chefs dans le code pénal. Le **récapitulatif** à droite calcule l'amende et la peine.",
-            shot: shot("arrestation/6-rapport-et-chefs.png", "Onglet Rapport et chefs avec le modèle de rapport", undefined, PAGE),
+            shot: shot("arrestation/6-rapport-et-chefs.png", "Onglet Rapport et chefs avec le modèle de rapport"),
           },
           { title: "Soumettre le rapport", text: "Ou **Enregistrer le brouillon** pour le finir plus tard. Le récapitulatif dit ce qui manque avant de pouvoir soumettre." },
         ],
@@ -733,8 +815,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         t: "steps",
         items: [
-          { title: "Aller dans « Plaintes »", text: "Dans le menu, groupe **Procédures**.", shot: shot("plaintes/1-cliquez-sur-plaintes.png", "Menu du MDT, lien Plaintes souligné", "Menu › Procédures › Plaintes", MENU) },
-          { title: "Cliquer sur « Enregistrer une plainte »", text: "En haut à droite.", shot: shot("plaintes/2-encoder-une-plainte.png", "Page Plaintes, bouton Enregistrer une plainte souligné", undefined, BUTTON) },
+          { title: "Aller dans « Plaintes »", text: "Dans le menu, groupe **Procédures**.", shot: shot("plaintes/1-cliquez-sur-plaintes.png", "Menu du MDT, lien Plaintes souligné", "Menu › Procédures › Plaintes") },
+          { title: "Cliquer sur « Enregistrer une plainte »", text: "En haut à droite.", shot: shot("plaintes/2-encoder-une-plainte.png", "Page Plaintes, bouton Enregistrer une plainte souligné") },
           {
             title: "Remplir la plainte",
             points: [
@@ -757,8 +839,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         t: "steps",
         items: [
-          { title: "Aller dans « Dépositions »", text: "Dans le menu, groupe **Procédures**.", shot: shot("depositions/1-cliquez-sur-déposition.png", "Menu du MDT, lien Dépositions souligné", "Menu › Procédures › Dépositions", MENU) },
-          { title: "Cliquer sur « Prendre une déposition »", text: "En haut à droite.", shot: shot("depositions/2-prendre-une-déposition.png", "Page Dépositions, bouton Prendre une déposition souligné", undefined, BUTTON) },
+          { title: "Aller dans « Dépositions »", text: "Dans le menu, groupe **Procédures**.", shot: shot("depositions/1-cliquez-sur-déposition.png", "Menu du MDT, lien Dépositions souligné", "Menu › Procédures › Dépositions") },
+          { title: "Cliquer sur « Prendre une déposition »", text: "En haut à droite.", shot: shot("depositions/2-prendre-une-déposition.png", "Page Dépositions, bouton Prendre une déposition souligné") },
           {
             title: "Remplir la déposition",
             points: [
@@ -781,8 +863,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         t: "steps",
         items: [
-          { title: "Aller dans « Tickets routiers »", text: "Dans le menu, groupe **Procédures**.", shot: shot("ticket-routier/1-cliquez-sur-tickets-routiers.png", "Menu du MDT, lien Tickets routiers souligné", "Menu › Procédures › Tickets routiers", MENU) },
-          { title: "Cliquer sur « Écrire un ticket »", text: "En haut à droite.", shot: shot("ticket-routier/2-Ecrire-un-ticket.png", "Page Tickets routiers, bouton Écrire un ticket souligné", undefined, BUTTON) },
+          { title: "Aller dans « Tickets routiers »", text: "Dans le menu, groupe **Procédures**.", shot: shot("ticket-routier/1-cliquez-sur-tickets-routiers.png", "Menu du MDT, lien Tickets routiers souligné", "Menu › Procédures › Tickets routiers") },
+          { title: "Cliquer sur « Écrire un ticket »", text: "En haut à droite.", shot: shot("ticket-routier/2-Ecrire-un-ticket.png", "Page Tickets routiers, bouton Écrire un ticket souligné") },
           {
             title: "Remplir le ticket",
             points: [
@@ -807,8 +889,8 @@ export const GUIDES: Record<string, Guide> = {
         t: "steps",
         items: [
           { title: "Récupérer un bracelet", text: "À l'armurerie du poste de police. Notez son numéro de série." },
-          { title: "Aller dans « Bracelets »", text: "Dans le menu, groupe **Registres**.", shot: shot("bracelet/1-cliquez-sur-bracelets.png", "Menu du MDT, lien Bracelets souligné", "Menu › Registres › Bracelets", MENU) },
-          { title: "Cliquer sur « Poser un bracelet »", text: "En haut à droite.", shot: shot("bracelet/2-poser-un-bracelet.png", "Page Bracelets, bouton Poser un bracelet souligné", undefined, BUTTON) },
+          { title: "Aller dans « Bracelets »", text: "Dans le menu, groupe **Registres**.", shot: shot("bracelet/1-cliquez-sur-bracelets.png", "Menu du MDT, lien Bracelets souligné", "Menu › Registres › Bracelets") },
+          { title: "Cliquer sur « Poser un bracelet »", text: "En haut à droite.", shot: shot("bracelet/2-poser-un-bracelet.png", "Page Bracelets, bouton Poser un bracelet souligné") },
           {
             title: "Remplir la pose",
             points: [
@@ -832,8 +914,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         t: "steps",
         items: [
-          { title: "Aller dans « Véhicules »", text: "Dans le menu, groupe **Registres**.", shot: shot("vehicule/1-cliquez-sur-véhicules.png", "Menu du MDT, lien Véhicules souligné", "Menu › Registres › Véhicules", MENU) },
-          { title: "Cliquer sur « Enregistrer un véhicule »", text: "En haut à droite.", shot: shot("vehicule/2-enregistrer-un-véhicule.png", "Page Véhicules, bouton d'enregistrement souligné", undefined, BUTTON) },
+          { title: "Aller dans « Véhicules »", text: "Dans le menu, groupe **Registres**.", shot: shot("vehicule/1-cliquez-sur-véhicules.png", "Menu du MDT, lien Véhicules souligné", "Menu › Registres › Véhicules") },
+          { title: "Cliquer sur « Enregistrer un véhicule »", text: "En haut à droite.", shot: shot("vehicule/2-enregistrer-un-véhicule.png", "Page Véhicules, bouton d'enregistrement souligné") },
           {
             title: "Remplir le véhicule",
             points: ["**Plaque** et **modèle**.", "**Couleur**.", "**Propriétaire**.", "**Statut** : en règle, recherché…"],
@@ -852,8 +934,8 @@ export const GUIDES: Record<string, Guide> = {
       {
         t: "steps",
         items: [
-          { title: "Aller dans « Armes »", text: "Dans le menu, groupe **Registres**.", shot: shot("arme/1-cliquez-sur-armes.png", "Menu du MDT, lien Armes souligné", "Menu › Registres › Armes", MENU) },
-          { title: "Cliquer sur « Déclarer une arme »", text: "En haut à droite.", shot: shot("arme/2-déclarez-une-arme.png", "Page Armes, bouton Déclarer une arme souligné", undefined, BUTTON) },
+          { title: "Aller dans « Armes »", text: "Dans le menu, groupe **Registres**.", shot: shot("arme/1-cliquez-sur-armes.png", "Menu du MDT, lien Armes souligné", "Menu › Registres › Armes") },
+          { title: "Cliquer sur « Déclarer une arme »", text: "En haut à droite.", shot: shot("arme/2-déclarez-une-arme.png", "Page Armes, bouton Déclarer une arme souligné") },
           {
             title: "Remplir l'arme",
             points: ["**N° de série** de l'arme.", "**Modèle** et **catégorie**.", "**Propriétaire**, pour que l'arme soit à son nom.", "**Statut** : déclarée, ou illégale, utilisée dans un délit…"],
