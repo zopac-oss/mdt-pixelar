@@ -72,7 +72,37 @@ export function cleanGdoc(page: string) {
   html = html.replace(/<(ol|ul|li|table|tbody|tr|td|th)\s(?!start=)[^>]*>/g, "<$1>");
   html = html.replace(/(&nbsp;|\u00a0){2,}/g, " ");
 
-  return sanitizeHtml(html, 600_000);
+  return sanitizeHtml(withoutDefcon(html), 600_000);
+}
+
+/** Ce qui remplace un barème DEFCON dans un document : les précautions suivent la situation constatée. */
+const NO_DEFCON = [
+  "<h3>Adapter les précautions à la situation</h3>",
+  "<p>La conduite du contrôle dépend de ce que les agents constatent sur place.</p>",
+  "<ul>",
+  "<li><strong>Contrôle simple</strong> : contrôle d'identité seulement si une infraction est constatée ou en cas de suspicion raisonnable.</li>",
+  "<li><strong>Doute sur la sécurité</strong> (comportement suspect, objet visible, passagers nombreux) : palpation de sécurité possible, en expliquant pourquoi à la personne.</li>",
+  "<li><strong>Danger avéré</strong> (arme vue, menace, véhicule recherché) : renfort demandé tout de suite, arme sortie si nécessaire, fouille de l'individu et du véhicule une fois l'individu interpellé.</li>",
+  "</ul>",
+].join("");
+
+/**
+ * Les DEFCON n'existent plus sur le serveur (choix du Command Staff) : un barème DEFCON trouvé dans un document
+ * (titre « Lors de certains defcon… », puis « DEFCON 5 » à « DEFCON 1 » et leur règle) est remplacé par NO_DEFCON.
+ */
+export function withoutDefcon(html: string): string {
+  const blocks = [...html.matchAll(/<(p|h2|h3|ol|ul)\b[^>]*>[\s\S]*?<\/\1>/g)];
+  const text = (b: RegExpMatchArray) => b[0].replace(/<[^>]+>/g, "");
+  const first = blocks.findIndex((b) => /defcon/i.test(text(b)));
+  if (first < 0) return html;
+  let last = first;
+  for (let i = first + 1; i < blocks.length; i++) {
+    if (/defcon/i.test(text(blocks[i]))) last = i + 1 < blocks.length && !/defcon/i.test(text(blocks[i + 1])) ? i + 1 : i;
+    else if (i > last) break;
+  }
+  const start = blocks[first].index!;
+  const end = blocks[last].index! + blocks[last][0].length;
+  return html.slice(0, start) + NO_DEFCON + withoutDefcon(html.slice(end));
 }
 
 /** Contenu d'un Google Doc prêt à afficher, ou null (doc non partagé, Google injoignable). */
