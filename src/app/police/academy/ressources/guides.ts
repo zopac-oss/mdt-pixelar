@@ -32,8 +32,8 @@ export type Guide = { intro: string; blocks: Block[] };
 
 const shot = (src: string, alt: string, caption?: string): Shot => ({ src, alt, caption });
 
-const MIRANDA_TEXT = `Monsieur / Madame Nom Prénom, nous sommes le -/-/-, il est actuellement --h--.
-Vous êtes placé en état d'arrestation pour le(s) fait(s) suivant(s) : FAIT(S)
+const MIRANDA_TEXT = `Monsieur / Madame <span style={{ color: 'red' }}>Nom Prénom</span>, nous sommes le <span style={{ color: 'red' }}>-/-/-</span>, il est actuellement <span style={{ color: 'red' }}>--h--</span>.
+Vous êtes placé en état d'arrestation pour le(s) fait(s) suivant(s) : <span style={{ color: 'red' }}>FAIT(S)</span>
 Sachez que les chefs d'inculpation peuvent être amenés à changer une fois durant la procédure.
 Vous avez le droit de garder le silence. Si vous renoncez à ce droit, tout ce que vous direz pourra être, et sera retenu contre vous devant une cour de justice.
 Vous avez le droit à un avocat et d'avoir un avocat présent lors de votre interrogatoire. Si vous n'en avez pas les moyens, un avocat vous sera commis d'office.
