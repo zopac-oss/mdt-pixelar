@@ -159,7 +159,7 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
           <p className="mb-3 text-[11.5px] font-semibold tracking-wide text-accent-ink uppercase">{b.title}</p>
           <div className="space-y-2 border-l-2 border-accent/50 pl-4 text-[15px] leading-relaxed text-text">
             {b.text.split("\n").map((l, i) => (
-              <p key={i}>{l}</p>
+              <p key={i} dangerouslySetInnerHTML={{ __html: l }} />
             ))}
           </div>
           {b.questions && (
