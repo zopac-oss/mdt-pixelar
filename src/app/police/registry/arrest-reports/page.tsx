@@ -80,14 +80,16 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
       </nav>
 
       {rows.length ? (
+        // Écran étroit : l'auteur passe sous le titre, et le tableau défile dans son bloc s'il manque encore de place
+        <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-line text-[12.5px] text-text-3">
               <th scope="col" className="py-2.5 pl-5 font-medium">Rapport</th>
-              <th scope="col" className="py-2.5 font-medium">Individus</th>
-              <th scope="col" className="py-2.5 font-medium">Qualification</th>
+              <th scope="col" className="py-2.5 pr-4 font-medium">Individus</th>
+              <th scope="col" className="py-2.5 pr-4 font-medium">Qualification</th>
               <th scope="col" className="py-2.5 text-right font-medium">Peine</th>
-              <th scope="col" className="py-2.5 pl-6 font-medium">Auteur</th>
+              <th scope="col" className="hidden py-2.5 pl-6 font-medium xl:table-cell">Auteur</th>
               <th scope="col" className="py-2.5 pr-5 text-right font-medium">Statut</th>
             </tr>
           </thead>
@@ -98,31 +100,33 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
               const people = r.citizenIds.map((id) => dir.citizen(id)).filter(Boolean);
               return (
                 <tr key={r.id} className="row-link relative align-top">
-                  <td className="max-w-[340px] py-3 pl-5">
+                  <td className="max-w-[340px] min-w-[200px] py-3 pr-4 pl-5">
                     <Link href={`/police/registry/arrest-reports/${r.id}`} className="block after:absolute after:inset-0">
-                      <span className="block truncate font-medium">{r.title}</span>
+                      <span className="line-clamp-2 font-medium">{r.title}</span>
                       <span className="block text-[12.5px] text-text-3">
                         <span className="font-mono">{r.number}</span> · {formatDateTime(r.createdAt)}
                       </span>
+                      <span className="block text-[12.5px] text-text-3 xl:hidden">Par {author ? fullName(author) : "—"}</span>
                     </Link>
                   </td>
-                  <td className="py-3 text-[13.5px] text-text-2">
+                  <td className="py-3 pr-4 text-[13.5px] text-text-2">
                     {people.map((p) => (
                       <span key={p!.id} className="block">{fullName(p!)}</span>
                     ))}
                   </td>
-                  <td className="py-3"><CategoryBadge category={qualification(r)} /></td>
+                  <td className="py-3 pr-4"><CategoryBadge category={qualification(r)} /></td>
                   <td className="tabular py-3 text-right text-[13.5px]">
-                    <span className="block">{s.minutes} min</span>
+                    <span className="block whitespace-nowrap">{s.minutes} min</span>
                     <span className="block text-[12.5px] text-text-3">{formatMoney(s.fine)}</span>
                   </td>
-                  <td className="py-3 pl-6 text-[13.5px] text-text-2">{author ? fullName(author) : "—"}</td>
+                  <td className="hidden py-3 pl-6 text-[13.5px] text-text-2 xl:table-cell">{author ? fullName(author) : "—"}</td>
                   <td className="py-3 pr-5 text-right"><StatusBadge status={r.status} /></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+        </div>
       ) : (
         <Empty>{all.length ? `Aucun rapport dans « ${current.label} ».` : "Aucun rapport pour l'instant. Cliquez sur « Nouveau rapport » pour rédiger le premier."}</Empty>
       )}

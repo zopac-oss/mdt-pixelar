@@ -37,7 +37,7 @@ async function Results({ searchParams }: Pick<PageProps<"/police/search">, "sear
               <ul className="divide-y divide-line">
                 {g.items.map((h) => (
                   <li key={h.kind + h.id}>
-                    <Link href={h.href} className="row-link flex items-center justify-between gap-4 px-5 py-3">
+                    <Link href={h.href} className="row-link flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                       <span className="flex min-w-0 items-center gap-3">
                         {g.kind === "Citoyen" &&
                           (h.photo ? (
@@ -48,9 +48,9 @@ async function Results({ searchParams }: Pick<PageProps<"/police/search">, "sear
                               {h.title.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
                             </span>
                           ))}
-                        <span className={cn("truncate", g.kind === "Citoyen" || g.kind === "Rapport" ? "font-medium" : "font-mono")}>{h.title}</span>
+                        <span className={cn("min-w-0 [overflow-wrap:anywhere] sm:truncate", g.kind === "Citoyen" || g.kind === "Rapport" ? "font-medium" : "font-mono")}>{h.title}</span>
                       </span>
-                      <span className="truncate text-[13px] text-text-3">{h.detail}</span>
+                      <span className="min-w-0 text-[13px] text-text-3 sm:truncate">{h.detail}</span>
                     </Link>
                   </li>
                 ))}

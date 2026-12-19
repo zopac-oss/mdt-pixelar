@@ -76,7 +76,7 @@ export default async function Dashboard() {
 
       {/* Chiffres du service : quatre tuiles cliquables (l'agent est déjà dans la barre du haut) */}
       <section aria-label="Chiffres du service" className="mb-5 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4 fit:mb-3">
-        <Stat icon={Siren} label="Incidents en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
+        <Stat icon={Siren} label="Incident en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
         <Stat icon={Gavel} label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
         <Stat icon={Radio} label="Agents en ligne" value={online} href="/police/organization" />
         <Stat icon={FileText} label={"Mes rapports\u00a0(7\u00a0j)"} value={myWeek.length} href="/police/registry/arrest-reports" />
@@ -243,11 +243,11 @@ export default async function Dashboard() {
                 {mine.map((r) => (
                   <li key={r.id}>
                     <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-4 fit:py-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-between gap-3">
                         <span className="font-mono text-[12.5px] text-text-3">{r.number}</span>
-                        <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
                         <StatusBadge status={r.status} />
                       </div>
+                      <span className="mt-1 line-clamp-2 font-medium">{r.title}</span>
                       {r.refusalReason && (
                         <p className="mt-2 rounded-md bg-danger-soft px-3 py-2 text-[13px] text-text">
                           <span className="font-medium text-danger">Motif du refus : </span>

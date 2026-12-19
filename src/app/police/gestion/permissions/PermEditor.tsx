@@ -81,7 +81,7 @@ export function PermEditor({ grade, groups, levels, initial }: { grade: string; 
         <span className="flex items-center gap-1.5"><Check size={13} className="text-ok" aria-hidden /> Permis</span>
       </p>
       {groups.map((g) => (
-        <section key={g.label} className="card overflow-x-auto">
+        <section key={g.label} className="card relative overflow-x-auto">
           <table className="w-full min-w-[660px] text-[13px]">
             <caption className="border-b border-line px-5 py-3 text-left text-[13px] font-semibold">
               {g.label}
