@@ -76,7 +76,7 @@ export default async function Dashboard() {
 
       {/* Chiffres du service : quatre tuiles cliquables (l'agent est déjà dans la barre du haut) */}
       <section aria-label="Chiffres du service" className="mb-5 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4 fit:mb-3">
-        <Stat icon={Siren} label="Incident en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
+        <Stat icon={Siren} label="Incidents en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
         <Stat icon={Gavel} label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
         <Stat icon={Radio} label="Agents en ligne" value={online} href="/police/organization" />
         <Stat icon={FileText} label={"Mes rapports\u00a0(7\u00a0j)"} value={myWeek.length} href="/police/registry/arrest-reports" />
@@ -104,17 +104,6 @@ export default async function Dashboard() {
                       {/* Une colonne : le titre sur deux lignes, les infos, puis les badges, lisible même dans un bloc étroit */}
                       <Link href={`/police/incidents/${i.id}`} className="row-link block px-5 py-4 fit:py-3">
                         <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{incidentTitle(i, groups)}</span>
-                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-text-3">
-                          <span className="inline-flex min-w-0 items-center gap-1"><MapPin aria-hidden className="size-3.5 shrink-0" /><span className="truncate">{i.location}</span></span>
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap"><Users aria-hidden className="size-3.5" />{i.agentIds.length} agent{i.agentIds.length > 1 ? "s" : ""}</span>
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap"><Clock aria-hidden className="size-3.5" />{since(i.openedAt)}</span>
-                          <span className="min-w-0 truncate">Lead terrain : {dir.agentName(i.leadId)}</span>
-                        </span>
-                        <span className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-                          {(i.agentIds.includes(me.username) || i.leadId === me.username) && <Badge tone="accent">J&apos;y suis</Badge>}
-                          {suspects > 0 && <Badge tone="danger">{suspects} suspect{suspects > 1 ? "s" : ""}</Badge>}
-                          {hostages > 0 && <Badge tone="warn">{hostages} otage{hostages > 1 ? "s" : ""}</Badge>}
-                        </span>
                       </Link>
                     </li>
                   );
