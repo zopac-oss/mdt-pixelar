@@ -32,15 +32,15 @@ export type Guide = { intro: string; blocks: Block[] };
 
 const shot = (src: string, alt: string, caption?: string): Shot => ({ src, alt, caption });
 
-const MIRANDA_TEXT = `Monsieur / Madame …, nous sommes le …, il est … h ….
-Vous êtes en état d'arrestation pour : …
-Sachez que les chefs d'inculpation peuvent être amenés à changer durant la procédure.
-Vous avez le droit de garder le silence. Tout ce que vous direz pourra être et sera retenu contre vous devant une cour de justice.
+const MIRANDA_TEXT = `Monsieur / Madame Nom Prénom, nous sommes le -/-/-, il est actuellement --h--.
+Vous êtes placé en état d'arrestation pour le(s) fait(s) suivant(s) : FAIT(S)
+Sachez que les chefs d'inculpation peuvent être amenés à changer une fois durant la procédure.
+Vous avez le droit de garder le silence. Si vous renoncez à ce droit, tout ce que vous direz pourra être, et sera retenu contre vous devant une cour de justice.
 Vous avez le droit à un avocat et d'avoir un avocat présent lors de votre interrogatoire. Si vous n'en avez pas les moyens, un avocat vous sera commis d'office.
 Durant chaque interrogatoire, vous pouvez décider à tout moment d'exercer vos droits, de ne répondre à aucune question et de ne faire aucune déposition.
-Durant votre incarcération, vous avez le droit de demander à voir un médecin, à manger et à boire.`;
+Durant votre incarcération, vous avez le droit de demander à des soins médicaux, à manger et à boire.`;
 
-const MIRANDA_QUESTIONS = ["Avez-vous bien compris les droits que je viens de vous lire ?", "Voulez-vous exercer l'un de vos droits ?"];
+const MIRANDA_QUESTIONS = ["Avez-vous compris vos droits ?", "Voulez-vous exercer l'un de vos droits ?"];
 
 export const GUIDES: Record<string, Guide> = {
   // ─────────────────────────────── Procédures
