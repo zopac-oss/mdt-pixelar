@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { MessageSquareText, Plus, Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui";
 import { FormMessage } from "@/components/form";
 import { cn } from "@/lib/cn";
@@ -60,19 +60,19 @@ export function Grid({ c, me, canDecide, grades }: { c: Ceremony; me: string; ca
           </colgroup>
           <thead>
             <tr>
-              <th rowSpan={2} className="sticky top-0 left-0 z-30 border-r border-b border-line bg-panel px-4 pb-3 text-left align-bottom text-[11.5px] font-semibold tracking-wide text-text-3 uppercase">
+              <th rowSpan={2} className="sticky top-0 left-0 z-30 border-r-2 border-b border-line-strong bg-panel px-4 pb-3 text-left align-bottom text-[11.5px] font-semibold tracking-wide text-text-3 uppercase">
                 Agent
               </th>
               {spv.length > 0 && <TeamHead label="Supervisor team" count={spv.length} span={spv.length} />}
               {cs.length > 0 && <TeamHead label="Command Staff" count={cs.length} span={cs.length} />}
-              {!c.judges.length && <th className="sticky top-0 z-20 border-b border-line bg-panel" />}
-              <th rowSpan={2} className="sticky top-0 right-0 z-30 border-b border-l border-line-strong bg-panel px-4 pb-3 text-left align-bottom text-[11.5px] font-semibold tracking-wide text-text uppercase">
+              {!c.judges.length && <th className="sticky top-0 z-20 border-b border-line-strong bg-panel" />}
+              <th rowSpan={2} className="sticky top-0 right-0 z-30 border-b border-l-2 border-line-strong bg-panel px-4 pb-3 text-left align-bottom text-[11.5px] font-semibold tracking-wide text-text uppercase">
                 Décision finale
               </th>
             </tr>
             <tr>
               {c.judges.map((j, i) => (
-                <th key={j.id} scope="col" className={cn("sticky top-8 z-20 border-b border-line bg-panel px-2 py-2.5 align-top font-normal", (i === 0 || j.team !== c.judges[i - 1].team) && "border-l", j.id === me && "shadow-[inset_0_-2px_0_var(--accent)]")}>
+                <th key={j.id} scope="col" className={cn("sticky top-8 z-20 border-b border-line-strong bg-panel px-2 py-2.5 align-top font-normal", (i === 0 || j.team !== c.judges[i - 1].team) ? "border-l-2" : "border-l", j.id === me && "shadow-[inset_0_-2px_0_var(--accent)]")}>
                   <span className="block min-w-0 text-center">
                     <span className="block min-w-0">
                       <span className="block truncate text-[12.5px] font-medium text-text" title={`${j.matricule} | ${name(j)} · ${j.grade}`}>{j.lastName}</span>
@@ -81,7 +81,7 @@ export function Grid({ c, me, canDecide, grades }: { c: Ceremony; me: string; ca
                   </span>
                 </th>
               ))}
-              {!c.judges.length && <th className="sticky top-8 z-20 border-b border-line bg-panel px-3 py-2.5 text-left text-[12px] font-normal text-text-3">Personne n&apos;a le rôle Supervisor team ou Command Staff.</th>}
+              {!c.judges.length && <th className="sticky top-8 z-20 border-b border-line-strong bg-panel px-3 py-2.5 text-left text-[12px] font-normal text-text-3">Personne n&apos;a le rôle Supervisor team ou Command Staff.</th>}
             </tr>
           </thead>
           <tbody>
@@ -118,7 +118,7 @@ function Stat({ label, value, ratio }: { label: string; value: string | number; 
 
 function TeamHead({ label, count, span }: { label: string; count: number; span: number }) {
   return (
-    <th colSpan={span} className="sticky top-0 z-20 h-8 border-b border-l border-line bg-panel px-3 text-left text-[11.5px] font-semibold tracking-wide text-text-2 uppercase">
+    <th colSpan={span} className="sticky top-0 z-20 h-8 border-b border-l-2 border-line-strong bg-panel px-3 text-left text-[11.5px] font-semibold tracking-wide text-text-2 uppercase">
       {label} <span className="tabular font-normal text-text-3">· {count}</span>
     </th>
   );
@@ -145,7 +145,7 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
   return (
     <>
       <tr>
-        <th colSpan={cols} scope="colgroup" className="border-b border-line bg-bg p-0 text-left">
+        <th colSpan={cols} scope="colgroup" className="border-b border-line-strong bg-bg p-0 text-left">
           <span className="sticky left-0 inline-flex items-center gap-2 px-4 py-2 text-[12px] font-semibold text-text">
             {grade}
             <span className="tabular rounded-full bg-raised px-1.5 text-[11px] font-medium text-text-3">{rows.length}</span>
@@ -157,7 +157,7 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
         const ops = Object.values(c.opinions[r.id] ?? {});
         return (
           <tr key={r.id} className="group">
-            <th scope="row" className="sticky left-0 z-10 border-r border-b border-line bg-panel px-3 py-2 text-left font-normal group-hover:bg-raised">
+            <th scope="row" className="sticky left-0 z-10 border-r-2 border-b border-line-strong bg-panel px-3 py-2 text-left font-normal group-hover:bg-raised">
               <span className="flex min-w-0 items-center gap-2.5">
                 <Avatar name={name(r)} size={28} />
                 <span className="min-w-0">
@@ -175,12 +175,12 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
               const body = self ? (
                 <span className="text-[11.5px] text-text-3/50" title="On ne s'évalue pas soi-même">Soi-même</span>
               ) : o ? (
-                <span className="flex items-center gap-1.5">
+                <span className="flex min-w-0 flex-col items-center gap-1 py-2">
                   <Badge tone={toneOf(o.choice)} className="h-6 px-2.5 text-[12px]">
                     <span aria-hidden className="size-1.5 rounded-full bg-current" />
                     {o.choice}
                   </Badge>
-                  {o.note && <MessageSquareText aria-label="Avec un commentaire" className="size-3.5 shrink-0 text-text-3" />}
+                  {o.note && <span className="line-clamp-3 text-center text-[11.5px] leading-snug break-words text-text-2">{o.note}</span>}
                 </span>
               ) : mine ? (
                 <span className="inline-flex h-6 items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 text-[12px] text-text-3 group-hover/cell:border-accent group-hover/cell:text-accent-ink">
@@ -188,7 +188,7 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
                 </span>
               ) : null;
               return (
-                <td key={j.id} className={cn("h-14 border-b border-line p-0 group-hover:bg-raised/60", first && "border-l", mineCol && "bg-accent/[0.06]")} title={o?.note ? `${o.choice} : ${o.note}` : undefined}>
+                <td key={j.id} className={cn("h-14 border-b border-line-strong p-0 group-hover:bg-raised/60", first ? "border-l-2" : "border-l", mineCol && "bg-accent/[0.06]")} title={o?.note ? `${o.choice} : ${o.note}` : undefined}>
                   {mine ? (
                     <button type="button" onClick={() => onEdit({ kind: "opinion", agent: r })} aria-label={`Mon avis sur ${name(r)}`} className="group/cell flex size-full min-h-14 items-center justify-center px-2 focus-visible:outline-2 focus-visible:outline-accent">
                       {body}
@@ -199,8 +199,8 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
                 </td>
               );
             })}
-            {!c.judges.length && <td className="border-b border-line" />}
-            <td className="sticky right-0 z-10 border-b border-l border-line-strong bg-panel p-0 group-hover:bg-raised">
+            {!c.judges.length && <td className="border-b border-line-strong" />}
+            <td className="sticky right-0 z-10 border-b border-l-2 border-line-strong bg-panel p-0 group-hover:bg-raised">
               {(() => {
                 const body = d ? (
                   <span className="block min-w-0 space-y-1">
@@ -209,7 +209,7 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
                       {d.choice}
                     </Badge>
                     {d.grade && <span className="block truncate text-[12px] text-text-2">→ {d.grade}</span>}
-                    {d.note && <span className="block truncate text-[11.5px] text-text-3">{d.note}</span>}
+                    {d.note && <span className="line-clamp-3 text-[11.5px] leading-snug break-words text-text-2">{d.note}</span>}
                   </span>
                 ) : (
                   <span className="block min-w-0 space-y-1.5">
