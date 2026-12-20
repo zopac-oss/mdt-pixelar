@@ -5,6 +5,13 @@ export const PATROLS = [
   { call: "Tango", size: 3 },
 ] as const;
 export type PatrolCall = (typeof PATROLS)[number]["call"];
-export type Patrol = { id: string; call: PatrolCall; agentIds: string[]; at: string };
+export type Patrol = {
+  id: string;
+  call: PatrolCall;
+  agentIds: string[];
+  at: string;
+  /** Véhicule affecté à la patrouille (pour partir en poursuite), ex. « Crown Victoria · 12ABC345 ». */
+  vehicle?: string;
+};
 
 export const callSign = (call: string, matricules: string[]) => `${call} ${matricules.join("-")}`;

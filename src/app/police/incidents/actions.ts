@@ -184,24 +184,41 @@ export async function joinIncident(form: FormData) {
   await save(inc);
 }
 
-/** Patrouille sur place : l'agent et ses coéquipiers, selon le type (Lincoln 1, Adam 2, Tango 3). */
-export async function joinPatrol(_: IncidentState, form: FormData): Promise<IncidentState> {
-  const { me, inc } = await load(form);
+/**
+ * Patrouille sur place, selon le type (Lincoln 1, Adam 2, Tango 3) et son véhicule.
+ * Tout agent peut déclarer sa patrouille, identifier celle d'autres agents ou en corriger une (avec `patrol`).
+ */
+export async function savePatrol(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { inc } = await load(form);
   if (!inc || inc.closedAt) return { error: "Cet incident est clôturé." };
   const p = PATROLS.find((x) => x.call === text(form, "call"));
   if (!p) return { error: "Choisissez Lincoln, Adam ou Tango." };
-  const mates = [...new Set(form.getAll("mate").map(String).filter((m) => m && m !== me.username))];
-  if (mates.length !== p.size - 1) return { error: `Une patrouille ${p.call} compte ${p.size} agent${p.size > 1 ? "s" : ""} : choisissez ${p.size - 1} coéquipier${p.size > 2 ? "s" : ""}.` };
+  const crew = [...new Set(form.getAll("member").map(String).filter(Boolean))];
+  if (crew.length !== p.size) return { error: `Une patrouille ${p.call} compte ${p.size} agent${p.size > 1 ? "s" : ""} différent${p.size > 1 ? "s" : ""}.` };
   const dir = await directory();
-  if (mates.some((m) => !dir.agent(m))) return { error: "Un coéquipier n'existe plus." };
-  const crew = [me.username, ...mates];
+  if (crew.some((m) => !dir.agent(m))) return { error: "Un agent choisi n'existe plus." };
+  const vehicle = text(form, "vehicle").slice(0, 60) || undefined;
+  const id = text(form, "patrol");
+  const old = id ? (inc.patrols ?? []).find((x) => x.id === id) : undefined;
   // Un agent n'est que dans une patrouille à la fois sur l'incident
-  const patrols = (inc.patrols ?? []).map((x) => ({ ...x, agentIds: x.agentIds.filter((a) => !crew.includes(a)) })).filter((x) => x.agentIds.length);
-  patrols.push({ id: newId(), call: p.call, agentIds: crew, at: nowIso() });
+  const patrols = (inc.patrols ?? [])
+    .filter((x) => x.id !== id)
+    .map((x) => ({ ...x, agentIds: x.agentIds.filter((a) => !crew.includes(a)) }))
+    .filter((x) => x.agentIds.length);
+  patrols.push({ id: old?.id ?? newId(), call: p.call, agentIds: crew, at: old?.at ?? nowIso(), vehicle });
   inc.patrols = patrols;
   inc.agentIds = [...new Set([...inc.agentIds, ...crew])];
   await save(inc);
   return { ok: `${callSign(p.call, crew.map((a) => dir.agent(a)?.matricule ?? "?"))} enregistrée.` };
+}
+
+/** Retire une patrouille : ses agents restent sur place, sans patrouille. */
+export async function removePatrol(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc || inc.closedAt) return;
+  const id = text(form, "patrol");
+  inc.patrols = (inc.patrols ?? []).filter((x) => x.id !== id);
+  await save(inc);
 }
 
 /** Lead terrain et Lead négociateur : seulement des agents formés (Lead Terrain, Lead Négociation). */

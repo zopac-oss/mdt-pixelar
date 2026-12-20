@@ -3,15 +3,16 @@ import Link from "next/link";
 import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FilePen, MapPin, UserPlus } from "lucide-react";
+import { Car, FilePen, MapPin, Pencil, Plus, Radio, UserPlus } from "lucide-react";
 import { directory, formatDateTime, fullName, getIncident, listGroups, listReports, type IncidentInfo, type IncidentRole } from "@/lib/data";
 import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
 import { GangSelect } from "../GangSelect";
 import { getMe, withRole } from "@/lib/me";
 import { isHighRank } from "@/lib/me";
-import { PatrolJoin } from "../PatrolJoin";
+import { PatrolForm } from "../PatrolForm";
+import { ConfirmSubmit } from "@/components/ConfirmAction";
 import { callSign } from "../patrol";
-import { closeIncident, deleteIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, togglePin, removeIncidentPhoto } from "../actions";
+import { closeIncident, deleteIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, removePatrol, togglePin, removeIncidentPhoto } from "../actions";
 import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
 import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Pin, PinOff } from "lucide-react";
@@ -65,6 +66,12 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   const important = infos.filter((n) => n.pinned);
   const others = infos.filter((n) => !n.pinned);
   const photos = inc.photos ?? [];
+  const patrols = inc.patrols ?? [];
+  // Agents proposés pour une patrouille : ceux déjà sur place d'abord
+  const patrolAgents = dir.agents
+    .filter((a) => a.status === "Actif" || inc.agentIds.includes(a.id))
+    .map((a) => ({ id: a.id, matricule: a.matricule, name: fullName(a), present: inc.agentIds.includes(a.id) }));
+  const alone = inc.agentIds.filter((aid) => !patrols.some((p) => p.agentIds.includes(aid)));
 
   return (
     <>
@@ -86,12 +93,16 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
         </div>
         <div className="flex flex-wrap gap-2">
           {open && me && (() => {
-            const self = dir.agent(me.username);
+            const self = patrolAgents.find((a) => a.id === me.username);
             return self ? (
-              <PatrolJoin
+              <PatrolForm
                 incident={inc.id}
-                me={{ id: self.id, matricule: self.matricule, name: fullName(self) }}
-                agents={dir.agents.filter((a) => a.status === "Actif").map((a) => ({ id: a.id, matricule: a.matricule, name: fullName(a) }))}
+                agents={patrolAgents}
+                self={self}
+                title="Je suis sur place"
+                subtitle="Indiquez votre patrouille : Lincoln (seul), Adam (2 agents) ou Tango (3 agents)."
+                triggerClass="btn btn-primary"
+                trigger={<><Radio aria-hidden className="size-4" />Je suis sur place</>}
               />
             ) : null;
           })()}
@@ -408,25 +419,75 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             </div>
           </Panel>
 
-          <Panel title="Patrouilles sur place">
+          <Panel
+            title="Patrouilles sur place"
+            action={open && (
+              <PatrolForm
+                incident={inc.id}
+                agents={patrolAgents}
+                title="Identifier une patrouille"
+                subtitle="Choisissez le type, les agents qui la composent et, si besoin, le véhicule affecté."
+                triggerClass="btn btn-ghost h-9 shrink-0 px-3 text-[13px] whitespace-nowrap"
+                trigger={<><Plus aria-hidden className="size-4" />Ajouter<span className="hidden @[30rem]:inline"> une patrouille</span></>}
+              />
+            )}
+          >
+            {patrols.length === 0 && alone.length === 0 ? (
+              <p className="px-5 pb-4 text-[13px] text-text-3">Aucune patrouille sur place.</p>
+            ) : (
             <ul className="divide-y divide-line">
-              {(inc.patrols ?? []).map((p) => (
-                <li key={p.id} className="px-5 py-3 text-[13.5px]">
-                  <p className="font-semibold tabular">{callSign(p.call, p.agentIds.map((a) => dir.agent(a)?.matricule ?? "?"))}</p>
-                  <p className="mt-0.5 text-[12.5px] text-text-3">{p.agentIds.map((a) => dir.agent(a)).filter(Boolean).map((a) => `${a!.matricule} | ${fullName(a!)}${a!.id === inc.leadId ? " (lead terrain)" : a!.id === inc.negotiatorId ? " (lead négo)" : ""}`).join(" · ")}</p>
-                </li>
-              ))}
-              {inc.agentIds.filter((aid) => !(inc.patrols ?? []).some((p) => p.agentIds.includes(aid))).map((aid) => {
+              {patrols.map((p) => {
+                const sign = callSign(p.call, p.agentIds.map((a) => dir.agent(a)?.matricule ?? "?"));
+                return (
+                  <li key={p.id} className="flex items-start gap-3 px-5 py-3 text-[13.5px]">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <span className="font-semibold tabular">{sign}</span>
+                        {p.vehicle && (
+                          <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] text-text-2">
+                            <Car aria-hidden className="size-3.5 shrink-0 text-accent" />
+                            <span className="break-words">{p.vehicle}</span>
+                          </span>
+                        )}
+                      </p>
+                      <p className="mt-0.5 text-[12.5px] text-text-3">{p.agentIds.map((a) => dir.agent(a)).filter(Boolean).map((a) => `${a!.matricule} | ${fullName(a!)}${a!.id === inc.leadId ? " (lead terrain)" : a!.id === inc.negotiatorId ? " (lead négo)" : ""}`).join(" · ")}</p>
+                    </div>
+                    {open && (
+                      <div className="flex shrink-0 items-center gap-1">
+                        <PatrolForm
+                          incident={inc.id}
+                          agents={patrolAgents}
+                          patrol={p}
+                          title={`Modifier ${sign}`}
+                          subtitle="Type, agents et véhicule affecté."
+                          triggerClass="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text"
+                          triggerLabel={p.vehicle ? "Modifier la patrouille" : "Modifier la patrouille ou affecter un véhicule"}
+                          trigger={<Pencil aria-hidden className="size-4" />}
+                        />
+                        <form action={removePatrol}>
+                          <input type="hidden" name="incident" value={inc.id} />
+                          <input type="hidden" name="patrol" value={p.id} />
+                          <ConfirmSubmit ask={`Retirer ${sign} ?`} label="Retirer la patrouille" className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
+                            <X aria-hidden className="size-4" />
+                          </ConfirmSubmit>
+                        </form>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+              {alone.map((aid) => {
                 const a = dir.agent(aid);
                 if (!a) return null;
                 return (
-                  <li key={aid} className="flex items-center justify-between px-5 py-3 text-[13.5px]">
-                    <span>{a.matricule} | {fullName(a)}</span>
-                    <span className="text-[12.5px] text-text-3">{aid === inc.leadId ? "Lead terrain" : aid === inc.negotiatorId ? "Lead négociateur" : a.grade}</span>
+                  <li key={aid} className="flex items-center justify-between gap-3 px-5 py-3 text-[13.5px]">
+                    <span className="min-w-0">{a.matricule} | {fullName(a)} <span className="text-[12.5px] text-text-3">· sans patrouille</span></span>
+                    <span className="shrink-0 text-[12.5px] text-text-3">{aid === inc.leadId ? "Lead terrain" : aid === inc.negotiatorId ? "Lead négociateur" : a.grade}</span>
                   </li>
                 );
               })}
             </ul>
+            )}
           </Panel>
       </div>
     </>

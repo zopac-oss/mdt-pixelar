@@ -9,6 +9,15 @@ export type Update = { version: string; date: string; title: string; items: { ar
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-20",
+    title: "Patrouilles sur place",
+    items: [
+      { area: "Incidents", text: "Bloc « Patrouilles sur place » : tout agent peut identifier une patrouille (Lincoln, Adam ou Tango) avec « Ajouter une patrouille », en choisissant ses agents (ceux sur place d’abord), la modifier (crayon) ou la retirer (second clic pour confirmer). Les agents présents sans patrouille sont marqués « sans patrouille »." },
+      { area: "Incidents", text: "Chaque patrouille peut recevoir le véhicule qui lui est affecté pour partir en poursuite (ex. « Crown Victoria · 12ABC345 »), affiché à côté de son indicatif. Le champ est aussi dans « Je suis sur place »." },
+    ],
+  },
+  {
+    version: "2026.12.19",
     date: "2026-12-19",
     title: "Écrans étroits",
     items: [
