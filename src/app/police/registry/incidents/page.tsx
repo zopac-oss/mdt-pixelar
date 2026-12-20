@@ -9,7 +9,7 @@ import { canFlagCitizen, isHighRank, requireMe } from "@/lib/me";
 import { can } from "@/lib/service";
 import { RowDelete } from "../RowDelete";
 import { deleteIncidentReport } from "./actions";
-import { canReadIncidentReport, type IncidentReport } from "./types";
+import { canReadIncidentReport, METRO_ONLY_TYPE, type IncidentReport } from "./types";
 
 export const metadata: Metadata = { title: "Registre des incidents" };
 
@@ -41,7 +41,7 @@ export default async function IncidentRegistryPage() {
           date: new Date(r.at).toISOString(),
           search: `${r.number} ${r.type} ${r.place ?? ""} ${r.agentIds.map((a) => dir.agentName(a)).join(" ")} ${r.createdBy}`,
           cells: [
-            <span key="n" className="flex items-center gap-2 font-medium tabular">{r.number}{r.spvOnly && <Badge tone="warn">SPV</Badge>}</span>,
+            <span key="n" className="flex items-center gap-2 font-medium tabular">{r.number}{r.spvOnly && <Badge tone="warn">SPV</Badge>}{r.type === METRO_ONLY_TYPE && <Badge tone="accent">Metro</Badge>}</span>,
             r.type,
             r.place ?? "—",
             <span key="a" className="tabular">{r.agentIds.length}</span>,

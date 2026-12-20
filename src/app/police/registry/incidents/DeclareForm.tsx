@@ -7,7 +7,7 @@ import { FormMessage, SubmitButton } from "@/components/form";
 import { RichEditor } from "@/components/RichEditor";
 import { PhotoInput } from "@/components/PhotoInput";
 import { declareIncident } from "./actions";
-import { INCIDENT_TYPES } from "./types";
+import { INCIDENT_TYPES, METRO_ONLY_TYPE } from "./types";
 
 type Option = { id: string; name: string; detail?: string };
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -81,7 +81,7 @@ export function DeclareIncident({ agents, incidents }: { agents: Option[]; incid
               <span>Type d&apos;incident <span className="text-danger">*</span></span>
               <select name="type" required defaultValue="" className={field}>
                 <option value="" disabled>Choisir…</option>
-                {INCIDENT_TYPES.map((t) => <option key={t}>{t}</option>)}
+                {INCIDENT_TYPES.map((t) => <option key={t} value={t}>{t === METRO_ONLY_TYPE ? `${t} (Metropolitan Division)` : t}</option>)}
               </select>
             </label>
           </div>

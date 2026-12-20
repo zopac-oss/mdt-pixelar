@@ -20,8 +20,12 @@ export type IncidentReport = {
   createdById: string;
 };
 
-/** Qui peut lire ce rapport. */
-export const canReadIncidentReport = (r: Pick<IncidentReport, "spvOnly" | "createdById">, me: { username: string }, spv: boolean) => !r.spvOnly || spv || r.createdById === me.username;
+/** Type réservé aux membres de la Metropolitan Division (plus son auteur). */
+export const METRO_ONLY_TYPE = "Enquête policière";
+
+/** Qui peut lire ce rapport : SPV si réservé, Metropolitan Division pour une enquête policière, toujours son auteur. */
+export const canReadIncidentReport = (r: Pick<IncidentReport, "spvOnly" | "createdById" | "type">, me: { username: string; divisions: string[] }, spv: boolean) =>
+  r.createdById === me.username || ((!r.spvOnly || spv) && (r.type !== METRO_ONLY_TYPE || me.divisions.includes("Metropolitan Division")));
 
 export const INCIDENT_TYPES = [
   "Prise d'otage",
