@@ -5,6 +5,7 @@ import { ArrowUpRight, Car, Crosshair, FolderSearch, Pencil, Printer, RotateCcw,
 import { directory, formatDateTime, fullName, getFile, getIncident, listGroups, listVehicles, listWeapons } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe } from "@/lib/me";
+import { logView } from "../../journal";
 import { Badge, BackLink, Panel } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { ConfirmAction } from "@/components/ConfirmAction";
@@ -29,6 +30,7 @@ export default async function MetroReportPage({ params }: PageProps<"/police/enq
   const me = await requireMe();
   const [r, a] = await Promise.all([getMetroReport(id), metroAccess(me)]);
   if (!r || !canReadReport(me, a, r)) notFound();
+  await logView(me, "Rapport", `${r.number} · ${r.title}`, `/police/enquete/rapports/${r.id}`);
   const [dir, vehicles, weapons, groups, incident, file, rights] = await Promise.all([
     directory(),
     listVehicles(),

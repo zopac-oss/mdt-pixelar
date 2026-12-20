@@ -1,5 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  CalendarDays,
+  Crown,
   LayoutDashboard,
   Siren,
   FileText,
@@ -34,7 +36,7 @@ import {
   Gauge,
   Shield, Search, Bomb, Dog, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
-export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "spv" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h";
+export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "spv" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h" | "metro-command";
 export type NavBadge = "incidents" | "review" | "candidates";
 
 export type NavItem = {
@@ -146,12 +148,14 @@ export const NAV: NavGroup[] = [
     label: "Metropolitan Division",
     access: "metro",
     items: [
+      { label: "Accueil", href: "/police/enquete", icon: CalendarDays, ready: true },
       { label: "Rapports", href: "/police/enquete/rapports", icon: FileText, ready: true },
       { label: "Platoon B - TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b", color: "#3b82f6" },
       { label: "Platoon C - CI", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c", color: "#22c55e" },
       { label: "Platoon D - BS", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d", color: "#ef4444" },
       { label: "Platoon K9", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9", color: "#eab308" },
       { label: "Platoon H - EP", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h", color: "#a855f7" },
+      { label: "Commandement Metro", href: "/police/enquete/commandement", icon: Crown, ready: true, access: "metro-command" },
     ],
   },
   {

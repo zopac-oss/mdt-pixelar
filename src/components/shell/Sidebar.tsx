@@ -22,6 +22,7 @@ async function RightsNav() {
   if (inDivision(me, "Traffic Division")) access.push("traffic");
   const metro = await metroAccess(me);
   if (metro.inMetro) access.push("metro");
+  if (metro.command && metro.inMetro) access.push("metro-command");
   // Pôles Metro : un lien par pôle de l'agent ; les outils d'enquête suivent le C Platoon
   for (const p of myPoles(metro)) access.push(`pole-${p.slug}` as NavAccess);
   if (review) access.push("review");

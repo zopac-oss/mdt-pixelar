@@ -19,6 +19,7 @@ import { AccessForm, CopyButton, DocumentForm, LinkPicker, MemberSearch, PublicL
 import { MemberPhoto } from "../MemberPhoto";
 import { unlinkFileItem } from "../actions";
 import { canOpenFile, fileGroup, filePhotos } from "../model";
+import { logView } from "../../journal";
 
 export const metadata: Metadata = { title: "Dossier d'enquête" };
 
@@ -66,6 +67,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
     listVehicles(), listWeapons(), activeWarrants(), listReports(), listBracelets(), listMetroReports(),
   ]);
   if (!file || !canOpenFile(me, file)) notFound();
+  await logView(me, "Dossier d'enquête", file.name, `/police/enquete/dossiers/${file.id}`);
   const group = fileGroup(file, groups);
   const photos = filePhotos(file, group, evidence);
   const owner = !!me && (file.createdBy === me.username || isHighRank(me));
