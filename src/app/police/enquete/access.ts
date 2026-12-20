@@ -84,3 +84,13 @@ export { platoon };
 
 /** Supprimer un groupuscule, une zone, une drogue : chef du C Platoon et commandement de la Metro. */
 export const leadsPoleC = (a: MetroAccess) => a.poles.c.tier === "command" || a.poles.c.tier === "lead";
+
+/** Planifier un événement, publier un règlement, gérer le matériel : commandement pour toute la Metro, chef et encadrement pour leur pôle. */
+export function canPlanFor(a: MetroAccess, pole: string) {
+  if (a.command && a.inMetro) return true;
+  return pole !== "all" && tierIn(a, pole, ["command", "lead", "supervisor"]);
+}
+/** Pôles (et « all ») pour lesquels l'agent peut publier. */
+export const planScopes = (a: MetroAccess) => ["all", ...PLATOONS.map((p) => p.slug)].filter((s) => canPlanFor(a, s));
+/** Contenu destiné à un pôle (ou à toute la Metro, « all ») : visible par ses membres et le commandement. */
+export const seesScope = (a: MetroAccess, pole: string) => pole === "all" ? a.inMetro : a.command || canSeePole(a, pole);

@@ -76,7 +76,7 @@ const ico = "size-4";
  * Éditeur de texte riche : le HTML part dans un champ caché `name`.
  * Le serveur le nettoie avant de l'enregistrer.
  */
-export function RichEditor({ name, placeholder, minHeight = 260 }: { name: string; placeholder?: string; minHeight?: number }) {
+export function RichEditor({ name, placeholder, minHeight = 260, initial }: { name: string; placeholder?: string; minHeight?: number; initial?: string }) {
   const area = useRef<HTMLDivElement>(null);
   const hidden = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -92,6 +92,14 @@ export function RichEditor({ name, placeholder, minHeight = 260 }: { name: strin
     if (hidden.current) hidden.current.value = html;
     setEmpty(!code && !area.current?.textContent?.trim() && !area.current?.querySelector("img,hr"));
   };
+
+  // Contenu de départ (modification d'un document existant)
+  useEffect(() => {
+    if (!initial || !area.current) return;
+    area.current.innerHTML = strip(initial);
+    if (hidden.current) hidden.current.value = area.current.innerHTML;
+    setEmpty(false);
+  }, [initial]);
 
   // Le formulaire remis à zéro vide aussi l'éditeur
   useEffect(() => {
