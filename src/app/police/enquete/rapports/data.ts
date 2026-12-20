@@ -2,7 +2,7 @@ import "server-only";
 import { get, list } from "@/lib/store";
 import type { Me } from "@/lib/me";
 import { canReviewPole, canManagePole, canSeePole, type MetroAccess } from "../access";
-import type { MetroDog, MetroReport } from "./types";
+import type { MetroDog, MetroReport, VetEntry } from "./types";
 
 export const listMetroReports = async () => (await list<MetroReport>("metro-report")).sort((a, b) => (b.date || b.createdAt).localeCompare(a.date || a.createdAt));
 export const getMetroReport = (id: string) => get<MetroReport>("metro-report", id);
@@ -26,3 +26,4 @@ export async function reportRights(me: Me, a: MetroAccess, r: MetroReport) {
     remove: manage,
   };
 }
+export const listVet = async () => (await list<VetEntry>("metro-vet")).sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at));

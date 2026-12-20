@@ -334,3 +334,21 @@ export function shownDate(s: string | undefined) {
   if (!m) return s || "—";
   return `${m[3]}/${m[2]}/${m[1]}${m[4] ? ` à ${m[4]}:${m[5]}` : ""}`;
 }
+
+/** Suivi vétérinaire d'un chien du K9 Platoon. */
+export const VET_KINDS = ["Visite de contrôle", "Vaccination", "Vermifuge / antiparasitaire", "Blessure / soins", "Traitement", "Opération", "Autre"] as const;
+export const VET_FITNESS = ["Apte", "Apte avec restrictions", "Inapte"] as const;
+export type VetEntry = {
+  id: string;
+  dogId: string;
+  /** Date de la visite (AAAA-MM-JJ). */
+  date: string;
+  kind: (typeof VET_KINDS)[number];
+  vet?: string;
+  notes?: string;
+  fitness: (typeof VET_FITNESS)[number];
+  /** Prochain rendez-vous (AAAA-MM-JJ). */
+  next?: string;
+  by: string;
+  at: string;
+};

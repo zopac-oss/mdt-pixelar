@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "K9 Platoon", text: "Nouvel onglet « Suivi vétérinaire » : pour chaque chien, son aptitude (apte, apte avec restrictions, inapte), sa dernière visite et son prochain rendez-vous (en rouge s’il est dépassé). Tout membre du K9 enregistre une visite (type, vétérinaire, observations et soins, aptitude, prochain rendez-vous) ; l’historique liste toutes les visites, et l’encadrement peut en supprimer." },
       { area: "Dossiers d’enquête", text: "Quand un groupuscule est ajouté à un incident (ex. braquage de banque revendiqué par les Ballas), l’incident rejoint tout seul chaque dossier d’enquête ouvert sur ce groupuscule (choisi dans le dossier, ou du même nom). Il apparaît dans l’onglet Incidents avec la mention « Ajouté automatiquement ». Un dossier clos ne reçoit plus rien." },
       { area: "Metropolitan Division", text: "Platoon C : pas d’encadrement. Le Detective III est un membre comme les autres ; seul le Lieutenant CI (et le commandement qui a le rôle) valide les rapports du Platoon C." },
       { area: "Metropolitan Division", text: "Chaque Platoon a sa couleur de l’organigramme (B bleu, C vert, D rouge, K9 jaune, H violet) : icône du menu, en-tête de sa page, onglet actif, compteurs, modèles de rapport et badges des membres. Dans la hiérarchie, le chef et l’encadrement ressortent dans la couleur du Platoon. Les descriptions des modèles de rapport tiennent maintenant en une ligne." },

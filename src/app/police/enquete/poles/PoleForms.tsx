@@ -6,7 +6,7 @@ import { ConfirmSubmit } from "@/components/ConfirmAction";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { Modal } from "@/components/Modal";
 import { setAco, setPoleMember } from "./actions";
-import { saveDog } from "../rapports/actions";
+import { saveDog, saveVet } from "../rapports/actions";
 
 const small = "h-9 rounded-md border border-line bg-raised px-2 text-[13px] outline-none focus:border-accent";
 
@@ -97,6 +97,28 @@ export function DogForm({ dog, handlers, specialties, statuses }: { dog?: { id: 
         </fieldset>
         <Textarea label="Notes" name="notes" maxLength={1000} defaultValue={dog?.notes} className="min-h-20" />
         <SubmitButton>Enregistrer</SubmitButton>
+        {(state.error || state.ok) && <FormMessage state={state} />}
+      </form>
+    </Modal>
+  );
+}
+
+export function VetForm({ dogs, kinds, fitness, dog }: { dogs: { id: string; name: string }[]; kinds: readonly string[]; fitness: readonly string[]; dog?: string }) {
+  const [state, action] = useActionState(saveVet, {});
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <Modal title="Nouvelle visite vétérinaire" triggerClass={dog ? "btn btn-ghost h-8 text-[12.5px]" : "btn btn-primary h-9"} trigger={dog ? "Ajouter une visite" : "Nouvelle visite"}>
+      <form action={action} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Select label="Chien" name="dog" required options={dogs.map((d) => ({ value: d.id, label: d.name }))} defaultValue={dog ?? ""} />
+          <Input label="Date de la visite" name="date" type="date" required defaultValue={today} />
+          <Select label="Type" name="kind" required options={[...kinds]} />
+          <Select label="Aptitude au service" name="fitness" required options={[...fitness]} defaultValue="Apte" />
+          <Input label="Vétérinaire" name="vet" maxLength={60} placeholder="Nom ou clinique" />
+          <Input label="Prochain rendez-vous" name="next" type="date" />
+        </div>
+        <Textarea label="Observations et soins" name="notes" maxLength={2000} className="min-h-20" placeholder="Diagnostic, vaccin, traitement, consignes…" />
+        <SubmitButton>Enregistrer la visite</SubmitButton>
         {(state.error || state.ok) && <FormMessage state={state} />}
       </form>
     </Modal>

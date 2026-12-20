@@ -16,10 +16,12 @@ import { postPoleMessage } from "../actions";
 import { canManagePole, canReviewPole, canSeePole, listMetroMembers, metroAccess } from "../../access";
 import { PoleIcon } from "../../PoleIcon";
 import { canOpenFile } from "../../dossiers/model";
-import { listDogs, listMetroReports } from "../../rapports/data";
-import { DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportType, shownDate } from "../../rapports/types";
+import { listDogs, listMetroReports, listVet } from "../../rapports/data";
+import { deleteVet } from "../../rapports/actions";
+import { RowDelete } from "../../../registry/RowDelete";
+import { VET_FITNESS, VET_KINDS, DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportType, shownDate } from "../../rapports/types";
 import { TypeList } from "../../rapports/TypeList";
-import { AddMember, DogForm, MemberRow } from "../PoleForms";
+import { AddMember, DogForm, MemberRow, VetForm } from "../PoleForms";
 import { C_TOOLS, tabClass } from "../PoleCBar";
 
 export const metadata: Metadata = { title: "Pôle de la Metropolitan Division" };
@@ -30,6 +32,7 @@ const TABS = [
   { key: "effectif", label: "Effectif et droits" },
   { key: "salons", label: "Salons" },
   { key: "chiens", label: "Chiens", only: "k9" },
+  { key: "veterinaire", label: "Suivi vétérinaire", only: "k9" },
 ] as const;
 
 async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[pole]">) {
@@ -205,6 +208,8 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
 
       {tab === "salons" && <Rooms slug={p.slug} salon={String(sp.salon ?? "")} />}
 
+      {tab === "veterinaire" && <Vet canDelete={review} dirName={dir.agentName} />}
+
       {tab === "chiens" && <Dogs canEdit={review} members={members.map((m) => ({ id: m.id, name: `${m.matricule} | ${fullName(m)}` }))} dirName={dir.agentName} />}
     </>
   );
@@ -326,6 +331,67 @@ async function Dogs({ canEdit, members, dirName }: { canEdit: boolean; members: 
         <Empty>Aucun chien enregistré.{canEdit ? " Ajoutez le premier avec « Ajouter un chien »." : ""}</Empty>
       )}
     </Panel>
+  );
+}
+
+const ymd = (d: string | undefined) => (d ? d.split("-").reverse().join("/") : "—");
+const FIT_TONE = { Apte: "ok", "Apte avec restrictions": "warn", Inapte: "danger" } as const;
+
+/** Suivi vétérinaire du K9 : état de chaque chien, rendez-vous à venir, historique des visites. */
+async function Vet({ canDelete, dirName }: { canDelete: boolean; dirName: (id: string | undefined) => string }) {
+  const [dogs, visits] = await Promise.all([listDogs(), listVet()]);
+  const today = new Date().toISOString().slice(0, 10);
+  const active = dogs.filter((d) => d.status !== "Retraité");
+  const options = active.map((d) => ({ id: d.id, name: d.name }));
+  if (!dogs.length) return <Panel><Empty>Ajoutez d&apos;abord les chiens dans l&apos;onglet Chiens.</Empty></Panel>;
+  return (
+    <div className="space-y-4">
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {active.map((d) => {
+          const own = visits.filter((v) => v.dogId === d.id);
+          const last = own[0];
+          const next = own.map((v) => v.next).filter((x): x is string => !!x && x >= (last?.date ?? "")).sort()[0];
+          const late = !!next && next < today;
+          return (
+            <li key={d.id} className="card p-4">
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-semibold">{d.name}</p>
+                  <p className="text-[12.5px] text-text-3">{d.breed ?? "Race non renseignée"}</p>
+                </div>
+                {last ? <Badge tone={FIT_TONE[last.fitness]}>{last.fitness}</Badge> : <Badge>Aucune visite</Badge>}
+              </div>
+              <dl className="mt-2.5 space-y-1 text-[12.5px]">
+                <div className="flex justify-between gap-2"><dt className="text-text-3">Dernière visite</dt><dd>{last ? `${ymd(last.date)} · ${last.kind}` : "—"}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-text-3">Prochain rendez-vous</dt><dd className={late ? "font-medium text-danger" : undefined}>{next ? `${ymd(next)}${late ? " · en retard" : ""}` : "—"}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-text-3">Visites</dt><dd className="tabular">{own.length}</dd></div>
+              </dl>
+              <div className="mt-3"><VetForm dogs={options} kinds={VET_KINDS} fitness={VET_FITNESS} dog={d.id} /></div>
+            </li>
+          );
+        })}
+      </ul>
+      <Panel title={`Historique des visites (${visits.length})`} action={options.length > 0 && <VetForm dogs={options} kinds={VET_KINDS} fitness={VET_FITNESS} />}>
+        {visits.length ? (
+          <ul className="divide-y divide-line border-t border-line">
+            {visits.map((v) => (
+              <li key={v.id} className="flex items-start gap-3 px-5 py-3 text-[13.5px]">
+                <span className="tabular w-24 shrink-0 text-text-2">{ymd(v.date)}</span>
+                <div className="min-w-0 flex-1">
+                  <p><span className="font-semibold">{dogs.find((d) => d.id === v.dogId)?.name ?? "Chien retiré"}</span> · {v.kind}{v.vet && <span className="text-text-3"> · {v.vet}</span>}</p>
+                  {v.notes && <p className="mt-0.5 whitespace-pre-line text-[12.5px] text-text-2">{v.notes}</p>}
+                  <p className="mt-0.5 text-[12px] text-text-3">Noté par {dirName(v.by)}{v.next && ` · prochain rendez-vous le ${ymd(v.next)}`}</p>
+                </div>
+                <Badge tone={FIT_TONE[v.fitness]}>{v.fitness}</Badge>
+                {canDelete && <RowDelete action={deleteVet.bind(null, v.id)} label="cette visite" />}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Aucune visite enregistrée.</Empty>
+        )}
+      </Panel>
+    </div>
   );
 }
 

@@ -151,3 +151,45 @@ export async function saveDog(_: ReportState, form: FormData): Promise<ReportSta
   done();
   return { ok: old ? "Fiche du chien enregistrée." : "Chien ajouté." };
 }
+
+/* ---------- Suivi vétérinaire ---------- */
+
+/** Une visite chez le vétérinaire : tout membre du K9 Platoon l'enregistre. */
+export async function saveVet(_: ReportState, form: FormData): Promise<ReportState> {
+  const me = await requireMe();
+  if (!canSeePole(await metroAccess(me), "k9")) return { error: "Réservé au K9 Platoon." };
+  const { VET_FITNESS, VET_KINDS } = await import("./types");
+  const dogId = text(form, "dog");
+  if (!dogId || !(await get("metro-dog", dogId))) return { error: "Choisissez le chien." };
+  const date = text(form, "date");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Indiquez la date de la visite." };
+  const kind = text(form, "kind") as (typeof VET_KINDS)[number];
+  const fitness = text(form, "fitness") as (typeof VET_FITNESS)[number];
+  if (!VET_KINDS.includes(kind)) return { error: "Choisissez le type de visite." };
+  if (!VET_FITNESS.includes(fitness)) return { error: "Indiquez l'aptitude du chien." };
+  const next = text(form, "next");
+  await put("metro-vet", {
+    id: newId(),
+    dogId,
+    date,
+    kind,
+    fitness,
+    vet: text(form, "vet").slice(0, 60) || undefined,
+    notes: text(form, "notes").slice(0, 2000) || undefined,
+    next: /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : undefined,
+    by: me.username,
+    at: nowIso(),
+  });
+  done();
+  return { ok: "Visite enregistrée." };
+}
+
+/** Retirer une visite : encadrement du K9 Platoon (une copie reste dans le journal). */
+export async function deleteVet(id: string) {
+  const me = await requireMe();
+  const { canReviewPole } = await import("../access");
+  if (!(await canReviewPole(me, await metroAccess(me), "k9"))) return { error: "Réservé à l'encadrement du K9 Platoon." };
+  await trash("metro-vet", id, "Visite vétérinaire K9 supprimée", (d) => `${d.kind} du ${d.date}`);
+  done();
+  return {};
+}
