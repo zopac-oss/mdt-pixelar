@@ -1,5 +1,7 @@
 "use server";
 
+import { linkIncidentToGroupFiles } from "@/app/police/enquete/dossiers/auto";
+
 import { sendHook } from "@/lib/webhooks";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { notify } from "@/lib/notify";
@@ -248,6 +250,9 @@ export async function addGang(form: FormData) {
   inc.gangs = [...new Set([...current, id])];
   inc.gang = undefined;
   await save(inc);
+  // Dossiers d'enquête ouverts sur ce groupuscule : l'incident s'y ajoute tout seul
+  const me = await requireMe();
+  await linkIncidentToGroupFiles(inc.id, id, me.username);
 }
 
 export async function removeGang(form: FormData) {

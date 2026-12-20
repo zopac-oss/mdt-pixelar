@@ -328,7 +328,8 @@ export type MetroFile = {
   vehicleIds?: string[];
   weaponIds?: string[];
   /** Qui a lié chaque incident, interrogatoire, véhicule ou arme, et quand. */
-  links?: Record<string, { by: string; at: string }>;
+  /** `auto` : incident ajouté tout seul (groupuscule du dossier ajouté à l'incident). */
+  links?: Record<string, { by: string; at: string; auto?: boolean }>;
   /** Lien public en lecture seule (/p/dossier/<jeton>). */
   publicToken?: string;
   /** Dossier d'enquête et de descente (formulaire imprimable de la Metro). */

@@ -435,7 +435,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
                     <TriangleAlert aria-hidden className="size-4 shrink-0 text-warn" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13.5px] font-medium">{title}</p>
-                      {by && <p className="text-[12px] text-text-3">Ajouté par {dir.agentName(by.by)}</p>}
+                      {by && <p className="text-[12px] text-text-3">{by.auto ? `Ajouté automatiquement (groupuscule revendiqué) · ${dir.agentName(by.by)}` : `Ajouté par ${dir.agentName(by.by)}`}</p>}
                     </div>
                     {i.closedAt ? <Badge>Clôturé</Badge> : <Badge tone="danger">En cours</Badge>}
                     <Link href={`/police/incidents/${i.id}`} aria-label="Ouvrir l'incident" title="Ouvrir l'incident" className={iconBtn}>

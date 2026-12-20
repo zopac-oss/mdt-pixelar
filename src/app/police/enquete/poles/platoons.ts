@@ -21,6 +21,8 @@ export const PLATOONS = [
     role: "C Platoon",
     name: "Platoon C",
     code: "CI",
+    /** Pas d'encadrement au Platoon C : seul le Lieutenant CI valide (choix de Kiwis). */
+    supervisors: 0,
     unit: "Criminal Investigations",
     mission: "Enquêtes, filatures et surveillance.",
     ranks: ["Lieutenant CI", "Detective III", "Detective II", "Detective I", "Investigator Trainee"],
@@ -74,7 +76,7 @@ export const K9_SPECIALTIES = ["Détection d'armes", "Détection de stupéfiants
 
 /**
  * Niveau d'un agent dans un pôle, tiré de son grade de pôle :
- * le premier grade dirige (Lieutenant), le deuxième encadre (Sergeant, Detective III),
+ * le premier grade dirige (Lieutenant), le deuxième encadre (Sergeant ; pas d'encadrement au Platoon C),
  * le dernier est en formation (Trainee), les autres sont membres.
  */
 export type Tier = "command" | "lead" | "supervisor" | "member" | "trainee";
@@ -87,8 +89,9 @@ export const TIER_LABEL: Record<Tier, string> = {
 };
 export function tierOf(p: Platoon, rank: string | undefined): Exclude<Tier, "command"> {
   const i = rank ? (p.ranks as readonly string[]).indexOf(rank) : -1;
+  const sup = "supervisors" in p ? p.supervisors : 1;
   if (i === 0) return "lead";
-  if (i === 1) return "supervisor";
+  if (i >= 1 && i <= sup) return "supervisor";
   if (i === p.ranks.length - 1) return "trainee";
   return "member";
 }
