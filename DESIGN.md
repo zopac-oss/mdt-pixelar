@@ -46,7 +46,7 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 - Tout le texte de l'interface est en français.
 - Menu latéral : un seul groupe ouvert à la fois, sans exception (ouvrir un groupe referme les autres). Choix de Kiwis : aucun groupe toujours ouvert.
 - Tableau de bord : tient dans l'écran sans défilement, avec des blocs compacts.
-- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources, puis Justice, les divisions (page « Accueil » en premier ; menu de la Metropolitan Division : Accueil (calendrier, bibliothèque, matériel), Rapports, les Platoons, puis Commandement Metro réservé au CO, à l'ACO et au Command Staff), Supervision et Command Staff.
+- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources, puis Justice, les divisions (page « Accueil » en premier ; menu de la Metropolitan Division : Accueil (calendrier, bibliothèque, matériel), Rapports, les Platoons, puis Commandement réservé au CO, à l'ACO et au Command Staff), Supervision et Command Staff.
 
 ## Reprendre l'UI avec Claude
 

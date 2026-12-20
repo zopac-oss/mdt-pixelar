@@ -155,7 +155,7 @@ export const NAV: NavGroup[] = [
       { label: "Platoon D - BS", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d", color: "#ef4444" },
       { label: "Platoon K9", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9", color: "#eab308" },
       { label: "Platoon H - EP", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h", color: "#a855f7" },
-      { label: "Commandement Metro", href: "/police/enquete/commandement", icon: Crown, ready: true, access: "metro-command" },
+      { label: "Commandement", href: "/police/enquete/commandement", icon: Crown, ready: true, access: "metro-command" },
     ],
   },
   {

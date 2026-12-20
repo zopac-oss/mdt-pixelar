@@ -125,3 +125,11 @@ export async function revokeClearance(fileId: string, agent: string) {
   form.set("op", "revoke");
   await setClearance({}, form);
 }
+
+/** Supprime une décision de l'historique (une copie reste dans le journal). */
+export async function deleteDecision(id: string) {
+  await requireCommand();
+  const { trash } = await import("@/lib/audit");
+  await trash("metro-decision", id, "Décision du commandement supprimée", (d) => `${d.kind} : ${d.text}`);
+  done();
+}

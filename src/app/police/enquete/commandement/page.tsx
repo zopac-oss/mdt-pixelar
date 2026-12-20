@@ -17,10 +17,11 @@ import { listMetroReports } from "../rapports/data";
 import { listViews } from "../journal";
 import type { MetroEvent } from "../accueil/types";
 import { ClearanceForm, DecisionForm, RankForm } from "./Forms";
-import { revokeClearance, setConfidential } from "./actions";
+import { deleteDecision, revokeClearance, setConfidential } from "./actions";
+import { RowDelete } from "../../registry/RowDelete";
 import { FREE_DECISIONS, type MetroDecision } from "./types";
 
-export const metadata: Metadata = { title: "Commandement Metro" };
+export const metadata: Metadata = { title: "Commandement" };
 
 const TABS = [
   { key: "platoons", label: "Les cinq Platoons" },
@@ -45,7 +46,7 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
       <div className="mx-auto mt-16 max-w-[460px] card p-7 text-center">
         <Lock aria-hidden className="mx-auto size-6 text-accent" />
         <h1 className="mt-3 text-[17px] font-semibold">Accès réservé</h1>
-        <p className="mt-2 text-[13.5px] text-text-2">Le salon de commandement est réservé au Commanding Officer, à l&apos;ACO et au Command Staff.</p>
+        <p className="mt-2 text-[13.5px] text-text-2">Le Commandement est réservé au Commanding Officer, à l&apos;ACO et au Command Staff.</p>
       </div>
     );
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "platoons";
@@ -59,7 +60,7 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
 
   return (
     <>
-      <MetroTitle title="Commandement Metro" description="Pilotage des cinq Platoons : effectifs, grades, habilitations et traçabilité" />
+      <MetroTitle title="Commandement" description="Pilotage des cinq Platoons : effectifs, grades, habilitations et traçabilité" />
       <nav aria-label="Parties du commandement" className="mb-4 flex flex-wrap items-center gap-x-1 border-b border-line">
         {TABS.map((t) => (
           <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}>
@@ -242,7 +243,7 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
           filters={[...new Set(sortedDecisions.map((d) => d.kind))]}
           toolbar={<DecisionForm kinds={FREE_DECISIONS} poles={poleOpts} agents={agentOpts} />}
           empty="Aucune décision. Les nominations, promotions et habilitations s'y ajoutent toutes seules."
-          columns={[{ label: "Date" }, { label: "Décision" }, { label: "Agent" }, { label: "Détail" }, { label: "Par" }]}
+          columns={[{ label: "Date" }, { label: "Décision" }, { label: "Agent" }, { label: "Détail" }, { label: "Par" }, { label: "", align: "right" }]}
           rows={sortedDecisions.map((d) => ({
             id: d.id,
             search: `${d.kind} ${d.text} ${d.reason ?? ""} ${d.agentId ? dir.agentName(d.agentId) : ""} ${dir.agentName(d.by)}`,
@@ -259,6 +260,7 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
                 {d.reason && <span className="block text-[12px] text-text-3">Motif : {d.reason}</span>}
               </span>,
               dir.agentName(d.by),
+              <RowDelete key="del" action={deleteDecision.bind(null, d.id)} label="cette décision" />,
             ],
           }))}
         />
