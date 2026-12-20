@@ -43,9 +43,24 @@ function cleanAttrs(tag: string, raw: string) {
   return out.length ? " " + out.join(" ") : "";
 }
 
+/**
+ * Émojis collés depuis Discord ou un site : leur image (souvent bloquée hors de Discord) devient l'émoji lui-même.
+ * Un émoji personnalisé Discord (« :nom: ») garde son image, à la taille du texte.
+ */
+export function emojiImages(html: string) {
+  return html.replace(/<img\b[^>]*>/gi, (img) => {
+    const alt = img.match(/\balt\s*=\s*"([^"]*)"/i)?.[1] ?? img.match(/\balt\s*=\s*'([^']*)'/i)?.[1] ?? "";
+    const src = img.match(/\bsrc\s*=\s*"([^"]*)"/i)?.[1] ?? "";
+    const unicode = !!alt && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(alt) && !/[a-z0-9]/i.test(alt);
+    if (unicode) return alt;
+    if (/^https:\/\/(cdn|media)\.discordapp\.(com|net)\/emojis\//i.test(src)) return `<img src="${src}" alt="${alt}" width="22">`;
+    if (/discord(app)?\.com\/assets\/|twemoji|emoji/i.test(src) || /class\s*=\s*["'][^"']*emoji/i.test(img)) return alt || "";
+    return img;
+  });
+}
+
 export function sanitizeHtml(html: string, max = 400_000) {
-  return html
-    .slice(0, max)
+  return emojiImages(html.slice(0, max))
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(DROP_WITH_CONTENT, "")
     .replace(/<\/?([a-zA-Z0-9]+)([^>]*)>/g, (all, t: string, attrs: string) => {

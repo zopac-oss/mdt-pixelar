@@ -25,6 +25,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { emojiImages } from "@/lib/html";
 import { shrinkPhoto } from "@/app/police/citizens/photo";
 
 /* L'éditeur s'appuie sur execCommand : ancien mais toujours pris en charge par les navigateurs, et sans dépendance. */
@@ -279,9 +280,18 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
               onBlur={sync}
               onPaste={(e) => {
                 const img = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
-                if (img) {
+                const html = e.clipboardData.getData("text/html");
+                if (img && !html) {
                   e.preventDefault();
                   addImage(img);
+                } else if (html) {
+                  // Texte collé (Discord, site…) : émojis en texte, et les couleurs du site d'origine retirées pour garder le thème du MDT
+                  e.preventDefault();
+                  const clean = emojiImages(strip(html))
+                    .replace(/<\/?(html|body|head|meta)[^>]*>/gi, "")
+                    .replace(/(background(-color)?|color)\s*:[^;"']*;?/gi, "");
+                  run("insertHTML", clean);
+                  sync();
                 }
               }}
               style={{ minHeight }}

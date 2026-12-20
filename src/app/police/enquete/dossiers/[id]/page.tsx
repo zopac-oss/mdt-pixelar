@@ -20,6 +20,7 @@ import { MemberPhoto } from "../MemberPhoto";
 import { unlinkFileItem } from "../actions";
 import { canOpenFile, fileGroup, filePhotos } from "../model";
 import { logView } from "../../journal";
+import { sanitizeHtml } from "@/lib/html";
 
 export const metadata: Metadata = { title: "Dossier d'enquête" };
 
@@ -382,7 +383,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
                         </>
                       }
                     >
-                      {d.html ? <div className="rich text-[13.5px] leading-relaxed" dangerouslySetInnerHTML={{ __html: d.html }} /> : <p className="text-[13.5px] whitespace-pre-line text-text-2">{d.text}</p>}
+                      {d.html ? <div className="rich text-[13.5px] leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(d.html) }} /> : <p className="text-[13.5px] whitespace-pre-line text-text-2">{d.text}</p>}
                     </Reveal>
                   </div>
                   <Remove file={file.id} item={d.id} label={`Supprimer ${d.title}`} />

@@ -13,6 +13,7 @@ import { MetroTitle } from "./MetroTitle";
 import { canPlanFor, metroAccess, planScopes, seesScope, type MetroAccess } from "./access";
 import { PLATOONS, platoon } from "./poles/platoons";
 import { logView } from "./journal";
+import { sanitizeHtml } from "@/lib/html";
 import { PoleIcon } from "./PoleIcon";
 import { listMetroReports } from "./rapports/data";
 import { CopyButton } from "./dossiers/FileForms";
@@ -455,7 +456,7 @@ async function Library({ a, me, selected, filter, scopes }: { a: MetroAccess; me
                   </div>
                 )}
               </header>
-              <div className="rich text-[14px] leading-relaxed" dangerouslySetInnerHTML={{ __html: doc.html }} />
+              <div className="rich text-[14px] leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(doc.html) }} />
             </article>
           )}
         </div>
