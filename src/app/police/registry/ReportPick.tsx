@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 export type ReportOpt = { value: string; label: string; citizens: string[] };
 
-/** Rapport lié : seulement les rapports du détenu choisi, le plus récent déjà sélectionné. */
-export function ReportPick({ name, label, reports, citizen: fixed }: { name: string; label: string; reports: ReportOpt[]; citizen?: string }) {
+/** Rapport lié : seulement les rapports du citoyen choisi, le plus récent déjà sélectionné. */
+export function ReportPick({ name, label, reports, citizen: fixed, who = "détenu" }: { name: string; label: string; reports: ReportOpt[]; citizen?: string; who?: string }) {
   const box = useRef<HTMLLabelElement>(null);
   const [citizen, setCitizen] = useState(fixed ?? "");
   // Le détenu est choisi dans un autre champ (caché « citizen ») : on suit sa valeur
@@ -35,7 +35,7 @@ export function ReportPick({ name, label, reports, citizen: fixed }: { name: str
             <option value="">Aucun rapport</option>
           </>
         ) : (
-          <option value="">{citizen ? "Aucun rapport pour ce détenu" : "Choisissez d'abord le détenu"}</option>
+          <option value="">{citizen ? `Aucun rapport pour ce ${who}` : `Choisissez d'abord le ${who}`}</option>
         )}
       </select>
     </label>

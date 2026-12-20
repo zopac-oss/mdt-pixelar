@@ -154,10 +154,14 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     const reason = text(form, "reason").slice(0, 1000);
     if (!serial) return { error: "Indiquez le numéro de série du bracelet." };
     if (!reason) return { error: "Indiquez les motifs de la pose." };
+    // Rapport d'arrestation lié (facultatif) : un vrai rapport du citoyen
+    const report = text(form, "report").split(/\s/)[0].toUpperCase();
+    if (report && !(await list<ArrestReport>("report")).some((r) => r.number === report && r.citizenIds.includes(owner)))
+      return { error: "Ce rapport d'arrestation n'existe pas pour ce citoyen." };
     if ((await list<Bracelet>("bracelet")).some((b) => b.citizenId === owner && b.status === "Actif" && b.endsAt > now))
       return { error: "Ce citoyen porte déjà un bracelet actif." };
     const ends = new Date(new Date(now).getTime() + hours * 3600000).toISOString();
-    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif", agentId: me.username, serial, reason });
+    await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif", agentId: me.username, serial, reason, report: report || undefined });
   } else {
     const k = text(form, "statementKind") as Statement["kind"];
     if (!["Plainte", "Déposition", "Interrogatoire"].includes(k)) return { error: "Type de déclaration inconnu." };

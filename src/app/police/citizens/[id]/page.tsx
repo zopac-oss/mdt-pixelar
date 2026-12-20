@@ -186,7 +186,7 @@ async function CitizenView({
                 ticket: ticketFields(c.id),
                 complaint: statementFields("Plainte", c.id),
                 deposition: statementFields("Déposition", c.id),
-                bracelet: braceletFields(c.id),
+                bracelet: braceletFields(c.id, reportOptions(data.reports.filter((r) => r.status !== "Brouillon"))),
                 prison: prisonFields(c.id, reportOptions(data.reports.filter((r) => r.status !== "Brouillon"))),
                 wanted: warrantFields(c.id),
               }}
@@ -440,7 +440,13 @@ function Judicial({ d }: { d: CitizenData }) {
             <ul className="divide-y divide-line">
               {bracelets.map((b) => (
                 <li key={b.id} className="flex items-center gap-3 px-5 py-3">
-                  <span className="tabular min-w-0 flex-1 text-[13.5px]">Du {formatDateTime(b.startedAt)} au {formatDateTime(b.endsAt)}</span>
+                  <span className="tabular min-w-0 flex-1 text-[13.5px]">
+                    Du {formatDateTime(b.startedAt)} au {formatDateTime(b.endsAt)}
+                    {b.report && (() => {
+                      const r = reports.find((x) => x.number === b.report);
+                      return r ? <> · <Link href={`/police/registry/arrest-reports/${r.id}`} className="font-mono text-[12.5px] text-accent hover:underline">{b.report}</Link></> : <> · <span className="font-mono text-[12.5px]">{b.report}</span></>;
+                    })()}
+                  </span>
                   <Badge tone={b.status === "Actif" ? "warn" : "neutral"}>{b.status}</Badge>
                 </li>
               ))}

@@ -25,7 +25,7 @@ export const ticketFields = (citizenId?: string): FieldSpec[] => [
   { name: "note", label: "Remarque", type: "textarea" },
 ];
 
-/** Rapports proposés pour une incarcération : « RA-2026-0001 · titre », le numéro seul est gardé. */
+/** Rapports proposés pour une incarcération ou une pose de bracelet : « RA-2026-0001 · titre », le numéro seul est gardé. */
 export const reportOptions = (reports: { number: string; title: string; citizenIds: string[]; createdAt: string }[]): ReportOpt[] =>
   [...reports].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r) => ({ value: r.number, label: `${r.number} · ${r.title}`.slice(0, 90), citizens: r.citizenIds }));
 
@@ -36,10 +36,11 @@ export const prisonFields = (citizenId?: string, reports: ReportOpt[] = []): Fie
   { name: "reason", label: "Motif", type: "textarea", required: true },
 ];
 
-export const braceletFields = (citizenId?: string): FieldSpec[] => [
+export const braceletFields = (citizenId?: string, reports: ReportOpt[] = []): FieldSpec[] => [
   who("Citoyen", citizenId),
   { name: "hours", label: "Durée (heures)", type: "number", required: true, defaultValue: "24", hint: "72 h au plus (3 jours)." },
   { name: "serial", label: "N° de série du bracelet", type: "text", required: true, placeholder: "Ex. BR-0042" },
+  { name: "report", label: "Rapport d'arrestation lié", type: "report", reports, citizen: citizenId, who: "citoyen" },
   { name: "reason", label: "Motifs", type: "textarea", required: true, placeholder: "Ex. Libération conditionnelle, interdiction de quitter Los Santos" },
 ];
 

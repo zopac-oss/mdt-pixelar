@@ -275,6 +275,8 @@ export type Bracelet = {
   agentId?: string;
   serial?: string;
   reason?: string;
+  /** Rapport d'arrestation lié, par son numéro (RA-AAAA-0000). */
+  report?: string;
 };
 
 export type Statement = {

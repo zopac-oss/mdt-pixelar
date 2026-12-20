@@ -47,7 +47,7 @@ async function load(kind: string, id: string): Promise<Doc | null> {
     const b = (await listBracelets()).find((x) => x.id === id);
     if (!b) return null;
     const hours = Math.max(1, Math.round((new Date(b.endsAt).getTime() - new Date(b.startedAt).getTime()) / 3600000));
-    return { citizenId: b.citizenId, agentId: b.agentId, date: b.startedAt, status: b.status, details: [["N° de série", b.serial ?? "—"], ["Pose", formatDateTime(b.startedAt)], ["Fin", formatDateTime(b.endsAt)], ["Durée", `${hours} h`], ["Statut", b.status]], text: b.reason, textTitle: "Motifs" };
+    return { citizenId: b.citizenId, agentId: b.agentId, date: b.startedAt, status: b.status, details: [["N° de série", b.serial ?? "—"], ["Pose", formatDateTime(b.startedAt)], ["Fin", formatDateTime(b.endsAt)], ["Durée", `${hours} h`], ["Rapport lié", b.report], ["Statut", b.status]], text: b.reason, textTitle: "Motifs" };
   }
   return null;
 }

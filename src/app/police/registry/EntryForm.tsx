@@ -17,7 +17,7 @@ export type FieldSpec =
   | { name: string; label: string; type: "citizen"; required?: boolean }
   | { name: string; label: string; type: "photos"; required?: boolean; max?: number }
   | { name: string; type: "qa" }
-  | { name: string; label: string; type: "report"; reports: ReportOpt[]; citizen?: string }
+  | { name: string; label: string; type: "report"; reports: ReportOpt[]; citizen?: string; who?: string }
   | { name: string; type: "hidden"; value: string };
 
 /** Bouton « Ajouter » (en haut à droite de la page) qui ouvre le formulaire dans une fenêtre. */
@@ -78,7 +78,7 @@ export function EntryFormBody({
         {fields.map((f) => {
           if (f.type === "hidden") return <input key={f.name} type="hidden" name={f.name} value={f.value} />;
           if (f.type === "qa") return <QaField key={f.name} />;
-          if (f.type === "report") return <ReportPick key={f.name} name={f.name} label={f.label} reports={f.reports} citizen={f.citizen} />;
+          if (f.type === "report") return <ReportPick key={f.name} name={f.name} label={f.label} reports={f.reports} citizen={f.citizen} who={f.who} />;
           const dv = values?.[f.name];
           if (f.type === "textarea")
             return (
