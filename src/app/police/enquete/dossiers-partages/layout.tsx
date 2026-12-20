@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { MetroGate } from "../MetroGate";
+import { PoleCBar } from "../poles/PoleCBar";
 
-/** Outil d'enquête : réservé au C Platoon (et au commandement de la Metro). */
+/** Outil d'enquête intégré au Platoon C : réservé au Platoon C (et au commandement de la Metro). */
 export default function PoleCLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={null}>
-      <MetroGate pole="c">{children}</MetroGate>
+      <MetroGate pole="c">
+        <PoleCBar />
+        {children}
+      </MetroGate>
     </Suspense>
   );
 }

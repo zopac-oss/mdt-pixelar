@@ -23,9 +23,6 @@ import {
   KeyRound,
   ShieldCheck,
   FileWarning,
-  FolderSearch,
-  UsersRound,
-  Pill,
   Megaphone,
   CalendarRange,
   MessageSquare,
@@ -35,7 +32,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  Shield, Search, Bomb, Dog, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
+  Shield, Search, Bomb, Dog, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
 export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "spv" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -148,19 +145,13 @@ export const NAV: NavGroup[] = [
     access: "metro",
     items: [
       { label: "Accueil", href: "/police/enquete", icon: LayoutDashboard, ready: true },
-      { label: "Bureau personnel", href: "/police/enquete/bureau", icon: NotebookPen, ready: true },
       { label: "Rapports", href: "/police/enquete/rapports", icon: FileText, ready: true },
-      { label: "Membres", href: "/police/enquete/membres", icon: Users, ready: true },
-      { label: "B Platoon · TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
-      { label: "C Platoon · Enquêtes", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c" },
-      { label: "Dossiers d'enquête", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true, access: "pole-c" },
-      { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true, access: "pole-c" },
-      { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true, access: "pole-c" },
-      { label: "Carte de territoire", href: "/police/enquete/positions", icon: Map, ready: true, access: "pole-c" },
-      { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true, access: "pole-c" },
-      { label: "D Platoon · Bomb Squad", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d" },
-      { label: "K9 Platoon", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9" },
-      { label: "H Platoon · Protection", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h" },
+      { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true },
+      { label: "Platoon B - TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
+      { label: "Platoon C - CI", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c" },
+      { label: "Platoon D - BS", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d" },
+      { label: "Platoon K9", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9" },
+      { label: "Platoon H - EP", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h" },
     ],
   },
   {
@@ -195,7 +186,7 @@ export const EXTRA: NavItem[] = [
 ];
 
 /** Pages regroupées sous un même lien du menu (onglets d'une même page). */
-const SAME: Record<string, string[]> = { "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
+const SAME: Record<string, string[]> = { "/police/enquete/poles/c": ["/police/enquete/dossiers", "/police/enquete/dossiers-partages", "/police/enquete/groupuscules", "/police/enquete/drogues"], "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
 const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 export const isActive = (pathname: string, href: string) => under(pathname, href) || (SAME[href] ?? []).some((h) => under(pathname, h));
 

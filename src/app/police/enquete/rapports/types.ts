@@ -129,7 +129,7 @@ export const REPORT_TYPES: ReportType[] = [
       { id: "fiabilite", label: "Fiabilité de la source", kind: "select", required: true, options: ["A · Totalement fiable", "B · Habituellement fiable", "C · Assez fiable", "D · Pas toujours fiable", "E · Peu fiable", "F · Fiabilité inconnue"] },
       { id: "credibilite", label: "Crédibilité de l'information", kind: "select", required: true, options: ["1 · Confirmée", "2 · Probable", "3 · Possible", "4 · Douteuse", "5 · Improbable", "6 · Invérifiable"] },
       { id: "information", label: "Information", kind: "textarea", required: true },
-      { id: "diffusion", label: "Diffusion", kind: "select", options: ["C Platoon seulement", "Metropolitan Division", "Tout le LSPD"] },
+      { id: "diffusion", label: "Diffusion", kind: "select", options: ["Platoon C seulement", "Metropolitan Division", "Tout le LSPD"] },
     ],
     links: ["citizens", "vehicles", "weapons", "file", "group"],
     roles: ["Cible", "Contact", "Autre"],

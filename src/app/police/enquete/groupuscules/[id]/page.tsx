@@ -52,11 +52,6 @@ export default async function GroupPage({ params }: PageProps<"/police/enquete/g
             )}
           </div>
         </Panel>
-        <Panel title="Territoire">
-          <p className="px-5 pb-5">
-            <Link href={`/police/enquete/positions?gang=${g.id}`} className="text-[13.5px] text-accent-ink hover:underline">Ouvrir la carte du territoire</Link>
-          </p>
-        </Panel>
         <Panel title="Drogues">
           {own.length ? (
             <ul className="flex flex-wrap gap-2 px-5 pb-5">

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, FilePlus2, FolderSearch, Hash, Map as MapIcon, MessagesSquare, Pill, UsersRound } from "lucide-react";
+import { Check, FilePlus2, FolderSearch, Hash, MessagesSquare, Pill, UsersRound } from "lucide-react";
 import { directory, fullName, listFiles, listGroups, listStatements } from "@/lib/data";
 import { requireMe } from "@/lib/me";
 import { Badge, Empty, Panel } from "@/components/ui";
@@ -13,12 +13,13 @@ import { ChatBox } from "@/app/police/justice/tchat/ChatBox";
 import { POLE_ROOMS, RIGHTS, TIER_LABEL, K9_SPECIALTIES, platoon, tierOf, type Tier } from "../platoons";
 import { poleMessages } from "../messages";
 import { postPoleMessage } from "../actions";
-import { canManagePole, canReviewPole, canSeePole, listMetroMembers, metroAccess, myPoles } from "../../access";
+import { canManagePole, canReviewPole, canSeePole, listMetroMembers, metroAccess } from "../../access";
 import { PoleIcon } from "../../PoleIcon";
 import { canOpenFile } from "../../dossiers/model";
 import { listDogs, listMetroReports } from "../../rapports/data";
 import { DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportType, shownDate, typesFor } from "../../rapports/types";
 import { AddMember, DogForm, MemberRow } from "../PoleForms";
+import { C_TOOLS, tabClass } from "../PoleCBar";
 
 export const metadata: Metadata = { title: "Pôle de la Metropolitan Division" };
 
@@ -50,7 +51,6 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
   const poleReports = reports.filter((r) => r.pole === p.slug);
   const toReview = poleReports.filter((r) => r.status === "Soumis");
   const mine = a.poles[p.slug];
-  const others = myPoles(a).filter((x) => x.slug !== p.slug);
 
   return (
     <>
@@ -63,12 +63,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
             {t.key === "effectif" && <span className="tabular rounded bg-raised px-1.5 text-[11.5px] text-text-3">{members.length}</span>}
           </Link>
         ))}
-        {others.length > 0 && (
-          <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-3 text-[12.5px] text-text-3">
-            Autres pôles :
-            {others.map((o) => <Link key={o.slug} href={`/police/enquete/poles/${o.slug}`} className="rounded-full border border-line px-2.5 py-1 text-text-2 hover:border-line-strong hover:bg-raised">{o.name}</Link>)}
-          </span>
-        )}
+        {p.slug === "c" && C_TOOLS.map((t) => <Link key={t.href} href={t.href} className={tabClass(false)}>{t.label}</Link>)}
       </nav>
 
       {tab === "apercu" && (
@@ -251,12 +246,11 @@ async function InvestigationTools() {
     { href: "/police/enquete/dossiers", label: "Dossiers d'enquête", n: `${open.length} ouvert${open.length > 1 ? "s" : ""}`, icon: FolderSearch },
     { href: "/police/enquete/groupuscules", label: "Groupuscules", n: `${groups.filter((g) => g.status !== "Démantelé").length} actifs`, icon: UsersRound },
     { href: "/police/enquete/drogues", label: "Drogues", n: "Recensement", icon: Pill },
-    { href: "/police/enquete/positions", label: "Carte de territoire", n: "Zones des groupes", icon: MapIcon },
     { href: "/police/enquete/interrogatoires", label: "Interrogatoires", n: `${statements.filter((s) => s.kind === "Interrogatoire").length}`, icon: MessagesSquare },
   ];
   return (
-    <Panel title="Outils d'enquête (C Platoon)">
-      <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-3">
+    <Panel title="Outils d'enquête">
+      <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2">
         {tools.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="flex h-full items-center gap-3 rounded-[var(--radius-sm)] border border-line px-3 py-2.5 transition-colors duration-150 hover:border-line-strong hover:bg-hover">

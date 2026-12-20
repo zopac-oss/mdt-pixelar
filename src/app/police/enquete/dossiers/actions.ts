@@ -16,7 +16,7 @@ export type FileState = { error?: string; ok?: string };
 
 async function requireMe() {
   const me = await requireAgent();
-  if (!inPoleC(await metroAccess(me))) throw new Error("Réservé au C Platoon de la Metropolitan Division.");
+  if (!inPoleC(await metroAccess(me))) throw new Error("Réservé au Platoon C de la Metropolitan Division.");
   return me;
 }
 

@@ -11,7 +11,7 @@ import { DRUG_CATEGORIES, GROUP_STATUS, GROUP_TYPES, type Citizen, type GroupRec
 /** Réservé à la Metropolitan Division, vérifié ici et pas seulement dans le menu. */
 async function requireMe() {
   const me = await requireAgent();
-  if (!inPoleC(await metroAccess(me))) throw new Error("Réservé au C Platoon de la Metropolitan Division.");
+  if (!inPoleC(await metroAccess(me))) throw new Error("Réservé au Platoon C de la Metropolitan Division.");
   return me;
 }
 
@@ -159,8 +159,9 @@ export async function deleteDrug(form: FormData) {
 
 /* ---------- Interrogatoires : groupuscule lié ---------- */
 
+/** Interrogatoires : ouverts à toute la Metro (lien « Interrogatoires » du menu). */
 export async function linkStatementGroup(form: FormData) {
-  await requireMe();
+  if (!(await metroAccess(await requireAgent())).inMetro) return;
   const s = await get<Statement>("statement", text(form, "statement"));
   if (!s) return;
   const groupId = text(form, "group");

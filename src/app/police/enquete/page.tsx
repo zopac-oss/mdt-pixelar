@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown, FilePlus2, Lock } from "lucide-react";
+import { ChevronDown, FilePlus2, Lock, Users } from "lucide-react";
 import { directory, fullName } from "@/lib/data";
 import { requireMe } from "@/lib/me";
 import { Badge } from "@/components/ui";
@@ -35,6 +35,7 @@ export default async function MetroHome() {
           <h1 className="text-[24px] font-semibold tracking-tight">Metropolitan Division</h1>
           <p className="text-[13px] text-text-2">Enquêtes criminelles · opérations tactiques · équipe K9 · déminage · protection exécutive</p>
         </div>
+        <Link href="/police/enquete/membres" className="btn btn-ghost h-10"><Users aria-hidden className="size-4" /> Membres</Link>
         {myPoles(a).length > 0 && <Link href="/police/enquete/rapports/nouveau" className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>}
       </header>
 

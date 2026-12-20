@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { listAgents } from "@/lib/data";
 import { RANK_ORDER } from "@/lib/accounts";
-import { Avatar } from "@/components/ui";
+import { Avatar, BackLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { MetroTitle } from "../MetroTitle";
 import { photoSrc } from "@/lib/photo";
@@ -50,6 +50,7 @@ export default async function UnitMembersPage({ searchParams }: PageProps<"/poli
   const pill = (on: boolean) => cn("flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] text-text-2 hover:bg-hover", on ? "border-accent bg-accent-soft font-medium text-text" : "border-line");
   return (
     <>
+      <BackLink href="/police/enquete">Accueil Metro</BackLink>
       <MetroTitle
         icon={Users}
         tone="ok"
@@ -82,7 +83,7 @@ export default async function UnitMembersPage({ searchParams }: PageProps<"/poli
                     {a.profile?.commands.includes("Metropolitan Division") && <span className="rounded bg-accent px-1.5 py-px text-[10.5px] font-bold text-white">CO</span>}
                     {rec.get(a.id)?.aco && <span className="rounded bg-accent px-1.5 py-px text-[10.5px] font-bold text-white">ACO</span>}
                     {PLATOONS.filter((x) => a.profile?.roles.includes(x.role)).map((x) => (
-                      <span key={x.slug} className="rounded border border-line-strong px-1.5 py-px text-[10.5px] text-text-2">{x.name.replace(" Platoon", "")} · {rec.get(a.id)?.ranks[x.slug] ?? "sans grade"}</span>
+                      <span key={x.slug} className="rounded border border-line-strong px-1.5 py-px text-[10.5px] text-text-2">{x.name.replace("Platoon ", "")} · {rec.get(a.id)?.ranks[x.slug] ?? "sans grade"}</span>
                     ))}
                   </div>
                 </div>

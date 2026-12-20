@@ -8,7 +8,7 @@ export const PLATOONS = [
   {
     slug: "b",
     role: "B Platoon",
-    name: "B Platoon",
+    name: "Platoon B",
     code: "TRT",
     unit: "Tactical Response Team",
     mission: "Interventions tactiques et descentes de police.",
@@ -17,7 +17,7 @@ export const PLATOONS = [
   {
     slug: "c",
     role: "C Platoon",
-    name: "C Platoon",
+    name: "Platoon C",
     code: "CI",
     unit: "Criminal Investigations",
     mission: "Enquêtes, filatures et surveillance.",
@@ -26,7 +26,7 @@ export const PLATOONS = [
   {
     slug: "d",
     role: "D Platoon",
-    name: "D Platoon",
+    name: "Platoon D",
     code: "BS",
     unit: "Bomb Squad",
     mission: "Explosifs et neutralisation.",
@@ -35,7 +35,7 @@ export const PLATOONS = [
   {
     slug: "k9",
     role: "K9 Platoon",
-    name: "K9 Platoon",
+    name: "Platoon K9",
     code: "K9",
     unit: "Canine Operations",
     mission: "Détection canine : armes, stupéfiants, explosifs.",
@@ -44,8 +44,8 @@ export const PLATOONS = [
   {
     slug: "h",
     role: "H Platoon",
-    name: "H Platoon",
-    code: "PO",
+    name: "Platoon H",
+    code: "EP",
     unit: "Executive Protection",
     mission: "Protection municipale et VIP.",
     ranks: ["Lieutenant PO", "Sergeant PO", "Officer III Protection Officer", "Officer I Protection Trainee"],
