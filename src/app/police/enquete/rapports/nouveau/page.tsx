@@ -59,7 +59,7 @@ export default async function NewMetroReportPage({ searchParams }: PageProps<"/p
     return (
       <>
         <BackLink href={poles.length > 1 ? `/police/enquete/rapports/nouveau?${keep.slice(1)}` : "/police/enquete/rapports"}>{poles.length > 1 ? "Changer de pôle" : "Rapports Metro"}</BackLink>
-        <MetroTitle title={`Nouveau rapport · ${p.name}`} description={`${p.unit} : choisissez le modèle.`} />
+        <MetroTitle title={`Nouveau rapport · ${p.name}`} description="Choisissez le modèle." />
         <TypeList pole={p.slug} href={(x) => `?pole=${p.slug}&type=${x.id}${keep}`} />
       </>
     );
@@ -68,8 +68,7 @@ export default async function NewMetroReportPage({ searchParams }: PageProps<"/p
   return (
     <>
       <BackLink href={`/police/enquete/rapports/nouveau?pole=${p.slug}${keep}`}>Changer de modèle</BackLink>
-      <MetroTitle title={t.label} description={`${t.pole === "all" ? "Rapport commun à tous les Platoons" : `Rapport propre au ${p.name}`} · rédigé pour le ${p.name}. Soumis, il part à l'encadrement pour validation.`} />
-      <p className="mb-4 max-w-4xl rounded-[var(--radius)] border border-line bg-raised/40 px-4 py-3 text-[13px] leading-relaxed text-text-2"><span className="font-medium text-text">À quoi sert ce rapport : </span>{t.purpose}</p>
+      <MetroTitle title={t.label} description={`${p.name} · ${t.purpose}`} />
       <ReportForm type={t} pole={p.slug} options={options} preset={preset} />
     </>
   );

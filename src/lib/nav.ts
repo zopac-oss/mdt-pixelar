@@ -46,6 +46,8 @@ export type NavItem = {
   /** Réservé à une partie des agents (sinon : celui du groupe). */
   access?: NavAccess;
   badge?: NavBadge;
+  /** Couleur de l'icône (Platoons de la Metro). */
+  color?: string;
 };
 
 export type NavGroup = { key: string; label: string; access: NavAccess; items: NavItem[] };
@@ -145,11 +147,11 @@ export const NAV: NavGroup[] = [
     access: "metro",
     items: [
       { label: "Rapports", href: "/police/enquete/rapports", icon: FileText, ready: true },
-      { label: "Platoon B - TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
-      { label: "Platoon C - CI", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c" },
-      { label: "Platoon D - BS", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d" },
-      { label: "Platoon K9", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9" },
-      { label: "Platoon H - EP", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h" },
+      { label: "Platoon B - TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b", color: "#3b82f6" },
+      { label: "Platoon C - CI", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c", color: "#22c55e" },
+      { label: "Platoon D - BS", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d", color: "#ef4444" },
+      { label: "Platoon K9", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9", color: "#eab308" },
+      { label: "Platoon H - EP", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h", color: "#a855f7" },
     ],
   },
   {

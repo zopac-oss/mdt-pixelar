@@ -7,6 +7,7 @@
 export const PLATOONS = [
   {
     slug: "b",
+    color: "#3b82f6",
     role: "B Platoon",
     name: "Platoon B",
     code: "TRT",
@@ -16,6 +17,7 @@ export const PLATOONS = [
   },
   {
     slug: "c",
+    color: "#22c55e",
     role: "C Platoon",
     name: "Platoon C",
     code: "CI",
@@ -25,6 +27,7 @@ export const PLATOONS = [
   },
   {
     slug: "d",
+    color: "#ef4444",
     role: "D Platoon",
     name: "Platoon D",
     code: "BS",
@@ -34,6 +37,7 @@ export const PLATOONS = [
   },
   {
     slug: "k9",
+    color: "#eab308",
     role: "K9 Platoon",
     name: "Platoon K9",
     code: "K9",
@@ -43,6 +47,7 @@ export const PLATOONS = [
   },
   {
     slug: "h",
+    color: "#a855f7",
     role: "H Platoon",
     name: "Platoon H",
     code: "EP",
@@ -55,6 +60,8 @@ export type Platoon = (typeof PLATOONS)[number];
 export type PoleSlug = Platoon["slug"];
 export const PLATOON_ROLES: string[] = PLATOONS.map((p) => p.role);
 export const platoon = (slug: string | undefined) => PLATOONS.find((p) => p.slug === slug);
+/** Couleur du pôle, comme sur l'organigramme (bleu B, vert C, rouge D, jaune K9, violet H). */
+export const poleColor = (slug: string | undefined) => platoon(slug)?.color ?? "#5b9cff";
 
 /** Commandement de la division, au-dessus des pôles. */
 export const COMMAND = [

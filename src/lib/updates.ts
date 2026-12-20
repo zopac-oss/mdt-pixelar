@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Metropolitan Division", text: "Chaque Platoon a sa couleur de l’organigramme (B bleu, C vert, D rouge, K9 jaune, H violet) : icône du menu, en-tête de sa page, onglet actif, compteurs, modèles de rapport et badges des membres. Dans la hiérarchie, le chef et l’encadrement ressortent dans la couleur du Platoon. Les descriptions des modèles de rapport tiennent maintenant en une ligne." },
       { area: "Rapports Metro", text: "Au choix du modèle (et dans « Rédiger un rapport » d’un Platoon), les rapports sont rangés en deux blocs : « Rapports propres au Platoon » puis « Rapports communs à tous les Platoons ». Chaque modèle explique à quoi il sert et quand le rédiger ; ce texte est rappelé en haut du formulaire. La fiche du rapport indique s’il est propre au Platoon ou commun." },
       { area: "Rapports Metro", text: "Photos dans tous les rapports : jusqu’à 8 par rapport (fichier, glisser-déposer ou Ctrl+V). Elles s’affichent sur la fiche (clic pour agrandir) et sur le document imprimé ; en modification, on peut en retirer ou en ajouter." },
       { area: "Metropolitan Division", text: "Plus de barre de défilement sur les onglets des Platoons (B, C, D, K9, H) ni sur ceux d’un dossier d’enquête : les onglets passent à la ligne si la place manque." },

@@ -58,7 +58,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
       <PoleHeader slug={p.slug} tier={mine.tier} rank={mine.rank} actions={<Link href={`/police/enquete/rapports/nouveau?pole=${p.slug}`} className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>} />
       <nav aria-label="Parties du pôle" className="mb-4 flex flex-wrap items-center gap-x-1 border-b border-line">
         {tabs.map((t) => (
-          <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}>
+          <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "font-medium text-text" : "border-transparent")} style={tab === t.key ? { borderColor: p.color } : undefined}>
             {t.label}
             {t.key === "rapports" && review && toReview.length > 0 && <span className="tabular rounded bg-warn-soft px-1.5 text-[11.5px] text-warn">{toReview.length}</span>}
             {t.key === "effectif" && <span className="tabular rounded bg-raised px-1.5 text-[11.5px] text-text-3">{members.length}</span>}
@@ -71,8 +71,8 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="grid content-start gap-4">
             <div className="grid gap-3 sm:grid-cols-3">
-              <Stat label="Membres" value={members.length} href="?tab=effectif" />
-              <Stat label="Rapports" value={poleReports.length} href="?tab=rapports" />
+              <Stat label="Membres" value={members.length} href="?tab=effectif" color={p.color} />
+              <Stat label="Rapports" value={poleReports.length} href="?tab=rapports" color={p.color} />
               <Stat label="À valider" value={toReview.length} href={review ? "/police/enquete/rapports?vue=a-valider&pole=" + p.slug : "?tab=rapports"} warn={toReview.length > 0} />
             </div>
             <Panel title="Rédiger un rapport">
@@ -98,20 +98,26 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
             </Panel>
           </div>
           <Panel title="Hiérarchie du pôle">
-            <ol className="border-t border-line">
+            <ol className="space-y-1.5 border-t border-line px-4 py-3">
               {p.ranks.map((rank, i) => {
                 const who = members.filter((m) => rankOf.get(m.id) === rank);
+                const t = tierOf(p, rank);
+                const strong = t === "lead" || t === "supervisor";
                 return (
-                  <li key={rank} className="border-b border-line px-5 py-2.5 last:border-b-0">
-                    <p className="flex items-center gap-2 text-[13px] font-semibold"><span className="tabular text-text-3">{i + 1}.</span>{rank}</p>
-                    {who.length ? who.map((m) => <p key={m.id} className="mt-0.5 truncate pl-5 text-[12.5px] text-text-2">{m.matricule} | {fullName(m)}</p>) : <p className="mt-0.5 pl-5 text-[12px] text-text-3">Vacant</p>}
+                  <li key={rank} className="rounded-[var(--radius-sm)] border px-3 py-2" style={strong ? { borderColor: `${p.color}${t === "lead" ? "99" : "55"}`, background: `${p.color}${t === "lead" ? "1f" : "0f"}` } : { borderColor: "var(--line)" }}>
+                    <p className="flex items-center gap-2 text-[13px] font-semibold">
+                      <span className="tabular grid size-5 shrink-0 place-items-center rounded text-[11px] font-bold" style={strong ? { background: p.color, color: "#0b1222" } : { background: "var(--raised)", color: "var(--text-3)" }}>{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate" style={strong ? { color: p.color } : undefined}>{rank}</span>
+                      {strong && <span className="text-[10.5px] font-medium tracking-wide text-text-3 uppercase">{TIER_LABEL[t]}</span>}
+                    </p>
+                    {who.length ? who.map((m) => <p key={m.id} className="mt-0.5 truncate pl-7 text-[12.5px] text-text-2">{m.matricule} | {fullName(m)}</p>) : <p className="mt-0.5 pl-7 text-[12px] text-text-3">Vacant</p>}
                   </li>
                 );
               })}
               {members.some((m) => !rankOf.get(m.id)) && (
-                <li className="px-5 py-2.5">
+                <li className="rounded-[var(--radius-sm)] border border-dashed border-line px-3 py-2">
                   <p className="text-[13px] font-semibold text-text-3">Sans grade de pôle</p>
-                  {members.filter((m) => !rankOf.get(m.id)).map((m) => <p key={m.id} className="mt-0.5 truncate pl-5 text-[12.5px] text-text-2">{m.matricule} | {fullName(m)}</p>)}
+                  {members.filter((m) => !rankOf.get(m.id)).map((m) => <p key={m.id} className="mt-0.5 truncate pl-7 text-[12.5px] text-text-2">{m.matricule} | {fullName(m)}</p>)}
                 </li>
               )}
             </ol>
@@ -208,23 +214,29 @@ const rankIdx = (ranks: readonly string[], r: string | undefined) => (r ? ranks.
 
 function PoleHeader({ slug, tier, rank, actions }: { slug: string; tier?: Tier | null; rank?: string; actions?: React.ReactNode }) {
   const p = platoon(slug)!;
-  const level = tier === "command" ? "Commandement" : tier ? `${rank ?? "Sans grade de pôle"} · ${TIER_LABEL[tierOf(p, rank)]}` : undefined;
+  const level = tier === "command" ? "Commandement" : tier ? rank ?? "Sans grade de pôle" : undefined;
   return (
-    <header className="mb-4 flex flex-wrap items-center gap-4">
+    <header className="card relative mb-4 flex flex-wrap items-center gap-4 overflow-hidden px-5 py-4" style={{ backgroundImage: `linear-gradient(100deg, ${p.color}2e, transparent 55%)`, borderColor: `${p.color}55` }}>
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: p.color }} />
       <PoleIcon slug={p.slug} size={48} />
       <div className="min-w-0 flex-1">
-        <h1 className="text-[22px] font-semibold tracking-tight">{p.name} <span className="text-text-2">· {p.unit}</span></h1>
-        <p className="mt-0.5 text-[13px] text-text-2">Mission : {p.mission}{level && <span className="text-text-3"> · Vous : {level}</span>}</p>
+        <h1 className="text-[22px] font-bold tracking-wide uppercase" style={{ color: p.color }}>{p.name} <span className="text-[15px] font-semibold tracking-normal text-text normal-case">· {p.unit}</span></h1>
+        <p className="mt-0.5 text-[13px] text-text-2">{p.mission}</p>
       </div>
+      {level && (
+        <span className="rounded-full border px-3 py-1 text-[12.5px] font-medium" style={{ borderColor: `${p.color}88`, color: p.color, background: `${p.color}14` }}>
+          {level}{tier && tier !== "command" && <span className="text-text-3"> · {TIER_LABEL[tierOf(p, rank)]}</span>}
+        </span>
+      )}
       {actions}
     </header>
   );
 }
 
-function Stat({ label, value, href, warn }: { label: string; value: number; href: string; warn?: boolean }) {
+function Stat({ label, value, href, warn, color }: { label: string; value: number; href: string; warn?: boolean; color?: string }) {
   return (
     <Link href={href} className="card px-4 py-3 transition-colors duration-150 hover:bg-hover">
-      <span className={cn("tabular block text-[22px] font-semibold leading-tight", warn && "text-warn")}>{value}</span>
+      <span className={cn("tabular block text-[22px] font-semibold leading-tight", warn && "text-warn")} style={warn ? undefined : { color }}>{value}</span>
       <span className="block text-[13px] text-text-2">{label}</span>
     </Link>
   );
@@ -245,7 +257,7 @@ async function InvestigationTools() {
         {tools.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="flex h-full items-center gap-3 rounded-[var(--radius-sm)] border border-line px-3 py-2.5 transition-colors duration-150 hover:border-line-strong hover:bg-hover">
-              <t.icon aria-hidden className="size-4 shrink-0 text-accent" />
+              <t.icon aria-hidden className="size-4 shrink-0" style={{ color: platoon("c")!.color }} />
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-medium">{t.label}</span>
                 <span className="block truncate text-[12px] text-text-3">{t.n}</span>

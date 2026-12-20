@@ -56,12 +56,12 @@ export default async function UnitMembersPage({ searchParams }: PageProps<"/poli
         tone="ok"
         title="Membres de la division"
         count={metro.length}
-        description="Grade LSPD, pôles et grade de pôle. Les pôles se gèrent depuis leur page (onglet Effectif)."
+        description="Grade LSPD, Platoons et grade dans chaque Platoon."
         actions={canAco && <AcoForm agents={metro.map((a) => ({ id: a.id, name: `${a.matricule} | ${a.firstName} ${a.lastName}` }))} current={metro.filter((a) => rec.get(a.id)?.aco).map((a) => ({ id: a.id, name: `${a.matricule} | ${a.firstName} ${a.lastName}` }))} />}
       />
       <nav aria-label="Filtrer par pôle" className="mb-4 flex flex-wrap gap-1.5">
         <Link href="?" className={pill(!pole)}>Tous <span className="tabular text-[12px] text-text-3">({metro.length})</span></Link>
-        {PLATOONS.map((x) => <Link key={x.slug} href={`?pole=${x.slug}`} className={pill(pole === x.slug)}>{x.name} <span className="tabular text-[12px] text-text-3">({metro.filter((a) => a.profile?.roles.includes(x.role)).length})</span></Link>)}
+        {PLATOONS.map((x) => <Link key={x.slug} href={`?pole=${x.slug}`} className={pill(pole === x.slug)}><span aria-hidden className="size-2 rounded-full" style={{ background: x.color }} />{x.name} <span className="tabular text-[12px] text-text-3">({metro.filter((a) => a.profile?.roles.includes(x.role)).length})</span></Link>)}
         <Link href="?pole=sans" className={pill(pole === "sans")}>Sans pôle</Link>
       </nav>
       {agents.length ? (
@@ -83,7 +83,7 @@ export default async function UnitMembersPage({ searchParams }: PageProps<"/poli
                     {a.profile?.commands.includes("Metropolitan Division") && <span className="rounded bg-accent px-1.5 py-px text-[10.5px] font-bold text-white">CO</span>}
                     {rec.get(a.id)?.aco && <span className="rounded bg-accent px-1.5 py-px text-[10.5px] font-bold text-white">ACO</span>}
                     {PLATOONS.filter((x) => a.profile?.roles.includes(x.role)).map((x) => (
-                      <span key={x.slug} className="rounded border border-line-strong px-1.5 py-px text-[10.5px] text-text-2">{x.name.replace("Platoon ", "")} · {rec.get(a.id)?.ranks[x.slug] ?? "sans grade"}</span>
+                      <span key={x.slug} className="rounded border px-1.5 py-px text-[10.5px]" style={{ borderColor: `${x.color}77`, color: x.color, background: `${x.color}14` }}>{x.name.replace("Platoon ", "")} · {rec.get(a.id)?.ranks[x.slug] ?? "sans grade"}</span>
                     ))}
                   </div>
                 </div>

@@ -28,13 +28,13 @@ export async function PoleCBar() {
     <>
       <header className="mb-3 flex items-center gap-3">
         <PoleIcon slug="c" size={36} />
-        <p className="text-[15px] font-semibold">{p.name} <span className="text-text-2">· {p.unit}</span></p>
+        <p className="text-[15px] font-bold tracking-wide uppercase" style={{ color: p.color }}>{p.name} <span className="text-[14px] font-semibold tracking-normal text-text-2 normal-case">· {p.unit}</span></p>
       </header>
       <nav aria-label="Parties du Platoon C" className="mb-5 flex flex-wrap items-center gap-x-1 border-b border-line">
         {C_TABS.map((t) => <Link key={t.href} href={t.href} className={tabClass(false)}>{t.label}</Link>)}
         {C_TOOLS.map((t) => {
           const on = path === t.href || path.startsWith(t.href + "/") || (t.href === "/police/enquete/dossiers" && path.startsWith("/police/enquete/dossiers-partages"));
-          return <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className={tabClass(on)}>{t.label}</Link>;
+          return <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className={tabClass(on)} style={on ? { borderColor: p.color } : undefined}>{t.label}</Link>;
         })}
       </nav>
     </>

@@ -65,7 +65,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "b",
     label: "Rapport d'intervention tactique",
     description: "Descente, prise d'otages, individu barricadé, interpellation à haut risque.",
-    purpose: "À rédiger après chaque intervention du TRT sur le terrain. Il trace le déroulé de l'opération, le mode d'entrée, les moyens et la force employés, les interpellations et les blessés : c'est la pièce qui justifie l'usage de la force et sert au parquet.",
+    purpose: "Après une intervention : déroulé, force employée, interpellations.",
     fields: [
       { id: "operation", label: "Type d'opération", kind: "select", required: true, options: ["Descente / perquisition", "Prise d'otages", "Individu barricadé", "Interpellation à haut risque", "Escorte à risque", "Soutien d'unité", "Autre"] },
       { id: "entree", label: "Mode d'entrée", kind: "select", options: ["Dynamique", "Furtive", "Négociée", "Sans entrée"] },
@@ -83,7 +83,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "b",
     label: "Plan d'opération",
     description: "Préparation d'une descente : objectif, accès, répartition des équipes, repli.",
-    purpose: "À rédiger avant une descente ou une opération planifiée. Il fixe l'objectif, ce que l'on sait de la cible, les points d'entrée, le rôle de chaque équipe et le plan de repli, pour que tout le monde parte avec le même plan. Le rapport d'intervention suit l'opération.",
+    purpose: "Avant une descente : objectif, accès, rôle de chaque équipe.",
     fields: [
       { id: "objectif", label: "Objectif", kind: "textarea", required: true },
       { id: "renseignement", label: "Renseignements sur la cible", kind: "textarea", placeholder: "Occupants, armes connues, chiens, caméras…" },
@@ -101,7 +101,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "c",
     label: "Rapport de filature",
     description: "Suivi discret d'une cible : itinéraire, contacts, lieux fréquentés.",
-    purpose: "À rédiger après avoir suivi discrètement une cible. Il note les horaires, l'itinéraire, les contacts et les lieux fréquentés : ces observations alimentent le dossier d'enquête et peuvent justifier une demande de mandat.",
+    purpose: "Après le suivi d'une cible : trajets, contacts, lieux.",
     fields: [
       { id: "debut", label: "Début", kind: "datetime" },
       { id: "fin", label: "Fin", kind: "datetime" },
@@ -118,7 +118,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "c",
     label: "Rapport de surveillance",
     description: "Planque sur un lieu : allées et venues, véhicules, activité.",
-    purpose: "À rédiger après une planque sur un lieu fixe (bâtiment, point de deal, QG). Il consigne les allées et venues, les véhicules et l'activité observée pendant la période de surveillance.",
+    purpose: "Après une planque : allées et venues, véhicules, activité.",
     fields: [
       { id: "dispositif", label: "Dispositif", kind: "select", options: ["Planque en véhicule", "Planque en bâtiment", "Caméra", "Drone", "Réquisition (mandat)"] },
       { id: "debut", label: "Début", kind: "datetime" },
@@ -133,7 +133,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "c",
     label: "Note de renseignement",
     description: "Information d'une source, cotée selon sa fiabilité.",
-    purpose: "À rédiger quand une source (informateur) donne une information. La source n'est désignée que par un code ; sa fiabilité (A à F) et la crédibilité de l'information (1 à 6) permettent de savoir quel poids lui donner avant d'agir.",
+    purpose: "Info d'un informateur, cotée selon sa fiabilité.",
     fields: [
       { id: "source", label: "Code de la source", kind: "text", placeholder: "Ex. S-14 (jamais le nom réel)" },
       { id: "fiabilite", label: "Fiabilité de la source", kind: "select", required: true, options: ["A · Totalement fiable", "B · Habituellement fiable", "C · Assez fiable", "D · Pas toujours fiable", "E · Peu fiable", "F · Fiabilité inconnue"] },
@@ -149,7 +149,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "c",
     label: "Rapport d'enquête (synthèse)",
     description: "Point d'étape ou clôture : faits, éléments réunis, analyse, suites.",
-    purpose: "À rédiger à un point d'étape ou à la clôture d'une enquête. Il résume les faits, les éléments réunis et l'analyse, puis propose la suite : poursuivre, demander un mandat, planifier une descente avec le TRT, transmettre au parquet ou classer.",
+    purpose: "Point d'étape d'une enquête et suite à donner.",
     fields: [
       { id: "faits", label: "Faits", kind: "textarea", required: true },
       { id: "elements", label: "Éléments réunis", kind: "textarea", placeholder: "Preuves, témoignages, saisies, écoutes…" },
@@ -165,7 +165,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "d",
     label: "Rapport de déminage",
     description: "Engin découvert ou signalé : périmètre, neutralisation, résultat.",
-    purpose: "À rédiger après toute intervention sur un engin explosif. Il décrit l'origine de l'alerte, le type d'engin, le périmètre et l'évacuation, la méthode de neutralisation et le résultat, ainsi que les éléments saisis pour l'enquête.",
+    purpose: "Après une intervention sur un engin : périmètre, neutralisation, résultat.",
     fields: [
       { id: "alerte", label: "Origine de l'alerte", kind: "select", options: ["Appel citoyen", "Découverte en patrouille", "Menace / revendication", "Demande d'une unité", "Opération planifiée"] },
       { id: "engin", label: "Type d'engin", kind: "select", required: true, options: ["Engin explosif improvisé (IED)", "Colis suspect", "Grenade", "Explosif militaire", "Véhicule piégé", "Charge portée par une personne", "Autre"] },
@@ -184,7 +184,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "d",
     label: "Levée de doute",
     description: "Colis ou véhicule suspect vérifié rapidement.",
-    purpose: "À rédiger après la vérification rapide d'un objet ou d'un véhicule suspect. S'il est sans danger, le rapport clôt l'alerte ; si un engin est confirmé, un rapport de déminage doit suivre.",
+    purpose: "Vérification rapide d'un objet ou véhicule suspect.",
     fields: [
       { id: "objet", label: "Objet suspect", kind: "text", required: true, placeholder: "Sac abandonné, valise, véhicule…" },
       { id: "moyens", label: "Moyens de vérification", kind: "select", options: ["Visuel", "Robot", "Radiographie", "Chien K9", "Ouverture manuelle"] },
@@ -198,7 +198,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "d",
     label: "Rapport post-explosion",
     description: "Constatations après une explosion : charge, dégâts, indices.",
-    purpose: "À rédiger après une explosion déjà survenue. Il relève la charge estimée, les victimes, les dégâts et les indices sur place pour orienter l'enquête (accident ou acte criminel).",
+    purpose: "Constatations après une explosion : dégâts, indices.",
     fields: [
       { id: "charge", label: "Charge estimée", kind: "text" },
       { id: "victimes", label: "Victimes", kind: "text" },
@@ -215,7 +215,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "k9",
     label: "Rapport d'intervention canine",
     description: "Recherche avec un chien : contexte, zone, marquage, découvertes.",
-    purpose: "À rédiger après chaque recherche menée avec un chien (contrôle, perquisition, fouille de zone). Il indique le chien, le type de recherche, la zone fouillée, le marquage du chien et ce qui a été découvert : le marquage positif peut fonder une fouille.",
+    purpose: "Recherche avec un chien : zone, marquage, découvertes.",
     fields: [
       { id: "chien", label: "Chien", kind: "dog", required: true },
       { id: "specialite", label: "Recherche", kind: "select", required: true, options: [...K9_SPECIALTIES, "Recherche de personne", "Défense / interpellation"] },
@@ -232,7 +232,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "k9",
     label: "Fiche d'entraînement canin",
     description: "Séance d'entraînement d'un chien et de son maître-chien.",
-    purpose: "À rédiger après chaque séance d'entraînement d'un chien. Il suit la progression du binôme maître-chien et chien par spécialité, et sert à décider de son passage en service actif.",
+    purpose: "Séance d'entraînement d'un chien et de son maître.",
     fields: [
       { id: "chien", label: "Chien", kind: "dog", required: true },
       { id: "exercice", label: "Exercice", kind: "select", required: true, options: [...K9_SPECIALTIES, "Obéissance", "Recherche de personne", "Mordant"] },
@@ -248,7 +248,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "h",
     label: "Rapport de mission de protection",
     description: "Protection d'une personnalité : dispositif, itinéraire, incidents.",
-    purpose: "À rédiger après une mission de protection (maire, élus, VIP, convoi, transfert, événement). Il décrit le dispositif, l'itinéraire, le niveau de menace et tout incident survenu pendant la mission.",
+    purpose: "Après une protection : dispositif, itinéraire, incidents.",
     fields: [
       { id: "mission", label: "Mission", kind: "select", required: true, options: ["Protection municipale (maire, élus)", "Protection VIP", "Escorte / convoi", "Transfert de détenu", "Sécurisation d'événement"] },
       { id: "personnalite", label: "Personnalité protégée (si non recensée)", kind: "text" },
@@ -267,7 +267,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "h",
     label: "Analyse de risque",
     description: "Avant une mission : menaces identifiées et mesures préconisées.",
-    purpose: "À rédiger avant une mission de protection. Il recense les menaces connues sur la personnalité ou l'événement, évalue le niveau de risque et préconise les mesures et l'effectif nécessaires.",
+    purpose: "Avant une mission : menaces et mesures à prévoir.",
     fields: [
       { id: "personnalite", label: "Personnalité (si non recensée)", kind: "text" },
       { id: "evenement", label: "Événement ou déplacement", kind: "text", required: true },
@@ -286,7 +286,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "all",
     label: "Rapport d'entraînement",
     description: "Séance d'entraînement ou de formation du pôle.",
-    purpose: "Pour tous les Platoons : à rédiger après une séance d'entraînement ou de formation. Il garde la trace des exercices et de l'évaluation des participants, notamment des trainees.",
+    purpose: "Séance d'entraînement ou de formation du Platoon.",
     fields: [
       { id: "theme", label: "Thème", kind: "text", required: true },
       { id: "exercices", label: "Exercices", kind: "textarea" },
@@ -299,7 +299,7 @@ export const REPORT_TYPES: ReportType[] = [
     pole: "all",
     label: "Compte rendu libre",
     description: "Tout autre compte rendu du pôle.",
-    purpose: "Pour tous les Platoons : pour tout compte rendu qui n'entre dans aucun autre modèle (réunion, information, événement particulier). Il peut quand même être relié aux fiches du MDT.",
+    purpose: "Tout autre compte rendu (réunion, info, événement).",
     fields: [{ id: "contenu", label: "Contenu", kind: "textarea", required: true }],
     links: ["agents", "citizens", "vehicles", "weapons", "incident", "file", "group"],
   },

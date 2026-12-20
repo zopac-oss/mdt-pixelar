@@ -38,7 +38,7 @@ export default async function MetroReportsPage({ searchParams }: PageProps<"/pol
       <MetroTitle
         title="Rapports Metro"
         count={readable.length}
-        description="Rapports de vos pôles : rédaction, validation par l'encadrement, liaison avec les fiches du MDT."
+        description="Rapports de vos Platoons, validés par leur encadrement."
         actions={<div className="flex gap-2"><Link href="/police/enquete/membres" className="btn btn-ghost h-10"><Users aria-hidden className="size-4" /> Membres</Link>{poles.length > 0 && <Link href={`/police/enquete/rapports/nouveau${pole ? `?pole=${pole}` : ""}`} className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>}</div>}
       />
       <nav aria-label="Filtrer les rapports" className="mb-4 flex flex-wrap items-center gap-1.5">
@@ -51,7 +51,7 @@ export default async function MetroReportsPage({ searchParams }: PageProps<"/pol
         )}
         <span aria-hidden className="mx-1.5 h-5 w-px bg-line" />
         <Link href={q({ pole: undefined })} className={pill(!pole)}>Tous les pôles</Link>
-        {poles.map((p) => <Link key={p.slug} href={q({ pole: p.slug })} className={pill(pole === p.slug)}>{p.name}</Link>)}
+        {poles.map((p) => <Link key={p.slug} href={q({ pole: p.slug })} className={pill(pole === p.slug)}><span aria-hidden className="size-2 rounded-full" style={{ background: p.color }} />{p.name}</Link>)}
       </nav>
       <DataTable
         searchPlaceholder="Rechercher par numéro, titre, lieu, modèle…"
@@ -73,7 +73,7 @@ export default async function MetroReportsPage({ searchParams }: PageProps<"/pol
                 <span className="block truncate font-medium">{r.title}</span>
                 <span className="block truncate text-[12px] text-text-3">{t?.label} · {dir.agentName(r.createdBy)}</span>
               </span>,
-              <span key="p" className="text-text-2">{p?.name}</span>,
+              <span key="p" className="flex items-center gap-1.5 whitespace-nowrap text-text-2"><span aria-hidden className="size-2 rounded-full" style={{ background: p?.color }} />{p?.name}</span>,
               <span key="d" className="tabular whitespace-nowrap text-text-2">{shownDate(r.date)}</span>,
               <Badge key="s" tone={STATUS_TONE[r.status]}>{r.status}</Badge>,
             ],

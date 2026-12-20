@@ -101,7 +101,7 @@ export function NavList({ pathname, access, badges, hidden = [], shown = [] }: N
                           active ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:bg-hover hover:text-text",
                         )}
                       >
-                        <item.icon aria-hidden className={cn("size-4 shrink-0", active ? "text-text" : "text-text-3")} />
+                        <item.icon aria-hidden className={cn("size-4 shrink-0", active ? "text-text" : "text-text-3")} style={item.color ? { color: item.color } : undefined} />
                         <span className="truncate">{item.label}</span>
                         {n > 0 && <Count n={n} className="ml-auto" />}
                       </Link>
