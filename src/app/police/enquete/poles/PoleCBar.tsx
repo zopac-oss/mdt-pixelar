@@ -6,6 +6,7 @@ import { platoon } from "./platoons";
 
 /** Outils d'enquête intégrés au Platoon C : onglets en plus de ceux du pôle. */
 export const C_TOOLS = [
+  { href: "/police/enquete/dispatch", label: "Dispatch" },
   { href: "/police/enquete/dossiers", label: "Dossiers d'enquête" },
   { href: "/police/enquete/groupuscules", label: "Groupuscules" },
   { href: "/police/enquete/drogues", label: "Drogues" },

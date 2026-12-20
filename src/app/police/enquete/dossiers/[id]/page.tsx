@@ -94,6 +94,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
             {type && <Badge>{type}</Badge>}
             {file.confidential && <Badge tone="warn">Confidentiel</Badge>}
             {file.status === "Clos" && <Badge>Clos</Badge>}
+            {file.priority && file.priority !== "Normale" && <Badge tone={file.priority === "Urgente" ? "danger" : file.priority === "Haute" ? "warn" : "neutral"}>Priorité {file.priority.toLowerCase()}</Badge>}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[13px] text-text-3">
             {file.confidential && (
@@ -102,6 +103,10 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
               </span>
             )}
             <span>Créé par {dir.agentName(file.createdBy)} le {formatDateTime(file.createdAt)}</span>
+            <Link href="/police/enquete/dispatch" className="hover:text-text">
+              {file.leadId ? <>Enquêteur principal : <span className="text-text-2">{dir.agentName(file.leadId)}</span></> : "Pas encore attribué"}
+              {file.team?.length ? ` · Équipe : ${file.team.length}` : ""}
+            </Link>
           </p>
           {file.summary && <p className="mt-2 max-w-3xl text-[13.5px] whitespace-pre-line text-text-2">{file.summary}</p>}
         </div>

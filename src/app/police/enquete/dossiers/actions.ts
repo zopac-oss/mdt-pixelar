@@ -1,6 +1,9 @@
 "use server";
 
-import { inPoleC, metroAccess } from "@/app/police/enquete/access";
+import { canManagePole, inPoleC, metroAccess } from "@/app/police/enquete/access";
+import { logAction } from "@/lib/audit";
+import { directory } from "@/lib/data";
+import { platoon } from "../poles/platoons";
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -9,7 +12,7 @@ import { isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
 import { canOpenFile } from "./model";
 import { get, newId, put } from "@/lib/store";
 import { sanitizeHtml, htmlText } from "@/lib/html";
-import type { Citizen, Incident, MetroFile, Statement, Vehicle, Weapon } from "@/lib/data/types";
+import { FILE_PRIORITIES, type Citizen, type Incident, type MetroFile, type Statement, type Vehicle, type Weapon } from "@/lib/data/types";
 import { photoError } from "../../citizens/photo";
 
 export type FileState = { error?: string; ok?: string };
@@ -190,4 +193,62 @@ export async function saveRaid(_: FileState, form: FormData): Promise<FileState>
   f.raid = { fields, updatedAt: nowIso(), updatedBy: me.username };
   await save(f);
   return { ok: "Dossier de descente enregistré." };
+}
+
+/** Agents du Platoon C (rôle « C Platoon »), hors suspendus. */
+async function poleCAgents() {
+  const role = platoon("c")!.role;
+  const dir = await directory();
+  return { dir, ids: new Set(dir.agents.filter((x) => x.status !== "Suspendu" && x.profile?.roles.includes(role)).map((x) => x.id)) };
+}
+
+/** Un dossier confidentiel s'ouvre aux enquêteurs qu'on lui attribue. */
+function allowTeam(f: MetroFile) {
+  if (!f.confidential) return;
+  const add = [f.leadId, ...(f.team ?? [])].filter((x): x is string => !!x && x !== f.createdBy && !f.allowed.includes(x));
+  f.allowed = [...f.allowed, ...add];
+}
+
+/** Dispatch : enquêteur principal, équipe et priorité (chef du Platoon C et commandement). */
+export async function dispatchFile(_: FileState, form: FormData): Promise<FileState> {
+  const { me, f } = await load(form);
+  if (!f) return { error: "Dossier introuvable." };
+  if (!(await canManagePole(me, await metroAccess(me), "c"))) return { error: "Seuls le Lieutenant CI et le commandement attribuent les dossiers." };
+  const { dir, ids } = await poleCAgents();
+  const lead = text(form, "lead");
+  if (lead && !ids.has(lead)) return { error: "L'enquêteur principal doit faire partie du Platoon C." };
+  const team = [...new Set(form.getAll("team").map(String))].filter((x) => ids.has(x) && x !== lead);
+  const priority = text(form, "priority");
+  f.leadId = lead || undefined;
+  f.team = team;
+  f.priority = (FILE_PRIORITIES as readonly string[]).includes(priority) ? (priority as MetroFile["priority"]) : "Normale";
+  f.dispatchedAt = nowIso();
+  f.dispatchedBy = me.username;
+  allowTeam(f);
+  await save(f);
+  await logAction("Dispatch des enquêtes", `${f.name} : ${lead ? dir.agentName(lead) : "sans enquêteur principal"}`, { href: `/police/enquete/dossiers/${f.id}` });
+  return { ok: "Dossier attribué." };
+}
+
+/** « Je prends » : un enquêteur du Platoon C prend un dossier sans enquêteur principal. */
+export async function takeFile(form: FormData) {
+  const { me, f } = await load(form);
+  if (!f || f.leadId || f.status !== "Ouvert") return;
+  f.leadId = me.username;
+  f.team = (f.team ?? []).filter((x) => x !== me.username);
+  f.priority ??= "Normale";
+  f.dispatchedAt = nowIso();
+  f.dispatchedBy = me.username;
+  allowTeam(f);
+  await save(f);
+  await logAction("Dispatch des enquêtes", `${f.name} : pris en charge`, { href: `/police/enquete/dossiers/${f.id}` });
+}
+
+/** Rejoindre ou quitter l'équipe d'un dossier. */
+export async function toggleTeam(form: FormData) {
+  const { me, f } = await load(form);
+  if (!f || f.leadId === me.username) return;
+  const team = f.team ?? [];
+  f.team = team.includes(me.username) ? team.filter((x) => x !== me.username) : [...team, me.username];
+  await save(f);
 }

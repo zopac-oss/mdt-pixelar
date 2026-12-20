@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FolderOpen } from "lucide-react";
-import { listFiles, listGroups, listSimple } from "@/lib/data";
+import { directory, listFiles, listGroups, listSimple } from "@/lib/data";
 import { getMe } from "@/lib/me";
 import { cn } from "@/lib/cn";
 import { NewFileForm } from "./FileForms";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Dossiers d'enquête" };
 
 export default async function FilesPage({ searchParams }: PageProps<"/police/enquete/dossiers">) {
   const f = String((await searchParams).f ?? "");
-  const [all, groups, evidence, me] = await Promise.all([listFiles(), listGroups(), listSimple("evidence"), getMe()]);
+  const [all, groups, evidence, me, dir] = await Promise.all([listFiles(), listGroups(), listSimple("evidence"), getMe(), directory()]);
   const mine = all.filter((x) => canOpenFile(me, x));
   const filters = [
     { key: "", label: "Tous", n: mine.length },
@@ -43,7 +43,7 @@ export default async function FilesPage({ searchParams }: PageProps<"/police/enq
             const g = fileGroup(x, groups);
             return (
               <li key={x.id}>
-                <FileCard file={x} type={g?.type ?? (x.type !== "Autre" ? x.type : undefined)} photos={filePhotos(x, g, evidence).length} />
+                <FileCard file={x} type={g?.type ?? (x.type !== "Autre" ? x.type : undefined)} photos={filePhotos(x, g, evidence).length} lead={dir.agentName(x.leadId)} />
               </li>
             );
           })}

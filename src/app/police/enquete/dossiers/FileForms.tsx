@@ -8,7 +8,8 @@ import { Checkbox, FormMessage, Select, SubmitButton } from "@/components/form";
 import { Modal, ModalActions } from "@/components/Modal";
 import { CitizenCombo } from "@/components/CitizenCombo";
 import { RichEditor } from "@/components/RichEditor";
-import { addFileDocument, addFileMember, createFile, linkFileItem, makePublicLink, setFileAccess, type FileState } from "./actions";
+import { addFileDocument, addFileMember, createFile, dispatchFile, linkFileItem, makePublicLink, setFileAccess, type FileState } from "./actions";
+import { FILE_PRIORITIES } from "@/lib/data/types";
 import { area, field, lbl } from "../GroupForms";
 
 type Option = { id: string; name: string };
@@ -223,6 +224,44 @@ export function AccessForm({ file, status, confidential, agents }: { file: strin
       </label>
       <FormMessage state={state} />
       <SubmitButton>Enregistrer</SubmitButton>
+    </form>
+  );
+}
+
+/** Fenêtre « Attribuer » du dispatch : enquêteur principal, équipe, priorité. */
+export function DispatchForm({ file, name, lead, team, priority, agents, label = "Attribuer" }: { file: string; name: string; lead?: string; team: string[]; priority?: string; agents: Option[]; label?: string }) {
+  return (
+    <Modal title="Attribuer le dossier" subtitle={name} triggerClass="btn btn-ghost h-9" trigger={label}>
+      {(close) => <DispatchFields close={close} file={file} lead={lead} team={team} priority={priority} agents={agents} />}
+    </Modal>
+  );
+}
+function DispatchFields({ close, file, lead, team, priority, agents }: { close: () => void; file: string; lead?: string; team: string[]; priority?: string; agents: Option[] }) {
+  const [state, action] = useActionState<FileState, FormData>(dispatchFile, {});
+  useEffect(() => {
+    if (state.ok) close();
+  }, [state, close]);
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="file" value={file} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Select label="Enquêteur principal" name="lead" defaultValue={lead ?? ""} allowEmpty placeholder="Personne" options={agents.map((a) => ({ value: a.id, label: a.name }))} />
+        <Select label="Priorité" name="priority" defaultValue={priority ?? "Normale"} options={[...FILE_PRIORITIES]} />
+      </div>
+      <fieldset className="min-w-0">
+        <legend className={lbl}>Équipe</legend>
+        {agents.length ? (
+          <div className="grid max-h-56 gap-2 overflow-y-auto rounded-md border border-line p-3 sm:grid-cols-2">
+            {agents.map((a) => <Checkbox key={a.id} label={a.name} name="team" value={a.id} defaultChecked={team.includes(a.id)} />)}
+          </div>
+        ) : (
+          <p className="text-[13px] text-text-3">Aucun agent au Platoon C.</p>
+        )}
+      </fieldset>
+      <FormMessage state={state} />
+      <ModalActions onCancel={close}>
+        <SubmitButton>Enregistrer</SubmitButton>
+      </ModalActions>
     </form>
   );
 }

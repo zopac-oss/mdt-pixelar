@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, FilePlus2, FolderSearch, Hash, Pill, UsersRound } from "lucide-react";
+import { Check, ClipboardList, FilePlus2, FolderSearch, Hash, Pill, UsersRound } from "lucide-react";
 import { directory, fullName, listFiles, listGroups } from "@/lib/data";
 import { requireMe } from "@/lib/me";
 import { Badge, Empty, Panel } from "@/components/ui";
@@ -251,7 +251,9 @@ async function InvestigationTools() {
   const me = await requireMe();
   const [files, groups] = await Promise.all([listFiles(), listGroups()]);
   const open = files.filter((f) => f.status === "Ouvert" && canOpenFile(me, f));
+  const waiting = open.filter((f) => !f.leadId).length;
   const tools = [
+    { href: "/police/enquete/dispatch", label: "Dispatch des enquêtes", n: waiting ? `${waiting} à attribuer` : "Tout est attribué", icon: ClipboardList },
     { href: "/police/enquete/dossiers", label: "Dossiers d'enquête", n: `${open.length} ouvert${open.length > 1 ? "s" : ""}`, icon: FolderSearch },
     { href: "/police/enquete/groupuscules", label: "Groupuscules", n: `${groups.filter((g) => g.status !== "Démantelé").length} actifs`, icon: UsersRound },
     { href: "/police/enquete/drogues", label: "Drogues", n: "Recensement des stupéfiants", icon: Pill },

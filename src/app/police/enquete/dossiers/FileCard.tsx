@@ -5,7 +5,7 @@ import type { MetroFile } from "@/lib/data/types";
 const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? "s" : ""}`;
 
 /** Carte d'un dossier d'enquête (liste, dossiers partagés). */
-export function FileCard({ file, type, photos }: { file: MetroFile; type?: string; photos?: number }) {
+export function FileCard({ file, type, photos, lead }: { file: MetroFile; type?: string; photos?: number; lead?: string }) {
   return (
     <Link href={`/police/enquete/dossiers/${file.id}`} className="block h-full card px-4 py-3.5 transition-[border-color,background-color] duration-150 hover:border-line-strong hover:bg-raised/40">
       <div className="flex items-center gap-1.5">
@@ -24,6 +24,7 @@ export function FileCard({ file, type, photos }: { file: MetroFile; type?: strin
       <p className="mt-1 text-[12.5px] text-text-3">
         {plural(file.members.length, "membre")} · {plural(photos ?? file.photos.length, "photo")} · {plural(file.incidentIds.length, "incident")}
       </p>
+      {lead !== undefined && <p className="mt-1 truncate text-[12.5px] text-text-3">{file.leadId ? <>Enquêteur : <span className="text-text-2">{lead}</span></> : file.status === "Ouvert" ? "À attribuer" : "Sans enquêteur"}</p>}
     </Link>
   );
 }

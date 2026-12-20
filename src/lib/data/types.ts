@@ -305,6 +305,9 @@ export type Statement = {
 
 export const FILE_TYPES = ["Gang", "MC", "Cartel", "Organisation", "Individu", "Autre"] as const;
 
+/** Priorité d'un dossier dans le dispatch des enquêtes. */
+export const FILE_PRIORITIES = ["Basse", "Normale", "Haute", "Urgente"] as const;
+
 export type MetroFile = {
   id: string;
   name: string;
@@ -334,6 +337,12 @@ export type MetroFile = {
   publicToken?: string;
   /** Dossier d'enquête et de descente (formulaire imprimable de la Metro). */
   raid?: { fields: Record<string, string>; updatedAt: string; updatedBy: string };
+  /** Dispatch du Platoon C : enquêteur principal, équipe et priorité du dossier. */
+  leadId?: string;
+  team?: string[];
+  priority?: (typeof FILE_PRIORITIES)[number];
+  dispatchedAt?: string;
+  dispatchedBy?: string;
   createdAt: string;
   createdBy: string;
 };
