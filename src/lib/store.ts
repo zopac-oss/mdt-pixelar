@@ -43,6 +43,7 @@ export type Kind =
   | "td-report"
   | "td-infraction"
   | "td-boot"
+  | "td-seizure"
   | "summons"
   | "ticket"
   | "prison"

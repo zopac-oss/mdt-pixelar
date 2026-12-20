@@ -132,6 +132,7 @@ const R: [RegExp, PageHelp][] = [
   /* ---------- Traffic Division ---------- */
   [/^\/police\/traffic$/, { title: "Traffic Division", tips: ["Les derniers véhicules signalés, infractions et sabots, avec un lien « Tout voir » pour chaque liste."] }],
   [/^\/police\/traffic\/signalement$/, { title: "Signaler un véhicule", tips: ["Plaque, modèle, couleur, lieu et motif. Le signalement apparaît pour toute la division."] }],
+  [/^\/police\/traffic\/saisies$/, { title: "Saisies de véhicules", tips: ["« Nouvelle saisie » : plaque, propriétaire, motif et lieu. Le véhicule du registre passe en « Fourrière ».", "« Sortir de fourrière » quand il est restitué, détruit ou vendu : le registre retrouve son statut."] }],
   [/^\/police\/traffic\/sabots$/, { title: "Sabots", tips: ["« Poser un sabot » : plaque, lieu, motif. « Retirer » quand le véhicule est libéré."] }],
 
   /* ---------- Metro ---------- */

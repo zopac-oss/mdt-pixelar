@@ -3,6 +3,8 @@ import { CitizenActions } from "./CitizenActions";
 import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
 import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields, complaintAgainstFields } from "../../registry/specs";
 import { citizenOptions } from "../../registry/options";
+import { listSeizures } from "../../traffic/data";
+import type { TdSeizure } from "../../traffic/model";
 import Link from "next/link";
 import { braceletCheck } from "../../registry/bracelets/checkin";
 import { notFound } from "next/navigation";
@@ -80,9 +82,9 @@ async function CitizenView({
   if (!c) notFound();
   const tab: TabId = TABS.some((t) => t.id === sp.tab) ? (sp.tab as TabId) : "identite";
 
-  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me, allSummons, allTickets, allPrison, groups] = await Promise.all([
+  const [allReports, allIncidents, allWarrants, allBracelets, allVehicles, allWeapons, allStatements, dir, now, me, allSummons, allTickets, allPrison, groups, allSeizures] = await Promise.all([
     listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getMe(),
-    listSimple("summons"), listSimple("ticket"), listSimple("prison"), listGroups(),
+    listSimple("summons"), listSimple("ticket"), listSimple("prison"), listGroups(), listSeizures(),
   ]);
   const data: CitizenData = {
     reports: allReports.filter((r) => r.citizenIds.includes(c.id)),
@@ -95,6 +97,7 @@ async function CitizenView({
     bracelets: allBracelets.filter((b) => b.citizenId === c.id),
     vehicles: allVehicles.filter((v) => v.ownerId === c.id),
     weapons: allWeapons.filter((w) => w.ownerId === c.id),
+    seizures: allSeizures.filter((z) => z.ownerId === c.id || z.driverId === c.id),
     statements: allStatements.filter((s) => s.citizenId === c.id),
     complaints: allStatements.filter((s) => s.kind === "Plainte" && (s.citizenId === c.id || s.accusedId === c.id)),
     summons: allSummons.filter((e) => e.citizen === c.id).map((e): SimpleEntry => ({ ...e, status: summonsStatus(e, now) })),
@@ -109,7 +112,7 @@ async function CitizenView({
   const counts: Record<TabId, number> = {
     identite: 0,
     judiciaire: data.reports.length + data.warrants.length + data.incidents.length + data.summons.length + data.tickets.length + data.prison.length + data.complaints.length,
-    biens: data.vehicles.length + data.weapons.length,
+    biens: data.vehicles.length + data.weapons.length + data.seizures.length,
     declarations: data.statements.length,
   };
 
@@ -232,6 +235,8 @@ type CitizenData = {
   bracelets: Bracelet[];
   vehicles: Vehicle[];
   weapons: Weapon[];
+  /** Véhicules saisis par la Traffic Division (propriétaire ou conducteur). */
+  seizures: TdSeizure[];
   statements: Statement[];
   /** Plaintes déposées par le citoyen ou à son encontre. */
   complaints: Statement[];
@@ -564,7 +569,7 @@ function Judicial({ d }: { d: CitizenData }) {
 }
 
 function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
-  const { vehicles, weapons } = d;
+  const { vehicles, weapons, seizures } = d;
   const homes = citizen.homes ?? [];
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -612,6 +617,24 @@ function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
           <Empty>Aucune arme.</Empty>
         )}
       </Panel>
+      {seizures.length > 0 && (
+        <Panel title="Véhicules saisis" className="lg:col-span-2" action={<Link href="/police/traffic/saisies" className="text-[13px] text-accent hover:underline">Saisies</Link>}>
+          <ul className="divide-y divide-line">
+            {seizures.map((z) => (
+              <li key={z.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <span className="rounded border border-line-strong bg-raised px-2 py-0.5 font-mono text-[13px] tracking-wider">{z.plate}</span>
+                <span className="min-w-0 flex-1 text-[13.5px] text-text-2">
+                  {[z.model, z.color].filter(Boolean).join(" · ")} · {z.reason}
+                  <span className="block text-[12px] text-text-3">
+                    {z.driverId === citizen.id && z.ownerId !== citizen.id ? "Conducteur · " : ""}Saisi le {formatDateTime(z.createdAt)} · {z.place}
+                  </span>
+                </span>
+                <Badge tone={z.ended ? "neutral" : "danger"}>{z.ended ? z.ended.outcome : "En fourrière"}</Badge>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
 }

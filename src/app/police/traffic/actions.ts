@@ -14,7 +14,11 @@ import {
   PLATE_OK,
   REPORT_REASONS,
   REPORT_STATUS,
+  SEIZURE_DURATIONS,
+  SEIZURE_ENDS,
+  SEIZURE_REASONS,
   type TdBoot,
+  type TdSeizure,
   type TdInfraction,
   type TdReport,
 } from "./model";
@@ -147,5 +151,85 @@ export async function deleteBoot(id: string) {
   const me = await requireMe();
   if (!commands(me, "Traffic Division")) return;
   await trash("td-boot", id, "Pose de sabot supprimée", (b) => [b.plate, b.place, b.reason].filter(Boolean).map(String).join(" · ").slice(0, 120));
+  revalidatePath("/police", "layout");
+}
+
+/** Un citoyen choisi dans la liste (identifiant), ou un nom écrit à la main. */
+async function personIn(form: FormData, idField: string, nameField: string) {
+  const id = text(form, idField);
+  if (id && (await get("citizen", id))) return { id, name: undefined };
+  return { id: undefined, name: text(form, nameField) || undefined };
+}
+
+/** Saisie d'un véhicule : la fiche du registre passe en « Fourrière » jusqu'à la sortie. */
+export async function seizeVehicle(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await td();
+  if (!me) return { error: "Réservé à la Traffic Division." };
+  const plate = plateOf(form);
+  if (!plate) return { error: "La plaque fait 8 lettres ou chiffres (ex. 12ABC345)." };
+  const reason = text(form, "reason");
+  if (!SEIZURE_REASONS.includes(reason)) return { error: "Choisissez le motif de la saisie." };
+  const place = text(form, "place");
+  if (!place) return { error: "Indiquez le lieu de la saisie." };
+  const duration = text(form, "duration");
+  if (duration && !SEIZURE_DURATIONS.includes(duration)) return { error: "Durée inconnue." };
+  if ((await list<TdSeizure>("td-seizure")).some((z) => z.plate === plate && !z.ended)) return { error: `Le véhicule ${plate} est déjà saisi.` };
+  const { photos, error } = photosIn(form);
+  if (error) return { error };
+  const known = await inRegistry(plate);
+  const owner = await personIn(form, "ownerId", "ownerName");
+  const driver = await personIn(form, "driverId", "driverName");
+  const ownerId = owner.id ?? (owner.name ? undefined : known?.ownerId);
+  if (!ownerId && !owner.name) return { error: "Indiquez le nom et le prénom du propriétaire (ou « Inconnu »)." };
+  const model = text(form, "model") || known?.model;
+  if (!model) return { error: "Indiquez le modèle du véhicule." };
+  const z: TdSeizure = {
+    id: newId(),
+    plate,
+    model,
+    color: text(form, "color") || (known?.color && known.color !== "—" ? known.color : undefined),
+    vehicleId: known?.id,
+    ownerId,
+    ownerName: ownerId ? undefined : owner.name,
+    driverId: driver.id,
+    driverName: driver.name,
+    reason,
+    details: text(form, "details") || undefined,
+    place,
+    pound: text(form, "pound") || undefined,
+    duration: duration || undefined,
+    reference: text(form, "reference") || undefined,
+    photos,
+    previousStatus: known?.status,
+    by: sign(me),
+    createdAt: nowIso(),
+  };
+  await put("td-seizure", z);
+  if (known && known.status !== "Fourrière") await put("vehicle", { ...known, status: "Fourrière" } satisfies Vehicle);
+  return done(`Véhicule ${plate} saisi.`);
+}
+
+/** Sortie de fourrière : restitué, détruit ou vendu. Le registre retrouve son statut d'avant. */
+export async function endSeizure(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await td();
+  if (!me) return { error: "Réservé à la Traffic Division." };
+  const z = await get<TdSeizure>("td-seizure", text(form, "id"));
+  if (!z || z.ended) return { error: "Cette saisie est déjà terminée." };
+  const outcome = text(form, "outcome") as (typeof SEIZURE_ENDS)[number];
+  if (!SEIZURE_ENDS.includes(outcome)) return { error: "Choisissez la sortie." };
+  await put("td-seizure", { ...z, ended: { by: sign(me), at: nowIso(), outcome, paid: form.get("paid") === "on", note: text(form, "note") || undefined } });
+  const v = z.vehicleId ? await get<Vehicle>("vehicle", z.vehicleId) : await inRegistry(z.plate);
+  if (v && v.status === "Fourrière") {
+    const back = outcome === "Restitué" && z.previousStatus && z.previousStatus !== "Fourrière" ? (z.previousStatus as Vehicle["status"]) : "En règle";
+    await put("vehicle", { ...v, status: back });
+  }
+  return done(`Véhicule ${z.plate} : ${outcome.toLowerCase()}.`);
+}
+
+/** Supprime une saisie (Commanding Officer de la Traffic Division) ; une copie reste dans le journal. */
+export async function deleteSeizure(id: string) {
+  const me = await requireMe();
+  if (!commands(me, "Traffic Division")) return;
+  await trash("td-seizure", id, "Saisie de véhicule supprimée", (z) => [z.plate, z.reason].filter(Boolean).map(String).join(" · "));
   revalidatePath("/police", "layout");
 }

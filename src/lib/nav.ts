@@ -32,6 +32,7 @@ import {
   FolderOpen,
   Scale,
   Ban,
+  Warehouse,
   Flag,
   Gauge,
   Shield, Search, Bomb, Dog, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench, Medal } from "lucide-react";
@@ -140,6 +141,7 @@ export const NAV: NavGroup[] = [
       { label: "Accueil", href: "/police/traffic", icon: Gauge, ready: true },
       { label: "Signaler un véhicule", href: "/police/traffic/signalement", icon: Flag, ready: true },
       { label: "Sabots", href: "/police/traffic/sabots", icon: Ban, ready: true },
+      { label: "Saisies de véhicules", href: "/police/traffic/saisies", icon: Warehouse, ready: true },
     ],
   },
   {

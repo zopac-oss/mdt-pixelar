@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { directory, listVehicles } from "@/lib/data";
 import { Badge, PageHeader } from "@/components/ui";
-import { listBoots, listInfractions } from "../../traffic/data";
+import { listBoots, listInfractions, listSeizures } from "../../traffic/data";
 import { normPlate } from "../../traffic/model";
 import { DataTable } from "@/components/DataTable";
 import { CitizenLink, Plate } from "../_cells";
@@ -23,10 +23,11 @@ const FIELDS: FieldSpec[] = [
 ];
 
 export default async function VehiclesPage() {
-  const [rows, dir, boots, infractions, me] = await Promise.all([listVehicles(), directory(), listBoots(), listInfractions(), requireMe()]);
+  const [rows, dir, boots, infractions, seizures, me] = await Promise.all([listVehicles(), directory(), listBoots(), listInfractions(), listSeizures(), requireMe()]);
   const canDelete = await can(me, "/police/registry/vehicles", "admin", isHighRank(me));
   const citizens = citizenOptions(dir);
   const booted = new Set(boots.filter((b) => !b.removed).map((b) => b.plate));
+  const seized = new Set(seizures.filter((z) => !z.ended).map((z) => z.plate));
   const fines = (plate: string) => infractions.filter((i) => i.plate === normPlate(plate)).length;
   return (
     <>
@@ -55,9 +56,10 @@ export default async function VehiclesPage() {
             v.color,
             <CitizenLink key="o" id={v.ownerId} name={v.ownerId ? dir.citizenName(v.ownerId) : undefined} />,
             <span key="t" className="flex flex-wrap gap-1.5">
+              {seized.has(normPlate(v.plate)) && <Badge tone="danger">Saisi</Badge>}
               {booted.has(normPlate(v.plate)) && <Badge tone="danger">Sabot posé</Badge>}
               {fines(v.plate) > 0 && <Badge tone="warn">{fines(v.plate)} infraction{fines(v.plate) > 1 ? "s" : ""}</Badge>}
-              {!booted.has(normPlate(v.plate)) && !fines(v.plate) && <span className="text-text-3">—</span>}
+              {!seized.has(normPlate(v.plate)) && !booted.has(normPlate(v.plate)) && !fines(v.plate) && <span className="text-text-3">—</span>}
             </span>,
             <StatusSelect key="s" kind="vehicle" id={v.id} status={v.status} options={STATUS} />,
             <RowActions key="a" kind="vehicle" id={v.id} label={`le véhicule ${v.plate}`} title={`Modifier le véhicule ${v.plate}`} fields={FIELDS} citizens={citizens} canDelete={canDelete} values={{ plate: v.plate, model: v.model, color: v.color === "—" ? "" : v.color, citizen: v.ownerId ?? "", status: v.status }} />,
