@@ -87,7 +87,8 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | `report` (rapports d'arrestation) | `ArrestReport` | `src/lib/data/types.ts` |
 | `ra-photo` | `ReportPhoto` | `src/lib/data/types.ts` |
 | `incident` | `Incident` (avec `IncidentInfo`) | `src/lib/data/types.ts` |
-| `vehicle`, `weapon`, `warrant`, `bracelet` | `Vehicle`, `Weapon`, `Warrant`, `Bracelet` | `src/lib/data/types.ts` |
+| `vehicle`, `weapon`, `warrant`, `bracelet` | `Vehicle` (avec `companyId` pour la flotte d'une entreprise), `Weapon`, `Warrant`, `Bracelet` | `src/lib/data/types.ts` |
+| `company-employee` (employés du dossier d'une entreprise) | `CompanyEmployee` | `src/app/police/registry/companies/types.ts` |
 | `statement` (plaintes, dépositions, interrogatoires) | `Statement` | `src/lib/data/types.ts` |
 | `group`, `group-zone`, `group-place`, `drug`, `metro-file` | `GroupRecord`, `GroupZone`, `GroupPlace`, `MetroDrug`, `MetroFile` | `src/lib/data/types.ts` |
 | `summons`, `prison`, `ticket`, `evidence`, `company`, `sanction`, `agent-incident`, `ems-message`, `case`, `pa-doc` | `SimpleEntry` (registres simples, champs décrits dans `SIMPLE`) | `src/app/police/registry/simple.ts` |

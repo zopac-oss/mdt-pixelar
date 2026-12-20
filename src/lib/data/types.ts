@@ -200,6 +200,10 @@ export type Vehicle = {
   color: string;
   ownerId?: string;
   status: "En règle" | "Volé" | "Recherché" | "Fourrière";
+  /** Véhicule de flotte d'une entreprise du registre (fiche `company`). */
+  companyId?: string;
+  /** Conducteur attitré d'un véhicule d'entreprise (fiche citoyen). */
+  driverId?: string;
 };
 
 export type Weapon = {

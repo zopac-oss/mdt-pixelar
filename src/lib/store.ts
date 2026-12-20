@@ -21,6 +21,7 @@ export type Kind =
   | "bracelet"
   | "statement"
   | "company"
+  | "company-employee"
   | "seizure"
   | "evidence"
   | "agent"

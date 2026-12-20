@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { directory, listVehicles } from "@/lib/data";
+import { directory, listSimple, listVehicles } from "@/lib/data";
+import Link from "next/link";
 import { Badge, PageHeader } from "@/components/ui";
 import { listBoots, listInfractions, listSeizures } from "../../traffic/data";
 import { normPlate } from "../../traffic/model";
@@ -23,7 +24,8 @@ const FIELDS: FieldSpec[] = [
 ];
 
 export default async function VehiclesPage() {
-  const [rows, dir, boots, infractions, seizures, me] = await Promise.all([listVehicles(), directory(), listBoots(), listInfractions(), listSeizures(), requireMe()]);
+  const [rows, dir, boots, infractions, seizures, companies, me] = await Promise.all([listVehicles(), directory(), listBoots(), listInfractions(), listSeizures(), listSimple("company"), requireMe()]);
+  const company = new Map(companies.map((c) => [c.id, c.name ?? "Entreprise"]));
   const canDelete = await can(me, "/police/registry/vehicles", "admin", isHighRank(me));
   const citizens = citizenOptions(dir);
   const booted = new Set(boots.filter((b) => !b.removed).map((b) => b.plate));
@@ -49,12 +51,18 @@ export default async function VehiclesPage() {
         rows={rows.map((v) => ({
           id: v.id,
           filter: v.status,
-          search: `${v.plate} ${v.model} ${v.ownerId ? dir.citizenName(v.ownerId) : ""}`,
+          search: `${v.plate} ${v.model} ${v.ownerId ? dir.citizenName(v.ownerId) : ""} ${v.companyId ? company.get(v.companyId) ?? "" : ""}`,
           cells: [
             <Plate key="p">{v.plate}</Plate>,
             v.model,
             v.color,
-            <CitizenLink key="o" id={v.ownerId} name={v.ownerId ? dir.citizenName(v.ownerId) : undefined} />,
+            v.companyId && company.has(v.companyId) ? (
+              <Link key="o" href={`/police/registry/companies/${v.companyId}`} className="relative z-[1] text-text underline-offset-4 hover:underline">
+                {company.get(v.companyId)} <span className="text-text-3">(entreprise)</span>
+              </Link>
+            ) : (
+              <CitizenLink key="o" id={v.ownerId} name={v.ownerId ? dir.citizenName(v.ownerId) : undefined} />
+            ),
             <span key="t" className="flex flex-wrap gap-1.5">
               {seized.has(normPlate(v.plate)) && <Badge tone="danger">Saisi</Badge>}
               {booted.has(normPlate(v.plate)) && <Badge tone="danger">Sabot posé</Badge>}
