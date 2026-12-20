@@ -55,7 +55,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
   return (
     <>
       <PoleHeader slug={p.slug} tier={mine.tier} rank={mine.rank} actions={<Link href={`/police/enquete/rapports/nouveau?pole=${p.slug}`} className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>} />
-      <nav aria-label="Parties du pôle" className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]">
+      <nav aria-label="Parties du pôle" className="mb-4 flex flex-wrap items-center gap-x-1 border-b border-line">
         {tabs.map((t) => (
           <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}>
             {t.label}
@@ -274,7 +274,7 @@ async function Rooms({ slug, salon }: { slug: string; salon: string }) {
   const messages = await poleMessages(me, channel);
   return (
     <div className="grid gap-4 lg:grid-cols-[200px_minmax(0,1fr)]">
-      <nav aria-label="Salons du pôle" className="flex gap-1 overflow-x-auto lg:flex-col">
+      <nav aria-label="Salons du pôle" className="flex flex-wrap gap-1 lg:flex-col">
         {POLE_ROOMS.map((r) => (
           <Link key={r.id} href={`?tab=salons&salon=${r.id}`} aria-current={r.id === room.id ? "page" : undefined}
             className={cn("flex shrink-0 items-start gap-2 rounded-md px-3 py-2 transition-colors duration-150", r.id === room.id ? "bg-accent-soft text-text" : "text-text-2 hover:bg-raised hover:text-text")}>

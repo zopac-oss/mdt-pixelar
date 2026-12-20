@@ -30,7 +30,7 @@ export async function PoleCBar() {
         <PoleIcon slug="c" size={36} />
         <p className="text-[15px] font-semibold">{p.name} <span className="text-text-2">· {p.unit}</span></p>
       </header>
-      <nav aria-label="Parties du Platoon C" className="mb-5 flex items-center gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]">
+      <nav aria-label="Parties du Platoon C" className="mb-5 flex flex-wrap items-center gap-x-1 border-b border-line">
         {C_TABS.map((t) => <Link key={t.href} href={t.href} className={tabClass(false)}>{t.label}</Link>)}
         {C_TOOLS.map((t) => {
           const on = path === t.href || path.startsWith(t.href + "/") || (t.href === "/police/enquete/dossiers" && path.startsWith("/police/enquete/dossiers-partages"));

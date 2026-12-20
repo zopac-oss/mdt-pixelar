@@ -136,7 +136,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
         </div>
       </header>
 
-      <nav aria-label="Parties du dossier" className="mb-4 flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]">
+      <nav aria-label="Parties du dossier" className="mb-4 flex flex-wrap gap-x-1 border-b border-line">
         {TABS.map((t) => (
           <Link
             key={t.key}
