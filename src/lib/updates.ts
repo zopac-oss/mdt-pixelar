@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place",
     items: [
+      { area: "Bracelets électroniques", text: "Pointage des bracelets : bouton « Pointer » sur chaque bracelet actif, qui note l’heure du passage du porteur. Nouvelle colonne « Pointage » en couleur : vert s’il a pointé il y a moins de 12 h, orange moins de 24 h, rouge au-delà (sans pointage, on compte depuis la pose). La même couleur s’affiche sur la fiche citoyen. Les colonnes Début et Fin sont réunies en « Période »." },
       { area: "Bracelets électroniques", text: "À la pose d’un bracelet, on peut relier un rapport d’arrestation du citoyen (le plus récent est proposé, ou « Aucun rapport »). Le rapport lié s’affiche dans la liste des bracelets (nouvelle colonne « Rapport lié », qui ouvre le rapport), sur la fiche citoyen et sur le document imprimé." },
       { area: "Registre des incidents", text: "Un rapport de type « Enquête policière » n’est visible que par les membres de la Metropolitan Division, plus son auteur : il disparaît de la liste pour les autres et sa fiche ne s’ouvre pas. Il porte un badge « Metro » dans la liste, et le type l’indique dans le formulaire." },
       { area: "Incidents", text: "Bloc « Patrouilles sur place » : tout agent peut identifier une patrouille (Lincoln, Adam ou Tango) avec « Ajouter une patrouille », en choisissant ses agents (ceux sur place d’abord), la modifier (crayon) ou la retirer (second clic pour confirmer). Les agents présents sans patrouille sont marqués « sans patrouille »." },

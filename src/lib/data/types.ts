@@ -277,6 +277,8 @@ export type Bracelet = {
   reason?: string;
   /** Rapport d'arrestation lié, par son numéro (RA-AAAA-0000). */
   report?: string;
+  /** Pointages du porteur (dates), du plus ancien au plus récent. */
+  checkIns?: string[];
 };
 
 export type Statement = {

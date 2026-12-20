@@ -3,6 +3,7 @@ import { CitizenActions } from "./CitizenActions";
 import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
 import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields } from "../../registry/specs";
 import Link from "next/link";
+import { braceletCheck } from "../../registry/bracelets/checkin";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BadgeCheck, CalendarClock, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert, Send } from "lucide-react";
@@ -339,7 +340,7 @@ function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
 }
 
 function Judicial({ d }: { d: CitizenData }) {
-  const { reports, warrants, bracelets, incidents } = d;
+  const { reports, warrants, bracelets, incidents, now } = d;
   const record = reports.filter(isOnRecord);
 
   const recordLines = record.flatMap((r) =>
@@ -447,7 +448,11 @@ function Judicial({ d }: { d: CitizenData }) {
                       return r ? <> · <Link href={`/police/registry/arrest-reports/${r.id}`} className="font-mono text-[12.5px] text-accent hover:underline">{b.report}</Link></> : <> · <span className="font-mono text-[12.5px]">{b.report}</span></>;
                     })()}
                   </span>
-                  <Badge tone={b.status === "Actif" ? "warn" : "neutral"}>{b.status}</Badge>
+                  {b.status === "Actif" && b.endsAt > now ? (
+                    <Badge tone={braceletCheck(b, now).tone}>{braceletCheck(b, now).label}</Badge>
+                  ) : (
+                    <Badge tone="neutral">Terminé</Badge>
+                  )}
                 </li>
               ))}
             </ul>

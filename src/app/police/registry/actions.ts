@@ -206,6 +206,17 @@ export async function setEntryStatus(form: FormData) {
   revalidatePath("/police", "layout");
 }
 
+/** Pointage du porteur d'un bracelet actif : la date est ajoutée à la fiche. */
+export async function checkInBracelet(id: string) {
+  const me = await requireMe();
+  if (!(await may(me, "bracelet", "edit", gradeDefault(me.grade, "edit")))) return;
+  const b = await get<Bracelet>("bracelet", id);
+  const now = nowIso();
+  if (!b || b.status !== "Actif" || b.endsAt <= now) return;
+  await put<Bracelet>("bracelet", { ...b, checkIns: [...(b.checkIns ?? []), now].slice(-100) });
+  revalidatePath("/police", "layout");
+}
+
 export async function deleteEntry(form: FormData) {
   await removeEntry(text(form, "kind") as RegisterKind, text(form, "id"));
 }
