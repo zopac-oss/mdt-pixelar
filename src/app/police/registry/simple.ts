@@ -71,7 +71,7 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
   summons: {
     required: { citizen: "Choisissez le citoyen convoqué.", reason: "Indiquez le motif de la convocation.", at: "Indiquez la date du rendez-vous.", place: "Indiquez le lieu." },
     optional: ["note"],
-    statuses: ["Envoyée", "Honorée", "Non présenté", "Annulée"],
+    statuses: ["Envoyée", "Passée", "Honorée", "Non présenté", "Annulée"],
   },
   ticket: {
     required: { citizen: "Choisissez le contrevenant.", charge: "Choisissez l'infraction.", place: "Indiquez le lieu." },
@@ -97,6 +97,17 @@ export const SIMPLE: Record<SimpleKind, Spec> = {
     statuses: ["Envoyé", "Traité"],
   },
 };
+
+/**
+ * Statut affiché d'une convocation : une convocation « Envoyée » dont l'heure du rendez-vous
+ * est dépassée passe toute seule en « Passée », en attendant qu'un agent indique si elle a été
+ * honorée ou non. Rien n'est réécrit en base : le statut est calculé à l'affichage.
+ */
+export function summonsStatus(e: SimpleEntry, now: string) {
+  if (e.status !== "Envoyée" || !e.at) return e.status;
+  const at = new Date(e.at).getTime();
+  return Number.isFinite(at) && at <= new Date(now).getTime() ? "Passée" : e.status;
+}
 
 /** Fin de peine d'une incarcération fédérale (début + durée en jours). */
 export function prisonEnd(e: SimpleEntry) {

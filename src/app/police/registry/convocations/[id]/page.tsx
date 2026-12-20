@@ -4,7 +4,7 @@ import { BackLink } from "@/components/ui";
 import { formatDate, formatDateTime, fullName, getCitizen, listAgents, nowIso } from "@/lib/data";
 import { get } from "@/lib/store";
 import { getMe } from "@/lib/me";
-import type { SimpleEntry } from "../../simple";
+import { summonsStatus, type SimpleEntry } from "../../simple";
 import { Block, DocBody, DocFooter, DocHeader, IdPhoto, Item, NAVY, Sheet, Signature } from "@/components/print/Sheet";
 import { PrintViewer } from "@/components/print/PrintViewer";
 import { discordDoc } from "@/lib/webhooks";
@@ -33,7 +33,7 @@ export default async function SummonsPrintPage({ params }: PageProps<"/police/re
       </BackLink>
       <PrintViewer discord={await discordDoc({ hook: "summons", title: `Convocation · ${c ? fullName(c) : ref}`, subject: c ? fullName(c) : undefined, reference: ref, path: `/police/registry/convocations/${e.id}` })} fileName={`Convocation - ${c ? fullName(c) : ref}`} title="Imprimer la convocation" pages={["la convocation"]} description="La convocation officielle, à remettre au citoyen ou à lui envoyer.">
         <Sheet label="la convocation" className="!px-0 !py-0">
-          <DocHeader service={service} title="Convocation" note={`Statut : ${e.status}`} reference={ref} date={`Établie le ${formatDate(e.createdAt)}`} />
+          <DocHeader service={service} title="Convocation" note={`Statut : ${summonsStatus(e, now)}`} reference={ref} date={`Établie le ${formatDate(e.createdAt)}`} />
           <DocBody>
             <Block title="Personne convoquée">
               <div className="flex gap-4">

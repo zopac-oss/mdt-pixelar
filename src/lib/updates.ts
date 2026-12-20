@@ -18,6 +18,7 @@ export const UPDATES: Update[] = [
       { area: "Incidents", text: "Chaque patrouille peut recevoir le véhicule qui lui est affecté pour partir en poursuite (ex. « Crown Victoria · 12ABC345 »), affiché à côté de son indicatif. Le champ est aussi dans « Je suis sur place »." },
       { area: "Incidents", text: "Bouton « Ajouter une patrouille » : plus de double espace entre « Ajouter » et « une patrouille »." },
       { area: "Incidents", text: "Le bloc « Photos » est retiré de l’incident actif (plus de zone d’ajout de photos)." },
+      { area: "Convocations", text: "Une convocation dont l’heure du rendez-vous est passée se classe toute seule « Passée » (filtre et badge ambre sur la fiche du citoyen). Les agents indiquent ensuite dans la colonne Statut si le citoyen s’est présenté : « Honorée » ou « Non présenté »." },
     ],
   },
   {

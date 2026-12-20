@@ -1,6 +1,6 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
-import { prisonEnd, type SimpleEntry } from "../../registry/simple";
+import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
 import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields } from "../../registry/specs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -94,7 +94,7 @@ async function CitizenView({
     vehicles: allVehicles.filter((v) => v.ownerId === c.id),
     weapons: allWeapons.filter((w) => w.ownerId === c.id),
     statements: allStatements.filter((s) => s.citizenId === c.id),
-    summons: allSummons.filter((e) => e.citizen === c.id),
+    summons: allSummons.filter((e) => e.citizen === c.id).map((e): SimpleEntry => ({ ...e, status: summonsStatus(e, now) })),
     tickets: allTickets.filter((e) => e.citizen === c.id),
     prison: allPrison.filter((e) => e.citizen === c.id),
     now,
@@ -460,7 +460,7 @@ function Judicial({ d }: { d: CitizenData }) {
                       <span className="block truncate text-[13.5px]">{e.reason}</span>
                       <span className="block text-[12.5px] text-text-3">{e.at ? formatDateTime(new Date(e.at).toISOString()) : "—"} · {e.place}</span>
                     </span>
-                    <Badge tone={e.status === "Non présenté" ? "danger" : e.status === "Envoyée" ? "warn" : "neutral"}>{e.status}</Badge>
+                    <Badge tone={e.status === "Non présenté" ? "danger" : e.status === "Passée" ? "warn" : e.status === "Honorée" ? "ok" : "neutral"}>{e.status}</Badge>
                   </Link>
                 </li>
               ))}
