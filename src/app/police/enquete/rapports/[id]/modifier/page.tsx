@@ -30,6 +30,7 @@ export default async function EditMetroReportPage({ params }: PageProps<"/police
     <>
       <BackLink href={back}>Retour au rapport</BackLink>
       <MetroTitle title={`Modifier ${r.number}`} description={`${t.label} · ${platoon(r.pole)?.name}`} />
+      <p className="mb-4 max-w-4xl rounded-[var(--radius)] border border-line bg-raised/40 px-4 py-3 text-[13px] leading-relaxed text-text-2"><span className="font-medium text-text">À quoi sert ce rapport : </span>{t.purpose}</p>
       <ReportForm type={t} pole={r.pole} options={await reportOptions(me, a)} report={r} />
     </>
   );

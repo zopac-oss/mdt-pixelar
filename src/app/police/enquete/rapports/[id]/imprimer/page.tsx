@@ -78,6 +78,16 @@ export default async function PrintMetroReportPage({ params }: PageProps<"/polic
                 <p className="text-[11px] leading-relaxed whitespace-pre-line">{r.fields[f.id]}</p>
               </Block>
             ))}
+            {!!r.photos?.length && (
+              <Block title="Photos jointes">
+                <div className="grid grid-cols-2 gap-3">
+                  {r.photos.map((ph, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={ph.id} src={ph.data} alt={`Photo ${i + 1}`} className="max-h-[300px] w-full rounded border border-[#e3e5ea] object-contain" />
+                  ))}
+                </div>
+              </Block>
+            )}
             <div className="flex gap-4 py-6">
               <Signature label="Signature du rédacteur" name={author ? fullName(author) : undefined} date={shownDate(r.date).split(" ")[0]} font={profile?.signatureFont} />
               <Signature label="Validation de l'encadrement" name={reviewer ? fullName(reviewer) : undefined} stamp={reviewer ? undefined : ""} />

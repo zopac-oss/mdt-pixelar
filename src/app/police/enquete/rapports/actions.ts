@@ -9,7 +9,7 @@ import { get, newId, nextNumber, put } from "@/lib/store";
 import { canSeePole, metroAccess } from "../access";
 import { platoon } from "../poles/platoons";
 import { getMetroReport, reportRights } from "./data";
-import { reportType, type MetroReport } from "./types";
+import { MAX_PHOTOS, reportType, type MetroReport } from "./types";
 
 export type ReportState = { error?: string; ok?: string };
 
@@ -54,6 +54,11 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
   const citizens = ids(form, "citizens")
     .filter((c): c is { id: string; role?: string } => typeof c?.id === "string")
     .map((c) => ({ id: c.id, role: typeof c.role === "string" && c.role ? c.role.slice(0, 40) : undefined }));
+  const kept = new Set(form.getAll("keep").map(String));
+  const added = form.getAll("photo").filter((v): v is string => typeof v === "string" && v.startsWith("data:image/"));
+  if (added.some((v) => v.length > 900_000)) return { error: "Une photo est trop lourde." };
+  if (added.reduce((n, v) => n + v.length, 0) > 3_500_000) return { error: "Trop de photos d'un coup : enregistrez, puis ajoutez les autres en modifiant le rapport." };
+  const photos = [...(old?.photos ?? []).filter((x) => kept.has(x.id)), ...added.map((data) => ({ id: newId(), data }))].slice(0, MAX_PHOTOS);
   const draft = text(form, "intent") === "draft";
   const at = nowIso();
   const status: MetroReport["status"] = draft ? (old?.status === "Validé" ? "Validé" : "Brouillon") : old?.status === "Validé" ? "Validé" : "Soumis";
@@ -69,6 +74,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
     citizens: t.links.includes("citizens") ? citizens : [],
     vehicleIds: t.links.includes("vehicles") ? ids(form, "vehicles").filter((x) => typeof x === "string") : [],
     weaponIds: t.links.includes("weapons") ? ids(form, "weapons").filter((x) => typeof x === "string") : [],
+    photos: photos.length ? photos : undefined,
     agentIds: t.links.includes("agents") ? ids(form, "agents").filter((x) => typeof x === "string") : [],
     incidentId: (t.links.includes("incident") && text(form, "incident")) || undefined,
     fileId: (t.links.includes("file") && text(form, "file")) || undefined,

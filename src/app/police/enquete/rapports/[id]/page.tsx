@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/ActionForm";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { Textarea } from "@/components/form";
 import { Modal } from "@/components/Modal";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { canOpenFile } from "../../dossiers/model";
 import { inPoleC, metroAccess } from "../../access";
 import { platoon } from "../../poles/platoons";
@@ -56,7 +57,7 @@ export default async function MetroReportPage({ params }: PageProps<"/police/enq
             <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
           </div>
           <p className="mt-1 text-[13px] text-text-3">
-            <span className="tabular font-medium text-text-2">{r.number}</span> · {t?.label} · {p.name} · rédigé par {dir.agentName(r.createdBy)}
+            <span className="tabular font-medium text-text-2">{r.number}</span> · {t?.label} ({t?.pole === "all" ? "commun à tous les Platoons" : `propre au ${p.name}`}) · {p.name} · rédigé par {dir.agentName(r.createdBy)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -108,6 +109,16 @@ export default async function MetroReportPage({ params }: PageProps<"/police/enq
               );
             })}
           </dl>
+          {!!r.photos?.length && (
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="mb-2 text-[12px] font-medium tracking-wide text-text-3 uppercase">Photos ({r.photos.length})</p>
+              <ZoomArea>
+                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+                  {r.photos.map((ph, i) => <li key={ph.id}><ImageZoom src={ph.data} alt={`Photo ${i + 1} du rapport`} className="aspect-square w-full rounded-md border border-line object-cover" /></li>)}
+                </ul>
+              </ZoomArea>
+            </div>
+          )}
         </section>
 
         <div className="grid content-start gap-4">

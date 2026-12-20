@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { X } from "lucide-react";
+import { PhotoInput } from "@/components/PhotoInput";
 import { useFormStatus } from "react-dom";
 import { FormMessage, Input, Select, Textarea } from "@/components/form";
 import { cn } from "@/lib/cn";
 import { MultiPick, type PickItem } from "./Pickers";
 import { saveReport } from "./actions";
-import { citizenRoles, type MetroReport, type ReportType } from "./types";
+import { MAX_PHOTOS, citizenRoles, type MetroReport, type ReportType } from "./types";
 
 export type ReportOptions = {
   citizens: PickItem[];
@@ -40,6 +42,26 @@ const nowLocal = () => {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 };
+
+/** Photos déjà jointes (modification) : on peut en retirer, les autres restent. */
+function KeptPhotos({ photos }: { photos: { id: string; data: string }[] }) {
+  const [kept, setKept] = useState(photos);
+  if (!kept.length) return null;
+  return (
+    <ul className="mb-3 flex flex-wrap gap-2">
+      {kept.map((p) => (
+        <li key={p.id} className="relative">
+          <input type="hidden" name="keep" value={p.id} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.data} alt="Photo jointe" className="size-20 rounded-md border border-line object-cover" />
+          <button type="button" onClick={() => setKept((all) => all.filter((x) => x.id !== p.id))} aria-label="Retirer la photo" className="absolute -top-2 -right-2 grid size-7 place-items-center rounded-full border border-line-strong bg-panel text-text-2 hover:text-danger">
+            <X aria-hidden className="size-3.5" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function ReportForm({ type, pole, options, report, preset = {} }: { type: ReportType; pole: string; options: ReportOptions; report?: MetroReport; preset?: { file?: string; incident?: string; group?: string } }) {
   const [state, action] = useActionState(saveReport, {});
@@ -75,6 +97,10 @@ export function ReportForm({ type, pole, options, report, preset = {} }: { type:
               </div>
             );
           })}
+        </div>
+        <div className="border-t border-line pt-4">
+          <KeptPhotos photos={report?.photos ?? []} />
+          <PhotoInput label={`Photos (${MAX_PHOTOS} au plus)`} name="photo" max={MAX_PHOTOS - (report?.photos?.length ?? 0)} side={1280} />
         </div>
       </section>
 

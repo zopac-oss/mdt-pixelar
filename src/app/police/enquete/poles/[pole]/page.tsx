@@ -17,7 +17,8 @@ import { canManagePole, canReviewPole, canSeePole, listMetroMembers, metroAccess
 import { PoleIcon } from "../../PoleIcon";
 import { canOpenFile } from "../../dossiers/model";
 import { listDogs, listMetroReports } from "../../rapports/data";
-import { DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportType, shownDate, typesFor } from "../../rapports/types";
+import { DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportType, shownDate } from "../../rapports/types";
+import { TypeList } from "../../rapports/TypeList";
 import { AddMember, DogForm, MemberRow } from "../PoleForms";
 import { C_TOOLS, tabClass } from "../PoleCBar";
 
@@ -75,16 +76,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
               <Stat label="À valider" value={toReview.length} href={review ? "/police/enquete/rapports?vue=a-valider&pole=" + p.slug : "?tab=rapports"} warn={toReview.length > 0} />
             </div>
             <Panel title="Rédiger un rapport">
-              <ul className="grid gap-2 px-5 pb-5 sm:grid-cols-2">
-                {typesFor(p.slug).map((t) => (
-                  <li key={t.id}>
-                    <Link href={`/police/enquete/rapports/nouveau?pole=${p.slug}&type=${t.id}`} className="flex h-full flex-col rounded-[var(--radius-sm)] border border-line px-3 py-2.5 transition-colors duration-150 hover:border-line-strong hover:bg-hover">
-                      <span className="text-[13.5px] font-medium">{t.label}</span>
-                      <span className="mt-0.5 line-clamp-1 text-[12px] text-text-3">{t.description}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <TypeList bare pole={p.slug} href={(t) => `/police/enquete/rapports/nouveau?pole=${p.slug}&type=${t.id}`} />
             </Panel>
             {p.slug === "c" && <InvestigationTools />}
             <Panel title="Derniers rapports" action={<Link href="?tab=rapports" className="text-[13px] text-accent hover:underline">Tout voir</Link>}>

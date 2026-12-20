@@ -12,6 +12,8 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Rapports Metro", text: "Au choix du modèle (et dans « Rédiger un rapport » d’un Platoon), les rapports sont rangés en deux blocs : « Rapports propres au Platoon » puis « Rapports communs à tous les Platoons ». Chaque modèle explique à quoi il sert et quand le rédiger ; ce texte est rappelé en haut du formulaire. La fiche du rapport indique s’il est propre au Platoon ou commun." },
+      { area: "Rapports Metro", text: "Photos dans tous les rapports : jusqu’à 8 par rapport (fichier, glisser-déposer ou Ctrl+V). Elles s’affichent sur la fiche (clic pour agrandir) et sur le document imprimé ; en modification, on peut en retirer ou en ajouter." },
       { area: "Metropolitan Division", text: "Plus de barre de défilement sur les onglets des Platoons (B, C, D, K9, H) ni sur ceux d’un dossier d’enquête : les onglets passent à la ligne si la place manque." },
       { area: "Metropolitan Division", text: "Le lien Interrogatoires est retiré de la Metro : les interrogatoires se consultent dans le registre Interrogatoires (catégorie Procédures). Le menu de la Metro : Rapports, puis les Platoons." },
       { area: "Metropolitan Division", text: "Accès aux Platoons calé sur les rôles : sans le rôle « C Platoon » (et de même pour B, D, K9 et H), le Platoon n’apparaît pas dans le menu et ne s’ouvre pas, salons, rapports, dossiers, groupuscules et drogues compris, même pour le CO, l’ACO ou le Command Staff. Le réglage « Voir » de la page Permissions ne contourne plus ce rôle." },
