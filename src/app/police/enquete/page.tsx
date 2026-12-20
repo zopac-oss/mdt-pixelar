@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Shirt, Car } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, FilePlus2, MapPin, Shirt, Car } from "lucide-react";
 import { directory, fullName } from "@/lib/data";
 import { requireMe, isHighRank } from "@/lib/me";
 import { list } from "@/lib/store";
@@ -13,6 +13,8 @@ import { MetroTitle } from "./MetroTitle";
 import { canPlanFor, metroAccess, planScopes, seesScope, type MetroAccess } from "./access";
 import { PLATOONS, platoon } from "./poles/platoons";
 import { logView } from "./journal";
+import { PoleIcon } from "./PoleIcon";
+import { listMetroReports } from "./rapports/data";
 import { CopyButton } from "./dossiers/FileForms";
 import { DocForm, EventForm, OutfitForm, VehicleForm } from "./accueil/Forms";
 import { answerEvent, deleteDoc, deleteEvent, deleteMaterial } from "./accueil/actions";
@@ -21,6 +23,7 @@ import { ACCENT, ANSWERS, DOC_CATEGORIES, type MetroDoc, type MetroEvent, type M
 export const metadata: Metadata = { title: "Accueil de la Metropolitan Division" };
 
 const TABS = [
+  { key: "accueil", label: "Accueil" },
   { key: "calendrier", label: "Calendrier" },
   { key: "bibliotheque", label: "Bibliothèque" },
   { key: "materiel", label: "Matériel" },
@@ -30,6 +33,7 @@ const colorOf = (s: Scope) => (s === "all" ? ACCENT : (platoon(s)?.color ?? ACCE
 const scopeName = (s: Scope) => (s === "all" ? "Toute la Metro" : (platoon(s)?.name ?? s));
 const scopeOptions = (a: MetroAccess) => planScopes(a).map((s) => ({ value: s, label: scopeName(s as Scope) }));
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const SHORT_MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const dayLabel = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
@@ -46,11 +50,11 @@ function ScopeTag({ scope }: { scope: Scope }) {
 export default async function MetroHome({ searchParams }: PageProps<"/police/enquete">) {
   const [sp, me] = await Promise.all([searchParams, requireMe()]);
   const a = await metroAccess(me);
-  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "calendrier";
+  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "accueil";
   const scopes = scopeOptions(a);
   return (
     <>
-      <MetroTitle title="Metropolitan Division" description="Calendrier, règlements intérieurs et matériel de la division" />
+      {tab === "accueil" ? <Hero a={a} me={me} /> : <MetroTitle title="Metropolitan Division" description="Calendrier, règlements intérieurs et matériel de la division" />}
       <nav aria-label="Parties de l'accueil" className="mb-4 flex flex-wrap items-center gap-x-1 border-b border-line">
         {TABS.map((t) => (
           <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}>
@@ -58,10 +62,180 @@ export default async function MetroHome({ searchParams }: PageProps<"/police/enq
           </Link>
         ))}
       </nav>
+      {tab === "accueil" && <Overview a={a} me={me} />}
       {tab === "calendrier" && <Calendar a={a} me={me.username} month={String(sp.m ?? "")} selected={String(sp.e ?? "")} scopes={scopes} />}
       {tab === "bibliotheque" && <Library a={a} me={me} selected={String(sp.doc ?? "")} filter={String(sp.p ?? "")} scopes={scopes} />}
       {tab === "materiel" && <Material a={a} me={me} scopes={scopes} />}
     </>
+  );
+}
+
+/* ---------- Accueil ---------- */
+
+type MeT = Awaited<ReturnType<typeof requireMe>>;
+
+/** Bandeau d'accueil : bienvenue, Platoons de l'agent avec son grade, raccourcis. */
+function Hero({ a, me }: { a: MetroAccess; me: MeT }) {
+  const mine = PLATOONS.filter((p) => a.poles[p.slug].tier);
+  const role = a.co ? "Commanding Officer" : a.aco ? "Assistant Commanding Officer" : a.command ? "Command Staff" : null;
+  return (
+    <header className="mb-4 overflow-hidden rounded-[var(--radius-lg,16px)] border border-line bg-[linear-gradient(120deg,#13224a_0%,#0f1830_55%,#0b1328_100%)]">
+      <div className="flex flex-wrap items-center gap-4 px-5 py-4">
+        <PoleIcon slug="command" size={48} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-medium tracking-[0.14em] text-text-3 uppercase">Metropolitan Division</p>
+          <h1 className="text-[22px] font-semibold tracking-tight">Bonjour, {me.firstName} {me.lastName}</h1>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {role && <span className="rounded-full border border-[#d4ad3a66] bg-[#d4ad3a1f] px-2.5 py-0.5 text-[12px] font-medium text-[#d4ad3a]">{role}</span>}
+            {mine.map((p) => (
+              <span key={p.slug} className="rounded-full border px-2.5 py-0.5 text-[12px] font-medium" style={{ color: p.color, borderColor: `${p.color}66`, background: `${p.color}1a` }}>
+                {p.name}{a.poles[p.slug].rank ? ` · ${a.poles[p.slug].rank}` : ""}
+              </span>
+            ))}
+            {!mine.length && !role && <span className="text-[12.5px] text-text-3">Aucun Platoon pour l&apos;instant.</span>}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/police/enquete/rapports/nouveau" className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>
+          <Link href="?tab=calendrier" className="btn btn-ghost h-10"><CalendarDays aria-hidden className="size-4" /> Calendrier</Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
+  const [events, docs, vehicles, outfits, reports, dir] = await Promise.all([list<MetroEvent>("metro-event"), list<MetroDoc>("metro-doc"), list<MetroVehicle>("metro-vehicle"), list<MetroOutfit>("metro-outfit"), listMetroReports(), directory()]);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const upcoming = events.filter((e) => e.start.slice(0, 10) >= today && (concerned(a, me.username, e) || seesScope(a, e.pole))).sort((x, y) => x.start.localeCompare(y.start));
+  const pending = upcoming.filter((e) => e.kind === "Convocation" && concerned(a, me.username, e) && !e.responses[me.username]);
+  const myDocs = docs.filter((d) => seesScope(a, d.pole)).sort((x, y) => (y.updatedAt ?? y.createdAt).localeCompare(x.updatedAt ?? x.createdAt));
+  const myVehicles = vehicles.filter((v) => seesScope(a, v.pole) && allowed(a, me, v));
+  const myOutfits = outfits.filter((o) => o.pole === "all" || a.poles[o.pole]?.tier);
+  const toFix = reports.filter((r) => r.createdBy === me.username && (r.status === "À corriger" || r.status === "Brouillon"));
+  return (
+    <div className="space-y-4">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {PLATOONS.map((p) => {
+          const open = !!a.poles[p.slug].tier;
+          const members = dir.agents.filter((x) => x.status !== "Suspendu" && x.profile?.roles.includes(p.role)).length;
+          const body = (
+            <>
+              <PoleIcon slug={p.slug} size={34} />
+              <span className="min-w-0">
+                <span className="block truncate text-[13.5px] font-semibold" style={{ color: open ? p.color : undefined }}>{p.name}</span>
+                <span className="block truncate text-[12px] text-text-3">{p.code} · {members} membre{members > 1 ? "s" : ""}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={p.slug}>
+              {open ? (
+                <Link href={`/police/enquete/poles/${p.slug}`} className="card flex h-full items-center gap-2.5 px-3 py-2.5 transition-colors duration-150 hover:bg-hover" style={{ borderTop: `3px solid ${p.color}` }}>{body}</Link>
+              ) : (
+                <div className="card flex h-full items-center gap-2.5 px-3 py-2.5 opacity-50" title="Réservé aux membres de ce Platoon">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-4">
+          {pending.length > 0 && (
+            <section className="card border-warn/40 p-4" style={{ borderColor: "color-mix(in srgb, var(--warn) 45%, transparent)" }}>
+              <h2 className="mb-2 text-[14px] font-semibold text-warn">Convocation{pending.length > 1 ? "s" : ""} à confirmer ({pending.length})</h2>
+              <ul className="space-y-2">{pending.map((e) => <EventRow key={e.id} e={e} me={me.username} />)}</ul>
+            </section>
+          )}
+          <Panel title="Prochains rendez-vous" action={<Link href="?tab=calendrier" className="text-[13px] text-accent hover:underline">Tout le calendrier</Link>}>
+            {upcoming.filter((e) => !pending.includes(e)).length ? (
+              <ul className="space-y-2 px-4 pb-4">{upcoming.filter((e) => !pending.includes(e)).slice(0, 5).map((e) => <EventRow key={e.id} e={e} me={me.username} />)}</ul>
+            ) : (
+              <Empty>Rien de prévu pour l&apos;instant.</Empty>
+            )}
+          </Panel>
+        </div>
+
+        <aside className="space-y-4">
+          {toFix.length > 0 && (
+            <Panel title="Mes rapports en attente">
+              <ul className="space-y-1 px-4 pb-4">
+                {toFix.slice(0, 4).map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/police/enquete/rapports/${r.id}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-hover">
+                      <span className="min-w-0 flex-1 truncate">{r.title}</span>
+                      <Badge tone={r.status === "À corriger" ? "warn" : "neutral"}>{r.status}</Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+          <Panel title="Bibliothèque" action={<Link href="?tab=bibliotheque" className="text-[13px] text-accent hover:underline">Tout voir</Link>}>
+            {myDocs.length ? (
+              <ul className="space-y-0.5 px-3 pb-3">
+                {myDocs.slice(0, 4).map((d) => (
+                  <li key={d.id}>
+                    <Link href={`?tab=bibliotheque&doc=${d.id}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-hover">
+                      <BookOpen aria-hidden className="size-4 shrink-0" style={{ color: colorOf(d.pole) }} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13px] font-medium">{d.title}</span>
+                        <span className="block truncate text-[11.5px] text-text-3">{d.category} · {scopeName(d.pole)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Aucun règlement publié.</Empty>
+            )}
+          </Panel>
+          <Panel title="Mon matériel" action={<Link href="?tab=materiel" className="text-[13px] text-accent hover:underline">Détails</Link>}>
+            <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+              <Link href="?tab=materiel" className="rounded-md border border-line px-3 py-2 hover:bg-hover">
+                <Car aria-hidden className="size-4 text-accent" />
+                <p className="tabular mt-1 text-[20px] font-bold">{myVehicles.length}</p>
+                <p className="text-[12px] text-text-3">véhicule{myVehicles.length > 1 ? "s" : ""} autorisé{myVehicles.length > 1 ? "s" : ""}</p>
+              </Link>
+              <Link href="?tab=materiel" className="rounded-md border border-line px-3 py-2 hover:bg-hover">
+                <Shirt aria-hidden className="size-4 text-accent" />
+                <p className="tabular mt-1 text-[20px] font-bold">{myOutfits.length}</p>
+                <p className="text-[12px] text-text-3">tenue{myOutfits.length > 1 ? "s" : ""} de mes Platoons</p>
+              </Link>
+            </div>
+          </Panel>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Événement à venir avec réponse de présence en un clic. */
+function EventRow({ e, me }: { e: MetroEvent; me: string }) {
+  const mine = e.responses[me]?.answer;
+  const c = colorOf(e.pole);
+  return (
+    <li className="flex flex-wrap items-center gap-3 rounded-md border border-line px-3 py-2" style={{ borderLeft: `3px solid ${c}` }}>
+      <div className="tabular w-12 shrink-0 text-center leading-tight">
+        <p className="text-[18px] font-bold">{e.start.slice(8, 10)}</p>
+        <p className="text-[11px] text-text-3 uppercase">{SHORT_MONTHS[Number(e.start.slice(5, 7)) - 1]}</p>
+      </div>
+      <Link href={`?tab=calendrier&m=${e.start.slice(0, 7)}&e=${e.id}`} className="min-w-0 flex-1 basis-40 hover:underline">
+        <p className="truncate text-[13.5px] font-medium">{e.title}</p>
+        <p className="truncate text-[12px] text-text-3">{e.kind} · {e.start.slice(11, 16)}{e.place && ` · ${e.place}`} · {scopeName(e.pole)}</p>
+      </Link>
+      <div className="flex gap-1">
+        {(["Présent", "Absent"] as const).map((x) => (
+          <form key={x} action={answerEvent}>
+            <input type="hidden" name="id" value={e.id} />
+            <input type="hidden" name="answer" value={x} />
+            <button type="submit" aria-pressed={mine === x} className={cn("btn h-8 px-2.5 text-[12.5px]", mine === x ? (x === "Présent" ? "btn-primary" : "btn-danger") : "btn-ghost")}>{x}</button>
+          </form>
+        ))}
+      </div>
+    </li>
   );
 }
 
