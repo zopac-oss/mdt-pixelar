@@ -199,7 +199,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
               </tbody>
             </table>
             <p className="border-t border-line px-3 py-2.5 text-[12px] text-text-3">
-              Chef : {p.ranks[0]}. Encadrement : {p.ranks[1]}. Formation : {p.ranks[p.ranks.length - 1]}. Sans le rôle « {p.role} », personne n'entre dans le pôle, même le commandement. Avec ce rôle, le CO, l'ACO et le Command Staff ont tous les droits ; la page Permissions peut ajuster les droits par grade, pas l'accès.
+              Chef : {p.ranks[0]}. Encadrement : {p.ranks[1]}. Formation : {p.ranks[p.ranks.length - 1]}. Sans le rôle « {p.role} », personne n&apos;entre dans le pôle, même le commandement. Avec ce rôle, le CO, l&apos;ACO et le Command Staff ont tous les droits ; la page Permissions peut ajuster les droits par grade, pas l&apos;accès.
             </p>
           </Panel>
         </div>
