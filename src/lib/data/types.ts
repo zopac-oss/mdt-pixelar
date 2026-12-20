@@ -157,6 +157,8 @@ export type IncidentRole = "Suspect" | "Otage" | "Victime" | "Témoin" | "Compli
 
 export type Incident = {
   id: string;
+  /** « Fusillade » : dossier fusillade (blessés, appartenance des individus, photos classées). Vide : incident classique. */
+  kind?: "Fusillade";
   title: string;
   location: string;
   openedAt: string;
@@ -165,6 +167,12 @@ export type Incident = {
   closedAt?: string;
   /** Plan opérationnel associé (registre « op-plan »). */
   planId?: string;
+  /** Service qui a ouvert l'incident (vide : LSPD). */
+  service?: Service;
+  /** Partagé avec l'autre service (LSPD ↔ BCSO) : il peut le consulter et le compléter. */
+  shared?: boolean;
+  /** Dossier fusillade : blessés, leur emplacement et l'agent désigné pour chacun. */
+  wounded?: IncidentWounded[];
   /** Lead terrain (rôle « Lead terrain »). Vide : pas encore choisi. */
   leadId: string;
   /** Lead négociateur (rôle « Lead négo »). */
@@ -173,7 +181,7 @@ export type Incident = {
   /** Véhicules liés (ajoutés aussi au registre des véhicules). */
   vehicles?: { plate: string; model: string; color?: string; ownerId?: string }[];
   /** Personne non recensée : citizenId commence par « x: » et name porte son nom. */
-  people: { citizenId: string; role: IncidentRole; name?: string }[];
+  people: { citizenId: string; role: IncidentRole; name?: string; /** Appartenance (groupuscule), surtout pour une fusillade. */ groupId?: string }[];
   infos?: IncidentInfo[];
   claims?: {
     id: string;
@@ -193,9 +201,25 @@ export type Incident = {
   /** Groupuscules impliqués (ids) : ils s'affichent dans le titre. */
   gangs?: string[];
   /** Photos prises sur place (JPEG réduits). */
-  photos?: { id: string; data: string; caption?: string; by: string; at: string }[];
+  photos?: { id: string; data: string; caption?: string; /** Visage, Carte d'identité, Fouille… */ category?: string; by: string; at: string }[];
   /** Patrouilles sur place : Lincoln (1), Adam (2), Tango (3 agents). */
   patrols?: import("@/app/police/incidents/patrol").Patrol[];
+};
+
+export const WOUND_STATES = ["Léger", "Grave", "Critique", "Décédé"] as const;
+export type IncidentWounded = {
+  id: string;
+  /** Citoyen recensé, ou nom / description écrite à la main. */
+  citizenId?: string;
+  name?: string;
+  location: string;
+  state: (typeof WOUND_STATES)[number];
+  /** Agent désigné pour ce blessé. */
+  agentId?: string;
+  /** Pris en charge par les EMS. */
+  ems?: boolean;
+  by: string;
+  at: string;
 };
 
 export type IncidentInfo = {

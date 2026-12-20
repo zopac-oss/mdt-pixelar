@@ -13,12 +13,15 @@ import type { DashNote } from "./actions";
 import { Avatar, Badge, Empty, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
 import { cn } from "@/lib/cn";
+import { canSeeIncident } from "../incidents/access";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 export default async function Dashboard() {
   const me = await requireMe();
-  const [reports, incidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
+  const [reports, allIncidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
+  // Incidents de son service et ceux que l'autre service a partagés
+  const incidents = allIncidents.filter((i) => canSeeIncident(me, i));
   const [note, seen, docs] = await Promise.all([get<DashNote>("dash-note", me.username), list<Seen>("agent-seen"), serviceDocs()]);
   const chosen = HOME_IMAGES.filter((h) => docs[h]).map((h) => `/api/service-image/${h}?v=${encodeURIComponent(docs.updatedAt ?? "")}`);
   // Sans photo choisie par le service : les fonds dessinés du MDT

@@ -22,8 +22,14 @@ const day = (iso: string) => {
  * Titre affiché d'un incident : « JJ/MM/AAAA - Gang1 - Gang2 - Titre ».
  * Sans gang : « JJ/MM/AAAA - Titre » (les anciens titres « JJ/MM/AAAA · Titre » s'affichent ainsi, sans être réécrits).
  */
-export function incidentTitle(inc: Pick<Incident, "title" | "openedAt" | "gang" | "gangs">, groups: G[]) {
+export function incidentTitle(inc: Pick<Incident, "title" | "openedAt" | "gang" | "gangs"> & { kind?: Incident["kind"] }, groups: G[]) {
   const gangs = incidentGangs(inc, groups).map((g) => g.name);
+  // Dossier fusillade : « JJ/MM/AAAA - Fusillade Ballas vs Families - précision »
+  if (inc.kind === "Fusillade") {
+    const f = inc.title.match(/^(\d{2}\/\d{2}\/\d{4})\s*[·-]\s*Fusillade\s*(?:-\s*(.+))?$/);
+    const head = gangs.length ? `Fusillade ${gangs.join(" vs ")}` : "Fusillade";
+    return [f ? f[1] : day(inc.openedAt), head, f ? f[2] : inc.title.replace(/^Fusillade\s*/, "")].filter(Boolean).join(" - ");
+  }
   // Ancien texte libre qui ne correspond à aucun groupuscule : on l'affiche quand même
   if (!gangs.length && !inc.gangs?.length && inc.gang?.trim()) gangs.push(inc.gang.trim());
   // Titre déjà daté à l'ouverture (« JJ/MM/AAAA · Motif ») : on garde sa date, sans la répéter

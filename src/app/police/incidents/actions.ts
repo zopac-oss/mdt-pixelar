@@ -13,10 +13,12 @@ import { can } from "@/lib/service";
 import { directory, listAgents, listGroups } from "@/lib/data";
 import { get, list, newId, put } from "@/lib/store";
 import { formatDate } from "@/lib/data/format";
-import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole } from "@/lib/data/types";
+import { WOUND_STATES, type Citizen, type GroupRecord, type Incident, type IncidentInfo, type IncidentRole, type IncidentWounded } from "@/lib/data/types";
 import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
 import { PATROLS, callSign } from "./patrol";
+import { canSeeIncident, incidentService } from "./access";
+import { photoError } from "../citizens/photo";
 import { canSeePlan } from "../plans/access";
 import type { OpPlan } from "../plans/types";
 
@@ -27,7 +29,9 @@ const KINDS: IncidentInfo["kind"][] = ["Résumé", "Négociation", "Otage", "Bra
 
 async function load(form: FormData) {
   const me = await requireMe();
-  const inc = await get<Incident>("incident", text(form, "incident"));
+  const found = await get<Incident>("incident", text(form, "incident"));
+  // Incident de l'autre service non partagé : comme s'il n'existait pas
+  const inc = found && canSeeIncident(me, found) ? found : null;
   return { me, inc };
 }
 
@@ -39,14 +43,20 @@ async function save(inc: Incident) {
 export async function openIncident(_: IncidentState, form: FormData): Promise<IncidentState> {
   const me = await requireMe();
   if (!(await can(me, "/police/incidents", "create", true))) return { error: "Votre grade ne peut pas ouvrir d'incident." };
+  const shooting = text(form, "kind") === "Fusillade";
   const title = text(form, "title");
   const location = text(form, "location");
-  if (!title) return { error: "Donnez un titre à l'incident (ex. Braquage de la Fleeca)." };
+  if (!title && !shooting) return { error: "Donnez un titre à l'incident (ex. Braquage de la Fleeca)." };
   if (!location) return { error: "Indiquez le lieu." };
   const now = nowIso();
+  // Fusillade : les gangs choisis forment le titre (« Fusillade Ballas vs Families »)
+  const groups = shooting ? await list<GroupRecord>("group") : [];
+  const gangs = shooting ? [...new Set(form.getAll("gang").map(String))].filter((g) => groups.some((x) => x.id === g)) : [];
   const inc: Incident = {
     id: newId(),
-    title: `${formatDate(now)} - ${title}`,
+    ...(shooting ? { kind: "Fusillade" as const, gangs, wounded: [] } : {}),
+    service: me.service ?? "LSPD",
+    title: shooting ? `${formatDate(now)} - Fusillade${title ? ` - ${title}` : ""}` : `${formatDate(now)} - ${title}`,
     location,
     openedAt: now,
     openedBy: me.username,
@@ -58,6 +68,7 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
     claims: [],
   };
   await save(inc);
+  if (shooting) for (const g of gangs) await linkIncidentToGroupFiles(inc.id, g, me.username);
   redirect(`/police/incidents/${inc.id}`);
 }
 
@@ -95,6 +106,86 @@ export async function removeInfo(form: FormData) {
   await save(inc);
 }
 
+/** Photos de l'incident : plusieurs à la fois, fichier ou Ctrl+V, avec une catégorie facultative. */
+export async function addIncidentPhotos(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { me, inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  const photos = form.getAll("photos").map(String).filter(Boolean);
+  if (!photos.length) return { error: "Ajoutez au moins une photo." };
+  for (const p of photos) {
+    const bad = photoError(p, 700_000);
+    if (bad) return { error: bad };
+  }
+  const now = nowIso();
+  const caption = text(form, "caption").slice(0, 120) || undefined;
+  const category = text(form, "category").slice(0, 40) || undefined;
+  inc.photos = [...(inc.photos ?? []), ...photos.map((data) => ({ id: newId(), data, caption, category, by: me.username, at: now }))].slice(-60);
+  await save(inc);
+  return { ok: photos.length > 1 ? `${photos.length} photos ajoutées.` : "Photo ajoutée." };
+}
+
+export async function removeIncidentPhoto(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc) return;
+  inc.photos = (inc.photos ?? []).filter((p) => p.id !== text(form, "photo"));
+  await save(inc);
+}
+
+/** Partage avec l'autre service (LSPD ↔ BCSO) : seul le service qui a ouvert l'incident décide. */
+export async function setShared(form: FormData) {
+  const { me, inc } = await load(form);
+  if (!inc || incidentService(inc) !== (me.service ?? "LSPD")) return;
+  inc.shared = form.get("shared") === "on";
+  await save(inc);
+}
+
+/** Dossier fusillade : un blessé, son emplacement, son état et l'agent désigné. */
+export async function addWounded(_: IncidentState, form: FormData): Promise<IncidentState> {
+  const { me, inc } = await load(form);
+  if (!inc) return { error: "Cet incident n'existe plus." };
+  if (inc.closedAt) return { error: "L'incident est clôturé." };
+  const citizenId = text(form, "citizen");
+  const citizen = citizenId ? await get<Citizen>("citizen", citizenId) : null;
+  const name = text(form, "name").slice(0, 80);
+  if (!citizen && !name) return { error: "Choisissez le blessé ou décrivez-le (ex. homme en noir)." };
+  const location = text(form, "location").slice(0, 120);
+  if (!location) return { error: "Indiquez où se trouve le blessé." };
+  const state = text(form, "state") as IncidentWounded["state"];
+  const agentId = text(form, "agent");
+  inc.wounded = [
+    ...(inc.wounded ?? []),
+    {
+      id: newId(),
+      ...(citizen ? { citizenId: citizen.id } : { name }),
+      location,
+      state: WOUND_STATES.includes(state) ? state : "Grave",
+      agentId: agentId && inc.agentIds.includes(agentId) ? agentId : undefined,
+      by: me.username,
+      at: nowIso(),
+    },
+  ];
+  await save(inc);
+  return { ok: "Blessé ajouté." };
+}
+
+export async function setWounded(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc || inc.closedAt) return;
+  const id = text(form, "wounded");
+  const state = text(form, "state") as IncidentWounded["state"];
+  inc.wounded = (inc.wounded ?? []).map((w) =>
+    w.id !== id ? w : { ...w, ...(WOUND_STATES.includes(state) ? { state } : {}), ...(form.has("ems") ? { ems: text(form, "ems") === "1" } : {}) },
+  );
+  await save(inc);
+}
+
+export async function removeWounded(form: FormData) {
+  const { inc } = await load(form);
+  if (!inc || inc.closedAt) return;
+  inc.wounded = (inc.wounded ?? []).filter((w) => w.id !== text(form, "wounded"));
+  await save(inc);
+}
+
 export async function togglePin(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
@@ -110,14 +201,17 @@ export async function addPerson(_: IncidentState, form: FormData): Promise<Incid
   const unknown = text(form, "unknown").replace(/\s+/g, " ").slice(0, 80);
   const role = text(form, "role") as IncidentRole;
   if (!ROLES.includes(role)) return { error: "Choisissez son rôle." };
+  // Appartenance : un des gangs de l'incident
+  const picked = text(form, "group");
+  const groupId = picked && (inc.gangs ?? []).includes(picked) ? picked : undefined;
   if (citizenId) {
     const c = await get<Citizen>("citizen", citizenId);
     if (!c) return { error: "Citoyen introuvable." };
     // Une fois recensée, la personne remplace sa ligne « non recensé » du même nom
     const same = (n?: string) => n?.toLowerCase() === `${c.firstName} ${c.lastName}`.toLowerCase() || n?.toLowerCase() === `${c.lastName} ${c.firstName}`.toLowerCase();
-    inc.people = [...inc.people.filter((p) => p.citizenId !== citizenId && !(p.citizenId.startsWith("x:") && same(p.name))), { citizenId, role }];
+    inc.people = [...inc.people.filter((p) => p.citizenId !== citizenId && !(p.citizenId.startsWith("x:") && same(p.name))), { citizenId, role, groupId }];
   } else if (unknown) {
-    inc.people = [...inc.people, { citizenId: `x:${newId()}`, role, name: unknown }];
+    inc.people = [...inc.people, { citizenId: `x:${newId()}`, role, name: unknown, groupId }];
   } else return { error: "Choisissez un citoyen." };
   await save(inc);
   return { ok: "Personne ajoutée." };

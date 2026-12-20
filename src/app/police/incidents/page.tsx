@@ -1,17 +1,19 @@
 import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Clock, MapPin, MousePointerClick, Users } from "lucide-react";
+import { Clock, Crosshair, MapPin, MousePointerClick, Users } from "lucide-react";
 import { directory, formatDateTime, listGroups, listIncidents } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { Badge } from "@/components/ui";
+import { getMe } from "@/lib/me";
+import { canSeeIncident } from "./access";
 
 export const metadata: Metadata = { title: "Incidents actifs" };
 
 /** À droite de la liste : les incidents en cours en cartes (sur téléphone, la liste suffit). */
 export default async function IncidentsPage() {
-  const [all, dir, groups] = await Promise.all([listIncidents(), directory(), listGroups()]);
-  const active = all.filter((i) => !i.closedAt).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
+  const [all, dir, groups, me] = await Promise.all([listIncidents(), directory(), listGroups(), getMe()]);
+  const active = all.filter((i) => !i.closedAt && canSeeIncident(me, i)).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
 
   return (
     <div className="hidden lg:block">
@@ -29,7 +31,7 @@ export default async function IncidentsPage() {
               <li key={i.id}>
                 <Link href={`/police/incidents/${i.id}`} className="card block h-full px-5 py-4 transition-colors hover:border-line-strong hover:bg-hover/40">
                   <span className="flex items-center gap-2.5">
-                    <span aria-hidden className="size-2 shrink-0 rounded-full bg-danger" />
+                    {i.kind === "Fusillade" ? <Crosshair aria-label="Dossier fusillade" className="size-4 shrink-0 text-danger" /> : <span aria-hidden className="size-2 shrink-0 rounded-full bg-danger" />}
                     <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{incidentTitle(i, groups)}</span>
                   </span>
                   <span className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[12.5px] text-text-3">

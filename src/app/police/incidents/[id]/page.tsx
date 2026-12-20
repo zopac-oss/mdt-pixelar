@@ -4,8 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import {
   AlertTriangle, Car, Clock, FilePen, FileText, Info, Lock, Map as MapIcon, MapPin, MessageSquare, Pencil, Pin, PinOff,
-  Plus, Radio, Shield, ShieldAlert, Star, Trash2, User, UserPlus, Users, X, type LucideIcon,
+  Crosshair, HeartPulse, Image as ImageIcon, Plus, Radio, Shield, ShieldAlert, Star, Trash2, User, UserPlus, Users, X, type LucideIcon,
 } from "lucide-react";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
+import { WOUND_STATES } from "@/lib/data/types";
+import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
+import { AutoCheck } from "../AutoCheck";
+import { canSeeIncident, incidentService, otherService } from "../access";
 import { directory, formatDateTime, fullName, getCharge, getIncident, listGroups, listReports, type IncidentInfo, type IncidentRole } from "@/lib/data";
 import { incidentGangs, incidentTitle } from "@/lib/data/incident-title";
 import { list } from "@/lib/store";
@@ -20,8 +25,8 @@ import { GangSelect } from "../GangSelect";
 import { PatrolForm } from "../PatrolForm";
 import { AutoSelect } from "../AutoSelect";
 import { callSign } from "../patrol";
-import { closeIncident, deleteIncident, setLeads, setPlan, removePerson, removeVehicle, setClaim, removeGang, removeInfo, removePatrol, togglePin } from "../actions";
-import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
+import { closeIncident, deleteIncident, setLeads, setPlan, setShared, removePerson, removeVehicle, setClaim, removeGang, removeInfo, removePatrol, togglePin, removeIncidentPhoto, setWounded, removeWounded } from "../actions";
+import { ClaimForm, InfoForm, PersonForm, VehicleForm, WoundedForm } from "../IncidentForms";
 import Loading from "../../loading";
 
 export async function generateMetadata({ params }: PageProps<"/police/incidents/[id]">) {
@@ -29,6 +34,13 @@ export async function generateMetadata({ params }: PageProps<"/police/incidents/
   const [i, groups] = await Promise.all([getIncident(id), listGroups()]);
   return { title: i ? incidentTitle(i, groups) : "Incident introuvable" };
 }
+
+/** Catégories des photos : un dossier fusillade suit la procédure (visages, identité, fouilles, véhicules, blessés). */
+const PHOTO_CATEGORIES = {
+  Fusillade: ["Visage", "Carte d'identité", "Fouille", "Véhicule", "Coffre / boîte à gants", "Blessé", "Lieu", "Autre"],
+  Incident: ["Visage", "Carte d'identité", "Fouille", "Véhicule", "Lieu", "Autre"],
+};
+const WOUND_TONE: Record<(typeof WOUND_STATES)[number], Tone> = { Léger: "ok", Grave: "warn", Critique: "danger", Décédé: "neutral" };
 
 export default function IncidentPage({ params }: PageProps<"/police/incidents/[id]">) {
   return (
@@ -74,10 +86,10 @@ const DOT: Record<Tone, string> = {
 /** Titre de section : petite capitale bleue avec icône et compte. */
 function Section({ icon: Icon, title, count, action, children }: { icon: LucideIcon; title: string; count?: number; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-t border-line pt-5">
-      <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-        <h2 className="flex min-w-0 items-center gap-2 text-[12.5px] font-semibold tracking-[0.05em] text-accent-ink uppercase">
-          <Icon aria-hidden className="size-4 shrink-0" />
+    <section className="border-t border-line pt-3.5">
+      <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
+        <h2 className="flex min-w-0 items-center gap-2 text-[12px] font-semibold tracking-[0.04em] text-accent-ink uppercase">
+          <Icon aria-hidden className="size-3.5 shrink-0" />
           <span className="truncate">
             {title}
             {count !== undefined && <span className="tabular"> ({count})</span>}
@@ -90,12 +102,17 @@ function Section({ icon: Icon, title, count, action, children }: { icon: LucideI
   );
 }
 
-const ICON_BTN = "grid size-9 shrink-0 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text";
+const ICON_BTN = "grid size-8 shrink-0 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text";
 
 async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">, "params">) {
   const { id } = await params;
   const [inc, dir, me, reports, groups, plans] = await Promise.all([getIncident(id), directory(), getMe(), listReports(), listGroups(), list<OpPlan>("op-plan")]);
-  if (!inc) notFound();
+  if (!inc || !canSeeIncident(me, inc)) notFound();
+  const shooting = inc.kind === "Fusillade";
+  const owner = incidentService(inc);
+  const other = otherService(owner);
+  const photos = inc.photos ?? [];
+  const wounded = inc.wounded ?? [];
   const claims = inc.claims ?? [];
   const open = !inc.closedAt;
   const involved = new Set(inc.people.map((p) => p.citizenId));
@@ -114,6 +131,16 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   const plan = visiblePlans.find((p) => p.id === inc.planId);
   const self = open && me ? patrolAgents.find((a) => a.id === me.username) : undefined;
   const who = (aid: string | undefined) => (aid ? dir.agentName(aid) : "");
+  // Appartenance d'un individu (gang de l'incident)
+  const groupChip = (gid?: string) => {
+    const g = gid ? groups.find((x) => x.id === gid) : undefined;
+    return g ? (
+      <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border border-line-strong px-2 text-[11.5px] text-text-2">
+        <span aria-hidden className="size-2 rounded-full" style={{ background: g.color }} />
+        {g.name}
+      </span>
+    ) : null;
+  };
 
   const pinForms = (n: IncidentInfo) => (
     <span className="flex shrink-0 items-center">
@@ -139,10 +166,11 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
       <BackLink href="/police/incidents" className="lg:hidden">Incidents</BackLink>
 
       {/* En-tête : titre, lieu, ouverture et actions */}
-      <header className="mb-5 flex flex-wrap items-start gap-x-4 gap-y-3 border-b border-line pb-4">
+      <header className="mb-4 flex flex-wrap items-start gap-x-4 gap-y-2.5 border-b border-line pb-3">
         <div className="min-w-0 flex-1 basis-80">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="min-w-0 text-[22px] leading-tight font-semibold tracking-[-0.015em] text-balance">{incidentTitle(inc, groups)}</h1>
+            {shooting && <Crosshair aria-hidden className="size-5 shrink-0 text-danger" />}
+            <h1 className="min-w-0 text-[20px] leading-tight font-semibold tracking-[-0.015em] text-balance">{incidentTitle(inc, groups)}</h1>
             <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent-ink">
               <MapPin aria-hidden className="size-3.5 text-danger" />
               {inc.location}
@@ -157,6 +185,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5 text-text-3" />{formatDateTime(inc.openedAt)}</span>
             {inc.closedAt && <span>Clôturé le {formatDateTime(inc.closedAt)}</span>}
             {inc.openedBy && <span className="inline-flex items-center gap-1"><User aria-hidden className="size-3.5 text-text-3" />{who(inc.openedBy)}</span>}
+            {shooting && <Badge tone="danger"><Crosshair aria-hidden className="size-3" />Dossier fusillade</Badge>}
+            {inc.shared && <Badge tone="accent">Partagé {owner} · {other}</Badge>}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -195,19 +225,19 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
         </div>
       </header>
 
-      <div className="space-y-5">
+      <div className="space-y-3.5">
         {/* Informations importantes */}
-        <section className="rounded-[var(--radius-lg)] border border-warn/35 bg-warn-soft/40 px-4 py-3.5">
-          <h2 className="flex items-center gap-2 text-[12.5px] font-semibold tracking-[0.05em] text-warn uppercase">
+        <section className="rounded-[var(--radius)] border border-warn/35 bg-warn-soft/40 px-4 py-2.5">
+          <h2 className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.05em] text-warn uppercase">
             <AlertTriangle aria-hidden className="size-4" />
             Informations importantes
           </h2>
           {important.length ? (
-            <ul className="mt-2 divide-y divide-warn/15">
+            <ul className="mt-1 divide-y divide-warn/15">
               {important.map((n) => (
-                <li key={n.id} className="flex items-start gap-3 py-2">
+                <li key={n.id} className="flex items-start gap-3 py-1.5">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] leading-snug font-semibold">{infoHeadline(n)}</p>
+                    <p className="text-[14px] leading-snug font-semibold">{infoHeadline(n)}</p>
                     {n.text && <p className="mt-0.5 text-[13.5px] whitespace-pre-line text-text-2">{n.text}</p>}
                     <p className="mt-0.5 text-[12px] text-text-3">
                       {who(n.agentId)} · {formatDateTime(n.time)}
@@ -219,30 +249,30 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
               ))}
             </ul>
           ) : (
-            <p className="mt-1.5 text-[13.5px] text-accent-ink">Aucune information importante</p>
+            <p className="mt-1 text-[13px] text-accent-ink">Aucune information importante</p>
           )}
         </section>
 
         {/* Plan opérationnel */}
-        <section className="rounded-[var(--radius-lg)] border border-accent/35 bg-accent-soft/40 px-4 py-3.5">
+        <section className="rounded-[var(--radius)] border border-accent/35 bg-accent-soft/40 px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="min-w-0 flex-1 text-[15px] font-semibold">Plan opérationnel</h2>
+            <h2 className="min-w-0 flex-1 text-[14px] font-semibold">Plan opérationnel</h2>
             {plan && (
-              <Link href={`/police/plans/${plan.id}`} className="btn btn-primary h-9 px-3 text-[13px]">
+              <Link href={`/police/plans/${plan.id}`} className="btn btn-primary h-8 px-3 text-[12.5px]">
                 <MapIcon aria-hidden className="size-4" />
                 Ouvrir le plan
               </Link>
             )}
           </div>
           {plan ? (
-            <p className="mt-1.5 text-[13.5px] text-text-2">
+            <p className="mt-1 text-[13px] text-text-2">
               <span className="font-medium text-text">{plan.title}</span> · {plan.slides.length} diapositive{plan.slides.length > 1 ? "s" : ""} · version {plan.version}
             </p>
           ) : (
-            <p className="mt-1.5 text-[13.5px] text-accent-ink">Aucun plan associé à cet incident.</p>
+            <p className="mt-1 text-[13px] text-accent-ink">Aucun plan associé à cet incident.</p>
           )}
           {open && visiblePlans.length > 0 && (
-            <div className="mt-2 max-w-md">
+            <div className="mt-1 max-w-md">
               <AutoSelect
                 action={setPlan}
                 incident={inc.id}
@@ -257,17 +287,51 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           )}
         </section>
 
-        {/* Commandement : leads */}
+        {/* Photos */}
+        <Section icon={ImageIcon} title="Photos" count={photos.length}>
+          {photos.length > 0 && (
+            <ZoomArea className="mb-2.5">
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
+                {photos.map((p) => (
+                  <li key={p.id} className="group relative overflow-hidden rounded-[var(--radius-sm)] border border-line">
+                    <ImageZoom src={p.data} alt={p.category ?? p.caption ?? "Photo de l'incident"} caption={`${p.category ?? p.caption ?? "Photo de l'incident"} · ${who(p.by)}`} className="aspect-square w-full object-cover" />
+                    {p.category && <span className="pointer-events-none absolute bottom-1 left-1 max-w-[calc(100%-8px)] truncate rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-medium">{p.category}</span>}
+                    <form action={removeIncidentPhoto} className="absolute top-1 right-1">
+                      <input type="hidden" name="incident" value={inc.id} />
+                      <input type="hidden" name="photo" value={p.id} />
+                      <ConfirmSubmit ask="Supprimer la photo ?" label="Supprimer la photo" className="grid size-8 place-items-center rounded-full bg-black/60 text-white/80 hover:bg-black/80 hover:text-danger">
+                        <Trash2 aria-hidden className="size-3.5" />
+                      </ConfirmSubmit>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </ZoomArea>
+          )}
+          <IncidentPhotoDrop incident={inc.id} empty={!photos.length} categories={PHOTO_CATEGORIES[shooting ? "Fusillade" : "Incident"]} />
+        </Section>
+
+        {/* Commandement : partage avec l'autre service et leads */}
         <Section icon={Star} title="Commandement">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="mb-2.5 flex items-center gap-3 rounded-[var(--radius)] border border-line-strong bg-raised/40 px-3.5 py-2">
+            <Shield aria-hidden className="size-4 shrink-0 text-accent-ink" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-semibold">Partager avec le {other}</p>
+              <p className="text-[12px] text-text-3">
+                {(me?.service ?? "LSPD") === owner ? "Autoriser l’autre service à consulter et compléter cet incident." : `Incident du ${owner}, partagé avec votre service.`}
+              </p>
+            </div>
+            <AutoCheck action={setShared} incident={inc.id} name="shared" checked={!!inc.shared} disabled={(me?.service ?? "LSPD") !== owner} label={`Partager avec le ${other}`} />
+          </div>
+          <div className={cn("grid gap-2.5", !shooting && "sm:grid-cols-2")}>
             {([
               ["lead", "Lead terrain", "Lead Terrain", inc.leadId, Star, "border-warn/40 bg-warn-soft/50 text-warn"],
               ["negotiator", "Lead négociateur", "Lead Négociation", inc.negotiatorId, MessageSquare, "border-accent/40 bg-accent-soft/50 text-accent"],
-            ] as const).map(([name, label, role, value, Icon, tone]) => {
+            ] as const).filter(([name]) => !shooting || name === "lead").map(([name, label, role, value, Icon, tone]) => {
               const people = withRole(dir.agents, role);
               return (
-                <div key={name} className={cn("rounded-[var(--radius)] border px-4 py-3", tone)}>
-                  <p className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.05em] uppercase">
+                <div key={name} className={cn("rounded-[var(--radius)] border px-3.5 py-2", tone)}>
+                  <p className="flex items-center gap-2 text-[11.5px] font-semibold tracking-[0.05em] uppercase">
                     <Icon aria-hidden className="size-4" />
                     {label}
                   </p>
@@ -280,10 +344,10 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                       label={label}
                       empty="Non choisi"
                       options={people.map((a) => ({ id: a.id, label: `${a.matricule} | ${fullName(a)}` }))}
-                      className="mt-1 text-[15px] font-semibold text-text"
+                      className="h-9 text-[14px] font-semibold text-text"
                     />
                   ) : (
-                    <p className="mt-1.5 text-[15px] font-semibold text-text">{value ? who(value) : people.length ? "Non choisi" : "Aucun agent formé"}</p>
+                    <p className="mt-1 text-[14px] font-semibold text-text">{value ? who(value) : people.length ? "Non choisi" : "Aucun agent formé"}</p>
                   )}
                 </div>
               );
@@ -308,14 +372,14 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           )}
         >
           {inc.agentIds.length ? (
-            <ul className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-1.5">
               {inc.agentIds.map((aid) => {
                 const a = dir.agent(aid);
                 if (!a) return null;
                 const lead = aid === inc.leadId ? "Lead terrain" : aid === inc.negotiatorId ? "Lead négociateur" : "";
                 return (
-                  <li key={aid} title={lead || undefined} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-ok/30 bg-ok-soft px-3 text-[12.5px] font-semibold text-ok">
-                    {lead ? <Star aria-hidden className="size-3.5" /> : <User aria-hidden className="size-3.5" />}
+                  <li key={aid} title={lead || undefined} className="inline-flex h-7 items-center gap-1.5 rounded-full border border-ok/30 bg-ok-soft px-2.5 text-[12px] font-semibold text-ok">
+                    {lead ? <Star aria-hidden className="size-3" /> : <User aria-hidden className="size-3" />}
                     {a.matricule} | {fullName(a)}
                   </li>
                 );
@@ -326,13 +390,13 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           )}
 
           {(patrols.length > 0 || alone.length > 0) && (
-            <div className="mt-3 overflow-hidden rounded-[var(--radius)] border border-line bg-panel">
-              <p className="border-b border-line px-4 py-2 text-[12px] font-semibold text-text-2">Patrouilles sur place</p>
+            <div className="mt-2.5 overflow-hidden rounded-[var(--radius)] border border-line bg-panel">
+              <p className="border-b border-line px-3.5 py-1.5 text-[12px] font-semibold text-text-2">Patrouilles sur place</p>
               <ul className="divide-y divide-line">
                 {patrols.map((p) => {
                   const sign = callSign(p.call, p.agentIds.map((a) => dir.agent(a)?.matricule ?? "?"));
                   return (
-                    <li key={p.id} className="flex items-start gap-3 px-4 py-2.5 text-[13.5px]">
+                    <li key={p.id} className="flex items-start gap-3 px-3.5 py-2 text-[13px]">
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                           <span className="font-semibold tabular">{sign}</span>
@@ -373,7 +437,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                   const a = dir.agent(aid);
                   if (!a) return null;
                   return (
-                    <li key={aid} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13.5px]">
+                    <li key={aid} className="flex items-center justify-between gap-3 px-3.5 py-2 text-[13px]">
                       <span className="min-w-0">{a.matricule} | {fullName(a)} <span className="text-[12.5px] text-text-3">· sans patrouille</span></span>
                       <span className="shrink-0 text-[12.5px] text-text-3">{aid === inc.leadId ? "Lead terrain" : aid === inc.negotiatorId ? "Lead négociateur" : a.grade}</span>
                     </li>
@@ -386,11 +450,11 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
 
         {/* Gang impliqué */}
         <Section icon={Users} title="Gang impliqué" count={gangs.length || undefined}>
-          <div className="space-y-3 rounded-[var(--radius)] border border-danger/30 bg-danger-soft/40 p-3.5">
+          <div className="space-y-2.5 rounded-[var(--radius)] border border-danger/30 bg-danger-soft/40 p-3">
             {gangs.length > 0 ? (
               <ul className="flex flex-wrap gap-2">
                 {gangs.map((g) => (
-                  <li key={g.id} className="flex h-9 items-center gap-2 rounded-full border border-line-strong bg-panel pr-1 pl-3">
+                  <li key={g.id} className="flex h-8 items-center gap-2 rounded-full border border-line-strong bg-panel pr-1 pl-3">
                     <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-1 ring-white/15" style={{ background: g.color }} />
                     <Link href={`/police/enquete/groupuscules/${g.id}`} className="min-w-0 truncate text-[13px] font-semibold hover:underline">{g.name}</Link>
                     {g.type && <span className="text-[12px] text-text-3">{g.type}</span>}
@@ -411,16 +475,82 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           </div>
         </Section>
 
-        {/* Revendications */}
-        <Section icon={MessageSquare} title="Revendications" count={claims.length}>
-          <div className="space-y-2.5 rounded-[var(--radius)] border border-warn/30 bg-warn-soft/25 p-3.5">
+        {/* Dossier fusillade : blessés */}
+        {shooting && (
+          <Section icon={HeartPulse} title="Blessés" count={wounded.length}>
+            <div className="card overflow-hidden">
+              {wounded.length ? (
+                <ul className="divide-y divide-line">
+                  {wounded.map((w) => {
+                    const c = dir.citizen(w.citizenId);
+                    return (
+                      <li key={w.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2">
+                        <div className="min-w-0 flex-1 basis-56">
+                          <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">
+                            {c ? <Link href={`/police/citizens/${c.id}`} className="hover:underline">{fullName(c)}</Link> : (w.name ?? "Inconnu")}
+                            <Badge tone={WOUND_TONE[w.state]}>{w.state}</Badge>
+                            {w.ems && <Badge tone="ok"><HeartPulse aria-hidden className="size-3" />EMS</Badge>}
+                          </p>
+                          <p className="mt-0.5 text-[12px] text-text-3">
+                            <MapPin aria-hidden className="mr-1 inline size-3" />{w.location}
+                            {w.agentId && ` · Agent désigné : ${who(w.agentId)}`}
+                          </p>
+                        </div>
+                        {open && (
+                          <div className="flex shrink-0 items-center gap-1">
+                            <form action={setWounded}>
+                              <input type="hidden" name="incident" value={inc.id} />
+                              <input type="hidden" name="wounded" value={w.id} />
+                              <input type="hidden" name="ems" value={w.ems ? "0" : "1"} />
+                              <button type="submit" aria-pressed={!!w.ems} className={cn("h-7 rounded-md border px-2 text-[11.5px] font-medium", w.ems ? "border-ok/50 bg-ok-soft text-ok" : "border-line-strong text-text-2 hover:bg-hover hover:text-text")}>
+                                Pris en charge EMS
+                              </button>
+                            </form>
+                            {WOUND_STATES.filter((st) => st !== w.state).map((st) => (
+                              <form key={st} action={setWounded}>
+                                <input type="hidden" name="incident" value={inc.id} />
+                                <input type="hidden" name="wounded" value={w.id} />
+                                <input type="hidden" name="state" value={st} />
+                                <button type="submit" className="h-7 rounded-md border border-line-strong px-2 text-[11.5px] text-text-2 hover:bg-hover hover:text-text">{st}</button>
+                              </form>
+                            ))}
+                            <form action={removeWounded}>
+                              <input type="hidden" name="incident" value={inc.id} />
+                              <input type="hidden" name="wounded" value={w.id} />
+                              <ConfirmSubmit ask="Retirer ce blessé ?" label="Retirer le blessé" className={cn(ICON_BTN, "hover:text-danger")}>
+                                <X aria-hidden className="size-4" />
+                              </ConfirmSubmit>
+                            </form>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="px-3.5 py-2.5 text-[13px] text-text-3">Aucun blessé noté.</p>
+              )}
+              {open && (
+                <WoundedForm
+                  incident={inc.id}
+                  citizens={dir.citizens.map((c) => ({ id: c.id, name: fullName(c) }))}
+                  agents={inc.agentIds.map((aid) => dir.agent(aid)).filter((a) => !!a).map((a) => ({ id: a.id, name: `${a.matricule} | ${fullName(a)}` }))}
+                />
+              )}
+            </div>
+          </Section>
+        )}
+
+        {/* Revendications (pas dans un dossier fusillade) */}
+        {!shooting && <Section icon={MessageSquare} title="Revendications" count={claims.length}>
+          <div className="space-y-2 rounded-[var(--radius)] border border-warn/30 bg-warn-soft/25 p-3">
             {claims.length ? (
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {claims.map((c) => (
-                  <li key={c.id} className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[var(--radius-sm)] border border-line-strong bg-panel px-3.5 py-2.5">
+                  <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius-sm)] border border-line-strong bg-panel px-3 py-2">
                     <div className="min-w-0 flex-1 basis-56">
-                      <p className="text-[14.5px] font-semibold break-words">{c.text}</p>
-                      <p className="mt-0.5 text-[12px] text-text-3">
+                      <p className="text-[13.5px] font-semibold break-words">{c.text}</p>
+                      <p className="mt-0.5 text-[11.5px] text-text-3">
                         {[
                           c.hostages ? `Otages libérés en échange : ${c.hostages}` : "",
                           c.by ? `${who(c.by)}${c.at ? ` · ${formatDateTime(c.at).split(" à ")[1]}` : ""}` : "",
@@ -439,7 +569,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                               type="submit"
                               aria-pressed={c.state === st}
                               className={cn(
-                                "h-8 rounded-md border px-2.5 text-[12px] font-medium",
+                                "h-7 rounded-md border px-2 text-[11.5px] font-medium",
                                 c.state === st
                                   ? st === "Accepté" ? "border-ok/50 bg-ok-soft text-ok" : st === "Refusé" ? "border-danger/50 bg-danger-soft text-danger" : "border-accent/50 bg-accent-soft text-accent-ink"
                                   : "border-line-strong text-text-2 hover:bg-hover hover:text-text",
@@ -461,7 +591,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             )}
             {open && <ClaimForm incident={inc.id} />}
           </div>
-        </Section>
+        </Section>}
 
         {/* Rapports d'arrestation */}
         <Section icon={FileText} title="Rapports d'arrestation" count={linked.length}>
@@ -472,14 +602,14 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 const charges = r.charges.map((ch) => { const x = getCharge(ch.code); return x ? `${x.label}${ch.count > 1 ? ` (x${ch.count})` : ""}` : null; }).filter(Boolean).join(", ");
                 return (
                   <li key={r.id}>
-                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="card flex items-start gap-3 px-4 py-3 transition-colors hover:border-line-strong hover:bg-hover/40">
+                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="card flex items-start gap-3 px-3.5 py-2 transition-colors hover:border-line-strong hover:bg-hover/40">
                       <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-[14.5px] font-semibold">{names || r.title}</span>
+                          <span className="text-[13.5px] font-semibold">{names || r.title}</span>
                           <span className="font-mono text-[11.5px] text-text-3">{r.number}</span>
                         </span>
-                        <span className="mt-0.5 block text-[12.5px] text-text-2">{charges || "Aucun chef d'accusation"}</span>
+                        <span className="mt-0.5 block text-[12px] text-accent-ink">{charges || "Aucun chef d'accusation"}</span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1 text-right text-[11.5px] text-text-3 tabular">
                         <StatusBadge status={r.status} />
@@ -498,16 +628,16 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
 
         {/* Informations */}
         <Section icon={Info} title="Informations" count={infos.length}>
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {open && <InfoForm incident={inc.id} />}
             {infos.length ? (
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {infos.map((n) => {
                   const k = KIND_STYLE[n.kind] ?? KIND_STYLE.Autre;
                   const Icon = k.icon;
                   return (
-                    <li key={n.id} className={cn("card flex items-start gap-3 px-4 py-3", n.pinned && "border-warn/35")}>
-                      <span aria-hidden className={cn("mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border", DOT[k.tone])}>
+                    <li key={n.id} className={cn("card flex items-start gap-3 px-3.5 py-2", n.pinned && "border-warn/35")}>
+                      <span aria-hidden className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border", DOT[k.tone])}>
                         <Icon className="size-4" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -518,9 +648,9 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                             <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3" />{formatDateTime(n.time).replace(" à ", " ")}</span>
                           </span>
                         </div>
-                        <p className="mt-1 text-[14.5px] leading-snug font-semibold">{n.text ? n.text.split("\n")[0] : infoHeadline(n)}</p>
+                        <p className="mt-0.5 text-[13.5px] leading-snug font-semibold">{n.text ? n.text.split("\n")[0] : infoHeadline(n)}</p>
                         {((n.text ?? "").includes("\n") || n.count || n.plate) && (
-                          <p className="mt-0.5 text-[12.5px] whitespace-pre-line text-accent-ink">
+                          <p className="mt-0.5 text-[12px] whitespace-pre-line text-accent-ink">
                             {[n.count ? `Nombre · ${n.count}` : "", n.plate ? `Plaque · ${n.plate}` : "", (n.text ?? "").split("\n").slice(1).join("\n")].filter(Boolean).join(" · ")}
                           </p>
                         )}
@@ -537,7 +667,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
         </Section>
 
         {/* Personnes impliquées */}
-        <Section icon={User} title="Personnes impliquées" count={inc.people.length}>
+        <Section icon={User} title={shooting ? "Individus" : "Personnes impliquées"} count={inc.people.length}>
           <div className="card overflow-hidden">
             <ul className="divide-y divide-line">
               {inc.people.map((p) => {
@@ -546,10 +676,11 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                   if (!p.name) return null;
                   return (
                     <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
-                      <span className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-4">
+                      <span className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-4">
                         <Avatar name={p.name} size={30} />
                         <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{p.name}</span>
                         <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
+                        {groupChip(p.groupId)}
                       </span>
                       <span className="flex items-center gap-1.5 pl-4 sm:pl-3">
                         <Badge tone="warn">Non recensé</Badge>
@@ -574,10 +705,11 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 const ras = reports.filter((r) => r.incidentId === inc.id && r.citizenIds.includes(c.id));
                 return (
                   <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
-                    <Link href={`/police/citizens/${c.id}`} className="row-link flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-4">
+                    <Link href={`/police/citizens/${c.id}`} className="row-link flex min-w-0 flex-1 items-center gap-3 py-2 pl-4">
                       <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={30} />
                       <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{fullName(c)}</span>
                       <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
+                      {groupChip(p.groupId)}
                     </Link>
                     <span className="flex flex-wrap items-center gap-1.5 pl-4 sm:pl-3">
                       {(p.role === "Suspect" || p.role === "Complice") && !ras.length && (
@@ -600,7 +732,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
               })}
             </ul>
             {!inc.people.length && <p className="px-4 py-3 text-[13px] text-text-3">Personne pour l&apos;instant.</p>}
-            {open && <PersonForm incident={inc.id} total={dir.citizens.length} citizens={dir.citizens.filter((c) => !involved.has(c.id)).map((c) => ({ id: c.id, name: fullName(c) }))} />}
+            {open && <PersonForm incident={inc.id} groups={gangs.map((g) => ({ id: g.id, name: g.name }))} total={dir.citizens.length} citizens={dir.citizens.filter((c) => !involved.has(c.id)).map((c) => ({ id: c.id, name: fullName(c) }))} />}
           </div>
         </Section>
 
@@ -610,7 +742,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             {(inc.vehicles ?? []).length ? (
               <ul className="divide-y divide-line">
                 {(inc.vehicles ?? []).map((v) => (
-                  <li key={v.plate} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-[13.5px]">
+                  <li key={v.plate} className="flex flex-wrap items-center gap-3 px-3.5 py-2 text-[13px]">
                     <span className="rounded border border-line-strong bg-raised px-2 py-0.5 font-mono text-[12.5px] tracking-wider">{v.plate}</span>
                     <span className="min-w-0 flex-1">{[v.model, v.color].filter(Boolean).join(" · ")}</span>
                     <span className="text-text-2">{v.ownerId ? dir.citizenName(v.ownerId) : "Propriétaire inconnu"}</span>
