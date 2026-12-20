@@ -28,7 +28,7 @@ function allowed(me: Me, kind: RegisterKind) {
   if (kind === "drug" || kind === "case") return inDivision(me, "Metropolitan Division");
   if (kind === "pa-doc") return inDivision(me, "Police Academy");
   if (kind === "plan") return inDivision(me, "Metropolitan Division");
-  if (kind === "sanction") return isHighRank(me);
+  if (kind === "sanction") return canFlagCitizen(me);
   if (kind === "agent-incident") return canFlagCitizen(me);
   return true;
 }

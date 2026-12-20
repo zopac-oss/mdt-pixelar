@@ -94,10 +94,9 @@ export const NAV: NavGroup[] = [
     label: "Ressources",
     access: "all",
     items: [
-      { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
       { label: "Règlement intérieur", href: "/police/rules", icon: ClipboardList, ready: true },
+      { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
-      { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
     ],
   },
@@ -164,7 +163,8 @@ export const NAV: NavGroup[] = [
     access: "spv",
     items: [
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
-      { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true },
+      { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true },
+      { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
     ],
   },
   {
@@ -174,7 +174,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Gestion des agents", href: "/police/comptes", icon: KeyRound, ready: true, access: "high" },
       { label: "Contrats de travail", href: "/police/gestion/contrats", icon: FileSignature, ready: true, access: "high" },
-      { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true, access: "high" },
+      { label: "Statistiques", href: "/police/statistiques", icon: ChartColumn, ready: true, access: "high" },
       { label: "Journal des actions", href: "/police/journal", icon: History, ready: true, access: "high" },
       { label: "Permissions", href: "/police/gestion/permissions", icon: LockKeyhole, ready: true, access: "high" },
       { label: "Documents imprimés", href: "/police/gestion/documents", icon: Printer, ready: true, access: "high" },

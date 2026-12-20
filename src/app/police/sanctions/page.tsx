@@ -59,7 +59,7 @@ async function Sanctions() {
 export default function SanctionsPage() {
   return (
     <Suspense fallback={null}>
-      <Gate rule="high">
+      <Gate rule="spv">
         <Sanctions />
       </Gate>
     </Suspense>

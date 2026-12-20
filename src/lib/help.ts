@@ -150,7 +150,7 @@ const R: [RegExp, PageHelp][] = [
     "« Lire le rapport », puis validez-le ou « Refuser avec un motif » : l'auteur est prévenu par la cloche.",
     "Un rapport avec un délit majeur ou un crime part à la DOJ Division à la validation.",
   ] }],
-  [/^\/police\/agent-incidents$/, { title: "Rapports d'incident agents", tips: ["Conflits entre agents : propos, comportement, insubordination. Réservé au Command Staff."] }],
+  [/^\/police\/agent-incidents$/, { title: "Rapports d'incident agents", tips: ["Conflits entre agents : propos, comportement, insubordination. Réservé au Command Staff et à la Supervision (SPV)."] }],
   [/^\/police\/comptes\/[^/]+$/, { title: "Fiche agent", tips: [
     "Identité et grade, identifiant de connexion, rôles, divisions, formations et encadrement.",
     "Changer l'identifiant met à jour tout ce qui cite l'agent (rapports, incidents…).",

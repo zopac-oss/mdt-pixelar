@@ -15,7 +15,7 @@ export default async function AgentIncidentsPage() {
   const reviewer = canFlagCitizen(me);
   return (
     <>
-      <PageHeader title="Rapports d'incident agents" description="Conflits entre agents. Réservé au Command Staff."
+      <PageHeader title="Rapports d'incident agents" description="Conflits entre agents. Réservé au Command Staff et à la Supervision (SPV)."
         actions={
         <EntryForm
           kind="agent-incident"

@@ -12,6 +12,8 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Menu", text: "Supervision (SPV) : Rapports d'incident agents, Convocations et sanctions (venues du Command Staff, ouvertes à la Supervisor team) et Effectifs. Les Statistiques passent dans le Command Staff (réservées au commandement)." },
+      { area: "Menu", text: "Ressources dans cet ordre : Règlement intérieur, Code pénal, Plans opérationnels, Ressources PA." },
       { area: "K9 Platoon", text: "L’encadrement du K9 peut supprimer la fiche d’un chien (corbeille sur sa carte, ou « Supprimer » dans son dossier) ; ses visites vétérinaires partent avec, une copie reste dans le journal." },
       { area: "Metropolitan Division", text: "Le bouton « Membres » passe de la page Rapports à l’accueil Metro." },
       { area: "Metropolitan Division", text: "Salons des Platoons : l’encadrement, le chef de pôle et le commandement peuvent supprimer un message (corbeille, une copie reste dans le journal)." },
