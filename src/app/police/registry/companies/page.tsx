@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { directory, listSimple, listVehicles } from "@/lib/data";
 import { list } from "@/lib/store";
-import { staffOf, type CompanyEmployee } from "./types";
-import type { BizContract } from "../../division-doj/contrats/model";
+import { staffOf, type BizContract, type CompanyEmployee } from "./types";
 import { PageHeader } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { CitizenLink } from "../_cells";

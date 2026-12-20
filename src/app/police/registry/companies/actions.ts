@@ -4,12 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { removeEntry } from "../actions";
 import { get, list, newId, put, remove } from "@/lib/store";
-import { logAction } from "@/lib/audit";
-import { nowIso, requireMe, text } from "@/lib/me";
+import { logAction, trash } from "@/lib/audit";
+import { isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { can, gradeDefault } from "@/lib/service";
 import type { Citizen, Vehicle } from "@/lib/data/types";
 import { SECTORS, SIMPLE, type SimpleEntry } from "../simple";
-import { COMPANY_PAGE, type CompanyEmployee } from "./types";
+import { COMPANY_PAGE, MAX_CONTRACT_IMAGES, type CompanyContract, type CompanyEmployee } from "./types";
 
 export type CompanyState = { error?: string; ok?: string };
 
@@ -140,4 +140,58 @@ export async function unlinkCompanyVehicle(companyId: string, id: string) {
 export async function deleteCompany(id: string) {
   await removeEntry("company", id);
   if (!(await company(id))) redirect(COMPANY_PAGE);
+}
+
+/** « www.… » collé sans https:// est complété ; seuls les liens https sont gardés. */
+function cleanLink(v: string) {
+  const u = /^https?:\/\//i.test(v) ? v.replace(/^http:/i, "https:") : `https://${v.replace(/^\/+/, "")}`;
+  return /^https:\/\/[^\s/]+\.[^\s]+$/.test(u) ? u.slice(0, 500) : null;
+}
+
+/** Range dans le dossier le contrat d'un employé : photos et/ou liens fournis par quelqu'un d'autre. */
+export async function addContract(companyId: string, _: CompanyState, form: FormData): Promise<CompanyState> {
+  const me = await editable();
+  if (!me) return { error: "Votre grade ne peut pas modifier cette entreprise." };
+  const c = await company(companyId);
+  if (!c) return { error: "Cette entreprise n'existe plus." };
+  const citizenId = text(form, "citizen");
+  const employee = text(form, "employee").slice(0, 80);
+  if (citizenId && !(await citizen(citizenId))) return { error: "Ce citoyen n'existe pas." };
+  if (!citizenId && !employee) return { error: "Choisissez l'employé ou écrivez son nom." };
+  const images = form.getAll("photo").filter((v): v is string => typeof v === "string" && v.startsWith("data:image/"));
+  if (images.length > MAX_CONTRACT_IMAGES) return { error: `${MAX_CONTRACT_IMAGES} images au plus.` };
+  if (images.some((v) => v.length > 900_000)) return { error: "Une image est trop lourde." };
+  const raw = text(form, "links").split(/\s+/).filter(Boolean);
+  const links = raw.map(cleanLink);
+  if (links.some((l) => !l)) return { error: "Un lien n'est pas valide (ex. https://docs.google.com/…)." };
+  if (links.length > 5) return { error: "5 liens au plus." };
+  if (!images.length && !links.length) return { error: "Ajoutez au moins une image ou un lien." };
+  await put<CompanyContract>("company-contract", {
+    id: newId(),
+    companyId,
+    citizenId: citizenId || undefined,
+    employee: citizenId ? undefined : employee,
+    title: text(form, "title").slice(0, 80) || "Contrat de travail",
+    providedBy: text(form, "providedBy").slice(0, 80) || undefined,
+    images: images.length ? images : undefined,
+    links: links.length ? (links as string[]) : undefined,
+    note: text(form, "note").slice(0, 1000) || undefined,
+    createdAt: nowIso(),
+    createdBy: `${me.matricule} | ${me.firstName} ${me.lastName}`,
+  });
+  await logAction("Contrat ajouté à une entreprise", String(c.name), { href: `${COMPANY_PAGE}/${companyId}` });
+  done(companyId);
+  return { ok: "Contrat ajouté." };
+}
+
+/** Retire un contrat du dossier : son auteur ou un gradé qui administre la page ; une copie reste dans le journal. */
+export async function removeContract(companyId: string, id: string) {
+  const me = await editable();
+  if (!me) return;
+  const k = await get<CompanyContract>("company-contract", id);
+  if (!k || k.companyId !== companyId) return;
+  const mine = k.createdBy.startsWith(`${me.matricule} |`);
+  if (!mine && !(await can(me, COMPANY_PAGE, "admin", isHighRank(me)))) return;
+  await trash("company-contract", id, "Contrat d'entreprise retiré", (d) => `${d.title} · ${d.employee ?? d.citizenId ?? ""}`);
+  done(companyId);
 }

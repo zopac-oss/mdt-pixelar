@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, Car, FileSignature, StickyNote, UserRound, Users, X } from "lucide-react";
+import { Building2, Car, ExternalLink, FileSignature, StickyNote, UserRound, Users, X } from "lucide-react";
 import { directory, fullName, listVehicles } from "@/lib/data";
 import { formatDate } from "@/lib/data/format";
 import { get, list } from "@/lib/store";
@@ -12,15 +12,16 @@ import { isHighRank, requireMe } from "@/lib/me";
 import { can, gradeDefault } from "@/lib/service";
 import { listBoots, listInfractions } from "@/app/police/traffic/data";
 import { normPlate } from "@/app/police/traffic/model";
-import type { BizContract } from "@/app/police/division-doj/contrats/model";
 import { CitizenLink, Plate } from "../../_cells";
 import { StatusSelect } from "../../EntryForm";
 import { RowDelete } from "../../RowDelete";
 import { citizenOptions } from "../../options";
 import { SECTORS, SIMPLE, type SimpleEntry } from "../../simple";
-import { AddEmployee, AddVehicle, EditCompany } from "../CompanyForms";
-import { deleteCompany, removeEmployee, unlinkCompanyVehicle } from "../actions";
-import { COMPANY_PAGE, staffOf, type CompanyEmployee } from "../types";
+import { AddContract, AddEmployee, AddVehicle, EditCompany } from "../CompanyForms";
+import { deleteCompany, removeContract, removeEmployee, unlinkCompanyVehicle } from "../actions";
+import { COMPANY_PAGE, staffOf, type BizContract, type CompanyContract, type CompanyEmployee } from "../types";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
+import { LinkViewer } from "@/components/LinkViewer";
 
 export const metadata: Metadata = { title: "Dossier d'entreprise" };
 
@@ -34,11 +35,12 @@ export default async function CompanyPage({ params }: PageProps<"/police/registr
   const { id } = await params;
   const [c, me] = await Promise.all([get<SimpleEntry>("company", id), requireMe()]);
   if (!c) notFound();
-  const [dir, vehicles, staff, contracts, boots, infractions, canEdit, canDelete] = await Promise.all([
+  const [dir, vehicles, staff, contracts, docs, boots, infractions, canEdit, canDelete] = await Promise.all([
     directory(),
     listVehicles(),
     list<CompanyEmployee>("company-employee"),
     list<BizContract>("biz-contract"),
+    list<CompanyContract>("company-contract"),
     listBoots(),
     listInfractions(),
     can(me, COMPANY_PAGE, "edit", gradeDefault(me.grade, "edit")),
@@ -176,25 +178,73 @@ export default async function CompanyPage({ params }: PageProps<"/police/registr
     </div>
   );
 
+  const files = docs.filter((k) => k.companyId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const who = (k: CompanyContract) => (k.citizenId ? dir.citizenName(k.citizenId) : k.employee ?? "Employé");
   const contractsTab = (
-    <Panel title="Contrats de travail (DOJ)" icon={FileSignature}>
-      {ownContracts.length ? (
-        <ul className="mx-5 mb-5 divide-y divide-line rounded-[var(--radius)] border border-line">
-          {ownContracts.map((k) => (
-            <li key={k.id}>
-              <Link href={`/police/division-doj/contrats/${k.id}`} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 hover:bg-hover">
+    <div className="space-y-4">
+      <Panel title="Contrats des employés" icon={FileSignature} action={canEdit && <AddContract companyId={id} citizens={citizens} />}>
+        {files.length ? (
+          <ul className="space-y-3 px-5 pb-5">
+            {files.map((k) => (
+              <li key={k.id} className="rounded-[var(--radius)] border border-line p-4">
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-medium">
+                      {k.citizenId ? <Link href={`/police/citizens/${k.citizenId}`} className="hover:underline">{who(k)}</Link> : who(k)}
+                      <span className="text-text-3"> · {k.title}</span>
+                    </p>
+                    <p className="text-[12.5px] text-text-3">
+                      {k.providedBy ? `Fourni par ${k.providedBy} · ` : ""}Ajouté le {formatDate(k.createdAt)} par {k.createdBy}
+                    </p>
+                  </div>
+                  {canEdit && (
+                    <ConfirmAction action={removeContract.bind(null, id, k.id)} ask="Retirer ce contrat ? Une copie reste dans le journal." label="Retirer le contrat" className={unlink}>
+                      <X aria-hidden className="size-4" />
+                    </ConfirmAction>
+                  )}
+                </div>
+                {k.note && <p className="mt-2 text-[13px] whitespace-pre-line text-text-2">{k.note}</p>}
+                {k.images?.length ? (
+                  <ZoomArea className="mt-3">
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+                      {k.images.map((src, i) => (
+                        <ImageZoom key={i} src={src} alt={`${k.title} · ${who(k)} (${i + 1})`} buttonClass="rounded-lg border border-line" className="aspect-[3/4] w-full bg-black object-cover" />
+                      ))}
+                    </div>
+                  </ZoomArea>
+                ) : null}
+                {k.links?.length ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {k.links.map((u, i) => (
+                      <LinkViewer key={i} url={u} title={`${k.title} · ${who(k)}`} className="btn btn-ghost h-10 max-w-full">
+                        <ExternalLink aria-hidden className="size-4 shrink-0" />
+                        <span className="truncate">{u.replace(/^https:\/\/(www\.)?/, "").slice(0, 40)}</span>
+                      </LinkViewer>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="px-5 pb-5"><Empty>Aucun contrat rangé. Ajoutez les images ou liens fournis pour un employé.</Empty></div>
+        )}
+      </Panel>
+      {ownContracts.length > 0 && (
+        <Panel title="Anciens contrats DOJ">
+          <ul className="mx-5 mb-5 divide-y divide-line rounded-[var(--radius)] border border-line">
+            {ownContracts.map((k) => (
+              <li key={k.id} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
                 <span className="ident text-[12.5px] text-text-3">{k.number}</span>
                 <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{k.employee} · {k.position}</span>
                 <span className="text-[12.5px] text-text-3 tabular">{k.kind} · depuis le {formatDate(k.start)}</span>
                 <Badge tone={k.status === "Actif" ? "ok" : "neutral"}>{k.status}</Badge>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="px-5 pb-5"><Empty>Aucun contrat rédigé par le DOJ pour cette entreprise.</Empty></div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       )}
-    </Panel>
+    </div>
   );
 
   const info: [string, React.ReactNode][] = [
@@ -251,7 +301,7 @@ export default async function CompanyPage({ params }: PageProps<"/police/registr
           tabs={[
             { id: "staff", label: "Employés", count: headcount, content: employees },
             { id: "fleet", label: "Véhicules", count: fleet.length, content: vehiclesTab },
-            { id: "contracts", label: "Contrats", count: ownContracts.length, content: contractsTab },
+            { id: "contracts", label: "Contrats", count: files.length + ownContracts.length, content: contractsTab },
           ]}
         />
       </div>

@@ -119,7 +119,6 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Accueil", href: "/police/division-doj", icon: Landmark, ready: true },
       { label: "Vérification procédure", href: "/police/procedure-verification", icon: ShieldCheck, ready: true, badge: "review" },
-      { label: "Contrats d'entreprise", href: "/police/division-doj/contrats", icon: FileSignature, ready: true },
     ],
   },
   {

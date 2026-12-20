@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { Car, Pencil, UserPlus } from "lucide-react";
+import { Car, FilePlus2, Pencil, UserPlus } from "lucide-react";
+import { PhotoInput } from "@/components/PhotoInput";
 import { FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { Modal, ModalActions } from "@/components/Modal";
 import { CitizenCombo } from "@/components/CitizenCombo";
-import { addCompanyVehicle, addEmployee, updateCompany, type CompanyState } from "./actions";
+import { addCompanyVehicle, addContract, addEmployee, updateCompany, type CompanyState } from "./actions";
+import { MAX_CONTRACT_IMAGES } from "./types";
 
 type Opt = { id: string; name: string };
 
@@ -97,6 +99,35 @@ function VehicleFields({ companyId, citizens, known, statuses, close }: { compan
         <Select label="Statut" name="status" allowEmpty placeholder="Inchangé / En règle" options={statuses} />
       </div>
       <CitizenCombo label="Conducteur attitré" name="driver" citizens={citizens} />
+      <FormMessage state={state} />
+      <ModalActions onCancel={close}>
+        <SubmitButton>Ajouter</SubmitButton>
+      </ModalActions>
+    </form>
+  );
+}
+
+/** Contrat d'un employé fourni par quelqu'un d'autre : photos (fichier, glisser-déposer, Ctrl+V) et/ou liens. */
+export function AddContract({ companyId, citizens }: { companyId: string; citizens: Opt[] }) {
+  return (
+    <Modal title="Ajouter un contrat" subtitle="Images ou liens du contrat d'un employé, fournis par une autre personne." width={640} trigger={<><FilePlus2 aria-hidden className="size-4" /> Ajouter un contrat</>}>
+      {(close) => <ContractFields companyId={companyId} citizens={citizens} close={close} />}
+    </Modal>
+  );
+}
+function ContractFields({ companyId, citizens, close }: { companyId: string; citizens: Opt[]; close: () => void }) {
+  const [state, action] = useActionState<CompanyState, FormData>(addContract.bind(null, companyId), {});
+  const ref = useDone(state, close);
+  return (
+    <form ref={ref} action={action} className="space-y-4">
+      <CitizenCombo label="Employé" name="citizen" freeName="employee" required citizens={citizens} placeholder="Nom de l'employé (recensé ou non)" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Input label="Titre" name="title" placeholder="Contrat de travail" />
+        <Input label="Fourni par" name="providedBy" placeholder="Ex. le gérant, l'employé" />
+      </div>
+      <PhotoInput label="Images du contrat" name="photo" max={MAX_CONTRACT_IMAGES} side={1600} />
+      <Textarea label="Liens" name="links" placeholder={"Un lien par ligne (ex. https://docs.google.com/…)"} hint="Ils s'ouvrent dans le MDT. Au moins une image ou un lien." />
+      <Textarea label="Note" name="note" placeholder="Poste, durée, remarques…" />
       <FormMessage state={state} />
       <ModalActions onCancel={close}>
         <SubmitButton>Ajouter</SubmitButton>

@@ -22,6 +22,7 @@ export type Kind =
   | "statement"
   | "company"
   | "company-employee"
+  | "company-contract"
   | "seizure"
   | "evidence"
   | "agent"

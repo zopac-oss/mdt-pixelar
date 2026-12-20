@@ -13,6 +13,42 @@ export type CompanyEmployee = {
 
 export const COMPANY_PAGE = "/police/registry/companies";
 
+/**
+ * Contrat d'un employé fourni par une autre personne (photos ou liens), rangé dans le dossier de l'entreprise.
+ * Les photos sont des JPEG réduits en data URL ; les liens s'affichent dans la page.
+ */
+export type CompanyContract = {
+  id: string;
+  companyId: string;
+  /** Employé recensé, sinon son nom écrit à la main. */
+  citizenId?: string;
+  employee?: string;
+  title: string;
+  /** Qui a fourni le contrat (ex. « Gérant, par mail »). */
+  providedBy?: string;
+  images?: string[];
+  links?: string[];
+  note?: string;
+  createdAt: string;
+  createdBy: string;
+};
+export const MAX_CONTRACT_IMAGES = 6;
+
+/** Ancien contrat rédigé dans la DOJ Division (page retirée) : gardé en lecture dans le dossier. */
+export type BizContract = {
+  id: string;
+  number: string;
+  company: string;
+  companyId?: string;
+  employee: string;
+  employeeCitizenId?: string;
+  position: string;
+  kind: string;
+  start: string;
+  status: "Actif" | "Terminé" | "Rompu";
+  createdAt: string;
+};
+
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
 type Contract = { id: string; company: string; companyId?: string; status: string; employeeCitizenId?: string; createdAt: string };
