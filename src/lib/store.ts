@@ -58,6 +58,7 @@ export type Kind =
   | "doj-message"
   | "contract"
   | "plan"
+  | "op-plan"
   | "incident-report"
   | "rookie-eval"
   | "biz-contract"

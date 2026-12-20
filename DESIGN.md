@@ -30,6 +30,7 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 | Éditeur de texte riche | `src/components/RichEditor.tsx` |
 | Correcteur d'orthographe automatique | `src/components/SpellCheck.tsx`, `src/lib/spell/worker.ts`, `public/dict/` |
 | Documents imprimables (RA, casier, PDF) | `src/components/print/` |
+| Éditeur de plans opérationnels (dessin SVG, diapositives, présentation) | `src/app/police/plans/Editor.tsx`, `SlideView.tsx` |
 | Carte GTA V interactive (Leaflet) | `src/app/police/enquete/GtaMap.tsx` |
 | Pages | `src/app/police/**/page.tsx` (une page = un dossier) |
 
@@ -94,6 +95,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | `metro-report`, `metro-member`, `metro-dog`, `metro-vet` (rapports des pôles Metro, grades de pôle et ACO, chiens K9, suivi vétérinaire) | `MetroReport`, `MetroMember`, `MetroDog`, `VetEntry` | `src/app/police/enquete/rapports/types.ts`, `src/app/police/enquete/access.ts` |
 | `metro-event`, `metro-doc`, `metro-vehicle`, `metro-outfit` (accueil Metro : calendrier, règlements, accréditations véhicules, tenues) | `MetroEvent`, `MetroDoc`, `MetroVehicle`, `MetroOutfit` | `src/app/police/enquete/accueil/types.ts` |
 | `metro-decision`, `metro-view` (décisions du commandement Metro, journal des consultations) | `MetroDecision`, `MetroView` | `src/app/police/enquete/commandement/types.ts`, `src/app/police/enquete/journal.ts` |
+| `op-plan` (plans opérationnels dessinés : diapositives, photo de fond, éléments) | `OpPlan` | `src/app/police/plans/types.ts` |
 | `contract` (contrats de travail signés) | `Contract` | `src/lib/contract.ts` |
 | `agent` (profil agent : divisions, formations, signature…) | `AgentProfile` | `src/lib/unit.ts` |
 | `pa-session`, `pa-candidate`, `pa-rookie`, `pa-…` (Police Academy), `td-…` (Traffic Division), `agent-note` | types déclarés à côté de leur page | `src/app/police/academy/`, `src/app/police/traffic/`, `src/app/police/organization/agents/[id]/notes.ts` |
