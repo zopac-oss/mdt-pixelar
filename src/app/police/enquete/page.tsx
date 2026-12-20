@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock, FilePlus2, MapPin, Shirt, Car } from "lucide-react";
+import { BookOpen, Users, CalendarDays, ChevronLeft, ChevronRight, Clock, FilePlus2, MapPin, Shirt, Car } from "lucide-react";
 import { directory, fullName } from "@/lib/data";
 import { requireMe, isHighRank } from "@/lib/me";
 import { list } from "@/lib/store";
@@ -100,6 +100,7 @@ function Hero({ a, me }: { a: MetroAccess; me: MeT }) {
         <div className="flex flex-wrap gap-2">
           <Link href="/police/enquete/rapports/nouveau" className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>
           <Link href="?tab=calendrier" className="btn btn-ghost h-10"><CalendarDays aria-hidden className="size-4" /> Calendrier</Link>
+          <Link href="/police/enquete/membres" className="btn btn-ghost h-10"><Users aria-hidden className="size-4" /> Membres</Link>
         </div>
       </div>
     </header>

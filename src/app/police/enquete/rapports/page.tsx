@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilePlus2, Users } from "lucide-react";
+import { FilePlus2 } from "lucide-react";
 import { directory } from "@/lib/data";
 import { requireMe } from "@/lib/me";
 import { Badge } from "@/components/ui";
@@ -39,7 +39,7 @@ export default async function MetroReportsPage({ searchParams }: PageProps<"/pol
         title="Rapports Metro"
         count={readable.length}
         description="Rapports de vos Platoons, validés par leur encadrement."
-        actions={<div className="flex gap-2"><Link href="/police/enquete/membres" className="btn btn-ghost h-10"><Users aria-hidden className="size-4" /> Membres</Link>{poles.length > 0 && <Link href={`/police/enquete/rapports/nouveau${pole ? `?pole=${pole}` : ""}`} className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>}</div>}
+        actions={<div className="flex gap-2">{poles.length > 0 && <Link href={`/police/enquete/rapports/nouveau${pole ? `?pole=${pole}` : ""}`} className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>}</div>}
       />
       <nav aria-label="Filtrer les rapports" className="mb-4 flex flex-wrap items-center gap-1.5">
         <Link href={q({ vue: undefined })} className={pill(!view)}>Tous</Link>

@@ -50,7 +50,7 @@ export default async function UnitMembersPage({ searchParams }: PageProps<"/poli
   const pill = (on: boolean) => cn("flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] text-text-2 hover:bg-hover", on ? "border-accent bg-accent-soft font-medium text-text" : "border-line");
   return (
     <>
-      <BackLink href="/police/enquete/rapports">Rapports Metro</BackLink>
+      <BackLink href="/police/enquete">Accueil Metro</BackLink>
       <MetroTitle
         icon={Users}
         tone="ok"
