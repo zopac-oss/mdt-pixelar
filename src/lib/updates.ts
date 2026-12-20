@@ -16,6 +16,7 @@ export const UPDATES: Update[] = [
       { area: "Incidents", text: "Bloc « Patrouilles sur place » : tout agent peut identifier une patrouille (Lincoln, Adam ou Tango) avec « Ajouter une patrouille », en choisissant ses agents (ceux sur place d’abord), la modifier (crayon) ou la retirer (second clic pour confirmer). Les agents présents sans patrouille sont marqués « sans patrouille »." },
       { area: "Incidents", text: "Chaque patrouille peut recevoir le véhicule qui lui est affecté pour partir en poursuite (ex. « Crown Victoria · 12ABC345 »), affiché à côté de son indicatif. Le champ est aussi dans « Je suis sur place »." },
       { area: "Incidents", text: "Bouton « Ajouter une patrouille » : plus de double espace entre « Ajouter » et « une patrouille »." },
+      { area: "Incidents", text: "Le bloc « Photos » est retiré de l’incident actif (plus de zone d’ajout de photos)." },
     ],
   },
   {

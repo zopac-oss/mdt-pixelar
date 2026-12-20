@@ -1,6 +1,5 @@
 import { LiveRefresh } from "@/components/LiveRefresh";
 import Link from "next/link";
-import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Car, FilePen, MapPin, Pencil, Plus, Radio, UserPlus } from "lucide-react";
@@ -12,8 +11,7 @@ import { isHighRank } from "@/lib/me";
 import { PatrolForm } from "../PatrolForm";
 import { ConfirmSubmit } from "@/components/ConfirmAction";
 import { callSign } from "../patrol";
-import { closeIncident, deleteIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, removePatrol, togglePin, removeIncidentPhoto } from "../actions";
-import { IncidentPhotoDrop } from "../IncidentPhotoDrop";
+import { closeIncident, deleteIncident, setLeads, removePerson, removeVehicle, setClaim, removeGang, removeInfo, removePatrol, togglePin } from "../actions";
 import { ClaimForm, InfoForm, PersonForm, VehicleForm } from "../IncidentForms";
 import { Pin, PinOff } from "lucide-react";
 import { Trash2, X } from "lucide-react";
@@ -65,7 +63,6 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   const infos = [...(inc.infos ?? [])].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.time.localeCompare(a.time));
   const important = infos.filter((n) => n.pinned);
   const others = infos.filter((n) => !n.pinned);
-  const photos = inc.photos ?? [];
   const patrols = inc.patrols ?? [];
   // Agents proposés pour une patrouille : ceux déjà sur place d'abord
   const patrolAgents = dir.agents
@@ -313,31 +310,6 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
               <Empty>Aucun véhicule.</Empty>
             )}
             {open && <VehicleForm incident={inc.id} citizens={dir.citizens.map((c) => ({ id: c.id, name: fullName(c) }))} />}
-          </Panel>
-
-          <Panel title="Photos" action={<span className="tabular text-[12.5px] text-text-3">{photos.length}</span>}>
-            {photos.length ? (
-              <ZoomArea className="px-5 pt-5">
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {photos.map((p) => (
-                  <li key={p.id} className="overflow-hidden rounded-[var(--radius)] border border-line">
-                    <ImageZoom src={p.data} alt={p.caption ?? "Photo de l'incident"} caption={`${p.caption ?? "Photo de l'incident"} · ${dir.agentName(p.by)}`} className="aspect-[4/3] w-full object-cover" />
-                    <div className="flex items-center gap-1 px-2.5 py-1.5">
-                      <span className="min-w-0 flex-1 truncate text-[12px] text-text-2">{p.caption ?? dir.agentName(p.by)}</span>
-                      <form action={removeIncidentPhoto}>
-                        <input type="hidden" name="incident" value={inc.id} />
-                        <input type="hidden" name="photo" value={p.id} />
-                        <button type="submit" aria-label="Supprimer la photo" title="Supprimer" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
-                          <Trash2 aria-hidden className="size-3.5" />
-                        </button>
-                      </form>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              </ZoomArea>
-            ) : null}
-            <IncidentPhotoDrop incident={inc.id} empty={!photos.length} />
           </Panel>
 
           <Panel title="Revendications">
