@@ -9,7 +9,7 @@ import { showWhen } from "@/lib/when";
 import { formatDateTime } from "@/lib/data";
 import { canDecide } from "../access";
 import { deleteCeremony, refreshCeremony, setCeremonyStatus } from "../actions";
-import { CEREMONY_PAGE, progress, type Ceremony } from "../types";
+import { CEREMONY_PAGE, type Ceremony } from "../types";
 import { Grid } from "./Grid";
 
 export async function generateMetadata({ params }: PageProps<"/police/ceremonies/[id]">) {
@@ -24,7 +24,6 @@ export default async function CeremonyPage({ params }: PageProps<"/police/ceremo
   if (!c) notFound();
   const decide = await canDecide(me, c);
   const open = c.status === "Ouverte";
-  const p = progress(c);
   return (
     <>
       <PageHeader
@@ -37,8 +36,7 @@ export default async function CeremonyPage({ params }: PageProps<"/police/ceremo
         }
         description={
           <>
-            {c.date ? `Le ${showWhen(c.date)}` : `Créée le ${formatDateTime(c.createdAt)}`} · par {c.createdBy} ·{" "}
-            <span className="tabular">{c.rows.length} agents, {p.given} / {p.expected} avis, {p.decided} décisions</span>
+            {c.date ? `Le ${showWhen(c.date)}` : `Créée le ${formatDateTime(c.createdAt)}`} · fiche créée par {c.createdBy}
           </>
         }
         actions={
