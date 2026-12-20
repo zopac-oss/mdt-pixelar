@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { get, newId, put } from "@/lib/store";
-import { logAction } from "@/lib/audit";
+import { logAction, trash } from "@/lib/audit";
 import { forgetAgents } from "@/lib/service";
 import { commands, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { emptyProfile, normProfile, type AgentProfile } from "@/lib/unit";
 import { findAccount } from "@/lib/accounts";
-import { canManagePole, metroAccess, roomOk, type MetroMember } from "../access";
+import { canManagePole, canReviewPole, metroAccess, roomOk, type MetroMember } from "../access";
 import { platoon } from "./platoons";
 import type { PoleMessage } from "./messages";
 
@@ -18,6 +18,17 @@ export async function postPoleMessage(form: FormData): Promise<{ error?: string 
   const body = text(form, "text").slice(0, 1000);
   if (!body) return { error: "Écrivez un message." };
   await put<PoleMessage>("metro-post", { id: newId(), channel, at: nowIso(), by: me.username, text: body });
+  return {};
+}
+
+/** Supprime un message d'un salon de pôle : encadrement, chef de pôle et commandement (ou réglage « Modifier » du pôle). */
+export async function deletePoleMessage(id: string): Promise<{ error?: string }> {
+  const me = await requireMe();
+  const msg = await get<PoleMessage>("metro-post", id);
+  if (!msg) return { error: "Ce message n'existe plus." };
+  const slug = msg.channel.split(":")[0];
+  if (!(await canReviewPole(me, await metroAccess(me), slug))) return { error: "Votre grade ne peut pas supprimer de message." };
+  await trash("metro-post", id, `Message du salon ${platoon(slug)?.name ?? slug} supprimé`, (m) => String(m.text ?? "").slice(0, 120));
   return {};
 }
 

@@ -12,7 +12,7 @@ import Loading from "../../../loading";
 import { ChatBox } from "@/app/police/justice/tchat/ChatBox";
 import { POLE_ROOMS, RIGHTS, TIER_LABEL, K9_SPECIALTIES, platoon, tierOf, type Tier } from "../platoons";
 import { poleMessages } from "../messages";
-import { postPoleMessage } from "../actions";
+import { deletePoleMessage, postPoleMessage } from "../actions";
 import { canManagePole, canReviewPole, canSeePole, listMetroMembers, metroAccess } from "../../access";
 import { PoleIcon } from "../../PoleIcon";
 import { canOpenFile } from "../../dossiers/model";
@@ -205,7 +205,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
         </div>
       )}
 
-      {tab === "salons" && <Rooms slug={p.slug} salon={String(sp.salon ?? "")} />}
+      {tab === "salons" && <Rooms slug={p.slug} salon={String(sp.salon ?? "")} canDelete={review} />}
 
 
       {tab === "chiens" && <Dogs canEdit={review} members={members.map((m) => ({ id: m.id, name: `${m.matricule} | ${fullName(m)}` }))} dirName={dir.agentName} />}
@@ -275,7 +275,7 @@ async function InvestigationTools() {
   );
 }
 
-async function Rooms({ slug, salon }: { slug: string; salon: string }) {
+async function Rooms({ slug, salon, canDelete }: { slug: string; salon: string; canDelete: boolean }) {
   const me = await requireMe();
   const p = platoon(slug)!;
   const room = POLE_ROOMS.find((r) => r.id === salon) ?? POLE_ROOMS[0];
@@ -295,7 +295,7 @@ async function Rooms({ slug, salon }: { slug: string; salon: string }) {
           </Link>
         ))}
       </nav>
-      <ChatBox key={channel} channel={channel} label={`${p.name} · ${room.label}`} initial={messages} feed="/api/metro-chat" post={postPoleMessage} />
+      <ChatBox key={channel} channel={channel} label={`${p.name} · ${room.label}`} initial={messages} feed="/api/metro-chat" post={postPoleMessage} remove={canDelete ? deletePoleMessage : undefined} />
     </div>
   );
 }

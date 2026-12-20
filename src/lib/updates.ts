@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Metropolitan Division", text: "Salons des Platoons : l’encadrement, le chef de pôle et le commandement peuvent supprimer un message (corbeille, une copie reste dans le journal)." },
       { area: "Metropolitan Division", text: "Un clic sur la photo d’une tenue, d’un véhicule ou d’un chien l’affiche en grand dans la page (bouton « Fermer » pour revenir)." },
       { area: "Metropolitan Division", text: "Nouvelle page d’accueil Metro : bandeau de bienvenue avec ses Platoons et son grade, accès direct aux cinq Platoons, convocations à confirmer et prochains rendez-vous (présent ou absent en un clic), ses rapports à corriger, derniers règlements et son matériel autorisé. Le calendrier, la bibliothèque et le matériel complets restent dans les onglets." },
       { area: "K9 Platoon", text: "L’onglet « Suivi vétérinaire » est retiré : les visites, vaccinations et rendez-vous se suivent dans le dossier individuel de chaque chien." },
