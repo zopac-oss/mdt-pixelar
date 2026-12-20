@@ -108,7 +108,7 @@ function VehicleFields({ close, vehicle, scopes, ranks }: { close: () => void; v
         <Input label="Modèle" name="model" required maxLength={80} defaultValue={vehicle?.model} placeholder="Ex. Riot, Buffalo STX banalisée" />
         <Select label="Catégorie" name="category" required options={[...VEHICLE_CATEGORIES]} defaultValue={vehicle?.category} />
         <Select label="Platoon" name="pole" required options={scopes} value={pole} onChange={(e) => setPole(e.target.value)} />
-        <Select key={pole} label="Grade minimum" name="minRank" required options={[...(ranks[pole] ?? [])]} defaultValue={vehicle?.pole === pole ? vehicle.minRank : undefined} hint={pole === "all" ? "Grade LSPD" : "Grade du Platoon"} />
+        <Select key={pole} label="Grade minimum" name="minRank" required options={[...(ranks[pole] ?? [])]} defaultValue={vehicle?.pole === pole ? vehicle.minRank : undefined} hint={pole === "all" ? "Grade Metro" : "Grade du Platoon"} />
       </div>
       <PhotoInput label={vehicle?.photo ? "Nouvelle photo (remplace l'actuelle)" : "Photo"} name="photo" max={1} side={900} />
       {vehicle?.photo && <Checkbox name="removePhoto" value="1" label="Retirer la photo actuelle" />}

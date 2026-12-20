@@ -5,11 +5,10 @@ import { logAction, trash } from "@/lib/audit";
 import { nowIso, requireMe, text } from "@/lib/me";
 import { sanitizeHtml, htmlText } from "@/lib/html";
 import { get, newId, put } from "@/lib/store";
-import { GRADES } from "@/lib/accounts";
 import { photoError } from "../../citizens/photo";
 import { canPlanFor, metroAccess, seesScope } from "../access";
 import { platoon } from "../poles/platoons";
-import { ANSWERS, DOC_CATEGORIES, EVENT_KINDS, VEHICLE_CATEGORIES, type Answer, type MetroDoc, type MetroEvent, type MetroOutfit, type MetroVehicle, type Scope } from "./types";
+import { ANSWERS, DOC_CATEGORIES, EVENT_KINDS, METRO_RANKS, VEHICLE_CATEGORIES, type Answer, type MetroDoc, type MetroEvent, type MetroOutfit, type MetroVehicle, type Scope } from "./types";
 
 export type HomeState = { error?: string; ok?: string };
 
@@ -127,7 +126,7 @@ export async function saveVehicle(_: HomeState, form: FormData): Promise<HomeSta
   if (!model) return { error: "Indiquez le modèle." };
   const category = text(form, "category") as MetroVehicle["category"];
   if (!VEHICLE_CATEGORIES.includes(category)) return { error: "Choisissez la catégorie." };
-  const ranks: readonly string[] = pole === "all" ? GRADES : platoon(pole)!.ranks;
+  const ranks: readonly string[] = pole === "all" ? METRO_RANKS : platoon(pole)!.ranks;
   const minRank = text(form, "minRank");
   if (!ranks.includes(minRank)) return { error: "Choisissez le grade minimum." };
   const ph = photoOf(form, old?.photo);

@@ -41,13 +41,16 @@ export type MetroDoc = {
   updatedBy?: string;
 };
 
+/** Grades de la Metro (tous Platoons confondus), du plus haut au plus bas, pour le matériel de toute la division. */
+export const METRO_RANKS = ["Captain II · Commanding Officer", "Captain I · Assistant Commanding Officer", "Lieutenant · Chef de pôle", "Sergeant · Encadrement", "Membre confirmé", "Trainee"] as const;
+
 export const VEHICLE_CATEGORIES = ["Banalisé", "Tactique", "Blindé", "Moto", "Utilitaire", "Hélicoptère", "Bateau", "Autre"] as const;
 export type MetroVehicle = {
   id: string;
   model: string;
   category: (typeof VEHICLE_CATEGORIES)[number];
   pole: Scope;
-  /** Grade minimum : grade de pôle, ou grade LSPD pour « all ». */
+  /** Grade minimum : grade du Platoon, ou grade Metro (METRO_RANKS) pour « all ». */
   minRank: string;
   photo?: string;
   notes?: string;

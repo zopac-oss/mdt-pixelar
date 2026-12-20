@@ -19,7 +19,7 @@ import { listMetroReports } from "./rapports/data";
 import { CopyButton } from "./dossiers/FileForms";
 import { DocForm, EventForm, OutfitForm, VehicleForm } from "./accueil/Forms";
 import { answerEvent, deleteDoc, deleteEvent, deleteMaterial } from "./accueil/actions";
-import { ACCENT, ANSWERS, DOC_CATEGORIES, type MetroDoc, type MetroEvent, type MetroOutfit, type MetroVehicle, type Scope } from "./accueil/types";
+import { ACCENT, ANSWERS, DOC_CATEGORIES, METRO_RANKS, type MetroDoc, type MetroEvent, type MetroOutfit, type MetroVehicle, type Scope } from "./accueil/types";
 
 export const metadata: Metadata = { title: "Accueil de la Metropolitan Division" };
 
@@ -469,10 +469,23 @@ async function Library({ a, me, selected, filter, scopes }: { a: MetroAccess; me
 
 /* ---------- Matériel ---------- */
 
-/** L'agent peut-il prendre ce véhicule ? Grade LSPD pour toute la Metro, grade de pôle sinon. */
+const TIER_LEVEL = { command: 0, lead: 2, supervisor: 3, member: 4, trainee: 5 } as const;
+/** Niveau Metro de l'agent (index dans METRO_RANKS) : CO, ACO, puis son meilleur grade de Platoon. */
+function metroLevel(a: MetroAccess) {
+  if (a.co) return 0;
+  if (a.aco) return 1;
+  return Math.min(99, ...PLATOONS.map((p) => (a.poles[p.slug].tier ? TIER_LEVEL[a.poles[p.slug].tier!] : 99)));
+}
+
+/** L'agent peut-il prendre ce véhicule ? Grade Metro pour toute la division, grade du Platoon sinon. */
 function allowed(a: MetroAccess, me: Awaited<ReturnType<typeof requireMe>>, v: MetroVehicle) {
   if (a.command || isHighRank(me)) return true;
-  if (v.pole === "all") return GRADES.indexOf(me.grade) >= GRADES.indexOf(v.minRank);
+  if (v.pole === "all") {
+    const need = (METRO_RANKS as readonly string[]).indexOf(v.minRank);
+    // Ancienne accréditation enregistrée avec un grade LSPD
+    if (need < 0) return GRADES.indexOf(me.grade) >= GRADES.indexOf(v.minRank);
+    return metroLevel(a) <= need;
+  }
   const right = a.poles[v.pole];
   const ranks = platoon(v.pole)!.ranks as readonly string[];
   return !!right?.tier && !!right.rank && ranks.indexOf(right.rank) <= ranks.indexOf(v.minRank);
@@ -483,7 +496,7 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
   const order = (s: Scope) => (s === "all" ? -1 : PLATOONS.findIndex((p) => p.slug === s));
   const vs = vehicles.filter((v) => seesScope(a, v.pole)).sort((x, y) => order(x.pole) - order(y.pole) || x.model.localeCompare(y.model, "fr"));
   const os = outfits.filter((o) => seesScope(a, o.pole)).sort((x, y) => order(x.pole) - order(y.pole) || x.name.localeCompare(y.name, "fr"));
-  const ranks: Record<string, readonly string[]> = { all: [...GRADES].reverse(), ...Object.fromEntries(PLATOONS.map((p) => [p.slug, p.ranks])) };
+  const ranks: Record<string, readonly string[]> = { all: METRO_RANKS, ...Object.fromEntries(PLATOONS.map((p) => [p.slug, p.ranks])) };
   return (
     <div className="space-y-4">
       <Panel title={<span className="flex items-center gap-2"><Car aria-hidden className="size-4 text-accent" /> Accréditations véhicules</span>} action={scopes.length > 0 && <VehicleForm scopes={scopes} ranks={ranks} />}>
