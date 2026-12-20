@@ -162,7 +162,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   );
 
   return (
-    <>
+    // Largeur limitée : sur grand écran, l'incident reste un bloc compact au centre
+    <div className="mx-auto max-w-[900px]">
       <BackLink href="/police/incidents" className="lg:hidden">Incidents</BackLink>
 
       {/* En-tête : titre, lieu, ouverture et actions */}
@@ -291,15 +292,15 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
         <Section icon={ImageIcon} title="Photos" count={photos.length}>
           {photos.length > 0 && (
             <ZoomArea className="mb-2.5">
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
+              <ul className="flex flex-wrap gap-2">
                 {photos.map((p) => (
-                  <li key={p.id} className="group relative overflow-hidden rounded-[var(--radius-sm)] border border-line">
+                  <li key={p.id} className="group relative size-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line">
                     <ImageZoom src={p.data} alt={p.category ?? p.caption ?? "Photo de l'incident"} caption={`${p.category ?? p.caption ?? "Photo de l'incident"} · ${who(p.by)}`} className="aspect-square w-full object-cover" />
-                    {p.category && <span className="pointer-events-none absolute bottom-1 left-1 max-w-[calc(100%-8px)] truncate rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] font-medium">{p.category}</span>}
-                    <form action={removeIncidentPhoto} className="absolute top-1 right-1">
+                    {p.category && <span className="pointer-events-none absolute bottom-1 left-1 max-w-[calc(100%-8px)] truncate rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-medium">{p.category}</span>}
+                    <form action={removeIncidentPhoto} className="absolute top-0.5 right-0.5">
                       <input type="hidden" name="incident" value={inc.id} />
                       <input type="hidden" name="photo" value={p.id} />
-                      <ConfirmSubmit ask="Supprimer la photo ?" label="Supprimer la photo" className="grid size-8 place-items-center rounded-full bg-black/60 text-white/80 hover:bg-black/80 hover:text-danger">
+                      <ConfirmSubmit ask="Supprimer la photo ?" label="Supprimer la photo" className="grid size-7 place-items-center rounded-full bg-black/60 text-white/80 hover:bg-black/80 hover:text-danger">
                         <Trash2 aria-hidden className="size-3.5" />
                       </ConfirmSubmit>
                     </form>
@@ -765,6 +766,6 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           </div>
         </Section>
       </div>
-    </>
+    </div>
   );
 }
