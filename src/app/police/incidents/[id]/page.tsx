@@ -162,7 +162,9 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   );
 
   return (
-    // Largeur limitée : sur grand écran, l'incident reste un bloc compact, collé à la liste
+    // Largeur limitée : sur grand écran, l'incident reste un bloc compact, collé à la liste ;
+    // la place libre à droite reçoit la photo agrandie
+    <div className="min-[1900px]:grid min-[1900px]:grid-cols-[900px_minmax(0,1fr)] min-[1900px]:items-start min-[1900px]:gap-6">
     <div className="max-w-[900px]">
       <BackLink href="/police/incidents" className="lg:hidden">Incidents</BackLink>
 
@@ -291,7 +293,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
         {/* Photos */}
         <Section icon={ImageIcon} title="Photos" count={photos.length}>
           {photos.length > 0 && (
-            <ZoomArea className="mb-2.5">
+            <ZoomArea className="mb-2.5" asideId="photo-apercu">
               <ul className="flex flex-wrap gap-2">
                 {photos.map((p) => (
                   <li key={p.id} className="group relative size-24 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line">
@@ -766,6 +768,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
           </div>
         </Section>
       </div>
+    </div>
+      <aside id="photo-apercu" aria-label="Photo agrandie" className="sticky top-[calc(var(--topbar-h)+4px)] hidden min-[1900px]:block" />
     </div>
   );
 }

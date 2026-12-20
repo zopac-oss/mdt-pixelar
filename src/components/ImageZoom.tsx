@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 type Shown = { src: string; alt: string; caption?: string };
@@ -35,17 +36,24 @@ export function PhotoPanel({ src, alt, caption, meta, actions, onClose }: Shown 
 
 const Zoom = createContext<((s: Shown) => void) | null>(null);
 
-/** Zone de photos : la photo cliquée s'affiche en grand en haut de la zone, dans la page. */
-export function ZoomArea({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * Zone de photos : la photo cliquée s'affiche en grand en haut de la zone, dans la page.
+ * Avec `asideId`, elle s'affiche plutôt dans cet élément quand il est visible (colonne vide à droite sur grand écran).
+ */
+export function ZoomArea({ children, className, asideId }: { children: ReactNode; className?: string; asideId?: string }) {
   const [shown, setShown] = useState<Shown | null>(null);
+  const [aside, setAside] = useState<HTMLElement | null>(null);
+  const show = (s: Shown) => {
+    const el = asideId ? document.getElementById(asideId) : null;
+    // Colonne cachée (écran plus étroit) : la photo reste au-dessus des vignettes
+    setAside(el && el.offsetParent ? el : null);
+    setShown(s);
+  };
+  const panel = shown && <PhotoPanel {...shown} onClose={() => setShown(null)} />;
   return (
-    <Zoom.Provider value={setShown}>
+    <Zoom.Provider value={show}>
       <div className={className}>
-        {shown && (
-          <div className="mb-3">
-            <PhotoPanel {...shown} onClose={() => setShown(null)} />
-          </div>
-        )}
+        {panel && (aside ? createPortal(panel, aside) : <div className="mb-3">{panel}</div>)}
         {children}
       </div>
     </Zoom.Provider>
