@@ -23,6 +23,7 @@ import { VET_FITNESS, VET_KINDS, DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportT
 import { TypeList } from "../../rapports/TypeList";
 import { AddMember, DogForm, MemberRow, VetForm } from "../PoleForms";
 import { C_TOOLS, tabClass } from "../PoleCBar";
+import { DogCard } from "../DogCard";
 
 export const metadata: Metadata = { title: "Pôle de la Metropolitan Division" };
 
@@ -303,36 +304,26 @@ async function Rooms({ slug, salon }: { slug: string; salon: string }) {
 }
 
 async function Dogs({ canEdit, members, dirName }: { canEdit: boolean; members: { id: string; name: string }[]; dirName: (id: string | undefined) => string }) {
-  const [dogs, reports] = await Promise.all([listDogs(), listMetroReports()]);
+  const [dogs, reports, visits] = await Promise.all([listDogs(), listMetroReports(), listVet()]);
   return (
-    <Panel title={`Chiens du K9 Platoon (${dogs.length})`} action={canEdit && <DogForm handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} />}>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="flex-1 text-[13.5px] text-text-2">{dogs.length} chien{dogs.length > 1 ? "s" : ""} · ouvrez une fiche pour son dossier individuel.</p>
+        {canEdit && <DogForm handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} />}
+      </div>
       {dogs.length ? (
-        <ul className="grid gap-3 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
-          {dogs.map((d) => {
-            const missions = reports.filter((r) => r.pole === "k9" && r.fields.chien === d.name);
-            const positive = missions.filter((r) => r.fields.marquage === "Positif").length;
-            return (
-              <li key={d.id} className="rounded-[var(--radius)] border border-line p-4">
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold">{d.name}</p>
-                    <p className="text-[12.5px] text-text-3">{d.breed ?? "Race non renseignée"}</p>
-                  </div>
-                  <Badge tone={d.status === "Actif" ? "ok" : d.status === "En formation" ? "warn" : "neutral"}>{d.status}</Badge>
-                </div>
-                <p className="mt-2 text-[13px] text-text-2">Maître-chien : {d.handlerId ? dirName(d.handlerId) : "aucun"}</p>
-                <div className="mt-2 flex flex-wrap gap-1">{d.specialties.map((s) => <span key={s} className="rounded bg-raised px-1.5 py-0.5 text-[11.5px] text-text-2">{s}</span>)}</div>
-                <p className="tabular mt-2 text-[12.5px] text-text-3">{missions.length} rapport{missions.length > 1 ? "s" : ""} · {positive} marquage{positive > 1 ? "s" : ""} positif{positive > 1 ? "s" : ""}</p>
-                {d.notes && <p className="mt-1 line-clamp-2 text-[12.5px] text-text-2">{d.notes}</p>}
-                {canEdit && <div className="mt-2"><DogForm dog={d} handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} /></div>}
-              </li>
-            );
-          })}
+        <ul className="grid gap-3 md:grid-cols-2">
+          {dogs.map((d) => (
+            <li key={d.id}>
+              <DogCard dog={d} handler={dirName(d.handlerId)} visits={visits} reports={reports} href={`/police/enquete/chiens/${d.id}`}
+                actions={<><Link href={`/police/enquete/chiens/${d.id}`} className="btn btn-primary h-8 text-[12.5px]">Dossier individuel</Link>{canEdit && <DogForm dog={d} handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} />}</>} />
+            </li>
+          ))}
         </ul>
       ) : (
-        <Empty>Aucun chien enregistré.{canEdit ? " Ajoutez le premier avec « Ajouter un chien »." : ""}</Empty>
+        <Panel><Empty>Aucun chien enregistré.{canEdit ? " Ajoutez le premier avec « Ajouter un chien »." : ""}</Empty></Panel>
       )}
-    </Panel>
+    </div>
   );
 }
 

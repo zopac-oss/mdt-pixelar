@@ -6,7 +6,8 @@ import { ConfirmSubmit } from "@/components/ConfirmAction";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
 import { Modal } from "@/components/Modal";
 import { setAco, setPoleMember } from "./actions";
-import { saveDog, saveVet } from "../rapports/actions";
+import { addDogBehavior, addDogCert, saveDog, saveVet } from "../rapports/actions";
+import { PhotoInput } from "@/components/PhotoInput";
 
 const small = "h-9 rounded-md border border-line bg-raised px-2 text-[13px] outline-none focus:border-accent";
 
@@ -79,7 +80,7 @@ export function AcoForm({ agents, current }: { agents: { id: string; name: strin
   );
 }
 
-export function DogForm({ dog, handlers, specialties, statuses }: { dog?: { id: string; name: string; breed?: string; handlerId?: string; specialties: string[]; status: string; notes?: string }; handlers: { id: string; name: string }[]; specialties: readonly string[]; statuses: readonly string[] }) {
+export function DogForm({ dog, handlers, specialties, statuses }: { dog?: { id: string; name: string; breed?: string; handlerId?: string; specialties: string[]; status: string; notes?: string; photo?: string }; handlers: { id: string; name: string }[]; specialties: readonly string[]; statuses: readonly string[] }) {
   const [state, action] = useActionState(saveDog, {});
   return (
     <Modal title={dog ? `Fiche de ${dog.name}` : "Ajouter un chien"} triggerClass={dog ? "btn btn-ghost h-8 text-[12.5px]" : "btn btn-primary h-9"} trigger={dog ? "Modifier" : "Ajouter un chien"}>
@@ -95,6 +96,8 @@ export function DogForm({ dog, handlers, specialties, statuses }: { dog?: { id: 
           <legend className="mb-1 text-[13px] font-medium text-text-2">Spécialisations</legend>
           {specialties.map((s) => <Checkbox key={s} name="specialties" value={s} label={s} defaultChecked={dog?.specialties.includes(s)} />)}
         </fieldset>
+        <PhotoInput label={dog?.photo ? "Nouvelle photo (remplace l'actuelle)" : "Photo du chien"} name="photo" max={1} />
+        {dog?.photo && <Checkbox name="removePhoto" value="1" label="Retirer la photo actuelle" />}
         <Textarea label="Notes" name="notes" maxLength={1000} defaultValue={dog?.notes} className="min-h-20" />
         <SubmitButton>Enregistrer</SubmitButton>
         {(state.error || state.ok) && <FormMessage state={state} />}
@@ -119,6 +122,42 @@ export function VetForm({ dogs, kinds, fitness, dog }: { dogs: { id: string; nam
         </div>
         <Textarea label="Observations et soins" name="notes" maxLength={2000} className="min-h-20" placeholder="Diagnostic, vaccin, traitement, consignes…" />
         <SubmitButton>Enregistrer la visite</SubmitButton>
+        {(state.error || state.ok) && <FormMessage state={state} />}
+      </form>
+    </Modal>
+  );
+}
+
+export function DogCertForm({ dog, certs }: { dog: string; certs: readonly string[] }) {
+  const [state, action] = useActionState(addDogCert, {});
+  return (
+    <Modal title="Nouvelle certification" triggerClass="btn btn-primary h-9" trigger="Ajouter une certification">
+      <form action={action} className="space-y-3">
+        <input type="hidden" name="dog" value={dog} />
+        <Select label="Certification" name="label" required options={[...certs]} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input label="Obtenue le" name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
+          <Input label="Valable jusqu'au" name="expires" type="date" />
+        </div>
+        <SubmitButton>Enregistrer</SubmitButton>
+        {(state.error || state.ok) && <FormMessage state={state} />}
+      </form>
+    </Modal>
+  );
+}
+
+export function DogBehaviorForm({ dog, levels }: { dog: string; levels: readonly string[] }) {
+  const [state, action] = useActionState(addDogBehavior, {});
+  return (
+    <Modal title="Observation de comportement" triggerClass="btn btn-primary h-9" trigger="Nouvelle observation">
+      <form action={action} className="space-y-3">
+        <input type="hidden" name="dog" value={dog} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input label="Date" name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
+          <Select label="Appréciation" name="level" required options={[...levels]} defaultValue="Positif" />
+        </div>
+        <Textarea label="Observation" name="text" required maxLength={2000} className="min-h-24" placeholder="Réaction au bruit, sociabilité, motivation, obéissance, agressivité…" />
+        <SubmitButton>Enregistrer</SubmitButton>
         {(state.error || state.ok) && <FormMessage state={state} />}
       </form>
     </Modal>

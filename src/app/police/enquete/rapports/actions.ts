@@ -9,7 +9,8 @@ import { get, newId, nextNumber, put } from "@/lib/store";
 import { canSeePole, metroAccess } from "../access";
 import { platoon } from "../poles/platoons";
 import { getMetroReport, reportRights } from "./data";
-import { MAX_PHOTOS, reportType, type MetroReport } from "./types";
+import { BEHAVIOR_LEVELS, DOG_CERTS, MAX_PHOTOS, reportType, type MetroDog, type MetroReport } from "./types";
+import { photoError } from "../../citizens/photo";
 
 export type ReportState = { error?: string; ok?: string };
 
@@ -137,14 +138,23 @@ export async function saveDog(_: ReportState, form: FormData): Promise<ReportSta
   const name = text(form, "name").slice(0, 40);
   if (!name) return { error: "Donnez le nom du chien." };
   const status = text(form, "status") as (typeof DOG_STATUS)[number];
+  const handlerId = text(form, "handler") || undefined;
+  const photo = form.getAll("photo").map(String)[0];
+  if (photo && photoError(photo, 400_000)) return { error: photoError(photo, 400_000) };
+  const assignments = old?.assignments ?? (old ? [{ handlerId: old.handlerId, at: old.createdAt, by: old.createdBy }] : []);
+  const moved = !old || old.handlerId !== handlerId;
   await put("metro-dog", {
+    ...old,
     id: old?.id ?? newId(),
     name,
     breed: text(form, "breed").slice(0, 60) || undefined,
-    handlerId: text(form, "handler") || undefined,
+    handlerId,
     specialties: form.getAll("specialties").map(String).filter((s) => (K9_SPECIALTIES as readonly string[]).includes(s)),
     status: DOG_STATUS.includes(status) ? status : "Actif",
     notes: text(form, "notes").slice(0, 1000) || undefined,
+    photo: form.get("removePhoto") ? undefined : photo || old?.photo,
+    number: old?.number ?? `K9-${String(await nextNumber("metro-dog")).padStart(3, "0")}`,
+    assignments: moved ? [...assignments, { handlerId, at: nowIso(), by: me.username }] : assignments,
     createdAt: old?.createdAt ?? nowIso(),
     createdBy: old?.createdBy ?? me.username,
   });
@@ -192,4 +202,59 @@ export async function deleteVet(id: string) {
   await trash("metro-vet", id, "Visite vétérinaire K9 supprimée", (d) => `${d.kind} du ${d.date}`);
   done();
   return {};
+}
+
+/* ---------- Dossier individuel d'un chien ---------- */
+
+async function dogFor(form: FormData, review: boolean) {
+  const me = await requireMe();
+  const a = await metroAccess(me);
+  const { canReviewPole } = await import("../access");
+  const ok = review ? await canReviewPole(me, a, "k9") : canSeePole(a, "k9");
+  const dog = ok ? await get<MetroDog>("metro-dog", text(form, "dog")) : null;
+  return { me, dog, ok };
+}
+
+/** Certification d'un chien : encadrement du K9. */
+export async function addDogCert(_: ReportState, form: FormData): Promise<ReportState> {
+  const { me, dog, ok } = await dogFor(form, true);
+  if (!ok) return { error: "Réservé à l'encadrement du K9 Platoon." };
+  if (!dog) return { error: "Chien introuvable." };
+  const label = text(form, "label");
+  const date = text(form, "date");
+  if (!(DOG_CERTS as readonly string[]).includes(label)) return { error: "Choisissez la certification." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Indiquez la date d'obtention." };
+  const expires = text(form, "expires");
+  dog.certifications = [...(dog.certifications ?? []), { id: newId(), label, date, expires: /^\d{4}-\d{2}-\d{2}$/.test(expires) ? expires : undefined, by: me.username, at: nowIso() }];
+  await put("metro-dog", dog);
+  done();
+  return { ok: "Certification ajoutée." };
+}
+
+/** Note de suivi comportemental : tout membre du K9. */
+export async function addDogBehavior(_: ReportState, form: FormData): Promise<ReportState> {
+  const { me, dog, ok } = await dogFor(form, false);
+  if (!ok) return { error: "Réservé au K9 Platoon." };
+  if (!dog) return { error: "Chien introuvable." };
+  const note = text(form, "text").slice(0, 2000);
+  const level = text(form, "level");
+  const date = text(form, "date");
+  if (!note) return { error: "Écrivez l'observation." };
+  if (!(BEHAVIOR_LEVELS as readonly string[]).includes(level)) return { error: "Choisissez l'appréciation." };
+  dog.behavior = [{ id: newId(), date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : nowIso().slice(0, 10), level: level as (typeof BEHAVIOR_LEVELS)[number], text: note, by: me.username, at: nowIso() }, ...(dog.behavior ?? [])];
+  await put("metro-dog", dog);
+  done();
+  return { ok: "Observation enregistrée." };
+}
+
+/** Retire une certification ou une observation (encadrement du K9). */
+export async function removeDogEntry(dogId: string, list: "certifications" | "behavior", entryId: string) {
+  const form = new FormData();
+  form.set("dog", dogId);
+  const { dog, ok } = await dogFor(form, true);
+  if (!ok || !dog) return;
+  if (list === "certifications") dog.certifications = (dog.certifications ?? []).filter((x) => x.id !== entryId);
+  else dog.behavior = (dog.behavior ?? []).filter((x) => x.id !== entryId);
+  await put("metro-dog", dog);
+  done();
 }

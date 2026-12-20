@@ -452,9 +452,24 @@ export type MetroDog = {
   specialties: string[];
   status: "Actif" | "En formation" | "Retraité";
   notes?: string;
+  /** Photo du chien (JPEG réduit, data URL). */
+  photo?: string;
+  /** Matricule cynophile, ex. K9-001. */
+  number?: string;
+  /** Certifications obtenues (détection, obéissance…). */
+  certifications?: { id: string; label: string; date: string; expires?: string; by: string; at: string }[];
+  /** Maîtres-chiens successifs (le premier est le plus ancien). */
+  assignments?: { handlerId?: string; at: string; by: string }[];
+  /** Suivi comportemental. */
+  behavior?: { id: string; date: string; level: (typeof BEHAVIOR_LEVELS)[number]; text: string; by: string; at: string }[];
   createdAt: string;
   createdBy: string;
 };
+export const BEHAVIOR_LEVELS = ["Positif", "Neutre", "À surveiller", "Problème"] as const;
+export const DOG_CERTS = ["Détection de stupéfiants", "Détection d'armes", "Détection d'explosifs", "Recherche de personne", "Défense / interpellation", "Obéissance", "Autre"] as const;
+/** Rapports K9 comptés comme interventions, et comme entraînements. */
+export const DOG_MISSIONS = ["k9-intervention", "k9-detection"];
+export const DOG_TRAININGS = ["k9-entrainement"];
 export const DOG_STATUS = ["Actif", "En formation", "Retraité"] as const;
 
 /** Date saisie (AAAA-MM-JJTHH:MM) affichée telle qu'écrite, sans changement de fuseau. */

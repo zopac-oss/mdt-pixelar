@@ -186,7 +186,7 @@ export const EXTRA: NavItem[] = [
 ];
 
 /** Pages regroupées sous un même lien du menu (onglets d'une même page). */
-const SAME: Record<string, string[]> = { "/police/enquete/rapports": ["/police/enquete/membres"], "/police/enquete/poles/c": ["/police/enquete/dispatch", "/police/enquete/dossiers", "/police/enquete/dossiers-partages", "/police/enquete/groupuscules", "/police/enquete/drogues"], "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
+const SAME: Record<string, string[]> = { "/police/enquete/rapports": ["/police/enquete/membres"], "/police/enquete/poles/k9": ["/police/enquete/chiens"], "/police/enquete/poles/c": ["/police/enquete/dispatch", "/police/enquete/dossiers", "/police/enquete/dossiers-partages", "/police/enquete/groupuscules", "/police/enquete/drogues"], "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
 const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 export const isActive = (pathname: string, href: string) => under(pathname, href) || (SAME[href] ?? []).some((h) => under(pathname, h));
 
