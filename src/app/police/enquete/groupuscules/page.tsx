@@ -6,14 +6,15 @@ import { Badge, Empty, Panel } from "@/components/ui";
 import { GroupForm } from "../GroupForms";
 import { deleteGroup } from "../actions";
 import { MetroTitle } from "../MetroTitle";
-import { commands, requireMe } from "@/lib/me";
+import { requireMe } from "@/lib/me";
+import { leadsPoleC, metroAccess } from "../access";
 import { ConfirmSubmit } from "@/components/ConfirmAction";
 
 export const metadata: Metadata = { title: "Groupuscules" };
 
 export default async function GroupsPage() {
   const [groups, dir, me] = await Promise.all([listGroups(), directory(), requireMe()]);
-  const canDelete = commands(me, "Metropolitan Division");
+  const canDelete = leadsPoleC(await metroAccess(me));
   return (
     <>
       <MetroTitle icon={TriangleAlert} tone="danger" title="Groupuscules" count={groups.length} actions={<GroupForm />} />

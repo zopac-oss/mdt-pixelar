@@ -112,7 +112,7 @@ function DocumentFields({ file, close }: { file: string; close: () => void }) {
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Liste filtrable d'incidents ou d'interrogatoires, avec + pour lier chaque ligne. */
-export function LinkPicker({ file, what, items, placeholder, empty }: { file: string; what: "incident" | "statement"; items: { id: string; title: string; sub?: string }[]; placeholder: string; empty: string }) {
+export function LinkPicker({ file, what, items, placeholder, empty }: { file: string; what: "incident" | "statement" | "vehicle" | "weapon"; items: { id: string; title: string; sub?: string }[]; placeholder: string; empty: string }) {
   const [q, setQ] = useState("");
   const shown = useMemo(() => {
     const words = norm(q).split(/\s+/).filter(Boolean);

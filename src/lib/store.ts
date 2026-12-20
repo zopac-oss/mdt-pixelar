@@ -61,7 +61,10 @@ export type Kind =
   | "incident-report"
   | "rookie-eval"
   | "biz-contract"
-  | "metro-post";
+  | "metro-post"
+  | "metro-report"
+  | "metro-member"
+  | "metro-dog";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 

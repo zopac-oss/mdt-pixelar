@@ -1,20 +1,22 @@
 "use server";
 
+import { inPoleC, metroAccess } from "@/app/police/enquete/access";
+
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { inDivision, isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
+import { isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
 import { canOpenFile } from "./model";
 import { get, newId, put } from "@/lib/store";
 import { sanitizeHtml, htmlText } from "@/lib/html";
-import type { Citizen, Incident, MetroFile, Statement } from "@/lib/data/types";
+import type { Citizen, Incident, MetroFile, Statement, Vehicle, Weapon } from "@/lib/data/types";
 import { photoError } from "../../citizens/photo";
 
 export type FileState = { error?: string; ok?: string };
 
 async function requireMe() {
   const me = await requireAgent();
-  if (!inDivision(me, "Metropolitan Division")) throw new Error("Réservé à la Metropolitan Division.");
+  if (!inPoleC(await metroAccess(me))) throw new Error("Réservé au C Platoon de la Metropolitan Division.");
   return me;
 }
 
@@ -100,7 +102,7 @@ export async function addFileDocument(_: FileState, form: FormData): Promise<Fil
   return { ok: "Document créé." };
 }
 
-/** Lie un incident ou un interrogatoire, en gardant qui l'a ajouté. */
+/** Lie un incident, un interrogatoire, un véhicule ou une arme, en gardant qui l'a ajouté. */
 export async function linkFileItem(form: FormData) {
   const { me, f } = await load(form);
   if (!f) return;
@@ -109,6 +111,12 @@ export async function linkFileItem(form: FormData) {
   if (what === "incident") {
     if (!(await get<Incident>("incident", id))) return;
     f.incidentIds = [...new Set([id, ...f.incidentIds])];
+  } else if (what === "vehicle") {
+    if (!(await get<Vehicle>("vehicle", id))) return;
+    f.vehicleIds = [...new Set([id, ...(f.vehicleIds ?? [])])];
+  } else if (what === "weapon") {
+    if (!(await get<Weapon>("weapon", id))) return;
+    f.weaponIds = [...new Set([id, ...(f.weaponIds ?? [])])];
   } else {
     if (!(await get<Statement>("statement", id))) return;
     f.statementIds = [...new Set([id, ...f.statementIds])];
@@ -127,6 +135,8 @@ export async function unlinkFileItem(form: FormData) {
   f.photos = f.photos.filter((p) => p.id !== id);
   f.incidentIds = f.incidentIds.filter((x) => x !== id);
   f.statementIds = f.statementIds.filter((x) => x !== id);
+  f.vehicleIds = f.vehicleIds?.filter((x) => x !== id);
+  f.weaponIds = f.weaponIds?.filter((x) => x !== id);
   f.allowed = f.allowed.filter((x) => x !== id);
   await save(f);
 }

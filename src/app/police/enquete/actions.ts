@@ -1,20 +1,22 @@
 "use server";
 
+import { inPoleC, leadsPoleC, metroAccess } from "@/app/police/enquete/access";
+
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
-import { commands, inDivision, nowIso, requireMe as requireAgent, text } from "@/lib/me";
+import { nowIso, requireMe as requireAgent, text } from "@/lib/me";
 import { get, list, newId, put } from "@/lib/store";
 import { DRUG_CATEGORIES, GROUP_STATUS, GROUP_TYPES, type Citizen, type GroupRecord, type GroupZone, type MetroDrug, type Statement } from "@/lib/data/types";
 
 /** Réservé à la Metropolitan Division, vérifié ici et pas seulement dans le menu. */
 async function requireMe() {
   const me = await requireAgent();
-  if (!inDivision(me, "Metropolitan Division")) throw new Error("Réservé à la Metropolitan Division.");
+  if (!inPoleC(await metroAccess(me))) throw new Error("Réservé au C Platoon de la Metropolitan Division.");
   return me;
 }
 
 /** Supprimer (groupuscule, zone, drogue) : seulement le Commanding Officer de la Metropolitan Division. */
-const metroLead = (me: Awaited<ReturnType<typeof requireAgent>>) => commands(me, "Metropolitan Division");
+const metroLead = async (me: Awaited<ReturnType<typeof requireAgent>>) => leadsPoleC(await metroAccess(me));
 
 export type GroupState = { error?: string; ok?: string };
 
@@ -60,7 +62,7 @@ export async function saveGroup(_: GroupState, form: FormData): Promise<GroupSta
 }
 
 export async function deleteGroup(form: FormData) {
-  if (!metroLead(await requireMe())) return;
+  if (!(await metroLead(await requireMe()))) return;
   const id = text(form, "group");
   await trash("group", id, "Groupuscule supprimé", (g) => String(g.name ?? id));
   for (const z of await list<GroupZone>("group-zone")) if (z.groupId === id) await trash("group-zone", z.id, "Zone de groupuscule supprimée", (d) => String(d.name ?? d.label ?? "Zone"));
@@ -114,7 +116,7 @@ export async function saveZone(groupId: string, points: [number, number][], name
 }
 
 export async function removeZone(form: FormData) {
-  if (!metroLead(await requireMe())) return;
+  if (!(await metroLead(await requireMe()))) return;
   await trash("group-zone", text(form, "zone"), "Zone de groupuscule supprimée", (z) => String(z.name ?? z.label ?? "Zone"));
   done();
 }
@@ -150,7 +152,7 @@ export async function saveDrug(_: GroupState, form: FormData): Promise<GroupStat
 
 export async function deleteDrug(form: FormData) {
   const me = await requireMe();
-  if (!metroLead(me)) return;
+  if (!(await metroLead(me))) return;
   await trash("drug", text(form, "drug"), "Drogue supprimée", (d) => String(d.name ?? ""));
   done();
 }

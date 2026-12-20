@@ -90,6 +90,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | `group`, `group-zone`, `group-place`, `drug`, `metro-file` | `GroupRecord`, `GroupZone`, `GroupPlace`, `MetroDrug`, `MetroFile` | `src/lib/data/types.ts` |
 | `summons`, `prison`, `ticket`, `evidence`, `company`, `sanction`, `agent-incident`, `ems-message`, `case`, `pa-doc` | `SimpleEntry` (registres simples, champs décrits dans `SIMPLE`) | `src/app/police/registry/simple.ts` |
 | `service` (droits par grade sur cinq niveaux, images des documents et de l'accueil, maintenance, webhooks Discord) | `PagePerms`, `ServiceDocs`, `Maintenance`, `Webhooks` | `src/lib/service.ts`, `src/lib/webhooks.ts` |
+| `metro-report`, `metro-member`, `metro-dog` (rapports des pôles Metro, grades de pôle et ACO, chiens K9) | `MetroReport`, `MetroMember`, `MetroDog` | `src/app/police/enquete/rapports/types.ts`, `src/app/police/enquete/access.ts` |
 | `contract` (contrats de travail signés) | `Contract` | `src/lib/contract.ts` |
 | `agent` (profil agent : divisions, formations, signature…) | `AgentProfile` | `src/lib/unit.ts` |
 | `pa-session`, `pa-candidate`, `pa-rookie`, `pa-…` (Police Academy), `td-…` (Traffic Division), `agent-note` | types déclarés à côté de leur page | `src/app/police/academy/`, `src/app/police/traffic/`, `src/app/police/organization/agents/[id]/notes.ts` |

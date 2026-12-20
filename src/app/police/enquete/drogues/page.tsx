@@ -5,14 +5,15 @@ import { DataTable } from "@/components/DataTable";
 import { DrugForm } from "../DrugForm";
 import { deleteDrug } from "../actions";
 import { MetroTitle } from "../MetroTitle";
-import { commands, requireMe } from "@/lib/me";
+import { requireMe } from "@/lib/me";
+import { leadsPoleC, metroAccess } from "../access";
 import { ConfirmSubmit } from "@/components/ConfirmAction";
 
 export const metadata: Metadata = { title: "Drogues" };
 
 export default async function DrugsPage() {
   const [drugs, groups, me] = await Promise.all([listDrugs(), listGroups(), requireMe()]);
-  const canDelete = commands(me, "Metropolitan Division");
+  const canDelete = leadsPoleC(await metroAccess(me));
   const options = groups.map((g) => ({ id: g.id, name: g.name }));
   return (
     <>

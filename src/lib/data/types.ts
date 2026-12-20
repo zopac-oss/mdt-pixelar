@@ -324,7 +324,10 @@ export type MetroFile = {
   photos: { id: string; data: string; caption?: string; by: string; at: string }[];
   incidentIds: string[];
   statementIds: string[];
-  /** Qui a lié chaque incident ou interrogatoire, et quand. */
+  /** Véhicules et armes du registre liés au dossier. */
+  vehicleIds?: string[];
+  weaponIds?: string[];
+  /** Qui a lié chaque incident, interrogatoire, véhicule ou arme, et quand. */
   links?: Record<string, { by: string; at: string }>;
   /** Lien public en lecture seule (/p/dossier/<jeton>). */
   publicToken?: string;

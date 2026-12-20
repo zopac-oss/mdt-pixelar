@@ -35,7 +35,7 @@ import {
   Ban,
   Flag,
   Gauge,
-  Shield, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
+  Shield, Search, Bomb, Dog, NotebookPen, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench } from "lucide-react";
 
 export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "spv" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -149,17 +149,18 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Accueil", href: "/police/enquete", icon: LayoutDashboard, ready: true },
       { label: "Bureau personnel", href: "/police/enquete/bureau", icon: NotebookPen, ready: true },
+      { label: "Rapports", href: "/police/enquete/rapports", icon: FileText, ready: true },
       { label: "Membres", href: "/police/enquete/membres", icon: Users, ready: true },
-      { label: "Dossiers d'enquête", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true },
-      { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true },
-      { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true },
-      { label: "Carte de territoire", href: "/police/enquete/positions", icon: Map, ready: true },
-      { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true },
       { label: "B Platoon · TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
-      { label: "C Platoon · Enquêtes", href: "/police/enquete/poles/c", icon: Shield, ready: true, access: "pole-c" },
-      { label: "D Platoon · Bomb Squad", href: "/police/enquete/poles/d", icon: Shield, ready: true, access: "pole-d" },
-      { label: "K9 Platoon", href: "/police/enquete/poles/k9", icon: Shield, ready: true, access: "pole-k9" },
-      { label: "H Platoon · Protection", href: "/police/enquete/poles/h", icon: Shield, ready: true, access: "pole-h" },
+      { label: "C Platoon · Enquêtes", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c" },
+      { label: "Dossiers d'enquête", href: "/police/enquete/dossiers", icon: FolderSearch, ready: true, access: "pole-c" },
+      { label: "Groupuscules", href: "/police/enquete/groupuscules", icon: UsersRound, ready: true, access: "pole-c" },
+      { label: "Drogues", href: "/police/enquete/drogues", icon: Pill, ready: true, access: "pole-c" },
+      { label: "Carte de territoire", href: "/police/enquete/positions", icon: Map, ready: true, access: "pole-c" },
+      { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true, access: "pole-c" },
+      { label: "D Platoon · Bomb Squad", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d" },
+      { label: "K9 Platoon", href: "/police/enquete/poles/k9", icon: Dog, ready: true, access: "pole-k9" },
+      { label: "H Platoon · Protection", href: "/police/enquete/poles/h", icon: ShieldCheck, ready: true, access: "pole-h" },
     ],
   },
   {

@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { Gate } from "@/components/Gate";
+import { MetroGate } from "./MetroGate";
 
 export default function MetroLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={null}>
-      <Gate rule={{ division: "Metropolitan Division" }}>{children}</Gate>
+      <MetroGate>{children}</MetroGate>
     </Suspense>
   );
 }

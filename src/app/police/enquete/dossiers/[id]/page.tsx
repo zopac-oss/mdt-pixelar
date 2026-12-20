@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, Trash2, TriangleAlert, UserMinus, X } from "lucide-react";
-import { directory, formatDateTime, fullName, getFile, listGroups, listIncidents, listSimple, listStatements } from "@/lib/data";
+import { ArrowUpRight, Car, Crosshair, FilePlus2, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, Trash2, TriangleAlert, UserMinus, X } from "lucide-react";
+import { activeWarrants, directory, formatDateTime, fullName, getFile, listBracelets, listGroups, listIncidents, listReports, listSimple, listStatements, listVehicles, listWeapons } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { commands, getMe, isHighRank } from "@/lib/me";
+import { listMetroReports } from "../../rapports/data";
+import { STATUS_TONE, reportType, shownDate } from "../../rapports/types";
+import { platoon } from "../../poles/platoons";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { Reveal } from "@/components/Reveal";
@@ -20,7 +23,11 @@ import { canOpenFile, fileGroup, filePhotos } from "../model";
 export const metadata: Metadata = { title: "Dossier d'enquête" };
 
 const TABS = [
+  { key: "synthese", label: "Synthèse" },
   { key: "membres", label: "Membres" },
+  { key: "vehicules", label: "Véhicules" },
+  { key: "armes", label: "Armes" },
+  { key: "rapports", label: "Rapports" },
   { key: "documents", label: "Documents" },
   { key: "photos", label: "Photos" },
   { key: "incidents", label: "Incidents" },
@@ -53,14 +60,23 @@ const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? "s" : ""}`;
 export default async function FilePage({ params, searchParams }: PageProps<"/police/enquete/dossiers/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "membres";
-  const [file, me, dir, groups, incidents, statements, evidence] = await Promise.all([getFile(id), getMe(), directory(), listGroups(), listIncidents(), listStatements(), listSimple("evidence")]);
+  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "synthese";
+  const [file, me, dir, groups, incidents, statements, evidence, vehicles, weapons, warrants, arrests, bracelets, metroReports] = await Promise.all([
+    getFile(id), getMe(), directory(), listGroups(), listIncidents(), listStatements(), listSimple("evidence"),
+    listVehicles(), listWeapons(), activeWarrants(), listReports(), listBracelets(), listMetroReports(),
+  ]);
   if (!file || !canOpenFile(me, file)) notFound();
   const group = fileGroup(file, groups);
   const photos = filePhotos(file, group, evidence);
   const owner = !!me && (file.createdBy === me.username || isHighRank(me));
   const interrogations = statements.filter((s) => s.kind === "Interrogatoire");
-  const count = { membres: file.members.length, documents: file.documents.length, photos: photos.length, incidents: file.incidentIds.length, interrogatoires: file.statementIds.length };
+  const vehicleIds = file.vehicleIds ?? [];
+  const weaponIds = file.weaponIds ?? [];
+  const fileReports = metroReports.filter((r) => r.fileId === file.id);
+  const memberIds = new Set(file.members.map((m) => m.citizenId));
+  const ownedV = vehicles.filter((v) => v.ownerId && memberIds.has(v.ownerId));
+  const ownedW = weapons.filter((w) => w.ownerId && memberIds.has(w.ownerId));
+  const count = { synthese: file.members.length, vehicules: vehicleIds.length, armes: weaponIds.length, rapports: fileReports.length, membres: file.members.length, documents: file.documents.length, photos: photos.length, incidents: file.incidentIds.length, interrogatoires: file.statementIds.length };
   const inFile = new Set(file.members.map((m) => m.citizenId));
   const added = (itemId: string) => file.links?.[itemId];
   const type = group?.type ?? (file.type !== "Autre" ? file.type : undefined);
@@ -126,13 +142,160 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
             key={t.key}
             href={`?tab=${t.key}`}
             aria-current={tab === t.key ? "page" : undefined}
-            className={cn("-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}
+            className={cn("-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}
           >
             {t.label}
-            <span className="tabular rounded bg-raised px-1.5 text-[11.5px] text-text-3">{count[t.key]}</span>
+            {t.key !== "synthese" && <span className="tabular rounded bg-raised px-1.5 text-[11.5px] text-text-3">{count[t.key]}</span>}
           </Link>
         ))}
       </nav>
+
+      {tab === "synthese" && (
+        <section className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { label: "Membres", n: file.members.length, href: "?tab=membres" },
+              { label: "Véhicules liés", n: vehicleIds.length, href: "?tab=vehicules" },
+              { label: "Armes liées", n: weaponIds.length, href: "?tab=armes" },
+              { label: "Rapports Metro", n: fileReports.length, href: "?tab=rapports" },
+              { label: "Mandats actifs", n: warrants.filter((w) => memberIds.has(w.citizenId)).length, warn: true },
+              { label: "Incidents", n: file.incidentIds.length, href: "?tab=incidents" },
+            ].map((x) => {
+              const inner = (
+                <>
+                  <span className={cn("tabular block text-[20px] font-semibold leading-tight", x.warn && x.n > 0 && "text-danger")}>{x.n}</span>
+                  <span className="block text-[12.5px] text-text-2">{x.label}</span>
+                </>
+              );
+              return x.href ? <Link key={x.label} href={x.href} className="card px-4 py-3 hover:bg-hover">{inner}</Link> : <div key={x.label} className="card px-4 py-3">{inner}</div>;
+            })}
+          </div>
+          {file.members.length ? (
+            <div className="card overflow-x-auto">
+              <table className="w-full min-w-[760px] text-[13px]">
+                <thead>
+                  <tr className="border-b border-line text-left text-[12px] text-text-3">
+                    <th className="px-4 py-2.5 font-medium">Individu</th>
+                    <th className="px-3 py-2.5 font-medium">Alertes</th>
+                    <th className="px-3 py-2.5 font-medium">Véhicules</th>
+                    <th className="px-3 py-2.5 font-medium">Armes</th>
+                    <th className="px-3 py-2.5 font-medium">Casier</th>
+                    <th className="w-10" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {file.members.map((m) => {
+                    const c = dir.citizen(m.citizenId);
+                    if (!c) return null;
+                    const g = groups.find((x) => x.members.some((y) => y.citizenId === c.id));
+                    const cv = vehicles.filter((v) => v.ownerId === c.id);
+                    const cw = weapons.filter((w) => w.ownerId === c.id);
+                    const ras = arrests.filter((r) => r.citizenIds.includes(c.id));
+                    const flags = [
+                      c.mostWanted && { t: "Most wanted", tone: "danger" as const },
+                      warrants.some((w) => w.citizenId === c.id) && { t: "Mandat actif", tone: "danger" as const },
+                      c.dangerous && { t: "Dangereux", tone: "warn" as const },
+                      bracelets.some((b) => b.citizenId === c.id && b.status === "Actif") && { t: "Bracelet", tone: "warn" as const },
+                      c.deceased && { t: "Décédé", tone: "neutral" as const },
+                    ].filter((x) => !!x);
+                    return (
+                      <tr key={c.id} className="align-top">
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar name={fullName(c)} photo={m.photo ?? c.photo} size={32} />
+                            <div className="min-w-0">
+                              <p className="truncate font-medium">{fullName(c)}</p>
+                              <p className="truncate text-[12px] text-text-3">{g ? g.name : c.affiliation || "Sans appartenance"}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5"><div className="flex flex-wrap gap-1">{flags.length ? flags.map((f) => <Badge key={f.t} tone={f.tone}>{f.t}</Badge>) : <span className="text-text-3">Aucune</span>}</div></td>
+                        <td className="px-3 py-2.5">{cv.length ? cv.map((v) => <p key={v.id} className="tabular whitespace-nowrap">{v.plate} <span className="text-text-3">{v.model}</span>{v.status !== "En règle" && <span className="text-danger"> · {v.status}</span>}</p>) : <span className="text-text-3">—</span>}</td>
+                        <td className="px-3 py-2.5">{cw.length ? cw.map((w) => <p key={w.id} className="tabular whitespace-nowrap">{w.serial} <span className="text-text-3">{w.model}</span></p>) : <span className="text-text-3">—</span>}</td>
+                        <td className="px-3 py-2.5">{ras.length ? <span>{ras.length} rapport{ras.length > 1 ? "s" : ""} <span className="text-text-3">· dernier {ras[0].number}</span></span> : <span className="text-text-3">Vierge</span>}</td>
+                        <td className="px-2 py-2"><Link href={`/police/citizens/${c.id}`} aria-label="Ouvrir la fiche citoyen" title="Ouvrir la fiche citoyen" className={iconBtn}><ArrowUpRight aria-hidden className="size-4" /></Link></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <Empty icon={Folder}>Ajoutez des membres au dossier : leurs véhicules, armes, mandats et casiers s&apos;afficheront ici.</Empty>
+          )}
+        </section>
+      )}
+
+      {(tab === "vehicules" || tab === "armes") && (() => {
+        const isV = tab === "vehicules";
+        const linked = isV ? vehicleIds : weaponIds;
+        const pool = isV ? vehicles : weapons;
+        const owned = new Set((isV ? ownedV : ownedW).map((x) => x.id));
+        const items = pool
+          .filter((x) => !linked.includes(x.id))
+          .sort((x, y) => Number(owned.has(y.id)) - Number(owned.has(x.id)))
+          .map((x) => ({
+            id: x.id,
+            title: `${"plate" in x ? x.plate : x.serial} · ${x.model}`,
+            sub: `${x.ownerId ? dir.citizenName(x.ownerId) : "Sans propriétaire"}${owned.has(x.id) ? " · membre du dossier" : ""} · ${x.status}`,
+          }));
+        const Icon = isV ? Car : Crosshair;
+        return (
+          <section className="space-y-4">
+            <LinkPicker file={file.id} what={isV ? "vehicle" : "weapon"} placeholder={isV ? "Plaque, modèle ou propriétaire..." : "Numéro de série, modèle ou propriétaire..."} empty={isV ? "Aucun véhicule à lier." : "Aucune arme à lier."} items={items} />
+            {linked.length ? (
+              <ul className="divide-y divide-line card">
+                {linked.map((lid) => {
+                  const x = pool.find((y) => y.id === lid);
+                  if (!x) return null;
+                  const by = added(lid);
+                  return (
+                    <li key={lid} className="flex items-center gap-3 px-4 py-3">
+                      <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13.5px] font-medium"><span className="tabular">{"plate" in x ? x.plate : x.serial}</span> · {x.model}</p>
+                        <p className="text-[12px] text-text-3">{x.ownerId ? `Propriétaire : ${dir.citizenName(x.ownerId)}` : "Sans propriétaire"}{by && ` · Ajouté par ${dir.agentName(by.by)}`}</p>
+                      </div>
+                      <Badge tone={x.status === "En règle" || x.status === "Déclarée" ? "neutral" : "danger"}>{x.status}</Badge>
+                      {x.ownerId && <Link href={`/police/citizens/${x.ownerId}?tab=biens`} aria-label="Ouvrir la fiche du propriétaire" title="Ouvrir la fiche du propriétaire" className={iconBtn}><ArrowUpRight aria-hidden className="size-4" /></Link>}
+                      <Remove file={file.id} item={lid} label="Retirer du dossier" />
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <Empty icon={Icon}>{isV ? "Aucun véhicule lié. Ceux des membres du dossier sont proposés en premier." : "Aucune arme liée. Celles des membres du dossier sont proposées en premier."}</Empty>
+            )}
+          </section>
+        );
+      })()}
+
+      {tab === "rapports" && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="flex-1 text-[13px] text-text-2">Rapports Metro reliés à ce dossier (filatures, surveillances, notes de renseignement, descentes…).</p>
+            <Link href={`/police/enquete/rapports/nouveau?pole=c&dossier=${file.id}`} className="btn btn-primary"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>
+          </div>
+          {fileReports.length ? (
+            <ul className="divide-y divide-line card">
+              {fileReports.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/police/enquete/rapports/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-hover">
+                    <span className="tabular w-28 shrink-0 text-[13px] text-text-3">{r.number}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                      <span className="block truncate text-[12px] text-text-3">{reportType(r.type)?.label} · {platoon(r.pole)?.name} · {shownDate(r.date)} · {dir.agentName(r.createdBy)}</span>
+                    </span>
+                    <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty icon={FileText}>Aucun rapport lié. Un rapport se relie au dossier depuis son formulaire.</Empty>
+          )}
+        </section>
+      )}
 
       {tab === "membres" && (
         <section className="space-y-4">
