@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Traffic Division", text: "Signaler un véhicule : une ligne par plaque (le signalement le plus récent). Dès qu’une plaque a plusieurs signalements, la ligne porte « Dossier · N ». Un clic ouvre le dossier du véhicule : tous ses signalements (statut modifiable), les incidents où il apparaît, ses saisies et sabots, ses tickets routiers et sa fiche du registre." },
       { area: "DOJ Division", text: "La page « Contrats d’entreprise » est retirée de la DOJ Division. Les contrats déjà rédigés restent lisibles dans le dossier de leur entreprise (onglet Contrats, « Anciens contrats DOJ »)." },
       { area: "Registres", text: "Dossier d’entreprise, onglet Contrats : « Ajouter un contrat » range le contrat d’un employé fourni par une autre personne. On choisit l’employé (recensé ou nom écrit à la main), on indique qui l’a fourni, puis on ajoute jusqu’à 6 images (fichier, glisser-déposer ou Ctrl+V) et/ou des liens (Google Docs…). Un clic sur une image l’affiche en grand dans la page, un lien s’ouvre dans le MDT. L’auteur ou un gradé qui administre la page peut retirer un contrat (une copie reste dans le journal)." },
       { area: "Traffic Division", text: "Saisies de véhicules : le rapport d’arrestation lié se choisit dans une liste déroulante (numéro, citoyens et date) ; sur la carte de fourrière, il s’ouvre d’un clic. Les photos de la saisie s’affichent en plus grand sur la carte (clic pour agrandir)." },
