@@ -195,6 +195,30 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
   return { ok: "Enregistré." };
 }
 
+/**
+ * Modifie une déclaration : son auteur, ou qui a le droit « administrer » de sa page.
+ * Le citoyen, la date et l'auteur ne changent pas ; seuls le rôle et le texte sont repris.
+ */
+export async function updateStatement(id: string, _: EntryState, form: FormData): Promise<EntryState> {
+  const me = await requireMe();
+  const s = await get<Statement>("statement", id);
+  if (!s) return { error: "Cette déclaration n'existe plus." };
+  if (s.agentId !== me.username && !(await may(me, "statement", "admin", isHighRank(me), STATEMENT_PAGE[s.kind])))
+    return { error: "Seul l'agent qui l'a rédigée peut la modifier." };
+  const qs = form.getAll("q").map(String);
+  const as = form.getAll("a").map(String);
+  const qa = text(form, "mode") === "qa" ? qs.map((q, i) => ({ q: q.trim().slice(0, 500), a: (as[i] ?? "").trim().slice(0, 2000) })).filter((p) => p.q) : [];
+  if (text(form, "mode") === "qa" && !qa.length) return { error: "Écrivez au moins une question." };
+  const summary = qa.length ? qa.map((p) => `Q : ${p.q}\nR : ${p.a || "(pas de réponse)"}`).join("\n\n") : text(form, "summary");
+  if (!summary) return { error: s.kind === "Interrogatoire" ? "Écrivez la retranscription." : "Écrivez le résumé." };
+  const role = text(form, "role") as Statement["role"] | "";
+  if (role && !["Victime", "Témoin", "Suspect"].includes(role)) return { error: "Rôle inconnu." };
+  await put<Statement>("statement", { ...s, role: role || undefined, summary, qa: qa.length ? qa : undefined, editedAt: nowIso() });
+  await logAction(`${s.kind} modifiée`, summary.slice(0, 120));
+  revalidatePath("/police", "layout");
+  return { ok: "Modifications enregistrées." };
+}
+
 export async function setEntryStatus(form: FormData) {
   const me = await requireMe();
   const kind = text(form, "kind") as RegisterKind;

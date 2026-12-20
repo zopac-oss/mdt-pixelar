@@ -7,11 +7,11 @@ import { cn } from "@/lib/cn";
 
 const field = "h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent";
 
-/** Interrogatoire : écriture libre (retranscription) ou saisie en questions / réponses. */
-export function QaField() {
-  const [mode, setMode] = useState<"free" | "qa">("free");
-  const [rows, setRows] = useState([0]);
-  const [next, setNext] = useState(1);
+/** Interrogatoire : écriture libre (retranscription) ou saisie en questions / réponses. Pré-rempli pour une modification. */
+export function QaField({ summary, qa }: { summary?: string; qa?: { q: string; a: string }[] } = {}) {
+  const [mode, setMode] = useState<"free" | "qa">(qa?.length ? "qa" : "free");
+  const [rows, setRows] = useState(() => (qa?.length ? qa.map((_, i) => i) : [0]));
+  const [next, setNext] = useState(qa?.length || 1);
   return (
     <div className="col-span-full space-y-3">
       <input type="hidden" name="mode" value={mode} />
@@ -23,14 +23,14 @@ export function QaField() {
         ))}
       </div>
       {mode === "free" ? (
-        <Textarea label="Retranscription" name="summary" required className="min-h-40" placeholder="Le rapport écrit de l'interrogatoire, tel qu'il s'est déroulé." />
+        <Textarea label="Retranscription" name="summary" required defaultValue={summary} className="min-h-40" placeholder="Le rapport écrit de l'interrogatoire, tel qu'il s'est déroulé." />
       ) : (
         <div className="space-y-3">
           {rows.map((k, i) => (
             <div key={k} className="grid gap-2 rounded-lg border border-line p-3">
               <div className="flex items-center gap-2">
                 <span className="w-6 shrink-0 text-[12.5px] font-semibold text-accent-ink">Q{i + 1}</span>
-                <input name="q" required aria-label={`Question ${i + 1}`} placeholder="Question de l'agent" className={field} />
+                <input name="q" required defaultValue={qa?.[k]?.q} aria-label={`Question ${i + 1}`} placeholder="Question de l'agent" className={field} />
                 {rows.length > 1 && (
                   <button type="button" aria-label={`Retirer la question ${i + 1}`} onClick={() => setRows((r) => r.filter((x) => x !== k))} className="grid size-8 shrink-0 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-danger">
                     <X aria-hidden className="size-4" />
@@ -39,7 +39,7 @@ export function QaField() {
               </div>
               <div className="flex items-start gap-2">
                 <span className="mt-2.5 w-6 shrink-0 text-[12.5px] font-semibold text-text-2">R{i + 1}</span>
-                <textarea name="a" aria-label={`Réponse ${i + 1}`} placeholder="Réponse de la personne entendue" className="min-h-16 w-full rounded-md border border-line bg-raised px-3 py-2 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                <textarea name="a" defaultValue={qa?.[k]?.a} aria-label={`Réponse ${i + 1}`} placeholder="Réponse de la personne entendue" className="min-h-16 w-full rounded-md border border-line bg-raised px-3 py-2 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
               </div>
             </div>
           ))}

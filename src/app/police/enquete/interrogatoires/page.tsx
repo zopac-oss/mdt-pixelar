@@ -6,6 +6,7 @@ import { DataTable } from "@/components/DataTable";
 import { MetroTitle } from "../MetroTitle";
 import { GroupCell, ViewStatement } from "./StatementRow";
 import { RowDelete } from "../../registry/RowDelete";
+import { EditStatement } from "../../registry/EditStatement";
 import { removeEntry } from "../../registry/actions";
 import { isHighRank, requireMe } from "@/lib/me";
 import { can } from "@/lib/service";
@@ -23,7 +24,7 @@ export default async function InterrogationsPage() {
       <MetroTitle icon={MessageSquare} title="Interrogatoires" count={rows.length} />
       <DataTable
         searchPlaceholder="Rechercher par individu, motif..."
-        columns={[{ label: "Individu" }, { label: "Motif" }, { label: "Date" }, { label: "Groupe" }, { label: "", className: canDelete ? "w-28" : "w-20" }]}
+        columns={[{ label: "Individu" }, { label: "Motif" }, { label: "Date" }, { label: "Groupe" }, { label: "", className: canDelete ? "w-36" : "w-28" }]}
         rows={rows.map((s) => {
           const who = dir.citizenName(s.citizenId);
           const g = groups.find((x) => x.id === s.groupId);
@@ -41,6 +42,9 @@ export default async function InterrogationsPage() {
                 <Link href={`/police/registry/statements/${s.id}/imprimer?retour=/police/enquete/interrogatoires`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                   <Printer aria-hidden className="size-4" />
                 </Link>
+                {(s.agentId === me.username || canDelete) && (
+                  <EditStatement statement={{ id: s.id, role: s.role, summary: s.summary, qa: s.qa }} title={`Modifier l'interrogatoire de ${who}`} />
+                )}
                 {canDelete && <RowDelete action={removeEntry.bind(null, "statement", s.id)} label="cet interrogatoire" />}
               </div>,
             ],

@@ -297,6 +297,8 @@ export type Statement = {
   qa?: { q: string; a: string }[];
   /** Photos jointes (plaintes, dépositions), JPEG réduits en data URL. */
   photos?: string[];
+  /** Dernière modification par son auteur (ou un gradé). */
+  editedAt?: string;
 };
 
 /* Metro : dossiers d'enquête */

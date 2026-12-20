@@ -8,6 +8,7 @@ import { EntryForm } from "./EntryForm";
 import { citizenOptions } from "./options";
 import { statementFields } from "./specs";
 import { RowDelete } from "./RowDelete";
+import { EditStatement } from "./EditStatement";
 import { removeEntry } from "./actions";
 import { isHighRank, requireMe } from "@/lib/me";
 import { can } from "@/lib/service";
@@ -45,7 +46,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
           { label: "Résumé", className: "max-w-[420px]" },
           { label: "Agent" },
           { label: "Date", align: "right" as const },
-          { label: "", className: canDelete ? "w-20" : "w-10" },
+          { label: "", className: canDelete ? "w-28" : kind === "Interrogatoire" ? "w-20" : "w-10" },
         ]}
         rows={rows.map((s) => ({
           id: s.id,
@@ -63,6 +64,10 @@ export async function StatementRegister({ kind, title, description, action }: { 
               <Link href={`/police/registry/statements/${s.id}/imprimer`} aria-label="Imprimer ou PDF" title="Imprimer ou PDF" className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
                 <Printer aria-hidden className="size-4" />
               </Link>
+              {/* Interrogatoire : son auteur peut le reprendre, comme les gradés qui administrent la page */}
+              {kind === "Interrogatoire" && (s.agentId === me.username || canDelete) && (
+                <EditStatement statement={{ id: s.id, role: s.role, summary: s.summary, qa: s.qa }} title={`Modifier l'interrogatoire de ${dir.citizenName(s.citizenId)}`} />
+              )}
               {canDelete && <RowDelete action={removeEntry.bind(null, "statement", s.id)} label={LABEL[kind]} />}
             </div>,
           ],
