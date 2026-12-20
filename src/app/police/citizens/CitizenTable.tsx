@@ -12,6 +12,7 @@ type Row = {
   birth: string;
   phone?: string;
   job?: string;
+  affiliation?: string;
   wanted: boolean;
   deceased: boolean;
   mostWanted: boolean;
@@ -35,7 +36,7 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Nom, prénom, téléphone ou emploi"
+            placeholder="Nom, prénom, téléphone, emploi ou appartenance"
             className="h-9 w-full rounded-md border border-line bg-raised pr-3 pl-9 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
           />
         </label>
@@ -57,6 +58,7 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
             <th scope="col" className="py-2.5 font-medium">Naissance</th>
             <th scope="col" className="py-2.5 font-medium">Téléphone</th>
             <th scope="col" className="py-2.5 font-medium">Emploi</th>
+            <th scope="col" className="py-2.5 font-medium">Appartenance</th>
             <th scope="col" className="py-2.5 pr-5 text-right font-medium">Alertes</th>
           </tr>
         </thead>
@@ -72,6 +74,7 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
               <td className="tabular py-3 text-[13.5px] text-text-2">{r.birth}</td>
               <td className="tabular py-3 text-[13.5px] text-text-2">{r.phone ?? <span className="text-text-3">—</span>}</td>
               <td className="py-3 text-[13.5px] text-text-2">{r.job ?? <span className="text-text-3">—</span>}</td>
+              <td className="py-3 text-[13.5px] text-text-2">{r.affiliation ?? <span className="text-text-3">—</span>}</td>
               <td className="py-3 pr-5">
                 <span className="flex justify-end gap-1.5">
                   {r.wanted && <Badge tone="danger">Mandat actif</Badge>}

@@ -14,6 +14,7 @@ export const UPDATES: Update[] = [
     items: [
       { area: "Registre des incidents", text: "Un rapport de type « Enquête policière » n’est visible que par les membres de la Metropolitan Division, plus son auteur : il disparaît de la liste pour les autres et sa fiche ne s’ouvre pas. Il porte un badge « Metro » dans la liste, et le type l’indique dans le formulaire." },
       { area: "Incidents", text: "Bloc « Patrouilles sur place » : tout agent peut identifier une patrouille (Lincoln, Adam ou Tango) avec « Ajouter une patrouille », en choisissant ses agents (ceux sur place d’abord), la modifier (crayon) ou la retirer (second clic pour confirmer). Les agents présents sans patrouille sont marqués « sans patrouille »." },
+      { area: "Citoyens", text: "La recherche du registre Citoyens trouve aussi l’appartenance : taper « ballas » sort tous les citoyens recensés avec l’appartenance Ballas. Nouvelle colonne « Appartenance » dans la liste." },
       { area: "Incidents", text: "Chaque patrouille peut recevoir le véhicule qui lui est affecté pour partir en poursuite (ex. « Crown Victoria · 12ABC345 »), affiché à côté de son indicatif. Le champ est aussi dans « Je suis sur place »." },
       { area: "Incidents", text: "Bouton « Ajouter une patrouille » : plus de double espace entre « Ajouter » et « une patrouille »." },
       { area: "Incidents", text: "Le bloc « Photos » est retiré de l’incident actif (plus de zone d’ajout de photos)." },
