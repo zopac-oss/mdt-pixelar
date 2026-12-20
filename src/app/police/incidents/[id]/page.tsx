@@ -428,7 +428,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 title="Identifier une patrouille"
                 subtitle="Choisissez le type, les agents qui la composent et, si besoin, le véhicule affecté."
                 triggerClass="btn btn-ghost h-9 shrink-0 px-3 text-[13px] whitespace-nowrap"
-                trigger={<><Plus aria-hidden className="size-4" />Ajouter<span className="hidden @[30rem]:inline"> une patrouille</span></>}
+                trigger={<><Plus aria-hidden className="size-4" /><span>Ajouter<span className="hidden @[30rem]:inline"> une patrouille</span></span></>}
               />
             )}
           >
