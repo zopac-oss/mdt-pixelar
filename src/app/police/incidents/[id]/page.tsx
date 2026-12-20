@@ -769,7 +769,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
         </Section>
       </div>
     </div>
-      <aside id="photo-apercu" aria-label="Photo agrandie" className="sticky top-[calc(var(--topbar-h)+4px)] hidden min-[1900px]:block" />
+      <aside id="photo-apercu" aria-label="Photo agrandie" className="sticky top-[calc(var(--topbar-h)+4px)] hidden h-[calc(100dvh-var(--topbar-h)-24px)] items-center min-[1900px]:flex [&>*]:w-full" />
     </div>
   );
 }
