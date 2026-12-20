@@ -506,9 +506,9 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
               const ok = allowed(a, me, v);
               return (
                 <li key={v.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5">
-                  <div className="grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-raised">
+                  <div className="relative grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-raised">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {v.photo ? <img src={v.photo} alt={v.model} className="size-full object-cover" /> : <Car aria-hidden className="size-5 text-text-3" />}
+                    {v.photo ? <img src={v.photo} alt={v.model} className="absolute inset-0 size-full object-cover" /> : <Car aria-hidden className="size-5 text-text-3" />}
                   </div>
                   <div className="min-w-0 flex-1 basis-48">
                     <p className="truncate text-[14px] font-semibold">{v.model} <span className="font-normal text-text-3">· {v.category}</span></p>
@@ -535,9 +535,9 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
           <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2 xl:grid-cols-3">
             {os.map((o) => (
               <li key={o.id} className="overflow-hidden rounded-[var(--radius)] border border-line" style={{ borderTop: `3px solid ${colorOf(o.pole)}` }}>
-                <div className="grid h-40 place-items-center bg-raised">
+                <div className="relative grid h-44 place-items-center overflow-hidden bg-raised">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {o.photo ? <img src={o.photo} alt={o.name} className="size-full object-contain" /> : <Shirt aria-hidden className="size-8 text-text-3" />}
+                  {o.photo ? <img src={o.photo} alt={o.name} className="absolute inset-0 size-full object-cover object-top" /> : <Shirt aria-hidden className="size-8 text-text-3" />}
                 </div>
                 <div className="p-3">
                   <p className="truncate text-[14px] font-semibold">{o.name}</p>

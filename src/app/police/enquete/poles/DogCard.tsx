@@ -25,10 +25,10 @@ export function DogCard({ dog, handler, visits, reports, href, actions }: { dog:
   return (
     <article className="card flex h-full flex-col p-4">
       <div className="flex gap-4">
-        <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-lg,16px)] border border-line bg-raised">
+        <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-lg,16px)] border border-line bg-raised">
           {dog.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={dog.photo} alt={`Photo de ${dog.name}`} className="size-full object-cover" />
+            <img src={dog.photo} alt={`Photo de ${dog.name}`} className="absolute inset-0 size-full object-cover" />
           ) : (
             <Dog aria-hidden className="size-10 text-text-3" />
           )}
