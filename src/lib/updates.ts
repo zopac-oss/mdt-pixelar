@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Registres", text: "Corbeille sur chaque ligne du Registre des entreprises et de Convocations et sanctions pour supprimer une fiche (confirmation dans la page, une copie reste dans le journal). Réservée aux gradés qui ont le droit « administrer » de la page (hauts gradés par défaut)." },
       { area: "Tableau de bord", text: "Les blocs du tableau de bord s’agrandissent pour remplir toute la hauteur de l’écran, sans défilement de la page." },
       { area: "Affichage", text: "Toutes les pages prennent toute la largeur de l’écran : plus de colonne étroite au centre avec de grands vides sur les côtés (tableaux, fiches, formulaires et pages de gestion compris)." },
       { area: "Plans opérationnels", text: "L’éditeur d’un plan prend toute la largeur et toute la hauteur de l’écran : la zone de dessin s’agrandit autant que possible, le panneau des éléments défile à côté. Les messages d’aide s’effacent seuls après quelques secondes." },
