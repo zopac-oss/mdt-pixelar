@@ -22,6 +22,8 @@ import { TypeList } from "../../rapports/TypeList";
 import { AddMember, DogForm, MemberRow } from "../PoleForms";
 import { C_TOOLS, tabClass } from "../PoleCBar";
 import { DogCard } from "../DogCard";
+import { deleteDog } from "../../rapports/actions";
+import { RowDelete } from "../../../registry/RowDelete";
 import { ZoomArea } from "@/components/ImageZoom";
 
 export const metadata: Metadata = { title: "Pôle de la Metropolitan Division" };
@@ -313,7 +315,7 @@ async function Dogs({ canEdit, members, dirName }: { canEdit: boolean; members: 
           {dogs.map((d) => (
             <li key={d.id}>
               <DogCard dog={d} handler={dirName(d.handlerId)} visits={visits} reports={reports} href={`/police/enquete/chiens/${d.id}`}
-                actions={<><Link href={`/police/enquete/chiens/${d.id}`} className="btn btn-primary h-8 text-[12.5px]">Dossier individuel</Link>{canEdit && <DogForm dog={d} handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} />}</>} />
+                actions={<><Link href={`/police/enquete/chiens/${d.id}`} className="btn btn-primary h-8 text-[12.5px]">Dossier individuel</Link>{canEdit && <DogForm dog={d} handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} />}{canEdit && <span className="ml-auto"><RowDelete action={deleteDog.bind(null, d.id, false)} label={`la fiche de ${d.name} (avec ses visites)`} /></span>}</>} />
             </li>
           ))}
         </ul>

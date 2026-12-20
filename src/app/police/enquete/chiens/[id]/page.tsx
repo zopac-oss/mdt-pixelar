@@ -13,7 +13,8 @@ import { platoon, K9_SPECIALTIES } from "../../poles/platoons";
 import { DogCard, dogReports } from "../../poles/DogCard";
 import { DogBehaviorForm, DogCertForm, DogForm, VetForm } from "../../poles/PoleForms";
 import { listMetroReports, listVet } from "../../rapports/data";
-import { deleteVet, removeDogEntry } from "../../rapports/actions";
+import { deleteDog, deleteVet, removeDogEntry } from "../../rapports/actions";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { BEHAVIOR_LEVELS, DOG_CERTS, DOG_STATUS, STATUS_TONE, VET_FITNESS, VET_KINDS, reportType, shownDate, type MetroDog } from "../../rapports/types";
 
 export const metadata: Metadata = { title: "Fiche cynophile" };
@@ -52,7 +53,7 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
       <BackLink href="/police/enquete/poles/k9?tab=chiens">Retour aux chiens</BackLink>
       <ZoomArea>
       <div className="grid items-start gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
-        <DogCard dog={dog} handler={dir.agentName(dog.handlerId)} visits={allVisits} reports={reports} actions={review ? <DogForm dog={dog} handlers={handlers} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} /> : undefined} />
+        <DogCard dog={dog} handler={dir.agentName(dog.handlerId)} visits={allVisits} reports={reports} actions={review ? <><DogForm dog={dog} handlers={handlers} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} /><ConfirmAction danger action={deleteDog.bind(null, dog.id, true)} ask={`Supprimer la fiche de ${dog.name} et ses visites ? Une copie reste dans le journal.`} className="btn btn-danger h-8 text-[12.5px]">Supprimer</ConfirmAction></> : undefined} />
         <section className="card min-w-0">
           <h2 className="px-4 pt-3.5 text-[15px] font-semibold">Dossier individuel du chien</h2>
           <nav aria-label="Parties du dossier" className="mt-1 flex flex-wrap border-b border-line px-2">

@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "K9 Platoon", text: "L’encadrement du K9 peut supprimer la fiche d’un chien (corbeille sur sa carte, ou « Supprimer » dans son dossier) ; ses visites vétérinaires partent avec, une copie reste dans le journal." },
       { area: "Metropolitan Division", text: "Le bouton « Membres » passe de la page Rapports à l’accueil Metro." },
       { area: "Metropolitan Division", text: "Salons des Platoons : l’encadrement, le chef de pôle et le commandement peuvent supprimer un message (corbeille, une copie reste dans le journal)." },
       { area: "Metropolitan Division", text: "Un clic sur la photo d’une tenue, d’un véhicule ou d’un chien l’affiche en grand dans la page (bouton « Fermer » pour revenir)." },

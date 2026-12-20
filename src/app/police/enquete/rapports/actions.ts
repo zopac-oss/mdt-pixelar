@@ -204,6 +204,19 @@ export async function deleteVet(id: string) {
   return {};
 }
 
+/** Supprime la fiche d'un chien et ses visites vétérinaires (encadrement du K9 ; une copie reste dans le journal). */
+export async function deleteDog(id: string, back = false) {
+  const me = await requireMe();
+  const { canReviewPole } = await import("../access");
+  if (!(await canReviewPole(me, await metroAccess(me), "k9"))) return { error: "Réservé à l'encadrement du K9 Platoon." };
+  const { listVet } = await import("./data");
+  for (const v of (await listVet()).filter((x) => x.dogId === id)) await trash("metro-vet", v.id, "Visite vétérinaire K9 supprimée", (d) => `${d.kind} du ${d.date}`);
+  await trash("metro-dog", id, "Fiche de chien K9 supprimée", (d) => String(d.name ?? ""));
+  done();
+  if (back) redirect("/police/enquete/poles/k9?tab=chiens");
+  return {};
+}
+
 /* ---------- Dossier individuel d'un chien ---------- */
 
 async function dogFor(form: FormData, review: boolean) {
