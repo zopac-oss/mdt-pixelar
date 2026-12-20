@@ -16,7 +16,7 @@ export default async function IncidentsPage() {
   const active = all.filter((i) => !i.closedAt && canSeeIncident(me, i)).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
 
   return (
-    <div className="mx-auto hidden max-w-[900px] lg:block">
+    <div className="hidden max-w-[900px] lg:block">
       <LiveRefresh seconds={20} />
       <header className="mb-5 border-b border-line pb-4">
         <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Incidents en cours</h1>

@@ -162,8 +162,8 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
   );
 
   return (
-    // Largeur limitée : sur grand écran, l'incident reste un bloc compact au centre
-    <div className="mx-auto max-w-[900px]">
+    // Largeur limitée : sur grand écran, l'incident reste un bloc compact, collé à la liste
+    <div className="max-w-[900px]">
       <BackLink href="/police/incidents" className="lg:hidden">Incidents</BackLink>
 
       {/* En-tête : titre, lieu, ouverture et actions */}
