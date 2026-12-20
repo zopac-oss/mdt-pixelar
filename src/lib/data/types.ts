@@ -160,7 +160,11 @@ export type Incident = {
   title: string;
   location: string;
   openedAt: string;
+  /** Agent qui a ouvert l'incident (absent sur les anciens incidents). */
+  openedBy?: string;
   closedAt?: string;
+  /** Plan opérationnel associé (registre « op-plan »). */
+  planId?: string;
   /** Lead terrain (rôle « Lead terrain »). Vide : pas encore choisi. */
   leadId: string;
   /** Lead négociateur (rôle « Lead négo »). */
@@ -171,7 +175,19 @@ export type Incident = {
   /** Personne non recensée : citizenId commence par « x: » et name porte son nom. */
   people: { citizenId: string; role: IncidentRole; name?: string }[];
   infos?: IncidentInfo[];
-  claims?: { id: string; text: string; /** Nombre d'otages concernés par la demande. */ hostages?: number; state: "Demandé" | "Accepté" | "Refusé" }[];
+  claims?: {
+    id: string;
+    text: string;
+    /** Nombre d'otages concernés par la demande. */
+    hostages?: number;
+    state: "Demandé" | "Accepté" | "Refusé";
+    /** Qui l'a notée et quand (absent sur les anciennes). */
+    by?: string;
+    at?: string;
+    /** Qui l'a acceptée ou refusée, et quand. */
+    decidedBy?: string;
+    decidedAt?: string;
+  }[];
   /** Ancien champ texte (un seul gang). */
   gang?: string;
   /** Groupuscules impliqués (ids) : ils s'affichent dans le titre. */

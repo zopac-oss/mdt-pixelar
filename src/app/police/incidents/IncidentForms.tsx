@@ -23,7 +23,7 @@ export function OpenIncidentForm() {
   );
 }
 
-function OpenIncidentBody({ onClose }: { onClose: () => void }) {
+export function OpenIncidentBody({ onClose }: { onClose: () => void }) {
   const [state, action] = useActionState<IncidentState, FormData>(openIncident, {});
   return (
     <form action={action}>
@@ -49,7 +49,7 @@ export function InfoForm({ incident }: { incident: string }) {
   const [state, action] = useActionState<IncidentState, FormData>(addInfo, {});
   const ref = useResetOnOk(state);
   return (
-    <form ref={ref} action={action} className="space-y-3 border-b border-line p-5">
+    <form ref={ref} action={action} className="card space-y-3 p-4">
       <input type="hidden" name="incident" value={incident} />
       <div className="grid grid-cols-[1fr_96px] gap-3">
         <Select label="Type" name="kind" defaultValue="" allowEmpty options={KINDS} />
@@ -108,16 +108,16 @@ export function ClaimForm({ incident }: { incident: string }) {
   const [state, action] = useActionState<IncidentState, FormData>(addClaim, {});
   const ref = useResetOnOk(state);
   return (
-    <form ref={ref} action={action} className="flex items-end gap-3 border-t border-line p-5">
+    <form ref={ref} action={action} className="flex flex-wrap items-end gap-3 pt-1">
       <input type="hidden" name="incident" value={incident} />
-      <div className="flex-1">
+      <div className="min-w-48 flex-1">
         <Input label="Nouvelle revendication" name="text" required placeholder="Ex. Un véhicule sans traceur" />
       </div>
-      <div className="w-28">
-        <Input label="Otages" name="hostages" type="number" min={0} max={99} placeholder="0" />
+      <div className="w-32">
+        <Input label="Otages en échange" name="hostages" type="number" min={0} max={99} placeholder="0" />
       </div>
       <SubmitButton>Ajouter</SubmitButton>
-      {state.error && <FormMessage state={state} />}
+      {state.error && <div className="basis-full"><FormMessage state={state} /></div>}
     </form>
   );
 }

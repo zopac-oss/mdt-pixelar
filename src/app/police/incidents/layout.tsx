@@ -1,0 +1,31 @@
+import { Suspense } from "react";
+import { formatDateTime, listGroups, listIncidents } from "@/lib/data";
+import { incidentTitle } from "@/lib/data/incident-title";
+import { IncidentRail, type RailItem } from "./IncidentRail";
+
+/** Incidents : la liste reste à gauche, l'incident choisi s'affiche à droite (sur téléphone, l'un ou l'autre). */
+export default function IncidentsLayout({ children }: LayoutProps<"/police/incidents">) {
+  return (
+    <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <Suspense fallback={<div className="skeleton hidden h-[calc(100dvh-var(--topbar-h)-28px)] rounded-[var(--radius-lg)] lg:block" />}>
+        <Rail />
+      </Suspense>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+async function Rail() {
+  const [all, groups] = await Promise.all([listIncidents(), listGroups()]);
+  const item = (i: (typeof all)[number]): RailItem => ({
+    id: i.id,
+    title: incidentTitle(i, groups),
+    location: i.location,
+    openedAt: i.openedAt,
+    opened: formatDateTime(i.openedAt).replace(" à ", " "),
+    infos: (i.infos ?? []).length,
+  });
+  const active = all.filter((i) => !i.closedAt).sort((a, b) => b.openedAt.localeCompare(a.openedAt)).map(item);
+  const closed = all.filter((i) => i.closedAt).sort((a, b) => b.openedAt.localeCompare(a.openedAt)).map(item);
+  return <IncidentRail active={active} closed={closed} />;
+}

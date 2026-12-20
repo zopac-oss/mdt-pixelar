@@ -17,6 +17,8 @@ import type { Citizen, GroupRecord, Incident, IncidentInfo, IncidentRole } from 
 import { incidentGangs } from "@/lib/data/incident-title";
 import { normPlate } from "../traffic/model";
 import { PATROLS, callSign } from "./patrol";
+import { canSeePlan } from "../plans/access";
+import type { OpPlan } from "../plans/types";
 
 export type IncidentState = { error?: string; ok?: string };
 
@@ -47,6 +49,7 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
     title: `${formatDate(now)} - ${title}`,
     location,
     openedAt: now,
+    openedBy: me.username,
     // Le lead terrain est choisi ensuite dans « Leads » : celui qui ouvre l'incident ne l'est pas d'office
     leadId: "",
     agentIds: [me.username],
@@ -207,8 +210,9 @@ export async function setLeads(form: FormData) {
     return id && withRole(agents, role).some((a) => a.id === id) ? id : "";
   };
   const before = { lead: inc.leadId, neg: inc.negotiatorId };
-  inc.leadId = pick("lead", "Lead Terrain");
-  inc.negotiatorId = pick("negotiator", "Lead Négociation") || undefined;
+  // Chaque carte de lead envoie son seul champ : l'autre lead ne bouge pas
+  if (form.has("lead")) inc.leadId = pick("lead", "Lead Terrain");
+  if (form.has("negotiator")) inc.negotiatorId = pick("negotiator", "Lead Négociation") || undefined;
   const href = `/police/incidents/${inc.id}`;
   if (inc.leadId && inc.leadId !== before.lead) await notify(inc.leadId, `Tu es lead terrain sur l'incident « ${inc.title} ».`, href);
   if (inc.negotiatorId && inc.negotiatorId !== before.neg) await notify(inc.negotiatorId, `Tu es lead négociateur sur l'incident « ${inc.title} ».`, href);
@@ -217,24 +221,43 @@ export async function setLeads(form: FormData) {
 }
 
 export async function addClaim(_: IncidentState, form: FormData): Promise<IncidentState> {
-  const { inc } = await load(form);
+  const { me, inc } = await load(form);
   if (!inc) return { error: "Cet incident n'existe plus." };
   const body = text(form, "text");
   if (!body) return { error: "Écrivez la revendication." };
   const n = Number(text(form, "hostages") || 0);
   if (!Number.isInteger(n) || n < 0 || n > 99) return { error: "Le nombre d'otages est un nombre entier." };
-  inc.claims = [...(inc.claims ?? []), { id: newId(), text: body, hostages: n || undefined, state: "Demandé" }];
+  inc.claims = [...(inc.claims ?? []), { id: newId(), text: body, hostages: n || undefined, state: "Demandé", by: me.username, at: nowIso() }];
   await save(inc);
   return { ok: "Revendication ajoutée." };
 }
 
 export async function setClaim(form: FormData) {
-  const { inc } = await load(form);
-  if (!inc) return;
+  const { me, inc } = await load(form);
+  if (!inc || inc.closedAt) return;
   const id = text(form, "claim");
   const state = text(form, "state");
   if (state !== "Accepté" && state !== "Refusé" && state !== "Demandé") return;
-  inc.claims = (inc.claims ?? []).map((c) => (c.id === id ? { ...c, state } : c));
+  inc.claims = (inc.claims ?? []).map((c) =>
+    c.id !== id || c.state === state
+      ? c
+      : state === "Demandé"
+        ? { ...c, state, decidedBy: undefined, decidedAt: undefined }
+        : { ...c, state, decidedBy: me.username, decidedAt: nowIso() },
+  );
+  await save(inc);
+}
+
+/** Plan opérationnel associé à l'incident (vide : aucun). */
+export async function setPlan(form: FormData) {
+  const { me, inc } = await load(form);
+  if (!inc || inc.closedAt) return;
+  const id = text(form, "plan");
+  if (id) {
+    const plan = await get<OpPlan>("op-plan", id);
+    if (!plan || !canSeePlan(me, plan)) return;
+  }
+  inc.planId = id || undefined;
   await save(inc);
 }
 
