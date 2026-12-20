@@ -1,7 +1,7 @@
 /*
   Droits dans la Metropolitan Division.
   - Commandement : Commanding Officer (case « commande » de la division), ACO nommé dans la Metro, Command Staff.
-  - Pôle : le rôle « X Platoon » y fait entrer l'agent ; son grade de pôle (fiche « metro-member ») règle son niveau.
+  - Pôle : seul le rôle « X Platoon » y fait entrer l'agent (commandement compris) ; son grade de pôle (fiche « metro-member ») règle son niveau.
   Le réglage Permissions du Command Staff (par grade et par page) passe avant la règle du pôle.
 */
 import "server-only";
@@ -47,7 +47,8 @@ export function accessFrom(me: Pick<Me, "roles" | "divisions" | "commands" | "gr
     PLATOONS.map((p) => {
       const member = !!me?.roles.includes(p.role);
       const rank = member ? rec?.ranks[p.slug] : undefined;
-      const tier: Tier | null = command ? "command" : member ? tierOf(p, rank) : null;
+      // Le rôle du pôle est obligatoire, même pour le commandement : sans lui, le pôle reste fermé
+      const tier: Tier | null = !member ? null : command ? "command" : tierOf(p, rank);
       return [p.slug, { member, tier, rank }];
     }),
   ) as Record<PoleSlug, PoleRight>;
@@ -82,4 +83,4 @@ export type { Platoon, PoleSlug };
 export { platoon };
 
 /** Supprimer un groupuscule, une zone, une drogue : chef du C Platoon et commandement de la Metro. */
-export const leadsPoleC = (a: MetroAccess) => a.command || a.poles.c.tier === "lead";
+export const leadsPoleC = (a: MetroAccess) => a.poles.c.tier === "command" || a.poles.c.tier === "lead";

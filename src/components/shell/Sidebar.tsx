@@ -35,7 +35,8 @@ async function RightsNav() {
   const mine = me ? ((await permRules())[me.grade] ?? {}) : {};
   const open = new Set(NAV.filter((g) => OPEN_GROUPS.includes(g.key)).flatMap((g) => g.items.map((i) => i.href)));
   const hidden = Object.entries(mine).filter(([h, r]) => r.view === 0 && !open.has(h)).map(([h]) => h);
-  const shown = Object.entries(mine).filter(([, r]) => r.view === 1).map(([h]) => h);
+  // Un Platoon ne s'affiche qu'avec son rôle : « Voir » permis ne l'ouvre pas
+  const shown = Object.entries(mine).filter(([h, r]) => r.view === 1 && !h.startsWith("/police/enquete/poles/")).map(([h]) => h);
   const rights: NavRights = { access, badges: {}, hidden, shown };
   return <ActiveNav {...rights} />;
 }

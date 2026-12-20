@@ -40,7 +40,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
     return (
       <>
         <PoleHeader slug={p.slug} />
-        <p className="card p-6 text-[14px] text-text-2">Ce pôle est réservé à ses membres (rôle « {p.role} ») et au commandement de la Metro.</p>
+        <p className="card p-6 text-[14px] text-text-2">Ce pôle est réservé aux agents qui ont le rôle « {p.role} », commandement compris.</p>
       </>
     );
   const tabs = TABS.filter((t) => !("only" in t) || t.only === p.slug);
@@ -199,7 +199,7 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
               </tbody>
             </table>
             <p className="border-t border-line px-3 py-2.5 text-[12px] text-text-3">
-              Chef : {p.ranks[0]}. Encadrement : {p.ranks[1]}. Formation : {p.ranks[p.ranks.length - 1]}. Le commandement (CO, ACO) et le Command Staff ont tous les droits ; la page Permissions peut ajuster par grade.
+              Chef : {p.ranks[0]}. Encadrement : {p.ranks[1]}. Formation : {p.ranks[p.ranks.length - 1]}. Sans le rôle « {p.role} », personne n'entre dans le pôle, même le commandement. Avec ce rôle, le CO, l'ACO et le Command Staff ont tous les droits ; la page Permissions peut ajuster les droits par grade, pas l'accès.
             </p>
           </Panel>
         </div>

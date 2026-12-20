@@ -14,9 +14,15 @@ export async function MetroGate({ pole, children }: { pole?: string; children: R
   const me = await getMe();
   const a = await metroAccess(me);
   if (pole ? canSeePole(a, pole) : a.inMetro) return children;
+  // Un pôle ne s'ouvre qu'avec son rôle : le réglage « Voir » des Permissions ne le contourne pas
+  if (pole) return <Refused pole={pole} />;
   const path = (await headers()).get("x-mdt-path") ?? "";
   const page = pageOf(path, NAV.flatMap((g) => g.items.map((i) => i.href)));
   if (me && ruleOf(await permRules(), me.grade, page, "view") === 1) return children;
+  return <Refused />;
+}
+
+function Refused({ pole }: { pole?: string }) {
   const p = platoon(pole);
   return (
     <div className="mx-auto mt-16 max-w-[460px] card p-7 text-center">
@@ -26,7 +32,7 @@ export async function MetroGate({ pole, children }: { pole?: string; children: R
       <h1 className="mt-4 text-[17px] font-semibold">Accès réservé</h1>
       <p className="mt-2 text-[13.5px] text-text-2">
         {p
-          ? `Cette partie est réservée au ${p.name} (${p.unit}). Le chef de pôle ou le commandement de la Metro peut vous y ajouter.`
+          ? `Cette partie est réservée aux agents qui ont le rôle « ${p.role} » (${p.name}, ${p.unit}). Le chef de pôle, le commandement de la Metro ou Gestion des agents peut vous le donner.`
           : "Cette partie est réservée aux membres de la Metropolitan Division. Un gradé peut vous ajouter à la division depuis Command Staff."}
       </p>
     </div>
