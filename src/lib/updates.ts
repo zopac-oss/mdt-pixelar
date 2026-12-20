@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
+      { area: "Metropolitan Division", text: "Le lien Interrogatoires est retiré de la Metro : les interrogatoires se consultent dans le registre Interrogatoires (catégorie Procédures). Le menu de la Metro : Rapports, puis les Platoons." },
       { area: "Metropolitan Division", text: "Accès aux Platoons calé sur les rôles : sans le rôle « C Platoon » (et de même pour B, D, K9 et H), le Platoon n’apparaît pas dans le menu et ne s’ouvre pas, salons, rapports, dossiers, groupuscules et drogues compris, même pour le CO, l’ACO ou le Command Staff. Le réglage « Voir » de la page Permissions ne contourne plus ce rôle." },
       { area: "Metropolitan Division", text: "La page Accueil de la Metro est retirée : le menu commence par Rapports, où l’on arrive aussi en ouvrant la Metro. La page Membres s’ouvre par le bouton « Membres » en haut des Rapports." },
       { area: "Metropolitan Division", text: "Menu de la Metro réordonné : Accueil, Rapports, Interrogatoires, puis Platoon B - TRT, Platoon C - CI, Platoon D - BS, Platoon K9 et Platoon H - EP. Le bureau personnel et la carte des territoires sont retirés. Les dossiers d’enquête, groupuscules et drogues sont intégrés au Platoon C (onglets de sa page, sous le même en-tête). Les interrogatoires restent ouverts à toute la Metro. La page Membres s’ouvre depuis l’accueil." },

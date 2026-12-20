@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, FilePlus2, FolderSearch, Hash, MessagesSquare, Pill, UsersRound } from "lucide-react";
-import { directory, fullName, listFiles, listGroups, listStatements } from "@/lib/data";
+import { Check, FilePlus2, FolderSearch, Hash, Pill, UsersRound } from "lucide-react";
+import { directory, fullName, listFiles, listGroups } from "@/lib/data";
 import { requireMe } from "@/lib/me";
 import { Badge, Empty, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
@@ -240,13 +240,12 @@ function Stat({ label, value, href, warn }: { label: string; value: number; href
 
 async function InvestigationTools() {
   const me = await requireMe();
-  const [files, groups, statements] = await Promise.all([listFiles(), listGroups(), listStatements()]);
+  const [files, groups] = await Promise.all([listFiles(), listGroups()]);
   const open = files.filter((f) => f.status === "Ouvert" && canOpenFile(me, f));
   const tools = [
     { href: "/police/enquete/dossiers", label: "Dossiers d'enquête", n: `${open.length} ouvert${open.length > 1 ? "s" : ""}`, icon: FolderSearch },
     { href: "/police/enquete/groupuscules", label: "Groupuscules", n: `${groups.filter((g) => g.status !== "Démantelé").length} actifs`, icon: UsersRound },
-    { href: "/police/enquete/drogues", label: "Drogues", n: "Recensement", icon: Pill },
-    { href: "/police/enquete/interrogatoires", label: "Interrogatoires", n: `${statements.filter((s) => s.kind === "Interrogatoire").length}`, icon: MessagesSquare },
+    { href: "/police/enquete/drogues", label: "Drogues", n: "Recensement des stupéfiants", icon: Pill },
   ];
   return (
     <Panel title="Outils d'enquête">

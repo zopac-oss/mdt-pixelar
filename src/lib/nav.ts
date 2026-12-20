@@ -145,7 +145,6 @@ export const NAV: NavGroup[] = [
     access: "metro",
     items: [
       { label: "Rapports", href: "/police/enquete/rapports", icon: FileText, ready: true },
-      { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true },
       { label: "Platoon B - TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
       { label: "Platoon C - CI", href: "/police/enquete/poles/c", icon: Search, ready: true, access: "pole-c" },
       { label: "Platoon D - BS", href: "/police/enquete/poles/d", icon: Bomb, ready: true, access: "pole-d" },

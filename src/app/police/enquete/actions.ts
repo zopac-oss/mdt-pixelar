@@ -6,7 +6,7 @@ import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { nowIso, requireMe as requireAgent, text } from "@/lib/me";
 import { get, list, newId, put } from "@/lib/store";
-import { DRUG_CATEGORIES, GROUP_STATUS, GROUP_TYPES, type Citizen, type GroupRecord, type GroupZone, type MetroDrug, type Statement } from "@/lib/data/types";
+import { DRUG_CATEGORIES, GROUP_STATUS, GROUP_TYPES, type Citizen, type GroupRecord, type GroupZone, type MetroDrug } from "@/lib/data/types";
 
 /** Réservé à la Metropolitan Division, vérifié ici et pas seulement dans le menu. */
 async function requireMe() {
@@ -159,13 +159,3 @@ export async function deleteDrug(form: FormData) {
 
 /* ---------- Interrogatoires : groupuscule lié ---------- */
 
-/** Interrogatoires : ouverts à toute la Metro (lien « Interrogatoires » du menu). */
-export async function linkStatementGroup(form: FormData) {
-  if (!(await metroAccess(await requireAgent())).inMetro) return;
-  const s = await get<Statement>("statement", text(form, "statement"));
-  if (!s) return;
-  const groupId = text(form, "group");
-  if (groupId && !(await get<GroupRecord>("group", groupId))) return;
-  await put("statement", { ...s, groupId: groupId || undefined });
-  done();
-}
