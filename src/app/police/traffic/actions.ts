@@ -181,6 +181,8 @@ export async function seizeVehicle(_: ActionState, form: FormData): Promise<Acti
   const driver = await personIn(form, "driverId", "driverName");
   const ownerId = owner.id ?? (owner.name ? undefined : known?.ownerId);
   if (!ownerId && !owner.name) return { error: "Indiquez le nom et le prénom du propriétaire (ou « Inconnu »)." };
+  const reportId = text(form, "reportId");
+  if (reportId && !(await get("report", reportId))) return { error: "Rapport d'arrestation introuvable." };
   const model = text(form, "model") || known?.model;
   if (!model) return { error: "Indiquez le modèle du véhicule." };
   const z: TdSeizure = {
@@ -198,7 +200,7 @@ export async function seizeVehicle(_: ActionState, form: FormData): Promise<Acti
     place,
     pound: text(form, "pound") || undefined,
     duration: duration || undefined,
-    reference: text(form, "reference") || undefined,
+    reportId: reportId || undefined,
     photos,
     previousStatus: known?.status,
     by: sign(me),

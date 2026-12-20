@@ -78,7 +78,9 @@ export type TdSeizure = Stamp & {
   /** Où le véhicule est gardé (fourrière, parking du poste…). */
   pound?: string;
   duration?: string;
-  /** Rapport d'arrestation ou ticket lié (numéro). */
+  /** Rapport d'arrestation lié. */
+  reportId?: string;
+  /** Ancien champ libre (numéro de rapport ou de ticket). */
   reference?: string;
   photos?: string[];
   /** Statut du registre avant la saisie, rendu à la restitution. */

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { directory, formatDateTime, type Directory } from "@/lib/data";
+import Link from "next/link";
+import { directory, formatDateTime, listReports, type Directory } from "@/lib/data";
+import type { ArrestReport } from "@/lib/data/types";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { Input, Select, Textarea } from "@/components/form";
@@ -27,14 +29,18 @@ function Person({ id, name, dir }: { id?: string; name?: string; dir: Dir }) {
   return name ? <span>{name}</span> : <span className="text-text-3">—</span>;
 }
 
-function Facts({ z, dir }: { z: TdSeizure; dir: Dir }) {
+function Facts({ z, dir, report }: { z: TdSeizure; dir: Dir; report?: ArrestReport }) {
   const rows: [string, React.ReactNode][] = [
     ["Propriétaire", <Person key="o" id={z.ownerId} name={z.ownerName} dir={dir} />],
     ...(z.driverId || z.driverName ? [["Conducteur", <Person key="d" id={z.driverId} name={z.driverName} dir={dir} />] as [string, React.ReactNode]] : []),
     ["Lieu de la saisie", z.place],
     ["Gardé à", z.pound ?? "—"],
     ["Durée", z.duration ?? "—"],
-    ...(z.reference ? [["Rapport / ticket", <span key="r" className="font-mono">{z.reference}</span>] as [string, React.ReactNode]] : []),
+    ...(report
+      ? [["Rapport", <Link key="r" href={`/police/registry/arrest-reports/${report.id}`} className="font-mono text-accent-ink underline-offset-4 hover:underline">{report.number}</Link>] as [string, React.ReactNode]]
+      : z.reference
+        ? [["Rapport / ticket", <span key="r" className="font-mono">{z.reference}</span>] as [string, React.ReactNode]]
+        : []),
     ["Saisi par", `${z.by} · ${formatDateTime(z.createdAt)}`],
   ];
   return (
@@ -50,7 +56,12 @@ function Facts({ z, dir }: { z: TdSeizure; dir: Dir }) {
 }
 
 export default async function SeizuresPage() {
-  const [seizures, dir, me] = await Promise.all([listSeizures(), directory(), requireMe()]);
+  const [seizures, dir, me, reports] = await Promise.all([listSeizures(), directory(), requireMe(), listReports()]);
+  const reportById = new Map(reports.map((r) => [r.id, r]));
+  const reportOptions = reports.map((r) => ({
+    value: r.id,
+    label: [r.number, r.citizenIds.map((id) => (dir.citizen(id) ? dir.citizenName(id) : "")).filter(Boolean).join(", "), formatDateTime(r.createdAt)].filter(Boolean).join(" · "),
+  }));
   const canDelete = commands(me, "Traffic Division");
   const people = citizenOptions(dir);
   const active = seizures.filter((z) => !z.ended);
@@ -68,13 +79,13 @@ export default async function SeizuresPage() {
               <Badge tone="danger">{z.reason}</Badge>
               {canDelete && <RowDelete action={deleteSeizure.bind(null, z.id)} label={`la saisie de ${z.plate}`} />}
             </div>
-            <Facts z={z} dir={dir} />
+            <Facts z={z} dir={dir} report={z.reportId ? reportById.get(z.reportId) : undefined} />
             {z.details && <p className="whitespace-pre-line text-[13px] text-text-2">{z.details}</p>}
             {(z.photos?.length ?? 0) > 0 && (
               <span className="flex flex-wrap gap-1.5">
                 {z.photos!.map((src, n) => (
-                  <span key={n} className="block size-16 overflow-hidden rounded-md">
-                    <ImageZoom src={src} alt={`Photo ${n + 1} du véhicule ${z.plate}`} className="size-16 object-cover" />
+                  <span key={n} className="block size-24 overflow-hidden rounded-md">
+                    <ImageZoom src={src} alt={`Photo ${n + 1} du véhicule ${z.plate}`} className="size-24 object-cover" />
                   </span>
                 ))}
               </span>
@@ -125,7 +136,7 @@ export default async function SeizuresPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <Select label="Durée de la saisie" name="duration" options={SEIZURE_DURATIONS} allowEmpty />
-          <Input label="Rapport d'arrestation ou ticket lié" name="reference" placeholder="Numéro, si besoin" />
+          <Select label="Rapport d'arrestation lié" name="reportId" options={reportOptions} allowEmpty placeholder={reportOptions.length ? "Aucun" : "Aucun rapport enregistré"} />
         </div>
         <Textarea label="Pourquoi le véhicule est saisi" name="details" placeholder="Circonstances, état du véhicule, objets trouvés à bord…" />
         <PhotoInput />
