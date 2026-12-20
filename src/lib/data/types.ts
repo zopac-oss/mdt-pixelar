@@ -286,6 +286,8 @@ export type Statement = {
   citizenId: string;
   kind: "Plainte" | "Déposition" | "Interrogatoire";
   role?: "Témoin" | "Victime" | "Suspect";
+  /** Plainte : citoyen mis en cause (la plainte est déposée à son encontre). */
+  accusedId?: string;
   summary: string;
   date: string;
   agentId: string;

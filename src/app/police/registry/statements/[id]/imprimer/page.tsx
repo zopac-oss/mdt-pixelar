@@ -70,6 +70,7 @@ export default async function PrintStatementPage({ params, searchParams }: PageP
                 <Item label="Agent">{dir.agentName(s.agentId)}</Item>
                 <Item label={s.kind === "Plainte" ? "Type" : "Qualité"}>{s.role ?? s.kind}</Item>
                 {group && <Item label="Groupuscule lié">{group.name}</Item>}
+                {s.kind === "Plainte" && <Item label="Mis en cause">{s.accusedId ? dir.citizenName(s.accusedId) : "Non désigné"}</Item>}
               </div>
             </Block>
             <Block title={s.kind === "Interrogatoire" ? (s.qa ? "Questions et réponses" : "Retranscription") : "Déclaration"} long>

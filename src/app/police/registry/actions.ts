@@ -176,7 +176,10 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     const photos = form.getAll("photos").filter((v): v is string => typeof v === "string" && v.startsWith("data:image/")).slice(0, 4);
     if (photos.some((p) => p.length > 900_000)) return { error: "Une photo est trop lourde." };
     const role = text(form, "role") as Statement["role"] | "";
-    const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, summary, date: now, agentId: me.username, qa: qa.length ? qa : undefined, photos: photos.length ? photos : undefined };
+    const accused = k === "Plainte" ? text(form, "accused") : "";
+    if (accused && !(await citizenOk(accused))) return { error: "Le citoyen mis en cause n'existe pas." };
+    if (accused && accused === owner) return { error: "Le plaignant ne peut pas être aussi le mis en cause." };
+    const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, accusedId: accused || undefined, summary, date: now, agentId: me.username, qa: qa.length ? qa : undefined, photos: photos.length ? photos : undefined };
     await put<Statement>("statement", st);
     if (k === "Plainte" || k === "Déposition") {
       const dir = await directory();

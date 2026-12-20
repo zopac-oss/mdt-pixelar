@@ -41,6 +41,7 @@ export async function StatementRegister({ kind, title, description, action }: { 
         columns={[
           { label: kind === "Plainte" ? "Plaignant" : "Citoyen" },
           ...(withRole ? [{ label: "Rôle" }] : []),
+          ...(withRole ? [] : [{ label: "Mis en cause" }]),
           { label: "Résumé", className: "max-w-[420px]" },
           { label: "Agent" },
           { label: "Date", align: "right" as const },
@@ -50,10 +51,11 @@ export async function StatementRegister({ kind, title, description, action }: { 
           id: s.id,
           agent: dir.agentName(s.agentId),
           filter: s.role,
-          search: `${dir.citizenName(s.citizenId)} ${dir.agentName(s.agentId)} ${s.summary}`,
+          search: `${dir.citizenName(s.citizenId)} ${s.accusedId ? dir.citizenName(s.accusedId) : ""} ${dir.agentName(s.agentId)} ${s.summary}`,
           cells: [
             <CitizenLink key="c" id={s.citizenId} name={dir.citizenName(s.citizenId)} />,
             ...(withRole ? [s.role ? <Badge key="r" tone={s.role === "Suspect" ? "danger" : s.role === "Victime" ? "warn" : "neutral"}>{s.role}</Badge> : "—"] : []),
+            ...(withRole ? [] : [s.accusedId ? <CitizenLink key="m" id={s.accusedId} name={dir.citizenName(s.accusedId)} /> : "—"]),
             <span key="s" className="line-clamp-2">{s.summary}</span>,
             dir.agentName(s.agentId),
             <span key="d" className="tabular whitespace-nowrap">{formatDateTime(s.date)}</span>,

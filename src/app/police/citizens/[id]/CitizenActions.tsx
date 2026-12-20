@@ -13,7 +13,7 @@ type Item = Form | { key: string; label: string; hint: string; icon: LucideIcon;
  * « Nouvelles actions » de la fiche : une fenêtre au centre de l'écran avec les actions,
  * puis le formulaire choisi, le citoyen déjà renseigné.
  */
-export function CitizenActions({ citizenId, name, forms }: { citizenId: string; name: string; forms: Record<string, FieldSpec[]> }) {
+export function CitizenActions({ citizenId, name, forms, citizens = [] }: { citizenId: string; name: string; forms: Record<string, FieldSpec[]>; citizens?: { id: string; name: string }[] }) {
   const [current, setCurrent] = useState<Form | null>(null);
   const [done, setDone] = useState<string>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,6 +25,7 @@ export function CitizenActions({ citizenId, name, forms }: { citizenId: string; 
     { key: "summons", label: "Convocation", hint: "Rendez-vous au poste", icon: CalendarClock, kind: "summons", title: `Convoquer ${name}`, fields: forms.summons },
     { key: "ticket", label: "Ticket routier", hint: "Contravention du Code pénal", icon: Receipt, kind: "ticket", title: `Ticket routier pour ${name}`, fields: forms.ticket },
     { key: "complaint", label: "Plainte", hint: "Déposée par ce citoyen", icon: MessageSquareWarning, kind: "statement", title: `Plainte déposée par ${name}`, fields: forms.complaint },
+    { key: "complaint-against", label: "Plainte contre ce citoyen", hint: "Déposée à son encontre", icon: MessageSquareWarning, kind: "statement", title: `Plainte contre ${name}`, fields: forms.complaintAgainst },
     { key: "deposition", label: "Déposition", hint: "Témoin, victime ou suspect", icon: ScrollText, kind: "statement", title: `Déposition de ${name}`, fields: forms.deposition },
     { key: "bracelet", label: "Bracelet électronique", hint: "Pose pour 72 h au plus", icon: Watch, kind: "bracelet", title: `Bracelet électronique pour ${name}`, fields: forms.bracelet },
     { key: "prison", label: "Prison fédérale", hint: "Peine longue, en jours", icon: Landmark, kind: "prison", title: `Incarcérer ${name} en prison fédérale`, fields: forms.prison },
@@ -85,7 +86,7 @@ export function CitizenActions({ citizenId, name, forms }: { citizenId: string; 
                 <ArrowLeft aria-hidden className="size-3.5" />
                 Toutes les actions
               </button>
-              <EntryFormBody key={current.key} kind={current.kind} title={current.title} fields={current.fields} citizens={[]} onClose={close} onDone={saved} wide={false} />
+              <EntryFormBody key={current.key} kind={current.kind} title={current.title} fields={current.fields} citizens={citizens} onClose={close} onDone={saved} wide={false} />
             </>
           ) : (
             <>

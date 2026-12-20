@@ -1,12 +1,13 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
 import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
-import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields } from "../../registry/specs";
+import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields, complaintAgainstFields } from "../../registry/specs";
+import { citizenOptions } from "../../registry/options";
 import Link from "next/link";
 import { braceletCheck } from "../../registry/bracelets/checkin";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BadgeCheck, CalendarClock, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert, Send } from "lucide-react";
+import { BadgeCheck, CalendarClock, MessageSquareWarning, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert, Send } from "lucide-react";
 import {
   ageAt,
   directory,
@@ -95,17 +96,19 @@ async function CitizenView({
     vehicles: allVehicles.filter((v) => v.ownerId === c.id),
     weapons: allWeapons.filter((w) => w.ownerId === c.id),
     statements: allStatements.filter((s) => s.citizenId === c.id),
+    complaints: allStatements.filter((s) => s.kind === "Plainte" && (s.citizenId === c.id || s.accusedId === c.id)),
     summons: allSummons.filter((e) => e.citizen === c.id).map((e): SimpleEntry => ({ ...e, status: summonsStatus(e, now) })),
     tickets: allTickets.filter((e) => e.citizen === c.id),
     prison: allPrison.filter((e) => e.citizen === c.id),
     now,
     dir,
+    self: c.id,
   };
   const jailed = data.prison.find((p) => p.status === "Incarcéré" && prisonEnd(p) > now);
   const braceleted = data.bracelets.find((b) => b.status === "Actif" && b.endsAt > now);
   const counts: Record<TabId, number> = {
     identite: 0,
-    judiciaire: data.reports.length + data.warrants.length + data.incidents.length + data.summons.length + data.tickets.length + data.prison.length,
+    judiciaire: data.reports.length + data.warrants.length + data.incidents.length + data.summons.length + data.tickets.length + data.prison.length + data.complaints.length,
     biens: data.vehicles.length + data.weapons.length,
     declarations: data.statements.length,
   };
@@ -182,10 +185,12 @@ async function CitizenView({
             <CitizenActions
               citizenId={c.id}
               name={fullName(c)}
+              citizens={citizenOptions(dir).filter((o) => o.id !== c.id)}
               forms={{
                 summons: summonsFields(c.id),
                 ticket: ticketFields(c.id),
                 complaint: statementFields("Plainte", c.id),
+                complaintAgainst: complaintAgainstFields(c.id),
                 deposition: statementFields("Déposition", c.id),
                 bracelet: braceletFields(c.id, reportOptions(data.reports.filter((r) => r.status !== "Brouillon"))),
                 prison: prisonFields(c.id, reportOptions(data.reports.filter((r) => r.status !== "Brouillon"))),
@@ -228,11 +233,14 @@ type CitizenData = {
   vehicles: Vehicle[];
   weapons: Weapon[];
   statements: Statement[];
+  /** Plaintes déposées par le citoyen ou à son encontre. */
+  complaints: Statement[];
   summons: SimpleEntry[];
   tickets: SimpleEntry[];
   prison: SimpleEntry[];
   now: string;
   dir: Directory;
+  self: string;
 };
 
 function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
@@ -522,6 +530,32 @@ function Judicial({ d }: { d: CitizenData }) {
             </ul>
           ) : (
             <Empty>Jamais incarcéré.</Empty>
+          )}
+        </Panel>
+
+        <Panel title="Plaintes" icon={MessageSquareWarning}>
+          {d.complaints.length ? (
+            <ul className="divide-y divide-line">
+              {d.complaints.map((s) => {
+                const filed = s.citizenId === d.self;
+                const other = filed ? s.accusedId : s.citizenId;
+                return (
+                  <li key={s.id}>
+                    <Link href={`/police/registry/statements/${s.id}/imprimer?retour=${encodeURIComponent(`/police/citizens/${d.self}?tab=judiciaire`)}`} className="row-link flex items-center gap-3 px-5 py-3">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px]">{s.summary}</span>
+                        <span className="block truncate text-[12.5px] text-text-3">
+                          {formatDate(s.date)} · {filed ? (other ? `Contre ${d.dir.citizenName(other)}` : "Mis en cause non désigné") : `Par ${d.dir.citizenName(s.citizenId)}`}
+                        </span>
+                      </span>
+                      <Badge tone={filed ? "neutral" : "warn"}>{filed ? "Déposée" : "À son encontre"}</Badge>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty>Aucune plainte.</Empty>
           )}
         </Panel>
       </div>

@@ -49,6 +49,7 @@ export const WEAPON_CATEGORIES = ["Cat A", "Cat B", "Cat C", "Cat D", "Cat E", "
 export const statementFields = (kind: "Plainte" | "Déposition" | "Interrogatoire", citizenId?: string): FieldSpec[] => [
   { name: "statementKind", type: "hidden", value: kind },
   who(kind === "Plainte" ? "Plaignant" : "Citoyen", citizenId),
+  ...(kind === "Plainte" ? [{ name: "accused", label: "Mis en cause (facultatif)", type: "citizen" as const }] : []),
   ...(kind !== "Plainte" ? [{ name: "role", label: "Rôle", type: "select" as const, options: ["Victime", "Témoin", "Suspect"] }] : []),
   ...(kind === "Interrogatoire"
     ? [{ name: "summary", type: "qa" as const }]
@@ -63,4 +64,13 @@ export const warrantFields = (citizenId?: string): FieldSpec[] => [
   who("Citoyen visé", citizenId),
   { name: "issuedBy", label: "Émis par", type: "text", placeholder: "Ex. Juge Carter", hint: "Vide : votre nom." },
   { name: "reason", label: "Motif", type: "textarea", required: true },
+];
+
+/** Plainte déposée contre un citoyen connu (fiche citoyen) : on choisit le plaignant. */
+export const complaintAgainstFields = (accusedId: string): FieldSpec[] => [
+  { name: "statementKind", type: "hidden", value: "Plainte" },
+  { name: "citizen", label: "Plaignant", type: "citizen", required: true },
+  { name: "accused", type: "hidden", value: accusedId },
+  { name: "summary", label: "Résumé", type: "textarea", required: true },
+  { name: "photos", label: "Photos", type: "photos", max: 4 },
 ];
