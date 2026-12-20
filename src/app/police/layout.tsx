@@ -34,7 +34,7 @@ export default function PoliceLayout({ children }: LayoutProps<"/police">) {
           </div>
         </header>
 
-        <main id="contenu" className="mx-auto max-w-[1320px] px-4 pt-3 pb-16 sm:px-6 lg:px-8">
+        <main id="contenu" className="px-4 pt-3 pb-16 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>

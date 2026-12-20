@@ -17,7 +17,7 @@ export default async function GroupPage({ params }: PageProps<"/police/enquete/g
   const inGroup = new Set(g.members.map((m) => m.citizenId));
   const own = drugs.filter((d) => d.groupId === g.id);
   return (
-    <div className="mx-auto max-w-[760px]">
+    <div>
       <BackLink href="/police/enquete/groupuscules">Groupuscules</BackLink>
       <h1 className="mb-5 flex flex-wrap items-center gap-2.5 text-[22px] font-semibold tracking-tight">
         <span aria-hidden className="size-3 rounded-full ring-1 ring-white/15" style={{ background: g.color }} />

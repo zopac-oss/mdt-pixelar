@@ -44,7 +44,7 @@ export default async function RaidPage({ params }: PageProps<"/police/enquete/do
     articles: auto.articles.length ? list(auto.articles.map((a) => (a.charge ? `${a.charge.ref ?? a.charge.code} - ${a.charge.label}${a.count > 1 ? ` x${a.count}` : ""}` : `${a.line} (introuvable dans le Code pénal)`))) : <span className="text-text-3">Rempli à partir des chefs d&apos;accusation enregistrés.</span>,
   };
   return (
-    <div className="mx-auto max-w-[980px]">
+    <div>
       <BackLink href={`/police/enquete/dossiers/${file.id}`}>{file.name}</BackLink>
       <header className="mb-5 flex flex-wrap items-start gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}

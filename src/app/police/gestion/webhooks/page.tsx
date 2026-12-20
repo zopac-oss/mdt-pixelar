@@ -36,7 +36,7 @@ async function Hooks() {
         title="Webhooks Discord"
         description="Chaque document peut partir tout seul dans un ou plusieurs salons Discord, avec un lien vers le MDT. Sans webhook, rien n'est envoyé."
       />
-      <div className="max-w-[980px] space-y-5">
+      <div className="space-y-5">
         {groups.map((g) => (
           <section key={g} className="card" aria-labelledby={`g-${g}`}>
             <h2 id={`g-${g}`} className="border-b border-line px-5 py-3 text-[12px] font-semibold tracking-wide text-text-3 uppercase">{g}</h2>

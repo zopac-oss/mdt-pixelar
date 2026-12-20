@@ -19,7 +19,7 @@ async function Maint() {
         description="Pendant une maintenance, les agents arrivent sur une page d'attente. Seul le Captain la lance ou l'arrête ; lui et le Command Staff gardent l'accès pour vérifier avant de rouvrir."
         actions={<Badge tone={m?.on ? "warn" : "ok"}>{m?.on ? "En maintenance" : "MDT ouvert"}</Badge>}
       />
-      <div className="max-w-[640px]">
+      <div>
         {m?.updatedAt && (
           <p className="mb-3 text-[13px] text-text-3">
             Dernier changement le {formatDateTime(m.updatedAt)} par {m.updatedBy}.

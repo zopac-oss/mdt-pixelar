@@ -35,12 +35,12 @@ async function Documents() {
         title="Documents imprimés"
         description="Rapports, casiers, convocations, dépositions et dossiers portent ces images. Sans image du service, le sceau du LSPD reste en place."
       />
-      <div className="max-w-[820px] space-y-4">
+      <div className="space-y-4">
         <DocImageForm name="logo" title="Logo" hint="En tête de chaque page et sur les pages de garde." current={!!docs.logo} fallback="Sceau du LSPD" />
         <DocImageForm name="stamp" title="Tampon" hint="Posé à côté des signatures." current={!!docs.stamp} fallback="Pas de tampon" />
         <DocImageForm name="watermark" title="Filigrane" hint="Imprimé très clair au centre de chaque page, sous le texte. Un sceau ou un emblème simple rend le mieux." current={!!docs.watermark} fallback="Pas de filigrane" />
       </div>
-      <section aria-labelledby="accueil" className="mt-8 max-w-[1100px]">
+      <section aria-labelledby="accueil" className="mt-8">
         <h2 id="accueil" className="text-[15px] font-semibold">Images de fond de l&apos;accueil</h2>
         <p className="mt-1 mb-4 text-[13px] text-text-2">Jusqu&apos;à trois photos, en haut du tableau de bord ; elles défilent toutes les 8 secondes. Une photo large (16:9) rend le mieux.</p>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -50,7 +50,7 @@ async function Documents() {
         </div>
       </section>
 
-      <section aria-labelledby="modeles" className="mt-8 max-w-[1100px]">
+      <section aria-labelledby="modeles" className="mt-8">
         <h2 id="modeles" className="text-[15px] font-semibold">Modèles par pôle</h2>
         <p className="mt-1 mb-4 text-[13px] text-text-2">
           Un clic pose le modèle comme tampon ou filigrane du service. Les mandats prennent tout seuls le tampon du Tribunal à côté de la signature du juge.

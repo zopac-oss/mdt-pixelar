@@ -9,7 +9,7 @@ export default function UpdatesPage() {
   return (
     <>
       <PageHeader title="Mises à jour" description="Toutes les modifications du MDT, regroupées par jour, du plus récent au plus ancien." />
-      <div className="max-w-[820px] space-y-5">
+      <div className="space-y-5">
         {updates.map((u, i) => (
           <article key={u.version} className="card">
             <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
