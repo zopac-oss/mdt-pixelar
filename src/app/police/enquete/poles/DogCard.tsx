@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Dog } from "lucide-react";
 import { Badge } from "@/components/ui";
+import { ImageZoom } from "@/components/ImageZoom";
 import { DOG_MISSIONS, DOG_TRAININGS, type MetroDog, type MetroReport, type VetEntry } from "../rapports/types";
 
 /** Aptitude affichée sur la fiche : dernière visite vétérinaire, sinon statut du chien. */
@@ -27,8 +28,7 @@ export function DogCard({ dog, handler, visits, reports, href, actions }: { dog:
       <div className="flex gap-4">
         <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-lg,16px)] border border-line bg-raised">
           {dog.photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={dog.photo} alt={`Photo de ${dog.name}`} className="absolute inset-0 size-full object-cover" />
+            <ImageZoom src={dog.photo} alt={`Photo de ${dog.name}`} caption={dog.name} buttonClass="absolute inset-0 h-full cursor-zoom-in" className="size-full object-cover" />
           ) : (
             <Dog aria-hidden className="size-10 text-text-3" />
           )}

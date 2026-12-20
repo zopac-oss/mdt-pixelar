@@ -53,10 +53,10 @@ export function ZoomArea({ children, className }: { children: ReactNode; classNa
 }
 
 /** Vignette : un clic l'affiche en grand dans sa zone de photos (ZoomArea). */
-export function ImageZoom({ src, alt, caption, className }: { src: string; alt: string; caption?: string; className?: string }) {
+export function ImageZoom({ src, alt, caption, className, buttonClass }: { src: string; alt: string; caption?: string; className?: string; buttonClass?: string }) {
   const show = useContext(Zoom);
   return (
-    <button type="button" onClick={() => show?.({ src, alt, caption })} className="group block w-full overflow-hidden" aria-label={`Agrandir : ${alt}`}>
+    <button type="button" onClick={() => show?.({ src, alt, caption })} className={`group block w-full overflow-hidden ${buttonClass ?? ""}`} aria-label={`Agrandir : ${alt}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} className={`transition-transform duration-200 group-hover:scale-[1.03] ${className ?? ""}`} />
     </button>

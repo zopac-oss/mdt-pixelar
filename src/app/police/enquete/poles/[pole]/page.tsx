@@ -22,6 +22,7 @@ import { TypeList } from "../../rapports/TypeList";
 import { AddMember, DogForm, MemberRow } from "../PoleForms";
 import { C_TOOLS, tabClass } from "../PoleCBar";
 import { DogCard } from "../DogCard";
+import { ZoomArea } from "@/components/ImageZoom";
 
 export const metadata: Metadata = { title: "Pôle de la Metropolitan Division" };
 
@@ -302,7 +303,7 @@ async function Rooms({ slug, salon }: { slug: string; salon: string }) {
 async function Dogs({ canEdit, members, dirName }: { canEdit: boolean; members: { id: string; name: string }[]; dirName: (id: string | undefined) => string }) {
   const [dogs, reports, visits] = await Promise.all([listDogs(), listMetroReports(), listVet()]);
   return (
-    <div className="space-y-3">
+    <ZoomArea className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <p className="flex-1 text-[13.5px] text-text-2">{dogs.length} chien{dogs.length > 1 ? "s" : ""} · ouvrez une fiche pour son dossier individuel.</p>
         {canEdit && <DogForm handlers={members} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} />}
@@ -319,7 +320,7 @@ async function Dogs({ canEdit, members, dirName }: { canEdit: boolean; members: 
       ) : (
         <Panel><Empty>Aucun chien enregistré.{canEdit ? " Ajoutez le premier avec « Ajouter un chien »." : ""}</Empty></Panel>
       )}
-    </div>
+    </ZoomArea>
   );
 }
 

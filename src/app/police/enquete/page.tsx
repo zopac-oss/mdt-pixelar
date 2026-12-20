@@ -14,6 +14,7 @@ import { canPlanFor, metroAccess, planScopes, seesScope, type MetroAccess } from
 import { PLATOONS, platoon } from "./poles/platoons";
 import { logView } from "./journal";
 import { sanitizeHtml } from "@/lib/html";
+import { ImageZoom, ZoomArea } from "@/components/ImageZoom";
 import { PoleIcon } from "./PoleIcon";
 import { listMetroReports } from "./rapports/data";
 import { CopyButton } from "./dossiers/FileForms";
@@ -498,7 +499,7 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
   const os = outfits.filter((o) => seesScope(a, o.pole)).sort((x, y) => order(x.pole) - order(y.pole) || x.name.localeCompare(y.name, "fr"));
   const ranks: Record<string, readonly string[]> = { all: METRO_RANKS, ...Object.fromEntries(PLATOONS.map((p) => [p.slug, p.ranks])) };
   return (
-    <div className="space-y-4">
+    <ZoomArea className="space-y-4">
       <Panel title={<span className="flex items-center gap-2"><Car aria-hidden className="size-4 text-accent" /> Accréditations véhicules</span>} action={scopes.length > 0 && <VehicleForm scopes={scopes} ranks={ranks} />}>
         {vs.length ? (
           <ul className="divide-y divide-line border-t border-line">
@@ -507,8 +508,7 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
               return (
                 <li key={v.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5">
                   <div className="relative grid h-12 w-20 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-raised">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {v.photo ? <img src={v.photo} alt={v.model} className="absolute inset-0 size-full object-cover" /> : <Car aria-hidden className="size-5 text-text-3" />}
+                    {v.photo ? <ImageZoom src={v.photo} alt={v.model} buttonClass="absolute inset-0 h-full cursor-zoom-in" className="size-full object-cover" /> : <Car aria-hidden className="size-5 text-text-3" />}
                   </div>
                   <div className="min-w-0 flex-1 basis-48">
                     <p className="truncate text-[14px] font-semibold">{v.model} <span className="font-normal text-text-3">· {v.category}</span></p>
@@ -536,8 +536,7 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
             {os.map((o) => (
               <li key={o.id} className="overflow-hidden rounded-[var(--radius)] border border-line" style={{ borderTop: `3px solid ${colorOf(o.pole)}` }}>
                 <div className="relative grid h-44 place-items-center overflow-hidden bg-raised">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {o.photo ? <img src={o.photo} alt={o.name} className="absolute inset-0 size-full object-cover object-top" /> : <Shirt aria-hidden className="size-8 text-text-3" />}
+                  {o.photo ? <ImageZoom src={o.photo} alt={o.name} caption={`${o.name} · ${o.code}`} buttonClass="absolute inset-0 h-full cursor-zoom-in" className="size-full object-cover object-top" /> : <Shirt aria-hidden className="size-8 text-text-3" />}
                 </div>
                 <div className="p-3">
                   <p className="truncate text-[14px] font-semibold">{o.name}</p>
@@ -561,6 +560,6 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
           <Empty>Aucune tenue. Ajoutez le code et une photo de chaque tenue par Platoon.</Empty>
         )}
       </Panel>
-    </div>
+    </ZoomArea>
   );
 }

@@ -6,6 +6,7 @@ import { requireMe } from "@/lib/me";
 import { get } from "@/lib/store";
 import { Badge, BackLink, Empty } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { ZoomArea } from "@/components/ImageZoom";
 import { RowDelete } from "@/app/police/registry/RowDelete";
 import { canReviewPole, metroAccess } from "../../access";
 import { platoon, K9_SPECIALTIES } from "../../poles/platoons";
@@ -49,6 +50,7 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
   return (
     <>
       <BackLink href="/police/enquete/poles/k9?tab=chiens">Retour aux chiens</BackLink>
+      <ZoomArea>
       <div className="grid items-start gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
         <DogCard dog={dog} handler={dir.agentName(dog.handlerId)} visits={allVisits} reports={reports} actions={review ? <DogForm dog={dog} handlers={handlers} specialties={K9_SPECIALTIES} statuses={DOG_STATUS} /> : undefined} />
         <section className="card min-w-0">
@@ -187,6 +189,7 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
           </div>
         </section>
       </div>
+      </ZoomArea>
     </>
   );
 }
