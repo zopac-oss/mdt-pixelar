@@ -144,7 +144,6 @@ export const NAV: NavGroup[] = [
     label: "Metropolitan Division",
     access: "metro",
     items: [
-      { label: "Accueil", href: "/police/enquete", icon: LayoutDashboard, ready: true },
       { label: "Rapports", href: "/police/enquete/rapports", icon: FileText, ready: true },
       { label: "Interrogatoires", href: "/police/enquete/interrogatoires", icon: MessagesSquare, ready: true },
       { label: "Platoon B - TRT", href: "/police/enquete/poles/b", icon: Shield, ready: true, access: "pole-b" },
@@ -186,7 +185,7 @@ export const EXTRA: NavItem[] = [
 ];
 
 /** Pages regroupées sous un même lien du menu (onglets d'une même page). */
-const SAME: Record<string, string[]> = { "/police/enquete/poles/c": ["/police/enquete/dossiers", "/police/enquete/dossiers-partages", "/police/enquete/groupuscules", "/police/enquete/drogues"], "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
+const SAME: Record<string, string[]> = { "/police/enquete/rapports": ["/police/enquete/membres"], "/police/enquete/poles/c": ["/police/enquete/dossiers", "/police/enquete/dossiers-partages", "/police/enquete/groupuscules", "/police/enquete/drogues"], "/police/registry/seizures": ["/police/registry/evidence"], "/police/justice/mandats": ["/police/registry/warrants"] };
 const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
 export const isActive = (pathname: string, href: string) => under(pathname, href) || (SAME[href] ?? []).some((h) => under(pathname, h));
 
