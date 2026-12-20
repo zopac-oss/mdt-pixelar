@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Car, Crosshair, FilePlus2, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, Trash2, TriangleAlert, UserMinus, X } from "lucide-react";
+import { ArrowUpRight, Car, Crosshair, FilePlus2, FlaskConical, FileText, FileSignature, Folder, Lock, MessageSquare, Settings2, Trash2, TriangleAlert, UserMinus, X } from "lucide-react";
 import { activeWarrants, directory, formatDateTime, fullName, getFile, listBracelets, listGroups, listIncidents, listReports, listSimple, listStatements, listVehicles, listWeapons } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { commands, getMe, isHighRank } from "@/lib/me";
@@ -278,7 +278,8 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
       {tab === "rapports" && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="flex-1 text-[13px] text-text-2">Rapports Metro reliés à ce dossier (filatures, surveillances, notes de renseignement, descentes…).</p>
+            <p className="flex-1 text-[13px] text-text-2">Rapports Metro reliés au dossier : filatures, surveillances, renseignements, rapports scientifiques, descentes…</p>
+            <Link href={`/police/enquete/rapports/nouveau?pole=c&type=ci-scientifique&dossier=${file.id}`} className="btn btn-ghost"><FlaskConical aria-hidden className="size-4" /> Rapport scientifique</Link>
             <Link href={`/police/enquete/rapports/nouveau?pole=c&dossier=${file.id}`} className="btn btn-primary"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>
           </div>
           {fileReports.length ? (

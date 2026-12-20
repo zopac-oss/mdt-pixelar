@@ -95,6 +95,62 @@ export const REPORT_TYPES: ReportType[] = [
     links: ["agents", "citizens", "vehicles", "file", "group"],
   },
 
+  {
+    id: "trt-perquisition",
+    pole: "b",
+    label: "Rapport de perquisition",
+    description: "Fouille d'un lieu ou d'un véhicule : cadre légal, pièces fouillées, saisies.",
+    purpose: "Après une perquisition : cadre, fouille, saisies.",
+    fields: [
+      { id: "cadre", label: "Cadre légal", kind: "select", required: true, options: ["Mandat de perquisition", "Flagrant délit", "Consentement de l'occupant", "Urgence (danger immédiat)"] },
+      { id: "mandat", label: "Référence du mandat", kind: "text", placeholder: "Si mandat" },
+      { id: "lieu", label: "Lieu perquisitionné", kind: "select", options: ["Habitation", "Commerce / entreprise", "Entrepôt / hangar", "Véhicule", "Terrain / extérieur", "Autre"] },
+      { id: "occupants", label: "Occupants présents", kind: "text", placeholder: "Nombre, attitude" },
+      { id: "zones", label: "Pièces et zones fouillées", kind: "textarea" },
+      { id: "saisies", label: "Saisies", kind: "textarea", required: true, placeholder: "Armes, stupéfiants, argent, documents… (quantités et emplacement)" },
+      { id: "degats", label: "Dégâts causés", kind: "text" },
+      DEROULE,
+    ],
+    links: ["agents", "citizens", "vehicles", "weapons", "incident", "file", "group"],
+    roles: ["Occupant", "Interpellé", "Propriétaire", "Témoin", "Autre"],
+  },
+  {
+    id: "trt-force",
+    pole: "b",
+    label: "Rapport d'usage de la force",
+    description: "Chaque emploi de la force : niveau, justification, blessés et soins.",
+    purpose: "Dès que la force est employée : niveau, raison, conséquences.",
+    fields: [
+      { id: "niveau", label: "Niveau de force", kind: "select", required: true, options: ["Contrainte physique", "Arme intermédiaire (taser, flashball, matraque)", "Grenade / moyen de diversion", "Arme létale, sans tir", "Arme létale, tir"] },
+      { id: "arme", label: "Arme ou moyen utilisé", kind: "text" },
+      { id: "sommations", label: "Sommations", kind: "select", options: ["Faites", "Impossibles (danger immédiat)", "Non faites"] },
+      { id: "justification", label: "Justification", kind: "textarea", required: true, placeholder: "Menace, comportement du suspect, pourquoi ce niveau de force." },
+      { id: "blesses", label: "Blessés", kind: "text", placeholder: "Agents, suspects, tiers" },
+      { id: "soins", label: "Prise en charge médicale", kind: "select", options: ["Aucune nécessaire", "Soins sur place", "EMS appelés", "Transport à l'hôpital", "Décès"] },
+      DEROULE,
+    ],
+    links: ["agents", "citizens", "weapons", "incident", "file"],
+    roles: ["Suspect", "Interpellé", "Blessé", "Témoin", "Autre"],
+  },
+  {
+    id: "trt-extraction",
+    pole: "b",
+    label: "Rapport d'extraction",
+    description: "Sortie d'une personne d'une zone dangereuse : otage, agent, témoin.",
+    purpose: "Après une extraction : qui, d'où, comment, état des personnes.",
+    fields: [
+      { id: "cible", label: "Personne extraite", kind: "select", required: true, options: ["Otage", "Agent en difficulté", "Témoin", "Personnalité", "Suspect", "Civil blessé"] },
+      { id: "depart", label: "Point d'extraction", kind: "text", required: true },
+      { id: "arrivee", label: "Point de recueil", kind: "text" },
+      { id: "moyens", label: "Moyens", kind: "text", placeholder: "Bouclier, véhicule blindé, hélicoptère, fumigènes…" },
+      { id: "etat", label: "État des personnes extraites", kind: "select", options: ["Indemnes", "Blessées légèrement", "Blessées gravement", "Décès"] },
+      DEROULE,
+      { id: "resultat", label: "Résultat", kind: "select", required: true, options: ["Extraction réussie", "Partielle", "Échec"] },
+    ],
+    links: ["agents", "citizens", "vehicles", "incident", "file"],
+    roles: ["Otage", "Personne extraite", "Suspect", "Témoin", "Autre"],
+  },
+
   /* ---------- C Platoon · Criminal Investigations ---------- */
   {
     id: "ci-filature",
@@ -157,6 +213,24 @@ export const REPORT_TYPES: ReportType[] = [
       { id: "suites", label: "Suites proposées", kind: "select", required: true, options: ["Poursuivre l'enquête", "Demande de mandat", "Descente à planifier (B Platoon)", "Transmission au parquet", "Classement"] },
     ],
     links: ["agents", "citizens", "vehicles", "weapons", "incident", "file", "group"],
+  },
+
+  {
+    id: "ci-scientifique",
+    pole: "c",
+    label: "Rapport scientifique",
+    description: "Analyse d'un scellé : balistique, ADN, empreintes, stupéfiants, téléphone.",
+    purpose: "Résultat d'une analyse de laboratoire versé au dossier d'enquête.",
+    fields: [
+      { id: "domaine", label: "Domaine", kind: "select", required: true, options: ["Balistique", "ADN / biologie", "Empreintes digitales", "Stupéfiants / toxicologie", "Téléphone / numérique", "Documents / écritures", "Traces et résidus de tir", "Autre"] },
+      { id: "scelles", label: "Scellés et échantillons analysés", kind: "textarea", required: true, placeholder: "Numéro de scellé, origine, date du prélèvement." },
+      { id: "demandeur", label: "Demandé par", kind: "text", placeholder: "Enquêteur ou unité" },
+      { id: "methode", label: "Méthode", kind: "textarea" },
+      { id: "resultats", label: "Résultats", kind: "textarea", required: true },
+      { id: "conclusion", label: "Conclusion", kind: "select", required: true, options: ["Concluant", "Partiellement concluant", "Non concluant", "Contre-analyse demandée"] },
+    ],
+    links: ["citizens", "vehicles", "weapons", "incident", "file", "group"],
+    roles: ["Correspondance établie", "Suspect", "Victime", "Écarté", "Autre"],
   },
 
   /* ---------- D Platoon · Bomb Squad ---------- */
@@ -242,6 +316,25 @@ export const REPORT_TYPES: ReportType[] = [
     links: ["agents"],
   },
 
+  {
+    id: "k9-detection",
+    pole: "k9",
+    label: "Rapport de détection",
+    description: "Contrôle d'un véhicule, colis ou lieu par un chien détecteur.",
+    purpose: "Après un passage de chien détecteur : ce qui a été contrôlé et trouvé.",
+    fields: [
+      { id: "chien", label: "Chien", kind: "dog", required: true },
+      { id: "detection", label: "Détection", kind: "select", required: true, options: [...K9_SPECIALTIES] },
+      { id: "controle", label: "Contrôlé", kind: "select", required: true, options: ["Véhicule", "Bâtiment", "Personne", "Colis / bagage", "Zone extérieure"] },
+      { id: "marquage", label: "Marquage du chien", kind: "select", required: true, options: ["Positif", "Négatif", "Douteux"] },
+      { id: "produit", label: "Produit ou objet trouvé", kind: "text" },
+      { id: "quantite", label: "Quantité", kind: "text" },
+      { id: "suites", label: "Suites", kind: "select", options: ["Rien à signaler", "Saisie", "Interpellation", "Transmis au Bomb Squad", "Transmis au Platoon C"] },
+      { id: "observations", label: "Observations", kind: "textarea" },
+    ],
+    links: ["agents", "citizens", "vehicles", "weapons", "incident", "file"],
+  },
+
   /* ---------- H Platoon · Executive Protection ---------- */
   {
     id: "po-mission",
@@ -278,6 +371,42 @@ export const REPORT_TYPES: ReportType[] = [
     ],
     links: ["citizens", "vehicles", "group"],
     roles: ["Personne protégée", "Menace identifiée", "Autre"],
+  },
+
+  {
+    id: "po-menace",
+    pole: "h",
+    label: "Rapport de menace",
+    description: "Menace reçue contre une personnalité : origine, contenu, mesures.",
+    purpose: "Dès qu'une menace vise une personnalité protégée.",
+    fields: [
+      { id: "personnalite", label: "Personnalité visée (si non recensée)", kind: "text" },
+      { id: "origine", label: "Origine", kind: "select", required: true, options: ["Message / lettre", "Réseaux sociaux", "Appel téléphonique", "Menace directe", "Renseignement", "Comportement suspect"] },
+      { id: "contenu", label: "Contenu de la menace", kind: "textarea", required: true },
+      { id: "niveau", label: "Niveau de menace", kind: "select", required: true, options: ["Faible", "Modéré", "Élevé", "Critique"] },
+      { id: "mesures", label: "Mesures prises", kind: "textarea", placeholder: "Renfort de l'escorte, changement d'itinéraire…" },
+      { id: "transmis", label: "Transmis à", kind: "select", options: ["Personne", "Platoon C (enquête)", "Bomb Squad", "Command Staff"] },
+    ],
+    links: ["agents", "citizens", "vehicles", "file", "group"],
+    roles: ["Personne protégée", "Auteur présumé", "Témoin", "Autre"],
+  },
+  {
+    id: "po-evacuation",
+    pole: "h",
+    label: "Rapport d'évacuation",
+    description: "Mise à l'abri d'urgence d'une personnalité : motif, trajet, délai.",
+    purpose: "Après l'évacuation d'urgence d'une personnalité.",
+    fields: [
+      { id: "personnalite", label: "Personnalité évacuée (si non recensée)", kind: "text" },
+      { id: "motif", label: "Motif", kind: "select", required: true, options: ["Menace armée", "Explosion / colis suspect", "Mouvement de foule", "Incendie", "Malaise / blessure", "Autre"] },
+      { id: "depart", label: "Lieu de départ", kind: "text" },
+      { id: "repli", label: "Point de repli", kind: "text", required: true },
+      { id: "delai", label: "Délai d'évacuation (minutes)", kind: "number" },
+      { id: "etat", label: "État de la personnalité", kind: "select", required: true, options: ["Indemne", "Blessée légèrement", "Blessée gravement"] },
+      DEROULE,
+    ],
+    links: ["agents", "citizens", "vehicles", "incident"],
+    roles: ["Personne protégée", "Menace identifiée", "Témoin", "Autre"],
   },
 
   /* ---------- Communs ---------- */
