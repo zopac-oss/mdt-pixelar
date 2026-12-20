@@ -83,7 +83,7 @@ export default async function Dashboard() {
       </section>
 
       {/* Sur ordinateur et tablette la grille remplit l'écran : une longue liste défile dans son bloc, pas la page */}
-      <div className="grid gap-5 lg:grid-cols-2 fit:max-h-[392px] fit:min-h-0 fit:flex-1 fit:grid-cols-[1.3fr_1fr_1fr] fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
+      <div className="grid gap-5 lg:grid-cols-2 fit:min-h-0 fit:flex-1 fit:grid-cols-[1.3fr_1fr_1fr] fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
           <Panel
             className="h-full fit:min-h-0"
             title="Incidents en cours"
