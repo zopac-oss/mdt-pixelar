@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, ClipboardCheck, Gavel, Radio, type LucideIcon, Clock, FilePen, FileText, MapPin, NotebookPen, RotateCcw, Siren, UserRoundSearch, Users } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
-import { requireMe, canReview } from "@/lib/me";
+import { requireMe, canReview, canFlagCitizen } from "@/lib/me";
 import { get, list } from "@/lib/store";
 import type { Seen } from "@/lib/seen";
 import { NotePad } from "./NotePad";
@@ -78,7 +78,7 @@ export default async function Dashboard() {
       <section aria-label="Chiffres du service" className="mb-5 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4 fit:mb-3">
         <Stat icon={Siren} label="Incidents en cours" value={incidents.length} href="/police/incidents" tone={incidents.length ? "danger" : undefined} />
         <Stat icon={Gavel} label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
-        <Stat icon={Radio} label="Agents en ligne" value={online} href="/police/organization" />
+        <Stat icon={Radio} label="Agents en ligne" value={online} href={canFlagCitizen(me) ? "/police/organization" : undefined} />
         <Stat icon={FileText} label={"Mes rapports\u00a0(7\u00a0j)"} value={myWeek.length} href="/police/registry/arrest-reports" />
       </section>
 
@@ -256,10 +256,11 @@ export default async function Dashboard() {
   );
 }
 
-function Stat({ icon: Icon, label, hint, value, href, tone }: { icon: LucideIcon; label: string; hint?: string; value: number; href: string; tone?: "danger" }) {
+function Stat({ icon: Icon, label, hint, value, href, tone }: { icon: LucideIcon; label: string; hint?: string; value: number; href?: string; tone?: "danger" }) {
   const hot = tone === "danger" && value > 0;
+  const Box = href ? Link : "div";
   return (
-    <Link href={href} className="card flex items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-3.5 transition-colors duration-150 hover:border-line-strong">
+    <Box href={href as string} className={`card flex items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-4 sm:py-3.5 ${href ? "transition-colors duration-150 hover:border-line-strong" : ""}`}>
       <span className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 ${hot ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent-ink"}`}>
         <Icon aria-hidden className="size-[18px]" />
       </span>
@@ -270,7 +271,7 @@ function Stat({ icon: Icon, label, hint, value, href, tone }: { icon: LucideIcon
           {hint && <span className="text-text-3"> · {hint}</span>}
         </span>
       </span>
-    </Link>
+    </Box>
   );
 }
 

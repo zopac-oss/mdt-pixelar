@@ -47,7 +47,6 @@ export const OPEN_GROUPS = ["procedures", "registres", "ressources"];
 export const DIVISION_WRITE: Record<string, string | null> = {
   "/police/penal-code": null,
   "/police/rules": null,
-  "/police/organization": null,
   "/police/plans": "Metropolitan Division",
   "/police/academy/ressources": "Police Academy",
 };

@@ -13,6 +13,7 @@ export const UPDATES: Update[] = [
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
       { area: "Menu", text: "Supervision (SPV) : Rapports d'incident agents, Convocations et sanctions (venues du Command Staff, ouvertes à la Supervisor team) et Effectifs. Les Statistiques passent dans le Command Staff (réservées au commandement)." },
+      { area: "Supervision", text: "Effectifs et fiches agents réservés à la Supervisor team (SPV) et au Command Staff. Sur le tableau de bord, la tuile « Agents en ligne » n'ouvre les Effectifs que pour eux." },
       { area: "Menu", text: "Ressources dans cet ordre : Règlement intérieur, Code pénal, Plans opérationnels, Ressources PA." },
       { area: "K9 Platoon", text: "L’encadrement du K9 peut supprimer la fiche d’un chien (corbeille sur sa carte, ou « Supprimer » dans son dossier) ; ses visites vétérinaires partent avec, une copie reste dans le journal." },
       { area: "Metropolitan Division", text: "Le bouton « Membres » passe de la page Rapports à l’accueil Metro." },
