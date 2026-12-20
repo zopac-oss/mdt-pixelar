@@ -83,6 +83,13 @@ export function Editor({
   const slide = slides[cur];
   const selected = slide.items.find((i) => i.id === sel) ?? null;
 
+  // Les messages d'aide s'effacent seuls pour laisser la place au plan
+  useEffect(() => {
+    if (msg?.tone !== "info") return;
+    const t = setTimeout(() => setMsg(null), 4000);
+    return () => clearTimeout(t);
+  }, [msg]);
+
   /* ---------- Historique ---------- */
 
   const remember = useCallback((before: Slide[]) => {
@@ -400,7 +407,8 @@ export function Editor({
   const canvasCursor = readOnly ? "default" : tool === "select" ? "default" : tool === "eraser" ? "cell" : "crosshair";
 
   return (
-    <div className="space-y-3">
+    // data-wide-page : la page prend toute la largeur et toute la hauteur de l'écran (voir globals.css)
+    <div data-wide-page className="flex flex-col gap-3 lg:h-[calc(100dvh-var(--topbar-h)-24px)] lg:min-h-[560px]">
       {/* En-tête : nom du plan, état, actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -480,9 +488,9 @@ export function Editor({
         </div>
       )}
 
-      <div className={cn("grid gap-3", !readOnly && "lg:grid-cols-[minmax(0,1fr)_250px]")}>
+      <div className={cn("grid gap-3 lg:min-h-0 lg:flex-1", !readOnly && "lg:grid-cols-[minmax(0,1fr)_250px] 2xl:grid-cols-[minmax(0,1fr)_290px]")}>
         {/* Zone de dessin */}
-        <div className="card min-w-0 overflow-hidden">
+        <div className="card flex min-w-0 flex-col overflow-hidden lg:min-h-0">
           {!readOnly && (
             <div className="space-y-1.5 border-b border-line px-2 py-1.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
@@ -509,9 +517,9 @@ export function Editor({
                 <IconBtn label="Annuler" onClick={undo} disabled={!past.length}><Undo2 className="size-4" /></IconBtn>
                 <IconBtn label="Rétablir" onClick={redo} disabled={!future.length}><Redo2 className="size-4" /></IconBtn>
               </div>
-              <button type="button" onClick={() => file.current?.click()} className="btn btn-ghost ml-auto h-9 px-3 text-[12.5px]">
+              <button type="button" onClick={() => file.current?.click()} aria-label="Photo de fond" title="Photo de fond" className="btn btn-ghost ml-auto h-10 px-3 text-[12.5px]">
                 <ImagePlus aria-hidden className="size-4" />
-                Photo de fond
+                <span className="hidden xl:inline">Photo de fond</span>
               </button>
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
@@ -565,13 +573,13 @@ export function Editor({
             <span className="tabular shrink-0">Page {cur + 1} sur {slides.length}</span>
           </div>
 
-          <div ref={zone} data-photo-zone="main" className="relative m-2 overflow-hidden rounded-[var(--radius-sm)] border border-line">
+          <div ref={zone} data-photo-zone="main" className="relative m-2 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-[#0c1428] lg:min-h-0 lg:flex-1">
             <SlideView
               ref={svg}
               slide={slide}
               selected={!readOnly && tool === "select" ? selected : null}
               cursor={canvasCursor}
-              className="block aspect-video w-full"
+              className="block aspect-video w-full lg:aspect-auto lg:h-full"
               onPointerDown={onDown}
               onPointerMove={onMove}
               onPointerUp={onUp}
@@ -610,7 +618,7 @@ export function Editor({
 
         {/* Panneau de droite */}
         {!readOnly && (
-          <aside className="card flex min-w-0 flex-col overflow-hidden lg:max-h-[calc(100dvh-var(--topbar-h)-150px)]">
+          <aside className="card flex min-w-0 flex-col overflow-hidden lg:min-h-0">
             <div className="grid grid-cols-3 gap-1 border-b border-line p-1.5">
               {([
                 { id: "elements", label: "Éléments", icon: LayoutGrid },

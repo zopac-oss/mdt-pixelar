@@ -123,6 +123,12 @@ textarea {
   caret-color: var(--accent);
 }
 
+/* Pages d'outil (éditeur de plans) : toute la largeur et toute la hauteur de l'écran */
+main:has([data-wide-page]) {
+  max-width: none;
+  padding-bottom: 12px;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
