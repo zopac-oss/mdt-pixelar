@@ -10,9 +10,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isHighRank, nowIso, requireMe as requireAgent, text } from "@/lib/me";
 import { canOpenFile } from "./model";
-import { get, newId, put } from "@/lib/store";
+import { get, list, newId, put } from "@/lib/store";
 import { sanitizeHtml, htmlText } from "@/lib/html";
 import { FILE_PRIORITIES, type Citizen, type Incident, type MetroFile, type Statement, type Vehicle, type Weapon } from "@/lib/data/types";
+import { normPlate, type TdReport } from "../../traffic/model";
 import { photoError } from "../../citizens/photo";
 
 export type FileState = { error?: string; ok?: string };
@@ -105,7 +106,7 @@ export async function addFileDocument(_: FileState, form: FormData): Promise<Fil
   return { ok: "Document créé." };
 }
 
-/** Lie un incident, un interrogatoire, un véhicule ou une arme, en gardant qui l'a ajouté. */
+/** Lie un incident, un interrogatoire, un véhicule (du registre ou signalé par la Traffic Division) ou une arme, en gardant qui l'a ajouté. */
 export async function linkFileItem(form: FormData) {
   const { me, f } = await load(form);
   if (!f) return;
@@ -115,8 +116,14 @@ export async function linkFileItem(form: FormData) {
     if (!(await get<Incident>("incident", id))) return;
     f.incidentIds = [...new Set([id, ...f.incidentIds])];
   } else if (what === "vehicle") {
-    if (!(await get<Vehicle>("vehicle", id))) return;
+    const v = await get<Vehicle>("vehicle", id);
+    if (!v) return;
     f.vehicleIds = [...new Set([id, ...(f.vehicleIds ?? [])])];
+    // Plaque liée avant d'entrer au registre : la fiche du registre prend le relais
+    f.plates = f.plates?.filter((p) => p !== normPlate(v.plate));
+  } else if (what === "plate") {
+    if (!(await list<TdReport>("td-report")).some((r) => r.plate === id)) return;
+    f.plates = [...new Set([id, ...(f.plates ?? [])])];
   } else if (what === "weapon") {
     if (!(await get<Weapon>("weapon", id))) return;
     f.weaponIds = [...new Set([id, ...(f.weaponIds ?? [])])];
@@ -140,6 +147,7 @@ export async function unlinkFileItem(form: FormData) {
   f.statementIds = f.statementIds.filter((x) => x !== id);
   f.vehicleIds = f.vehicleIds?.filter((x) => x !== id);
   f.weaponIds = f.weaponIds?.filter((x) => x !== id);
+  f.plates = f.plates?.filter((x) => x !== id);
   f.allowed = f.allowed.filter((x) => x !== id);
   await save(f);
 }

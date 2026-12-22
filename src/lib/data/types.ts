@@ -374,6 +374,8 @@ export type MetroFile = {
   /** Véhicules et armes du registre liés au dossier. */
   vehicleIds?: string[];
   weaponIds?: string[];
+  /** Plaques signalées par la Traffic Division et absentes du registre des véhicules. */
+  plates?: string[];
   /** Qui a lié chaque incident, interrogatoire, véhicule ou arme, et quand. */
   /** `auto` : incident ajouté tout seul (groupuscule du dossier ajouté à l'incident). */
   links?: Record<string, { by: string; at: string; auto?: boolean }>;

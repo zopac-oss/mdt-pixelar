@@ -5,6 +5,8 @@ import { ArrowUpRight, Car, Crosshair, FilePlus2, FlaskConical, FileText, FileSi
 import { activeWarrants, directory, formatDateTime, fullName, getFile, listBracelets, listGroups, listIncidents, listReports, listSimple, listStatements, listVehicles, listWeapons } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { commands, getMe, isHighRank } from "@/lib/me";
+import { listTdReports } from "@/app/police/traffic/data";
+import { normPlate } from "@/app/police/traffic/model";
 import { listMetroReports } from "../../rapports/data";
 import { STATUS_TONE, reportType, shownDate } from "../../rapports/types";
 import { platoon } from "../../poles/platoons";
@@ -63,9 +65,9 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
   const { id } = await params;
   const sp = await searchParams;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "synthese";
-  const [file, me, dir, groups, incidents, statements, evidence, vehicles, weapons, warrants, arrests, bracelets, metroReports] = await Promise.all([
+  const [file, me, dir, groups, incidents, statements, evidence, vehicles, weapons, warrants, arrests, bracelets, metroReports, tdReports] = await Promise.all([
     getFile(id), getMe(), directory(), listGroups(), listIncidents(), listStatements(), listSimple("evidence"),
-    listVehicles(), listWeapons(), activeWarrants(), listReports(), listBracelets(), listMetroReports(),
+    listVehicles(), listWeapons(), activeWarrants(), listReports(), listBracelets(), listMetroReports(), listTdReports(),
   ]);
   if (!file || !canOpenFile(me, file)) notFound();
   await logView(me, "Dossier d'enquête", file.name, `/police/enquete/dossiers/${file.id}`);
@@ -73,13 +75,41 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
   const photos = filePhotos(file, group, evidence);
   const owner = !!me && (file.createdBy === me.username || isHighRank(me));
   const interrogations = statements.filter((s) => s.kind === "Interrogatoire");
-  const vehicleIds = file.vehicleIds ?? [];
   const weaponIds = file.weaponIds ?? [];
   const fileReports = metroReports.filter((r) => r.fileId === file.id);
   const memberIds = new Set(file.members.map((m) => m.citizenId));
-  const ownedV = vehicles.filter((v) => v.ownerId && memberIds.has(v.ownerId));
-  const ownedW = weapons.filter((w) => w.ownerId && memberIds.has(w.ownerId));
-  const count = { synthese: file.members.length, vehicules: vehicleIds.length, armes: weaponIds.length, rapports: fileReports.length, membres: file.members.length, documents: file.documents.length, photos: photos.length, incidents: file.incidentIds.length, interrogatoires: file.statementIds.length };
+  const owned = (ownerId?: string) => !!ownerId && memberIds.has(ownerId);
+  const ownerLabel = (ownerId?: string) => `${ownerId ? dir.citizenName(ownerId) : "Sans propriétaire"}${owned(ownerId) ? " · membre du dossier" : ""}`;
+
+  // Véhicules : le registre, et les plaques signalées par la Traffic Division (« Signaler un véhicule »), même hors registre
+  const signalsOf = (plate: string) => tdReports.filter((r) => r.plate === normPlate(plate));
+  const vehicleHref = (plate: string) => `/police/enquete/dossiers/${file.id}/vehicule/${encodeURIComponent(normPlate(plate))}`;
+  type LinkedVehicle = { id: string; plate: string; model: string; ownerId?: string; status?: string };
+  const unregistered = (plate: string): LinkedVehicle => ({ id: plate, plate, model: signalsOf(plate).find((r) => r.model)?.model ?? "Modèle inconnu" });
+  const linkedVehicles: LinkedVehicle[] = [
+    ...(file.vehicleIds ?? []).map((vid) => vehicles.find((v) => v.id === vid)).filter((v) => !!v),
+    // Plaque entrée au registre depuis : sa fiche complète l'affichage, le lien garde la plaque
+    ...(file.plates ?? []).map((plate) => {
+      const v = vehicles.find((x) => normPlate(x.plate) === plate);
+      return v ? { ...v, id: plate } : unregistered(plate);
+    }),
+  ];
+  const linkedPlates = new Set(linkedVehicles.map((v) => normPlate(v.plate)));
+  const registered = new Set(vehicles.map((v) => normPlate(v.plate)));
+  const reportedOnly = [...new Set(tdReports.map((r) => r.plate))].filter((p) => !registered.has(p)).map(unregistered);
+  const vehicleChoices = [...vehicles, ...reportedOnly]
+    .filter((v: LinkedVehicle) => !linkedPlates.has(normPlate(v.plate)))
+    .map((v: LinkedVehicle) => ({ v, signals: signalsOf(v.plate) }))
+    .sort((x, y) => Number(owned(y.v.ownerId)) - Number(owned(x.v.ownerId)) || Number(y.signals.length > 0) - Number(x.signals.length > 0))
+    .map(({ v, signals }) => ({
+      id: v.id,
+      what: v.status ? ("vehicle" as const) : ("plate" as const),
+      title: `${v.plate} · ${v.model}`,
+      sub: [v.status ? `${ownerLabel(v.ownerId)} · ${v.status}` : "Hors registre", signals[0] && `Signalé : ${signals[0].reason}${signals[0].place ? `, ${signals[0].place}` : ""}`].filter(Boolean).join(" · "),
+      badge: signals.length ? `Dossier Traffic · ${signals.length}` : undefined,
+      href: signals.length ? vehicleHref(v.plate) : undefined,
+    }));
+  const count = { synthese: file.members.length, vehicules: linkedVehicles.length, armes: weaponIds.length, rapports: fileReports.length, membres: file.members.length, documents: file.documents.length, photos: photos.length, incidents: file.incidentIds.length, interrogatoires: file.statementIds.length };
   const inFile = new Set(file.members.map((m) => m.citizenId));
   const added = (itemId: string) => file.links?.[itemId];
   const type = group?.type ?? (file.type !== "Autre" ? file.type : undefined);
@@ -163,7 +193,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: "Membres", n: file.members.length, href: "?tab=membres" },
-              { label: "Véhicules liés", n: vehicleIds.length, href: "?tab=vehicules" },
+              { label: "Véhicules liés", n: linkedVehicles.length, href: "?tab=vehicules" },
               { label: "Armes liées", n: weaponIds.length, href: "?tab=armes" },
               { label: "Rapports Metro", n: fileReports.length, href: "?tab=rapports" },
               { label: "Mandats actifs", n: warrants.filter((w) => memberIds.has(w.citizenId)).length, warn: true },
@@ -234,49 +264,83 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
         </section>
       )}
 
-      {(tab === "vehicules" || tab === "armes") && (() => {
-        const isV = tab === "vehicules";
-        const linked = isV ? vehicleIds : weaponIds;
-        const pool = isV ? vehicles : weapons;
-        const owned = new Set((isV ? ownedV : ownedW).map((x) => x.id));
-        const items = pool
-          .filter((x) => !linked.includes(x.id))
-          .sort((x, y) => Number(owned.has(y.id)) - Number(owned.has(x.id)))
-          .map((x) => ({
-            id: x.id,
-            title: `${"plate" in x ? x.plate : x.serial} · ${x.model}`,
-            sub: `${x.ownerId ? dir.citizenName(x.ownerId) : "Sans propriétaire"}${owned.has(x.id) ? " · membre du dossier" : ""} · ${x.status}`,
-          }));
-        const Icon = isV ? Car : Crosshair;
-        return (
-          <section className="space-y-4">
-            <LinkPicker file={file.id} what={isV ? "vehicle" : "weapon"} placeholder={isV ? "Plaque, modèle ou propriétaire..." : "Numéro de série, modèle ou propriétaire..."} empty={isV ? "Aucun véhicule à lier." : "Aucune arme à lier."} items={items} />
-            {linked.length ? (
-              <ul className="divide-y divide-line card">
-                {linked.map((lid) => {
-                  const x = pool.find((y) => y.id === lid);
-                  if (!x) return null;
-                  const by = added(lid);
-                  return (
-                    <li key={lid} className="flex items-center gap-3 px-4 py-3">
-                      <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-medium"><span className="tabular">{"plate" in x ? x.plate : x.serial}</span> · {x.model}</p>
-                        <p className="text-[12px] text-text-3">{x.ownerId ? `Propriétaire : ${dir.citizenName(x.ownerId)}` : "Sans propriétaire"}{by && ` · Ajouté par ${dir.agentName(by.by)}`}</p>
-                      </div>
-                      <Badge tone={x.status === "En règle" || x.status === "Déclarée" ? "neutral" : "danger"}>{x.status}</Badge>
-                      {x.ownerId && <Link href={`/police/citizens/${x.ownerId}?tab=biens`} aria-label="Ouvrir la fiche du propriétaire" title="Ouvrir la fiche du propriétaire" className={iconBtn}><ArrowUpRight aria-hidden className="size-4" /></Link>}
-                      <Remove file={file.id} item={lid} label="Retirer du dossier" />
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <Empty icon={Icon}>{isV ? "Aucun véhicule lié. Ceux des membres du dossier sont proposés en premier." : "Aucune arme liée. Celles des membres du dossier sont proposées en premier."}</Empty>
-            )}
-          </section>
-        );
-      })()}
+      {tab === "vehicules" && (
+        <section className="space-y-4">
+          <LinkPicker
+            file={file.id}
+            what="vehicle"
+            placeholder="Commencez à taper une plaque (ou un modèle, un propriétaire)..."
+            empty="Aucun véhicule trouvé, ni au registre ni dans les signalements de la Traffic Division."
+            items={vehicleChoices}
+          />
+          {linkedVehicles.length ? (
+            <ul className="divide-y divide-line card">
+              {linkedVehicles.map((v) => {
+                const by = added(v.id);
+                const signals = signalsOf(v.plate);
+                return (
+                  <li key={v.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <Car aria-hidden className="size-4 shrink-0 text-accent-ink" />
+                    <div className="min-w-0 flex-1 basis-[200px]">
+                      <p className="truncate text-[13.5px] font-medium"><span className="tabular">{v.plate}</span> · {v.model}</p>
+                      <p className="text-[12px] text-text-3">
+                        {v.status ? (v.ownerId ? `Propriétaire : ${dir.citizenName(v.ownerId)}` : "Sans propriétaire") : "Hors registre des véhicules"}
+                        {by && ` · Ajouté par ${dir.agentName(by.by)}`}
+                      </p>
+                      {signals[0] && <p className="truncate text-[12px] text-text-2">Dernier signalement : {signals[0].reason}{signals[0].place && ` · ${signals[0].place}`} · {formatDateTime(signals[0].createdAt)} · {signals[0].status}</p>}
+                    </div>
+                    {signals.length > 0 && <Badge tone="warn">{plural(signals.length, "signalement")}</Badge>}
+                    {v.status && <Badge tone={v.status === "En règle" ? "neutral" : "danger"}>{v.status}</Badge>}
+                    <Link href={vehicleHref(v.plate)} className="btn btn-ghost h-9 shrink-0"><Folder aria-hidden className="size-4" /> Dossier</Link>
+                    {v.ownerId && <Link href={`/police/citizens/${v.ownerId}?tab=biens`} aria-label="Ouvrir la fiche du propriétaire" title="Ouvrir la fiche du propriétaire" className={iconBtn}><ArrowUpRight aria-hidden className="size-4" /></Link>}
+                    <Remove file={file.id} item={v.id} label="Retirer du dossier" />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty icon={Car}>Aucun véhicule lié. Ceux des membres du dossier, puis ceux signalés par la Traffic Division, sont proposés en premier.</Empty>
+          )}
+        </section>
+      )}
+
+      {tab === "armes" && (
+        <section className="space-y-4">
+          <LinkPicker
+            file={file.id}
+            what="weapon"
+            placeholder="Numéro de série, modèle ou propriétaire..."
+            empty="Aucune arme à lier."
+            items={weapons
+              .filter((w) => !weaponIds.includes(w.id))
+              .sort((x, y) => Number(owned(y.ownerId)) - Number(owned(x.ownerId)))
+              .map((w) => ({ id: w.id, title: `${w.serial} · ${w.model}`, sub: `${ownerLabel(w.ownerId)} · ${w.status}` }))}
+          />
+          {weaponIds.length ? (
+            <ul className="divide-y divide-line card">
+              {weaponIds.map((wid) => {
+                const w = weapons.find((x) => x.id === wid);
+                if (!w) return null;
+                const by = added(wid);
+                return (
+                  <li key={wid} className="flex items-center gap-3 px-4 py-3">
+                    <Crosshair aria-hidden className="size-4 shrink-0 text-accent-ink" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13.5px] font-medium"><span className="tabular">{w.serial}</span> · {w.model}</p>
+                      <p className="text-[12px] text-text-3">{w.ownerId ? `Propriétaire : ${dir.citizenName(w.ownerId)}` : "Sans propriétaire"}{by && ` · Ajouté par ${dir.agentName(by.by)}`}</p>
+                    </div>
+                    <Badge tone={w.status === "Déclarée" ? "neutral" : "danger"}>{w.status}</Badge>
+                    {w.ownerId && <Link href={`/police/citizens/${w.ownerId}?tab=biens`} aria-label="Ouvrir la fiche du propriétaire" title="Ouvrir la fiche du propriétaire" className={iconBtn}><ArrowUpRight aria-hidden className="size-4" /></Link>}
+                    <Remove file={file.id} item={wid} label="Retirer du dossier" />
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty icon={Crosshair}>Aucune arme liée. Celles des membres du dossier sont proposées en premier.</Empty>
+          )}
+        </section>
+      )}
 
       {tab === "rapports" && (
         <section className="space-y-4">

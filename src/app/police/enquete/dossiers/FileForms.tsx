@@ -3,8 +3,10 @@
 import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 const noop = () => () => {};
-import { Check, Copy, Globe, Plus, Search } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Check, Copy, Globe, Plus, Search } from "lucide-react";
 import { Checkbox, FormMessage, Select, SubmitButton } from "@/components/form";
+import { Badge } from "@/components/ui";
 import { Modal, ModalActions } from "@/components/Modal";
 import { CitizenCombo } from "@/components/CitizenCombo";
 import { RichEditor } from "@/components/RichEditor";
@@ -112,12 +114,24 @@ function DocumentFields({ file, close }: { file: string; close: () => void }) {
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-/** Liste filtrable d'incidents ou d'interrogatoires, avec + pour lier chaque ligne. */
-export function LinkPicker({ file, what, items, placeholder, empty }: { file: string; what: "incident" | "statement" | "vehicle" | "weapon"; items: { id: string; title: string; sub?: string }[]; placeholder: string; empty: string }) {
+type LinkKind = "incident" | "statement" | "vehicle" | "weapon" | "plate";
+/** `what` remplace celui de la liste ; `badge` et `href` : dossier du véhicule tenu par la Traffic Division. */
+type LinkItem = { id: string; title: string; sub?: string; what?: LinkKind; badge?: string; href?: string };
+
+/** Plaque tapée avec des espaces ou des tirets : « 12 abc-345 » trouve 12ABC345. */
+const compact = (s: string) => norm(s).replace(/[\s-]/g, "");
+
+/** Liste filtrable (incidents, interrogatoires, véhicules, armes), avec + pour lier chaque ligne. */
+export function LinkPicker({ file, what, items, placeholder, empty }: { file: string; what: LinkKind; items: LinkItem[]; placeholder: string; empty: string }) {
   const [q, setQ] = useState("");
   const shown = useMemo(() => {
     const words = norm(q).split(/\s+/).filter(Boolean);
-    return items.filter((i) => words.every((w) => norm(`${i.title} ${i.sub ?? ""}`).includes(w)));
+    if (!words.length) return items;
+    const start = compact(q);
+    const starts = (i: LinkItem) => !!start && compact(i.title).startsWith(start);
+    const found = items.filter((i) => starts(i) || words.every((w) => norm(`${i.title} ${i.sub ?? ""} ${i.badge ?? ""}`).includes(w)));
+    // Ce qui commence par la saisie (début de plaque, numéro de série) passe devant
+    return found.sort((a, b) => Number(starts(b)) - Number(starts(a)));
   }, [q, items]);
   return (
     <div className="rounded-[var(--radius)] border border-line">
@@ -133,11 +147,17 @@ export function LinkPicker({ file, what, items, placeholder, empty }: { file: st
                 <p className="truncate text-[13px]">{i.title}</p>
                 {i.sub && <p className="truncate text-[12px] text-text-3">{i.sub}</p>}
               </div>
+              {i.badge && <Badge tone="warn">{i.badge}</Badge>}
+              {i.href && (
+                <Link href={i.href} aria-label={`Ouvrir le dossier de ${i.title}`} title="Ouvrir le dossier du véhicule" className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                  <ArrowUpRight aria-hidden className="size-4" />
+                </Link>
+              )}
               <form action={linkFileItem}>
                 <input type="hidden" name="file" value={file} />
-                <input type="hidden" name="what" value={what} />
+                <input type="hidden" name="what" value={i.what ?? what} />
                 <input type="hidden" name="item" value={i.id} />
-                <button type="submit" aria-label={`Lier ${i.title}`} title="Lier au dossier" className="grid size-7 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-accent-ink">
+                <button type="submit" aria-label={`Lier ${i.title}`} title="Lier au dossier" className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-accent-ink">
                   <Plus aria-hidden className="size-4" />
                 </button>
               </form>

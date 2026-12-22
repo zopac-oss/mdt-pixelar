@@ -9,6 +9,14 @@ export type Update = { version: string; date: string; title: string; items: { ar
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-22",
+    title: "Plaques reliées aux dossiers d’enquête",
+    items: [
+      { area: "Dossiers d’enquête", text: "Onglet Véhicules d’un dossier du Platoon C : dès qu’on commence à taper une plaque, les véhicules de « Signaler un véhicule » (Traffic Division) sont proposés avec le registre, même s’ils n’y sont pas enregistrés, avec la mention « Dossier Traffic » et le nombre de signalements. « + » relie le véhicule à l’enquête ; le bouton « Dossier » ouvre son dossier complet (signalements, incidents, saisies, sabots, tickets) en lecture seule, sans quitter l’enquête. Un véhicule déjà lié affiche tout seul ses nouveaux signalements." },
+    ],
+  },
+  {
+    version: "2026.12.20",
     date: "2026-12-20",
     title: "Patrouilles sur place et Metropolitan Division",
     items: [
