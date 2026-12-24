@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { Camera, Crosshair, FileText, Images, Minus, PackageOpen, Plus, Scale, Search, Users, X } from "lucide-react";
@@ -12,7 +12,7 @@ import { addReportPhoto } from "../photo-actions";
 import { shrinkPhoto } from "@/app/police/citizens/photo";
 import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
-import { linkIncident, RA_TEMPLATE } from "./ra-template";
+import { linkIncident, RA_TEMPLATE, RA_TEMPLATES, type ReportTemplate } from "./ra-template";
 import { chargeRef } from "@/lib/data/penal-code";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +20,7 @@ type Option = { id: string; name: string; detail?: string };
 
 const SEVERITY: ChargeCategory[] = ["Contravention", "Délit mineur", "Délit majeur", "Crime"];
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} $`;
+const money = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} $`;
 
 /** Mêmes onglets que la fiche du rapport (sans l'historique, qui n'existe qu'après l'envoi). */
 const TABS = [
@@ -171,7 +171,6 @@ function dropRow(map: Record<string, string[]>, prefix: string, i: number) {
   return out;
 }
 
-
 /** Photos du rapport choisies avant l'enregistrement : clic, glisser-déposer ou Ctrl+V. */
 function PendingPhotos({ shots, onChange }: { shots: string[]; onChange: React.Dispatch<React.SetStateAction<string[]>> }) {
   const box = useRef<HTMLDivElement>(null);
@@ -313,9 +312,27 @@ export function ReportForm({
   const [shots, setShots] = useState<string[]>([]);
   const [rowShots, setRowShots] = useState<Record<string, string[]>>({});
   const setRow = (key: string, list: string[]) => setRowShots((m) => ({ ...m, [key]: list }));
-  // Sans photo : enregistrement normal. Avec photos : on enregistre, on envoie les photos une à une, puis on ouvre le rapport.
+
+  const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
+  const templateMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!templateMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!templateMenuRef.current?.contains(e.target as Node)) setTemplateMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTemplateMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [templateMenuOpen]);
+
   const [state, action] = useActionState<ReportState, FormData>(async (prev, fd) => {
-    // Lignes réellement envoyées (lues dans le formulaire, pour ne pas dépendre de l'état plus bas)
     const sent = (() => {
       try {
         const p = JSON.parse(String(fd.get("payload") ?? "{}")) as { weapons?: unknown[]; seized?: unknown[] };
@@ -324,7 +341,6 @@ export function ReportForm({
         return { weapons: 0, seized: 0 };
       }
     })();
-    // Photos à envoyer : générales, puis par arme et par objet encore présents dans le rapport
     const uploads = [
       ...shots.map((src) => ({ target: "general", src })),
       ...Object.entries(rowShots).flatMap(([target, list]) => {
@@ -351,6 +367,7 @@ export function ReportForm({
     router.push(`/police/registry/arrest-reports/${res.id}`);
     return {};
   }, {});
+
   const [title, setTitle] = useState(prefill.title);
   const [people, setPeople] = useState(prefill.citizenIds);
   const [crew, setCrew] = useState(prefill.agentIds);
@@ -382,6 +399,12 @@ export function ReportForm({
     setFacts((f) => linkIncident(f, linkable.find((i) => i.id === id) ?? null));
   }
 
+  function applyTemplate(tpl: ReportTemplate) {
+    const linkedIncident = linkable.find((i) => i.id === incidentId) ?? null;
+    setFacts(tpl.id === "default" ? linkIncident(tpl.body, linkedIncident) : tpl.body);
+    setTemplateMenuOpen(false);
+  }
+
   const chosen = charges.filter((c) => picked[c.code]);
   const totals = useMemo(() => {
     let fine = 0;
@@ -402,376 +425,414 @@ export function ReportForm({
 
   return (
     <>
-    <div>
-      <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{prefill.number ? `Modifier le rapport ${prefill.number}` : "Nouveau rapport d'arrestation"}</h1>
-      {prefill.incidentTitle && (
-        <p className="mt-1 text-[13.5px] text-text-2">
-          Pré-rempli depuis l&apos;incident <span className="text-text">{prefill.incidentTitle}</span>.
-        </p>
-      )}
-    </div>
+      <div>
+        <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{prefill.number ? `Modifier le rapport ${prefill.number}` : "Nouveau rapport d'arrestation"}</h1>
+        {prefill.incidentTitle && (
+          <p className="mt-1 text-[13.5px] text-text-2">
+            Pré-rempli depuis l&apos;incident <span className="text-text">{prefill.incidentTitle}</span>.
+          </p>
+        )}
+      </div>
 
-    <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
-      {TABS.map(([key, label, Icon]) => {
-        const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length + Object.values(rowShots).reduce((n, l) => n + l.length, 0) : 0;
-        return (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            aria-current={tab === key ? "page" : undefined}
-            className={cn(
-              "flex h-8 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors duration-150",
-              tab === key ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:text-text",
-            )}
-          >
-            <Icon aria-hidden className="size-3.5" />
-            {label}
-            {!!count && <span className="tabular text-[11.5px] text-text-3">{count}</span>}
-          </button>
-        );
-      })}
-    </nav>
-
-    <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-5">
-        <div hidden={tab !== "intervenants"} className="space-y-5">
-          <Panel title="Intervention">
-            <div className="px-5 pb-5">
-            <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-title">Titre du rapport</label>
-            <input
-              id="ra-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ex. Braquage de la supérette de Grove Street"
-              className="mb-5 h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
-            />
-            <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-incident">Incident actif lié</label>
-            <select
-              id="ra-incident"
-              value={incidentId}
-              onChange={(e) => pickIncident(e.target.value)}
-              className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+      <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
+        {TABS.map(([key, label, Icon]) => {
+          const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length + Object.values(rowShots).reduce((n, l) => n + l.length, 0) : 0;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              aria-current={tab === key ? "page" : undefined}
+              className={cn(
+                "flex h-8 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] transition-colors duration-150",
+                tab === key ? "bg-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--line-strong)]" : "text-text-2 hover:text-text",
+              )}
             >
-              <option value="">Aucun incident actif</option>
-              {linkable.map((i) => (
-                <option key={i.id} value={i.id}>{i.title}{i.location ? ` · ${i.location}` : ""}</option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-[12px] text-text-3">L&apos;incident choisi s&apos;écrit dans le corps du rapport.</p>
-            </div>
-          </Panel>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Panel title="Individus">
+              <Icon aria-hidden className="size-3.5" />
+              {label}
+              {!!count && <span className="tabular text-[11.5px] text-text-3">{count}</span>}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-5">
+          <div hidden={tab !== "intervenants"} className="space-y-5">
+            <Panel title="Intervention">
               <div className="px-5 pb-5">
-                <Picker label="Rechercher un citoyen" options={citizens} selected={people} onChange={setPeople} />
+                <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-title">Titre du rapport</label>
+                <input
+                  id="ra-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ex. Braquage de la supérette de Grove Street"
+                  className="mb-5 h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
+                />
+                <label className="mb-1.5 block text-[13px] font-medium text-text-2" htmlFor="ra-incident">Incident actif lié</label>
+                <select
+                  id="ra-incident"
+                  value={incidentId}
+                  onChange={(e) => pickIncident(e.target.value)}
+                  className="h-10 w-full rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+                >
+                  <option value="">Aucun incident actif</option>
+                  {linkable.map((i) => (
+                    <option key={i.id} value={i.id}>{i.title}{i.location ? ` · ${i.location}` : ""}</option>
+                  ))}
+                </select>
+                <p className="mt-1.5 text-[12px] text-text-3">L&apos;incident choisi s&apos;écrit dans le corps du rapport.</p>
               </div>
             </Panel>
-            <Panel title="Agents présents">
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Panel title="Individus">
+                <div className="px-5 pb-5">
+                  <Picker label="Rechercher un citoyen" options={citizens} selected={people} onChange={setPeople} />
+                </div>
+              </Panel>
+              <Panel title="Agents présents">
+                <div className="px-5 pb-5">
+                  <Picker label="Rechercher un agent" options={agents} selected={crew} onChange={setCrew} />
+                </div>
+              </Panel>
+            </div>
+          </div>
+
+          <div hidden={tab !== "photos"}>
+            <Panel title="Photos du rapport" icon={Images}>
+              <PendingPhotos shots={shots} onChange={setShots} />
+            </Panel>
+          </div>
+
+          <div hidden={tab !== "rapport"} className="space-y-5">
+            <Panel
+              title="Rapport"
+              action={
+                <div ref={templateMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setTemplateMenuOpen((prev) => !prev)}
+                    aria-expanded={templateMenuOpen}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 py-1 text-[12.5px] text-text-3 hover:border-accent hover:text-text"
+                  >
+                    <span>Changer la template</span>
+                    <span aria-hidden="true">▾</span>
+                  </button>
+
+                  {templateMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 z-30 mt-1.5 w-64 rounded-md border border-line bg-panel py-1 shadow-lg"
+                    >
+                      {RA_TEMPLATES.map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => applyTemplate(tpl)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-[12.5px] text-text hover:bg-raised"
+                        >
+                          <span>{tpl.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              }
+            >
               <div className="px-5 pb-5">
-                <Picker label="Rechercher un agent" options={agents} selected={crew} onChange={setCrew} />
+                <textarea
+                  aria-label="Rapport"
+                  value={facts}
+                  onChange={(e) => setFacts(e.target.value)}
+                  spellCheck
+                  className="min-h-[560px] w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
+                />
+                <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque X. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
+              </div>
+            </Panel>
+
+            <Panel title="Chefs d'inculpation" action={totals.category && <CategoryBadge category={totals.category} />}>
+              {chosen.length > 0 && (
+                <table className="w-full text-left text-[13.5px]">
+                  <thead>
+                    <tr className="border-b border-line text-[12.5px] text-text-3">
+                      <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
+                      <th scope="col" className="py-2.5 font-medium">Catégorie</th>
+                      <th scope="col" className="py-2.5 text-right font-medium">Amende</th>
+                      <th scope="col" className="py-2.5 pr-5 text-right font-medium">Peine</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {chosen.map((c) => (
+                      <tr key={c.code}>
+                        <td className="py-3 pl-5">
+                          {picked[c.code] > 1 && <span className="text-text-3">{picked[c.code]} × </span>}
+                          {c.label}
+                        </td>
+                        <td className="py-3"><CategoryBadge category={c.category} /></td>
+                        <td className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
+                        <td className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t border-line-strong font-semibold">
+                      <td className="py-3 pl-5" colSpan={2}>Total</td>
+                      <td className="tabular py-3 text-right">{money(totals.fine)}</td>
+                      <td className="tabular py-3 pr-5 text-right">{totals.minutes} min</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              )}
+              <div className={cn("px-5 pb-5", chosen.length > 0 && "border-t border-line pt-4")}>
+                <p className="mb-2 text-[13px] font-medium text-text-2">{chosen.length ? "Ajouter un chef d'inculpation" : "Choisir les chefs d'inculpation"}</p>
+                <div className="relative mb-3">
+                  <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
+                  <input
+                    aria-label="Rechercher dans le code pénal"
+                    value={chargeQuery}
+                    onChange={(e) => setChargeQuery(e.target.value)}
+                    placeholder="Rechercher dans le code pénal"
+                    className="h-10 w-full rounded-md border border-line bg-raised pr-3 pl-9 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
+                  />
+                </div>
+                <ul className="max-h-[320px] divide-y divide-line overflow-y-auto rounded-[var(--radius)] border border-line">
+                  {list.map((c) => {
+                    const n = picked[c.code] ?? 0;
+                    return (
+                      <li key={c.code} className={cn("flex items-center gap-3 px-3 py-2", n > 0 && "bg-accent-soft")}>
+                        <span className="w-16 shrink-0 font-mono text-[12px] text-text-3">{chargeRef(c)}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13.5px]">{c.label}</span>
+                          {c.note && <span className="block text-[12px] text-text-3">{c.note}</span>}
+                        </span>
+                        <CategoryBadge category={c.category} />
+                        <span className="tabular hidden w-32 text-right text-[12.5px] whitespace-nowrap text-text-3 sm:block">{c.minutes} min · {money(c.fine)}</span>
+                        <span className="flex items-center gap-1">
+                          {n > 0 && (
+                            <>
+                              <button type="button" aria-label={`Retirer un ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n - 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
+                                <Minus aria-hidden className="size-3.5" />
+                              </button>
+                              <span className="tabular w-5 text-center text-[13px] font-semibold">{n}</span>
+                            </>
+                          )}
+                          <button type="button" aria-label={`Ajouter ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n + 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
+                            <Plus aria-hidden className="size-3.5" />
+                          </button>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </Panel>
           </div>
-        </div>
 
-        <div hidden={tab !== "photos"}>
-          <Panel title="Photos du rapport" icon={Images}>
-            <PendingPhotos shots={shots} onChange={setShots} />
-          </Panel>
-        </div>
-
-        <div hidden={tab !== "rapport"} className="space-y-5">
-          <Panel title="Rapport" action={<button type="button" onClick={() => setFacts(linkIncident(RA_TEMPLATE, linkable.find((i) => i.id === incidentId) ?? null))} className="text-[12.5px] text-text-3 hover:text-text">Remettre le modèle</button>}>
-            <div className="px-5 pb-5">
-            <textarea
-              aria-label="Rapport"
-              value={facts}
-              onChange={(e) => setFacts(e.target.value)}
-              spellCheck
-              className="min-h-[560px] w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
-            />
-            <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque X. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
-            </div>
-          </Panel>
-
-          <Panel title="Chefs d'inculpation" action={totals.category && <CategoryBadge category={totals.category} />}>
-            {chosen.length > 0 && (
-              <table className="w-full text-left text-[13.5px]">
-                <thead>
-                  <tr className="border-b border-line text-[12.5px] text-text-3">
-                    <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
-                    <th scope="col" className="py-2.5 font-medium">Catégorie</th>
-                    <th scope="col" className="py-2.5 text-right font-medium">Amende</th>
-                    <th scope="col" className="py-2.5 pr-5 text-right font-medium">Peine</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {chosen.map((c) => (
-                    <tr key={c.code}>
-                      <td className="py-3 pl-5">
-                        {picked[c.code] > 1 && <span className="text-text-3">{picked[c.code]} × </span>}
-                        {c.label}
-                      </td>
-                      <td className="py-3"><CategoryBadge category={c.category} /></td>
-                      <td className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
-                      <td className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t border-line-strong font-semibold">
-                    <td className="py-3 pl-5" colSpan={2}>Total</td>
-                    <td className="tabular py-3 text-right">{money(totals.fine)}</td>
-                    <td className="tabular py-3 pr-5 text-right">{totals.minutes} min</td>
-                  </tr>
-                </tfoot>
-              </table>
-            )}
-            <div className={cn("px-5 pb-5", chosen.length > 0 && "border-t border-line pt-4")}>
-              <p className="mb-2 text-[13px] font-medium text-text-2">{chosen.length ? "Ajouter un chef d'inculpation" : "Choisir les chefs d'inculpation"}</p>
-            <div className="relative mb-3">
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
-              <input
-                aria-label="Rechercher dans le code pénal"
-                value={chargeQuery}
-                onChange={(e) => setChargeQuery(e.target.value)}
-                placeholder="Rechercher dans le code pénal"
-                className="h-10 w-full rounded-md border border-line bg-raised pr-3 pl-9 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent"
-              />
-            </div>
-            <ul className="max-h-[320px] divide-y divide-line overflow-y-auto rounded-[var(--radius)] border border-line">
-              {list.map((c) => {
-                const n = picked[c.code] ?? 0;
-                return (
-                  <li key={c.code} className={cn("flex items-center gap-3 px-3 py-2", n > 0 && "bg-accent-soft")}>
-                    <span className="w-16 shrink-0 font-mono text-[12px] text-text-3">{chargeRef(c)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px]">{c.label}</span>
-                      {c.note && <span className="block text-[12px] text-text-3">{c.note}</span>}
-                    </span>
-                    <CategoryBadge category={c.category} />
-                    <span className="tabular hidden w-32 text-right text-[12.5px] whitespace-nowrap text-text-3 sm:block">{c.minutes} min · {money(c.fine)}</span>
-                    <span className="flex items-center gap-1">
-                      {n > 0 && (
-                        <>
-                          <button type="button" aria-label={`Retirer un ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n - 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
-                            <Minus aria-hidden className="size-3.5" />
-                          </button>
-                          <span className="tabular w-5 text-center text-[13px] font-semibold">{n}</span>
-                        </>
-                      )}
-                      <button type="button" aria-label={`Ajouter ${c.label}`} onClick={() => setPicked((p) => ({ ...p, [c.code]: n + 1 }))} className="grid size-7 place-items-center rounded-md border border-line-strong text-text-2 hover:bg-hover">
-                        <Plus aria-hidden className="size-3.5" />
-                      </button>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            </div>
-          </Panel>
-        </div>
-
-        <div hidden={tab !== "saisies"} className="space-y-5">
-          <Panel title="Armes saisies" icon={Crosshair} action={<span className="text-[12.5px] text-text-3">Vont dans le registre des armes</span>}>
-            <div className="px-5 pb-5">
-            <div className="mb-3 flex items-center gap-3">
-              <span className="text-[13px] text-text-2">Arme(s) saisie(s)</span>
-              <YesNo
-                label="Arme(s) saisie(s)"
-                value={armed}
-                onChange={(v) => {
-                  setArmed(v);
-                  setWeapons(v ? (weapons.length ? weapons : [newWeapon()]) : []);
-                }}
-              />
-            </div>
-            {armed && (
-              <div className="mb-5">
-                <ul className="space-y-2">
-                  {weapons.map((w, i) => (
-                    <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius)] border border-line bg-raised/50 px-3 py-2">
-                      <span className="tabular w-5 text-[13px] font-semibold text-accent">{i + 1}.</span>
-                      <select
-                        aria-label={`Type de l'arme ${i + 1}`}
-                        value={w.type}
-                        onChange={(e) => setWeapon(i, { type: e.target.value })}
-                        className="h-9 min-w-[220px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
-                      >
-                        <option value="">- Type d&apos;arme -</option>
-                        {WEAPON_TYPES.map((t) => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
-                      <label className="flex items-center gap-2 text-[13px] text-text-2">
-                        N° série :
-                        <input value={w.serial} onChange={(e) => setWeapon(i, { serial: e.target.value })} placeholder="Ex: 123456" className="h-9 w-32 rounded-md border border-line bg-raised px-3 font-mono text-[13px] outline-none placeholder:text-text-3 focus:border-accent" />
-                      </label>
-                      <span className="flex items-center gap-2 text-[13px] text-text-2">
-                        Utilisée :
-                        <YesNo label={`Arme ${i + 1} utilisée`} value={w.used} onChange={(v) => setWeapon(i, { used: v })} />
-                      </span>
-                      <RowPhotos label={`arme ${i + 1}`} shots={rowShots[`weapon:${i}`] ?? []} onChange={(l) => setRow(`weapon:${i}`, l)} />
-                      <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => { if (weapons.length > 1) { setWeapons((l) => l.filter((_, j) => j !== i)); setRowShots((m) => dropRow(m, "weapon", i)); } }} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
-                        <X aria-hidden className="size-4" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" onClick={() => setWeapons((l) => [...l, newWeapon()])} className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
-                  <Plus aria-hidden className="size-4" />
-                  Ajouter une arme
-                </button>
-              </div>
-            )}
-            </div>
-          </Panel>
-
-          <Panel title="Autres objets saisis" icon={PackageOpen} action={
-                  <label className="flex items-center gap-2 text-[13px] text-text-2">
-                    <input
-                      type="checkbox"
-                      checked={nothing}
-                      onChange={(e) => {
-                        setNothing(e.target.checked);
-                        if (e.target.checked) setSeized([]);
-                      }}
-                      className="accent-[var(--accent)]"
-                    />
-                    Rien à saisir
-                  </label>
-          }>
-            <div className="px-5 pb-5">
-            {!nothing && seized.length > 0 && (
-              <ul className="mb-3 space-y-2">
-                {seized.map((s, i) => (
-                  <li key={i} className="flex flex-wrap gap-2">
-                    <select
-                      aria-label="Catégorie"
-                      value={s.category ?? "Objet"}
-                      onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, category: e.target.value as "Drogue" | "Argent" | "Objet" } : x)))}
-                      className="h-9 rounded-md border border-line bg-raised px-2 text-[13.5px] outline-none focus:border-accent"
-                    >
-                      <option>Drogue</option>
-                      <option>Argent</option>
-                      <option>Objet</option>
-                    </select>
-                    <input aria-label="Objet" list={s.category === "Drogue" ? "seized-drugs" : undefined} value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder={s.category === "Drogue" ? "Nom de la drogue" : s.category === "Argent" ? "Ex. Argent sale" : "Objet saisi"} className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
-                    <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
-                    <RowPhotos label={s.item || `objet ${i + 1}`} shots={rowShots[`seized:${i}`] ?? []} onChange={(l) => setRow(`seized:${i}`, l)} />
-                    <button type="button" aria-label="Retirer cet objet" onClick={() => { setSeized((l) => l.filter((_, j) => j !== i)); setRowShots((m) => dropRow(m, "seized", i)); }} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
-                      <X aria-hidden className="size-4" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <datalist id="seized-drugs">
-              {drugs.map((d) => (
-                <option key={d} value={d} />
-              ))}
-            </datalist>
-            {!nothing && (
-              <button type="button" onClick={() => setSeized((l) => [...l, { item: "", qty: "", category: "Objet" }])} className="btn btn-ghost h-9">
-                <Plus aria-hidden className="size-4" />
-                Ajouter un objet saisi
-              </button>
-            )}
-            </div>
-          </Panel>
-        </div>
-
-        <div hidden={tab !== "doj"}>
-          <Panel title="Peine" icon={Scale} action={totals.category && <CategoryBadge category={totals.category} />}>
-            <div className="grid gap-px bg-line sm:grid-cols-2">
-              <div className="bg-panel px-5 py-4">
-                <p className="text-[12.5px] text-text-3">Calculée par le code pénal</p>
-                <p className="tabular mt-0.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{money(totals.fine)}</p>
-                <p className="tabular mt-1 text-[13.5px] text-text-2">{totals.minutes} min de cellule</p>
-              </div>
-              <div className="bg-panel px-5 py-4">
-                <p className="text-[12.5px] text-text-3">Fixée par la DOJ Division</p>
-                <p className="mt-1.5 text-[13.5px] text-text-2">
-                  {toDoj ? "Le rapport sera transmis à la DOJ Division à la validation." : "Pas de passage devant la DOJ Division : la peine du code pénal s'applique."}
-                </p>
-              </div>
-            </div>
-          </Panel>
-          {doj && (
-            <Panel title="Affectation Justice" className="mt-5">
-              <div className="grid gap-4 p-5 sm:grid-cols-3">
-                {(
-                  [
-                    ["prosecutor", "Procureur", doj.prosecutors],
-                    ["judge", "Juge", doj.judges],
-                    ["lawyer", "Avocat", doj.lawyers],
-                  ] as const
-                ).map(([key, label, people]) => (
-                  <Select
-                    key={key}
-                    label={label}
-                    allowEmpty
-                    placeholder="Aucun"
-                    value={dojPick[key] ?? ""}
-                    onChange={(e) => setDojPick((p) => ({ ...p, [key]: e.target.value || undefined }))}
-                    options={people.map((a) => ({ value: a.id, label: a.name }))}
+          <div hidden={tab !== "saisies"} className="space-y-5">
+            <Panel title="Armes saisies" icon={Crosshair} action={<span className="text-[12.5px] text-text-3">Vont dans le registre des armes</span>}>
+              <div className="px-5 pb-5">
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="text-[13px] text-text-2">Arme(s) saisie(s)</span>
+                  <YesNo
+                    label="Arme(s) saisie(s)"
+                    value={armed}
+                    onChange={(v) => {
+                      setArmed(v);
+                      setWeapons(v ? (weapons.length ? weapons : [newWeapon()]) : []);
+                    }}
                   />
-                ))}
+                </div>
+                {armed && (
+                  <div className="mb-5">
+                    <ul className="space-y-2">
+                      {weapons.map((w, i) => (
+                        <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius)] border border-line bg-raised/50 px-3 py-2">
+                          <span className="tabular w-5 text-[13px] font-semibold text-accent">{i + 1}.</span>
+                          <select
+                            aria-label={`Type de l'arme ${i + 1}`}
+                            value={w.type}
+                            onChange={(e) => setWeapon(i, { type: e.target.value })}
+                            className="h-9 min-w-[220px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none focus:border-accent"
+                          >
+                            <option value="">- Type d&apos;arme -</option>
+                            {WEAPON_TYPES.map((t) => (
+                              <option key={t} value={t}>{t}</option>
+                            ))}
+                          </select>
+                          <label className="flex items-center gap-2 text-[13px] text-text-2">
+                            N° série :
+                            <input value={w.serial} onChange={(e) => setWeapon(i, { serial: e.target.value })} placeholder="Ex: 123456" className="h-9 w-32 rounded-md border border-line bg-raised px-3 font-mono text-[13px] outline-none placeholder:text-text-3 focus:border-accent" />
+                          </label>
+                          <span className="flex items-center gap-2 text-[13px] text-text-2">
+                            Utilisée :
+                            <YesNo label={`Arme ${i + 1} utilisée`} value={w.used} onChange={(v) => setWeapon(i, { used: v })} />
+                          </span>
+                          <RowPhotos label={`arme ${i + 1}`} shots={rowShots[`weapon:${i}`] ?? []} onChange={(l) => setRow(`weapon:${i}`, l)} />
+                          <button type="button" aria-label={`Retirer l'arme ${i + 1}`} onClick={() => { if (weapons.length > 1) { setWeapons((l) => l.filter((_, j) => j !== i)); setRowShots((m) => dropRow(m, "weapon", i)); } }} className="grid size-8 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                            <X aria-hidden className="size-4" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" onClick={() => setWeapons((l) => [...l, newWeapon()])} className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
+                      <Plus aria-hidden className="size-4" />
+                      Ajouter une arme
+                    </button>
+                  </div>
+                )}
               </div>
-              <p className="px-5 pb-4 text-[12.5px] text-text-3">Enregistré avec le rapport. Chaque personne nouvellement désignée est prévenue.</p>
             </Panel>
-          )}
-        </div>
-      </div>
 
-      <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
-        <div className="card p-5">
-          <h2 className="text-[14.5px] font-semibold">Récapitulatif</h2>
-          <dl className="mt-3 divide-y divide-line text-[13.5px]">
-            <div className="flex justify-between py-2.5"><dt className="text-text-3">Individus</dt><dd className="tabular">{people.length}</dd></div>
-            <div className="flex justify-between py-2.5"><dt className="text-text-3">Chefs</dt><dd className="tabular">{Object.values(picked).reduce((a, b) => a + b, 0)}</dd></div>
-            <div className="flex justify-between py-2.5"><dt className="text-text-3">Amende</dt><dd className="tabular font-semibold">{money(totals.fine)}</dd></div>
-            <div className="flex justify-between py-2.5"><dt className="text-text-3">Peine</dt><dd className="tabular font-semibold">{totals.minutes} min</dd></div>
-            <div className="flex items-center justify-between py-2.5">
-              <dt className="text-text-3">Qualification</dt>
-              <dd>{totals.category ? <CategoryBadge category={totals.category} /> : <span className="text-text-3">—</span>}</dd>
-            </div>
-          </dl>
-          {toDoj && (
-            <p className="mt-3 rounded-md bg-doj-soft px-3 py-2.5 text-[13px]">
-              <Badge tone="doj" className="mr-1.5">DOJ Division</Badge>
-              Ce rapport sera validé par la DOJ Division, puis transmis à la Justice pour être jugé ({totals.category?.toLowerCase()}).
-            </p>
-          )}
-          {missing.length > 0 && (
-            <p className="mt-3 text-[12.5px] text-text-3">Pour soumettre, il manque : {missing.join(", ")}.</p>
-          )}
-          <form action={action}>
-            <input
-              type="hidden"
-              name="payload"
-              value={JSON.stringify({
-                id: prefill.id,
-                incidentId: incidentId || undefined,
-                title,
-                citizenIds: people,
-                agentIds: crew,
-                charges: Object.entries(picked).filter(([, n]) => n > 0).map(([code, count]) => ({ code, count })),
-                facts,
-                seized,
-                weapons: armed ? weapons : [],
-                ...(doj ? { doj: dojPick } : {}),
-              })}
-            />
-            <Buttons disabled={missing.length > 0} />
-            <div className="mt-3">
-              <FormMessage state={state} />
-            </div>
-          </form>
+            <Panel
+              title="Autres objets saisis"
+              icon={PackageOpen}
+              action={
+                <label className="flex items-center gap-2 text-[13px] text-text-2">
+                  <input
+                    type="checkbox"
+                    checked={nothing}
+                    onChange={(e) => {
+                      setNothing(e.target.checked);
+                      if (e.target.checked) setSeized([]);
+                    }}
+                    className="accent-[var(--accent)]"
+                  />
+                  Rien à saisir
+                </label>
+              }
+            >
+              <div className="px-5 pb-5">
+                {!nothing && seized.length > 0 && (
+                  <ul className="mb-3 space-y-2">
+                    {seized.map((s, i) => (
+                      <li key={i} className="flex flex-wrap gap-2">
+                        <select
+                          aria-label="Catégorie"
+                          value={s.category ?? "Objet"}
+                          onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, category: e.target.value as "Drogue" | "Argent" | "Objet" } : x)))}
+                          className="h-9 rounded-md border border-line bg-raised px-2 text-[13.5px] outline-none focus:border-accent"
+                        >
+                          <option>Drogue</option>
+                          <option>Argent</option>
+                          <option>Objet</option>
+                        </select>
+                        <input aria-label="Objet" list={s.category === "Drogue" ? "seized-drugs" : undefined} value={s.item} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} placeholder={s.category === "Drogue" ? "Nom de la drogue" : s.category === "Argent" ? "Ex. Argent sale" : "Objet saisi"} className="h-9 min-w-[180px] flex-1 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                        <input aria-label="Quantité" value={s.qty} onChange={(e) => setSeized((l) => l.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} placeholder="Quantité" className="h-9 w-32 rounded-md border border-line bg-raised px-3 text-[13.5px] outline-none placeholder:text-text-3 focus:border-accent" />
+                        <RowPhotos label={s.item || `objet ${i + 1}`} shots={rowShots[`seized:${i}`] ?? []} onChange={(l) => setRow(`seized:${i}`, l)} />
+                        <button type="button" aria-label="Retirer cet objet" onClick={() => { setSeized((l) => l.filter((_, j) => j !== i)); setRowShots((m) => dropRow(m, "seized", i)); }} className="grid size-9 place-items-center rounded-md text-text-3 hover:bg-hover hover:text-text">
+                          <X aria-hidden className="size-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <datalist id="seized-drugs">
+                  {drugs.map((d) => (
+                    <option key={d} value={d} />
+                  ))}
+                </datalist>
+                {!nothing && (
+                  <button type="button" onClick={() => setSeized((l) => [...l, { item: "", qty: "", category: "Objet" }])} className="btn btn-ghost h-9">
+                    <Plus aria-hidden className="size-4" />
+                    Ajouter un objet saisi
+                  </button>
+                )}
+              </div>
+            </Panel>
+          </div>
+
+          <div hidden={tab !== "doj"}>
+            <Panel title="Peine" icon={Scale} action={totals.category && <CategoryBadge category={totals.category} />}>
+              <div className="grid gap-px bg-line sm:grid-cols-2">
+                <div className="bg-panel px-5 py-4">
+                  <p className="text-[12.5px] text-text-3">Calculée par le code pénal</p>
+                  <p className="tabular mt-0.5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{money(totals.fine)}</p>
+                  <p className="tabular mt-1 text-[13.5px] text-text-2">{totals.minutes} min de cellule</p>
+                </div>
+                <div className="bg-panel px-5 py-4">
+                  <p className="text-[12.5px] text-text-3">Fixée par la DOJ Division</p>
+                  <p className="mt-1.5 text-[13.5px] text-text-2">
+                    {toDoj ? "Le rapport sera transmis à la DOJ Division à la validation." : "Pas de passage devant la DOJ Division : la peine du code pénal s'applique."}
+                  </p>
+                </div>
+              </div>
+            </Panel>
+            {doj && (
+              <Panel title="Affectation Justice" className="mt-5">
+                <div className="grid gap-4 p-5 sm:grid-cols-3">
+                  {(
+                    [
+                      ["prosecutor", "Procureur", doj.prosecutors],
+                      ["judge", "Juge", doj.judges],
+                      ["lawyer", "Avocat", doj.lawyers],
+                    ] as const
+                  ).map(([key, label, people]) => (
+                    <Select
+                      key={key}
+                      label={label}
+                      allowEmpty
+                      placeholder="Aucun"
+                      value={dojPick[key] ?? ""}
+                      onChange={(e) => setDojPick((p) => ({ ...p, [key]: e.target.value || undefined }))}
+                      options={people.map((a) => ({ value: a.id, label: a.name }))}
+                    />
+                  ))}
+                </div>
+                <p className="px-5 pb-4 text-[12.5px] text-text-3">Enregistré avec le rapport. Chaque personne nouvellement désignée est prévenue.</p>
+              </Panel>
+            )}
+          </div>
         </div>
-      </aside>
-    </div>
+
+        <aside className="xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start">
+          <div className="card p-5">
+            <h2 className="text-[14.5px] font-semibold">Récapitulatif</h2>
+            <dl className="mt-3 divide-y divide-line text-[13.5px]">
+              <div className="flex justify-between py-2.5"><dt className="text-text-3">Individus</dt><dd className="tabular">{people.length}</dd></div>
+              <div className="flex justify-between py-2.5"><dt className="text-text-3">Chefs</dt><dd className="tabular">{Object.values(picked).reduce((a, b) => a + b, 0)}</dd></div>
+              <div className="flex justify-between py-2.5"><dt className="text-text-3">Amende</dt><dd className="tabular font-semibold">{money(totals.fine)}</dd></div>
+              <div className="flex justify-between py-2.5"><dt className="text-text-3">Peine</dt><dd className="tabular font-semibold">{totals.minutes} min</dd></div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-text-3">Qualification</dt>
+                <dd>{totals.category ? <CategoryBadge category={totals.category} /> : <span className="text-text-3">—</span>}</dd>
+              </div>
+            </dl>
+            {toDoj && (
+              <p className="mt-3 rounded-md bg-doj-soft px-3 py-2.5 text-[13px]">
+                <Badge tone="doj" className="mr-1.5">DOJ Division</Badge>
+                Ce rapport sera validé par la DOJ Division, puis transmis à la Justice pour être jugé ({totals.category?.toLowerCase()}).
+              </p>
+            )}
+            {missing.length > 0 && (
+              <p className="mt-3 text-[12.5px] text-text-3">Pour soumettre, il manque : {missing.join(", ")}.</p>
+            )}
+            <form action={action}>
+              <input
+                type="hidden"
+                name="payload"
+                value={JSON.stringify({
+                  id: prefill.id,
+                  incidentId: incidentId || undefined,
+                  title,
+                  citizenIds: people,
+                  agentIds: crew,
+                  charges: Object.entries(picked).filter(([, n]) => n > 0).map(([code, count]) => ({ code, count })),
+                  facts,
+                  seized,
+                  weapons: armed ? weapons : [],
+                  ...(doj ? { doj: dojPick } : {}),
+                })}
+              />
+              <Buttons disabled={missing.length > 0} />
+              <div className="mt-3">
+                <FormMessage state={state} />
+              </div>
+            </form>
+          </div>
+        </aside>
+      </div>
     </>
   );
 }
