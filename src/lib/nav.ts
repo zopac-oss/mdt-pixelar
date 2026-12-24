@@ -95,6 +95,7 @@ export const NAV: NavGroup[] = [
       { label: "Règlement intérieur", href: "/police/rules", icon: ClipboardList, ready: true },
       { label: "Code pénal", href: "/police/penal-code", icon: BookOpen, ready: true },
       { label: "Plans opérationnels", href: "/police/plans", icon: Map, ready: true },
+      { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
       { label: "Ressources PA", href: "/police/academy/ressources", icon: FolderOpen, ready: true },
     ],
   },
@@ -159,7 +160,6 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Rapports d'incident agents", href: "/police/agent-incidents", icon: FileWarning, ready: true },
       { label: "Convocations et sanctions", href: "/police/sanctions", icon: Scale, ready: true },
-      { label: "Effectifs", href: "/police/organization", icon: Network, ready: true },
       { label: "Cérémonie", href: "/police/ceremonies", icon: Medal, ready: true },
     ],
   },
