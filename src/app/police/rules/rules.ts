@@ -120,8 +120,8 @@ export const ARTICLES: Article[] = [
       ] },
       { id: "3.4", title: "Véhicules par grade", blocks: [
         { table: { head: ["Grade", "Véhicule"], rows: [
-          ["Rookie", "Stanier"], ["Officier I", "Fugitive"], ["Officier II", "Scout"], ["Officier III", "Buffalo S"],
-          ["Sergeant I", "Buffalo ST"], ["Sergeant II", "Buffalo STX"], ["Lieutenant", "Sentinel"], ["Captain", "Minimus"],
+          ["Rookie", "Stanier LE"], ["Officier I", "Scout GSX - Gresley STX"], ["Officier II", "Felon - Torrence"], ["Officier III", "Bison HF - Buffalo S"], 
+          ["Officier III + I", "Buffalo ST"], ["Sergeant I", "Buffalo STX"], ["Sergeant II", "Buffalo Hellfire"], ["Lieutenant", "Sentinel"], ["Captain", "Argento 7F"],
         ] } },
       ] },
     ],
