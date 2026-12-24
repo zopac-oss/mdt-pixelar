@@ -38,7 +38,6 @@ export function NotePad({ initial, updatedAt }: { initial: string; updatedAt?: s
         value={text}
         maxLength={20000}
         rows={5}
-        placeholder="Plaques à surveiller, noms entendus, choses à faire pendant le service…"
         onChange={(e) => {
           const v = e.target.value;
           setText(v);
