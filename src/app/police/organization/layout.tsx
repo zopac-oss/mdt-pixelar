@@ -1,11 +1,6 @@
-// import { Suspense } from "react";
-// import { Gate } from "@/components/Gate";
+import { Suspense } from "react";
 
-// /** Effectifs et fiches agents : réservés à la Supervisor team (SPV) et au Command Staff. */
-// export default function OrganizationLayout({ children }: { children: React.ReactNode }) {
-//   return (
-//     <Suspense fallback={null}>
-//       <Gate rule="spv">{children}</Gate>
-//     </Suspense>
-//   );
-// }
+/** Effectifs et fiches agents : accessibles à tous les utilisateurs connectés. */
+export default function OrganizationLayout({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={null}>{children}</Suspense>;
+}
