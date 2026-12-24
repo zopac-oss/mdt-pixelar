@@ -1,26 +1,26 @@
 /* Modèle du corps du rapport d'arrestation. */
 export const RA_TEMPLATE = `INTERVENTION
 
-Lieu : X
-Raison : X
-Demande de renfort : X
+Lieu : [Lieu]
+Raison : [Raison]
+Demande de renfort : [Demande de renfort]
 
 CONTEXTE DE L’INTERVENTION
 
-Le X à X, l’unité composée de X et X a été dépêchée sur les lieux suite à un appel signalant un X au niveau du X.
+Le [Date] à [Heure], l’unité composée de [Agent 1] et [Agent 2] a été dépêchée sur les lieux suite à un appel signalant un [Motif] au niveau du [Lieu].
 
 COURSE-POURSUITE
 
-Une poursuite a été engagée à bord d’une X immatriculée X.
-La poursuite s'est terminée par X, au niveau de X.
+Une poursuite a été engagée à bord d’une [Véhicule] immatriculée [Plaque].
+La poursuite s'est terminée par [Modalité d'interception], au niveau de [Lieu].
 
 À l’issue de celle-ci, l’individu a été conduit à l’hôpital pour y recevoir les soins nécessaires.
-Une fois la prise en charge effectuée, il a été transféré au X pour la suite de la procédure.
+Une fois la prise en charge effectuée, il a été transféré au [Lieu de transfert] pour la suite de la procédure.
 
 PROCÉDURE D’ARRESTATION
 
-Les droits Miranda ont été lus le X à X.
-Durant la procédure, l’individu a formulé plusieurs demandes : nourriture (remise), boisson (remise), intervention EMS demandée, aucun avocat sollicité.
+Les droits Miranda ont été lus le [Date] à [Heure].
+Durant la procédure, l’individu a formulé plusieurs demandes : nourriture ([remise / refusée]), boisson ([remise / refusée]), intervention EMS [demandée / non demandée], [aucun avocat sollicité / avocat demandé].
 Aucun incident actif n’a été relié à cette intervention.
 
 FOUILLE CORPORELLE
@@ -28,23 +28,22 @@ FOUILLE CORPORELLE
 Une fouille corporelle a été réalisée conformément aux procédures en vigueur.
 
 Objets saisis :
-X
+[Objets saisis / Aucun objet saisi]
 
 FOUILLE DU VÉHICULE
 
-Une fouille du véhicule de type X, immatriculé X, a été effectuée.
+Une fouille du véhicule de type [Type], immatriculé [Plaque], a été effectuée.
 
 Objets saisis dans le véhicule :
-X
-(ou : Aucun objet n’a été saisi.)
+[Objets saisis dans le véhicule / Aucun objet n’a été saisi.]
 
 COMPORTEMENT
 
-L’individu s’est montré coopératif / non coopératif durant l’ensemble de la procédure.
+L’individu s’est montré [coopératif / non coopératif] durant l’ensemble de la procédure.
 
 INTERROGATOIRE
 
-Aucun interrogatoire n’a été réalisé dans le cadre de cette intervention.`;
+[Aucun interrogatoire n’a été réalisé dans le cadre de cette intervention. / Résumé de l'interrogatoire]`;
 
 export type ReportTemplateId =
   | "default"
@@ -69,26 +68,25 @@ export const RA_TEMPLATES: ReportTemplate[] = [
   {
     id: "fusillade",
     label: "Fusillade",
-    body: 
-    `DÉROULEMENT DE L'INTERPELLATION
+    body: `DÉROULEMENT DE L'INTERPELLATION
 
 Agents présents :
 - [Grade, Nom et Prénom des agents]
 
-La patrouille composée de XXX est intervenue à la suite d'un appel signalant une fusillade à XXX.
+La patrouille composée de [Agents] est intervenue à la suite d'un appel signalant une fusillade à [Lieu].
 
 À leur arrivée sur les lieux, plusieurs personnes ont été retrouvées à terre. Un périmètre de sécurité a immédiatement été établi afin de sécuriser les lieux et de permettre l'intervention des services médicaux.
 
-Les médecins présents ont procédé aux premiers soins sur place. La patrouille a ensuite pris en charge M. XXX.
+Les médecins présents ont procédé aux premiers soins sur place. La patrouille a ensuite pris en charge M. [Nom / Prénom].
 
 Lors de la palpation de sécurité, une arme à feu a été découverte en sa possession. Celle-ci a immédiatement été saisie par les forces de l'ordre.
 
-M. XXX a ensuite été pris en charge par les services médicaux présents sur place, puis conduit à l'hôpital afin de recevoir les soins nécessaires.
+M. [Nom / Prénom] a ensuite été pris en charge par les services médicaux présents sur place, puis conduit à l'hôpital afin de recevoir les soins nécessaires.
 
 
 PROCÉDURE
 
-Droits notifiés à : XXX
+Droits notifiés à : [Nom / Prénom]
 
 Objets saisis :
 - [Objet / Munitions]
@@ -96,25 +94,23 @@ Objets saisis :
 
 DÉCLARATIONS / OBSERVATIONS
 
-À la suite de sa prise en charge médicale, la lecture des droits Miranda a été effectuée à XXX.
+À la suite de sa prise en charge médicale, la lecture des droits Miranda a été effectuée à [Nom / Prénom].
 
-À la suite de cela, M. XXX a fait l'objet d'une fouille corporelle. Celle-ci a permis de découvrir XX munitions de calibre 9 mm, lesquelles ont été saisies par les forces de l'ordre.
+À la suite de cela, M. [Nom / Prénom] a fait l'objet d'une fouille corporelle. Celle-ci a permis de découvrir [Quantité + type de munitions], lesquelles ont été saisies par les forces de l'ordre.
 
-Il a été établi que l'arme retrouvée en possession de M. XXX avait été utilisée lors de la fusillade, permettant de retenir à son encontre les faits de tir sur civil ainsi que de possession d'une arme de catégorie D.
+Il a été établi que l'arme retrouvée en possession de M. [Nom / Prénom] avait été utilisée lors de la fusillade, permettant de retenir à son encontre les faits de [Infractions retenues, ex. tir sur civil et possession d'arme].
 
-En raison de son état médical, M. XXX restera hospitalisé pendant la durée de sa peine.
+En raison de son état médical, M. [Nom / Prénom] [restera hospitalisé pendant la durée de sa peine / sera transféré en cellule].
 
 Les objets saisis seront conservés dans le cadre de la procédure.
 
 
 SUITES DONNÉES`,
   },
-
   {
     id: "sup_cambu",
     label: "Sup/Cambu",
-    body: 
-    `DÉROULEMENT DE L'INTERVENTION
+    body: `DÉROULEMENT DE L'INTERVENTION
 
 Lieu de l'intervention :
 - [Nom / Adresse du commerce]
@@ -122,7 +118,7 @@ Lieu de l'intervention :
 Agents présents :
 - [Nom et Prénom des agents]
 
-La patrouille composée de [XXX] est intervenue à la suite d'un appel signalant un cambriolage / braquage dans une supérette située à [Lieu].
+La patrouille composée de [Agents] est intervenue à la suite d'un appel signalant un [cambriolage / braquage] dans une supérette située à [Lieu].
 
 À l'arrivée des agents, l’individu a immédiatement pris la fuite, entraînant l'engagement d'une course-poursuite.
 
@@ -156,8 +152,7 @@ SUITES DONNÉES :
   {
     id: "vente_drogue",
     label: "Vente de drogue",
-    body: 
-    `DÉROULEMENT DE L'INTERPELLATION À PIED
+    body: `DÉROULEMENT DE L'INTERPELLATION À PIED
 
 Agents présents :
 - [Nom et Prénom des agents]
@@ -194,8 +189,7 @@ OBSERVATIONS COMPLÉMENTAIRES
   {
     id: "k9",
     label: "K9",
-    body: 
-    `DÉROULEMENT DE L'INTERPELLATION K9
+    body: `DÉROULEMENT DE L'INTERPELLATION K9
 
 Personne interpellée :
 - Nom, prénom : [Nom / Prénom]
@@ -209,7 +203,7 @@ Binôme K9 :
 
 La patrouille K9 composée de [Nom du maître-chien] est intervenue à la suite de [Motif de l'intervention] à [Lieu].
 
-Par la suite, une patrouille à pied a été formée pour effectuer des contrôles. Le chien a marqué / reniflé la personne, qui avait en sa possession [possession / résultat palpation].
+Par la suite, une patrouille à pied a été formée pour effectuer des contrôles. Le chien a [marqué / reniflé] la personne, qui avait en sa possession [possession / résultat palpation].
 
 
 COURSE / INTERPELLATION
@@ -242,8 +236,7 @@ OBSERVATIONS COMPLÉMENTAIRES
   {
     id: "braquage",
     label: "Bijouterie/Banque/Galerie d’art/Ammunation",
-    body: 
-    `DÉROULEMENT DE L'INTERPELLATION
+    body: `DÉROULEMENT DE L'INTERPELLATION
 
 Personne interpellée :
 - Nom, prénom : [Nom / Prénom]
@@ -251,7 +244,7 @@ Personne interpellée :
 Agents présents :
 - [Nom et Prénom des agents]
 
-La patrouille composée de XXX est intervenue à la suite d'un appel signalant un braquage dans une [Bijouterie / Banque / Galerie d’art / Ammunation] située à [Lieu].
+La patrouille composée de [Agents] est intervenue à la suite d'un appel signalant un braquage dans une [Bijouterie / Banque / Galerie d’art / Ammunation] située à [Lieu].
 
 À leur arrivée sur les lieux, plusieurs personnes étaient retenues en otage.
 - Nombre d'otages : [Chiffre]
@@ -288,6 +281,6 @@ const LINKED = /^(Aucun incident actif n[’']a été relié à cette interventi
 export function linkIncident(facts: string, inc: { title: string; location: string } | null) {
   const line = inc ? `Incident actif relié : « ${inc.title} » (${inc.location}).` : NONE;
   let out = LINKED.test(facts) ? facts.replace(LINKED, line) : `${facts.trimEnd()}\n\n${line}`;
-  if (inc) out = out.replace(/^Lieu : X$/m, `Lieu : ${inc.location}`);
+  if (inc) out = out.replace(/^Lieu : \[Lieu\]$/m, `Lieu : ${inc.location}`);
   return out;
 }
