@@ -43,7 +43,7 @@ L’individu s’est montré [coopératif / non coopératif] durant l’ensemble
 
 INTERROGATOIRE
 
-[Aucun interrogatoire n’a été réalisé dans le cadre de cette intervention. / Résumé de l'interrogatoire]`;
+[Aucun interrogatoire n’a été réalisé dans le cadre de cette intervention.]`;
 
 export type ReportTemplateId =
   | "default"
