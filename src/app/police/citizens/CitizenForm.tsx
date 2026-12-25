@@ -80,7 +80,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           <section className="card p-5">
             <SectionTitle icon={Phone}>Contact et domicile</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Téléphone" name="phone" type="tel" required inputMode="numeric" pattern="555-?[0-9]{6}" title="Format 555-123456, 6 chiffres après 555" placeholder="555-123456" onInput={limitPhone} defaultValue={val("phone", citizen?.phone) || "555-"} />
+              <Input label="Téléphone" name="phone" type="tel" required inputMode="numeric" pattern="555-?[0-9]+" title="Format 555- suivi de chiffres" placeholder="555-123456" defaultValue={val("phone", citizen?.phone) || "555-"} />
               <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
             </div>
           </section>
