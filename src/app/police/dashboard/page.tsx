@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ClipboardCheck, Gavel, Radio, type LucideIcon, Clock, FilePen, FileText, MapPin, NotebookPen, RotateCcw, Siren, UserRoundSearch, Users } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Gavel, Radio, type LucideIcon, Clock, FilePen, FileText, Hospital, Lock, NotebookPen, RotateCcw, Siren, UserRoundSearch, Users } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview, canFlagCitizen } from "@/lib/me";
@@ -61,6 +61,10 @@ export default async function Dashboard() {
   // Les fiches cochées « Most Wanted » par la SPV y figurent même sans mandat ; jamais un décédé
   for (const c of dir.citizens) if (c.mostWanted && !byCitizen.has(c.id)) byCitizen.set(c.id, { c, warrants: [] });
   const wanted = [...byCitizen.values()].filter((x) => !x.c.deceased).sort((a, b) => Number(!!b.c.mostWanted) - Number(!!a.c.mostWanted) || b.warrants.length - a.warrants.length);
+  // Rangée du bas : trois blocs, ou quatre quand des rapports sont à reprendre
+  const bottom = mine.length ? "fit:col-span-3" : "fit:col-span-4";
+  // Signalés en cellule ou à l'hôpital depuis leur fiche, le plus récent en premier
+  const held = dir.citizens.flatMap((c) => (c.held ? [{ c, held: c.held }] : [])).sort((a, b) => b.held.at.localeCompare(a.held.at));
 
   return (
     <div className="dash-fit">
@@ -86,9 +90,9 @@ export default async function Dashboard() {
       </section>
 
       {/* Sur ordinateur et tablette la grille remplit l'écran : une longue liste défile dans son bloc, pas la page */}
-      <div className="grid gap-5 lg:grid-cols-2 fit:min-h-0 fit:flex-1 fit:grid-cols-[1.3fr_1fr_1fr] fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
+      <div className="grid gap-5 lg:grid-cols-2 fit:min-h-0 fit:flex-1 fit:grid-cols-12 fit:grid-rows-[repeat(2,minmax(0,1fr))] fit:gap-3">
           <Panel
-            className="h-full fit:min-h-0"
+            className="h-full fit:col-span-4 fit:min-h-0"
             title="Incidents en cours"
             icon={Siren}
             action={
@@ -117,7 +121,7 @@ export default async function Dashboard() {
             )}
           </Panel>
           <Panel
-            className="h-full fit:min-h-0"
+            className="h-full fit:col-span-4 fit:min-h-0"
             title="Most wanted"
             icon={Siren}
             action={wanted.length ? <Badge tone="danger">{wanted.length}</Badge> : undefined}
@@ -145,7 +149,7 @@ export default async function Dashboard() {
           </Panel>
           {canReview(me) ? (
   <Panel
-            className="h-full fit:min-h-0"
+            className="h-full fit:col-span-4 fit:min-h-0"
             title="À vérifier"
             icon={ClipboardCheck}
             action={<Badge tone="accent">{toCheck.length}</Badge>}
@@ -173,7 +177,7 @@ export default async function Dashboard() {
             )}
           </Panel>
           ) : (
-            <Panel title="En vérification" icon={FileText} className="h-full fit:min-h-0" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
+            <Panel title="En vérification" icon={FileText} className="h-full fit:col-span-4 fit:min-h-0" action={<Badge tone="accent">{myWaiting.length}</Badge>}>
               {myWaiting.length ? (
                 <ul className="dash-list divide-y divide-line">
                   {myWaiting.map((r) => (
@@ -194,7 +198,7 @@ export default async function Dashboard() {
             </Panel>
           )}
           <Panel
-            className="h-full fit:min-h-0"
+            className={cn("h-full fit:min-h-0", bottom)}
             title="Attente de procédure"
             icon={UserRoundSearch}
             action={<Badge tone={waiting.length ? "warn" : "neutral"}>{waiting.length}</Badge>}
@@ -224,11 +228,43 @@ export default async function Dashboard() {
               <Empty>Aucun suspect sans rapport.</Empty>
             )}
           </Panel>
-          <Panel title="Mes notes" icon={NotebookPen} className={cn("h-full fit:min-h-0", !mine.length && "fit:col-span-2")}>
+          <Panel
+            className={cn("h-full fit:min-h-0", bottom)}
+            title="Cellules et hôpital"
+            icon={Hospital}
+            action={<Badge tone={held.length ? "warn" : "neutral"}>{held.length}</Badge>}
+          >
+            {held.length ? (
+              <ul className="dash-list divide-y divide-line">
+                {held.map(({ c, held: h }) => {
+                  const Icon = h.place === "Cellules Mission Row" ? Lock : Hospital;
+                  return (
+                    <li key={c.id}>
+                      <Link href={`/police/citizens/${c.id}`} className="row-link flex items-center gap-3 px-5 py-2">
+                        <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={32} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] font-medium">{fullName(c)}</span>
+                          <span className="flex items-center gap-1.5 text-[12.5px] text-text-2">
+                            <Icon aria-hidden className="size-3.5 shrink-0 text-warn" />
+                            <span className="truncate">
+                              {h.place} <span className="text-text-3">· {since(h.at)}</span>
+                            </span>
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <Empty>Personne en cellule ni à l&apos;hôpital.</Empty>
+            )}
+          </Panel>
+          <Panel title="Mes notes" icon={NotebookPen} className={cn("h-full fit:min-h-0", bottom)}>
             <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
           </Panel>
           {mine.length > 0 && (
-          <div id="reprendre" className="scroll-mt-24 lg:col-span-2 fit:col-span-1 fit:min-h-0">
+          <div id="reprendre" className="scroll-mt-24 lg:col-span-2 fit:col-span-3 fit:min-h-0">
           <Panel title="À reprendre" icon={RotateCcw} className="h-full fit:min-h-0">
             {(
               <ul className="dash-list divide-y divide-line">

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { canFlagCitizen, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { get, newId, put } from "@/lib/store";
-import type { Citizen } from "@/lib/data/types";
+import { HELD_PLACES, type Citizen, type HeldPlace } from "@/lib/data/types";
 import { LICENSES } from "./licenses";
 import { ETHNICITIES } from "./options";
 import { photoError } from "./photo";
@@ -80,6 +80,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     // Décédé et Most Wanted : seulement la SPV et les Lieutenants et plus, sinon on garde l'existant
     deceased: canFlagCitizen(me) ? form.get("deceased") === "on" || undefined : existing?.deceased,
     mostWanted: canFlagCitizen(me) ? form.get("mostWanted") === "on" || undefined : existing?.mostWanted,
+    held: existing?.held,
     homes: homes.length ? homes : undefined,
     photo,
     createdAt: existing?.createdAt ?? nowIso(),
@@ -107,6 +108,17 @@ export async function setCitizenPhoto(id: string, photo: string | null): Promise
   const bad = photo === null ? undefined : photoError(photo);
   if (bad) return { error: bad };
   await put<Citizen>("citizen", { ...c, photo: photo ?? undefined });
+  revalidatePath("/police", "layout");
+  return {};
+}
+
+/** Signale la personne en cellule ou à l'hôpital, ou retire le signalement (null). */
+export async function setCitizenHeld(id: string, place: HeldPlace | null): Promise<{ error?: string }> {
+  const me = await requireMe();
+  if (place !== null && !HELD_PLACES.includes(place)) return { error: "Choisissez un lieu de la liste." };
+  const c = await get<Citizen>("citizen", id);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  await put<Citizen>("citizen", { ...c, held: place ? { place, at: nowIso(), by: me.username } : undefined });
   revalidatePath("/police", "layout");
   return {};
 }

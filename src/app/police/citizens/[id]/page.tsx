@@ -1,5 +1,6 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
+import { HeldPicker } from "./HeldPicker";
 import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
 import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields, complaintAgainstFields } from "../../registry/specs";
 import { citizenOptions } from "../../registry/options";
@@ -148,6 +149,8 @@ async function CitizenView({
           <span className="font-semibold">Most Wanted.</span>
         </div>
       )}
+
+      <HeldPicker id={c.id} place={c.held?.place} detail={c.held && `Signalé par ${dir.agentName(c.held.by)} le ${formatDateTime(c.held.at)}`} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="order-2 min-w-0 lg:order-1">
