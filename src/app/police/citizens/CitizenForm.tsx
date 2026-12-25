@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BadgeCheck, Briefcase, Contact, House, IdCard, NotebookPen, Phone, type LucideIcon } from "lucide-react";
 import { useActionState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Citizen } from "@/lib/data/types";
@@ -56,7 +57,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
 
         <div className="space-y-5">
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Identité</h2>
+            <SectionTitle icon={Contact}>Identité</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Input label="Nom" name="lastName" required defaultValue={val("lastName", citizen?.lastName)} autoFocus={!citizen} />
               <Input label="Prénom" name="firstName" required defaultValue={val("firstName", citizen?.firstName)} />
@@ -67,7 +68,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Signalement</h2>
+            <SectionTitle icon={BadgeCheck}>Signalement</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Input label="Taille (cm)" name="height" type="number" min={100} max={250} required placeholder="180" defaultValue={val("height", citizen?.height)} />
               <Input label="Poids (kg)" name="weight" type="number" min={30} max={300} required placeholder="80" defaultValue={val("weight", citizen?.weight)} />
@@ -77,7 +78,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Contact et domicile</h2>
+            <SectionTitle icon={Phone}>Contact et domicile</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Téléphone" name="phone" type="tel" required inputMode="numeric" pattern="555-?[0-9]{6}" title="Format 555-123456, 6 chiffres après 555" placeholder="555-123456" onInput={limitPhone} defaultValue={val("phone", citizen?.phone) || "555-"} />
               <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
@@ -85,12 +86,12 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Lieux d&apos;habitation</h2>
+            <SectionTitle icon={House}>Lieux d&apos;habitation</SectionTitle>
             <HomesField initial={citizen?.homes} />
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Emploi et appartenance</h2>
+            <SectionTitle icon={Briefcase}>Emploi et appartenance</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Emploi ou entreprise" name="job" list="citizen-jobs" autoComplete="off" placeholder="Tapez pour chercher (ex. Weazel News)" defaultValue={val("job", citizen?.job)} hint="Les entreprises du registre sont proposées." />
               <datalist id="citizen-jobs">
@@ -103,7 +104,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Licences</h2>
+            <SectionTitle icon={IdCard}>Licences</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {licenses.map((l, i) => (
                 <Select key={l} label={l} name={`license${i}`} allowEmpty placeholder="Aucun" defaultValue={val(`license${i}`, lic(l))} options={["Valide", "Suspendue"]} />
@@ -112,7 +113,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-4 text-[14.5px] font-semibold">Notes</h2>
+            <SectionTitle icon={NotebookPen}>Notes</SectionTitle>
             <Textarea label="Notes sur le citoyen" name="notes" defaultValue={val("notes", citizen?.notes)} placeholder="Signes distinctifs, habitudes, informations utiles…" />
             {canFlag ? (
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
@@ -134,5 +135,17 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
         </div>
       </div>
     </form>
+  );
+}
+
+/** Titre de section avec la même icône ronde que les panneaux du MDT. */
+function SectionTitle({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <h2 className="mb-4 flex items-center gap-2.5 text-[14.5px] font-semibold">
+      <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-line-strong bg-raised text-text-2">
+        <Icon aria-hidden className="size-3.5" />
+      </span>
+      {children}
+    </h2>
   );
 }

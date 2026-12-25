@@ -10,7 +10,7 @@ import Link from "next/link";
 import { braceletCheck } from "../../registry/bracelets/checkin";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BadgeCheck, CalendarClock, MessageSquareWarning, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert, Send } from "lucide-react";
+import { BadgeCheck, CalendarClock, MessageSquareWarning, Landmark, Receipt, Watch, Contact, FolderOpen, History, IdCard, NotebookPen, Printer, TriangleAlert, Send, Gavel, FileText, Siren, Stamp, House, Car, Crosshair, Warehouse, ScrollText, MessagesSquare } from "lucide-react";
 import {
   ageAt,
   directory,
@@ -368,7 +368,7 @@ function Judicial({ d }: { d: CitizenData }) {
 
   return (
     <div className="space-y-5">
-      <Panel title="Casier judiciaire" action={<span className="text-[12.5px] text-text-3">Seuls les rapports jugés y figurent</span>}>
+      <Panel title="Casier judiciaire" icon={Gavel} action={<span className="text-[12.5px] text-text-3">Seuls les rapports jugés y figurent</span>}>
         {recordLines.length ? (
           <table className="w-full text-left text-[13.5px]">
             <thead>
@@ -396,7 +396,7 @@ function Judicial({ d }: { d: CitizenData }) {
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Rapports d'arrestation">
+        <Panel title="Rapports d'arrestation" icon={FileText}>
           {reports.length ? (
             <ul className="divide-y divide-line">
               {reports.map((r) => (
@@ -416,7 +416,7 @@ function Judicial({ d }: { d: CitizenData }) {
           )}
         </Panel>
 
-        <Panel title="Incidents">
+        <Panel title="Incidents" icon={Siren}>
           {incidents.length ? (
             <ul className="divide-y divide-line">
               {incidents.map(({ incident, role }) => (
@@ -434,7 +434,7 @@ function Judicial({ d }: { d: CitizenData }) {
           )}
         </Panel>
 
-        <Panel title="Mandats">
+        <Panel title="Mandats" icon={Stamp}>
           {warrants.length ? (
             <ul className="divide-y divide-line">
               {warrants.map((w) => (
@@ -452,7 +452,7 @@ function Judicial({ d }: { d: CitizenData }) {
           )}
         </Panel>
 
-        <Panel title="Bracelets">
+        <Panel title="Bracelets" icon={Watch}>
           {bracelets.length ? (
             <ul className="divide-y divide-line">
               {bracelets.map((b) => (
@@ -576,7 +576,7 @@ function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
   const homes = citizen.homes ?? [];
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Panel title="Lieux d'habitation" className="lg:col-span-2" action={<span className="tabular text-[12.5px] text-text-3">{homes.length}</span>}>
+      <Panel title="Lieux d'habitation" icon={House} className="lg:col-span-2" action={<span className="tabular text-[12.5px] text-text-3">{homes.length}</span>}>
         {homes.length ? (
           <ul className="divide-y divide-line">
             {homes.map((h) => (
@@ -590,7 +590,7 @@ function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
           <Empty>Aucun lieu d&apos;habitation. Ils se saisissent en modifiant le recensement.</Empty>
         )}
       </Panel>
-      <Panel title="Véhicules">
+      <Panel title="Véhicules" icon={Car}>
         {vehicles.length ? (
           <ul className="divide-y divide-line">
             {vehicles.map((v) => (
@@ -605,7 +605,7 @@ function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
           <Empty>Aucun véhicule.</Empty>
         )}
       </Panel>
-      <Panel title="Armes">
+      <Panel title="Armes" icon={Crosshair}>
         {weapons.length ? (
           <ul className="divide-y divide-line">
             {weapons.map((w) => (
@@ -621,7 +621,7 @@ function Assets({ d, citizen }: { d: CitizenData; citizen: Citizen }) {
         )}
       </Panel>
       {seizures.length > 0 && (
-        <Panel title="Véhicules saisis" className="lg:col-span-2" action={<Link href="/police/traffic/saisies" className="text-[13px] text-accent hover:underline">Saisies</Link>}>
+        <Panel title="Véhicules saisis" icon={Warehouse} className="lg:col-span-2" action={<Link href="/police/traffic/saisies" className="text-[13px] text-accent hover:underline">Saisies</Link>}>
           <ul className="divide-y divide-line">
             {seizures.map((z) => (
               <li key={z.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
@@ -655,8 +655,9 @@ function Statements({ d }: { d: CitizenData }) {
 function StatementPanel({ d, kind }: { d: CitizenData; kind: "Plainte" | "Déposition" | "Interrogatoire" }) {
   const list = d.statements.filter((s) => s.kind === kind);
   const title = { Plainte: "Plaintes", "Déposition": "Dépositions", Interrogatoire: "Interrogatoires" }[kind];
+  const icon = { Plainte: MessageSquareWarning, "Déposition": ScrollText, Interrogatoire: MessagesSquare }[kind];
   return (
-    <Panel title={title} action={<span className="tabular text-[12.5px] text-text-3">{list.length}</span>}>
+    <Panel title={title} icon={icon} action={<span className="tabular text-[12.5px] text-text-3">{list.length}</span>}>
       {list.length ? (
         <ul className="divide-y divide-line">
           {list.map((s) => {
