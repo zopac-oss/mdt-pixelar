@@ -408,17 +408,19 @@ main .grid > * {
 }
 
 /*
-  Tableau de bord : direction choisie par Kiwis, un bleu plus franc que le reste du MDT.
+  Tableau de bord : direction choisie par Kiwis, le bleu nuit de sa capture de référence.
+  Sa capture sature les couleurs : ces valeurs sont celles d'avant saturation, ne pas les relever sur l'image.
   Seules les variables changent ici, les composants restent les mêmes.
 */
-.dash {
-  --panel: #0c1c48;
-  --raised: #14306b;
-  --hover: #1c3b7c;
-  --line: #1e3368;
-  --line-strong: #2d4a8c;
-  --text-2: #a9b6d3;
-  --text-3: #8492b4;
+/* Le menu et la barre du haut prennent la même teinte tant que cette page est ouverte */
+:is(.dash, body:has(.dash)) {
+  --panel: #0f172a;
+  --raised: #1a2438;
+  --hover: #1b263c;
+  --line: #1f293b;
+  --line-strong: #303c52;
+  --text-2: #a3adbf;
+  --text-3: #7c879b;
 }
 .dash::before {
   content: "";
@@ -426,11 +428,11 @@ main .grid > * {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, #0a2356 0%, #071639 45%, #050e24 100%);
+  background: linear-gradient(180deg, #0e1629 0%, #0a1120 28%, #080e1b 55%, #080c18 100%);
 }
 /* Carte mise en avant : les rapports en cours de rédaction */
 .card.dash-strong {
-  background: linear-gradient(180deg, #113071, #0d2459);
+  background: linear-gradient(180deg, #111b30, #10192c);
   border-color: var(--line-strong);
 }
 

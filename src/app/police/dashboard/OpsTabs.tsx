@@ -45,7 +45,7 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
               }}
               className={cn(
                 "flex h-10 flex-auto shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
-                on ? "bg-hover text-text" : "text-text-2 hover:text-text",
+                on ? "bg-white/13 text-text" : "text-text-2 hover:text-text",
               )}
             >
               <span className="hidden @[44rem]:block">{t.icon}</span>

@@ -24,8 +24,8 @@ export function HomeBanner({ images, children }: { images: string[]; children: R
         />
       ))}
       {/* Voile sombre à gauche et en bas : le texte reste lisible quelle que soit la photo, le reste de l'image se voit */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,24,62,0.88)_0%,rgba(8,24,62,0.45)_45%,rgba(8,24,62,0)_100%)]" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[rgba(8,24,62,0.8)] to-transparent" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,15,29,0.88)_0%,rgba(9,15,29,0.45)_45%,rgba(9,15,29,0)_100%)]" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[rgba(9,15,29,0.8)] to-transparent" />
       <div className="flex min-h-[clamp(150px,24dvh,260px)] flex-wrap content-end items-end justify-between gap-4 px-5 pt-10 pb-5">{children}</div>
     </div>
   );
