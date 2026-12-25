@@ -85,6 +85,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | --- | --- | --- |
 | `citizen` | `Citizen` | `src/lib/data/types.ts` |
 | `report` (rapports d'arrestation) | `ArrestReport` | `src/lib/data/types.ts` |
+| `fingerprint` (photo des empreintes, `id` = celui du citoyen) | `Fingerprint` | `src/lib/data/types.ts` |
 | `ra-photo` | `ReportPhoto` | `src/lib/data/types.ts` |
 | `incident` | `Incident` (avec `IncidentInfo`) | `src/lib/data/types.ts` |
 | `vehicle`, `weapon`, `warrant`, `bracelet` | `Vehicle` (avec `companyId` pour la flotte d'une entreprise), `Weapon`, `Warrant`, `Bracelet` | `src/lib/data/types.ts` |

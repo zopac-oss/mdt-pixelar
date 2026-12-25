@@ -109,6 +109,7 @@ const byName = (a: Citizen, b: Citizen) => (a.lastName + a.firstName).localeComp
 export async function listCitizens() {
   return (await list<Citizen>("citizen")).sort(byName);
 }
+export const getFingerprint = (citizenId: string) => get<import("./types").Fingerprint>("fingerprint", citizenId);
 export const getCitizen = (id: string) => get<Citizen>("citizen", id);
 
 /* ---------- Rapports ---------- */

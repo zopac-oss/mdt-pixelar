@@ -13,6 +13,7 @@ import { neon } from "@neondatabase/serverless";
 export type Kind =
   | "agent-note"
   | "citizen"
+  | "fingerprint"
   | "report"
   | "incident"
   | "vehicle"

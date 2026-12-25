@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { canFlagCitizen, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { get, newId, put } from "@/lib/store";
-import { HELD_PLACES, type Citizen, type HeldPlace } from "@/lib/data/types";
+import { HELD_PLACES, type Citizen, type Fingerprint, type HeldPlace } from "@/lib/data/types";
 import { LICENSES } from "./licenses";
 import { ETHNICITIES } from "./options";
 import { photoError } from "./photo";
@@ -120,5 +120,21 @@ export async function setCitizenHeld(id: string, place: HeldPlace | null): Promi
   if (!c) return { error: "Ce citoyen n'existe plus." };
   await put<Citizen>("citizen", { ...c, held: place ? { place, at: nowIso(), by: me.username } : undefined });
   revalidatePath("/police", "layout");
+  return {};
+}
+
+/** Les empreintes doivent rester lisibles en grand : elles pèsent plus qu'une photo d'identité. */
+const FINGERPRINT_LIMIT = 700_000;
+
+/** Photo des empreintes : la pose, la remplace, ou la retire (null). L'ancienne photo reste dans le journal. */
+export async function setFingerprint(citizenId: string, src: string | null): Promise<{ error?: string }> {
+  const me = await requireMe();
+  const c = await get<Citizen>("citizen", citizenId);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  const bad = src === null ? undefined : photoError(src, FINGERPRINT_LIMIT);
+  if (bad) return { error: bad };
+  await trash("fingerprint", c.id, src ? "Empreintes remplacées" : "Empreintes retirées", () => `${c.firstName} ${c.lastName}`);
+  if (src) await put<Fingerprint>("fingerprint", { id: c.id, src, by: me.username, at: nowIso() });
+  revalidatePath(`/police/citizens/${c.id}`);
   return {};
 }

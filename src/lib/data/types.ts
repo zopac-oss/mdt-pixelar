@@ -65,6 +65,14 @@ export type Citizen = {
   photo?: string;
 };
 
+/** Empreintes d'un citoyen : une photo, rangée à part de sa fiche (id = id du citoyen). */
+export type Fingerprint = {
+  id: string;
+  src: string;
+  by: string;
+  at: string;
+};
+
 export const REPORT_STEPS = [
   "Brouillon",
   "Soumis",

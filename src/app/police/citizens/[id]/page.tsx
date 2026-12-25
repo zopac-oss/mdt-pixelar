@@ -1,5 +1,6 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
+import { FingerprintPhoto } from "./FingerprintPhoto";
 import { HeldPicker } from "./HeldPicker";
 import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
 import { braceletFields, warrantFields, prisonFields, reportOptions, statementFields, summonsFields, ticketFields, complaintAgainstFields } from "../../registry/specs";
@@ -19,6 +20,7 @@ import {
   fullName,
   getCharge,
   getCitizen,
+  getFingerprint,
   isOnRecord,
   listBracelets,
   listGroups,
@@ -56,6 +58,7 @@ const TABS = [
   { id: "judiciaire", label: "Judiciaire" },
   { id: "biens", label: "Biens" },
   { id: "declarations", label: "Déclarations" },
+  { id: "empreintes", label: "Empreintes" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -87,6 +90,7 @@ async function CitizenView({
     listReports(), listIncidents(), listWarrants(), listBracelets(), listVehicles(), listWeapons(), listStatements(), directory(), nowIso(), getMe(),
     listSimple("summons"), listSimple("ticket"), listSimple("prison"), listGroups(), listSeizures(),
   ]);
+  const prints = tab === "empreintes" ? await getFingerprint(c.id) : null;
   const data: CitizenData = {
     reports: allReports.filter((r) => r.citizenIds.includes(c.id)),
     incidents: allIncidents.flatMap((i) => {
@@ -115,6 +119,7 @@ async function CitizenView({
     judiciaire: data.reports.length + data.warrants.length + data.incidents.length + data.summons.length + data.tickets.length + data.prison.length + data.complaints.length,
     biens: data.vehicles.length + data.weapons.length + data.seizures.length,
     declarations: data.statements.length,
+    empreintes: 0,
   };
 
   return (
@@ -175,6 +180,9 @@ async function CitizenView({
           {tab === "judiciaire" && <Judicial d={data} />}
           {tab === "biens" && <Assets d={data} citizen={c} />}
           {tab === "declarations" && <Statements d={data} />}
+          {tab === "empreintes" && (
+            <FingerprintPhoto id={c.id} name={fullName(c)} src={prints?.src} detail={prints ? `Ajoutées par ${dir.agentName(prints.by)} le ${formatDateTime(prints.at)}` : undefined} />
+          )}
         </div>
 
         {/* Écran peu haut (tablette) : la colonne se cale par le bas, pour que tout reste atteignable en défilant */}
