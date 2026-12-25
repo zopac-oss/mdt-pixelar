@@ -1,5 +1,6 @@
 import { PhotoPaste } from "./PhotoPaste";
 import { CitizenActions } from "./CitizenActions";
+import { FingerprintId } from "./FingerprintId";
 import { FingerprintPhoto } from "./FingerprintPhoto";
 import { HeldPicker } from "./HeldPicker";
 import { prisonEnd, summonsStatus, type SimpleEntry } from "../../registry/simple";
@@ -291,6 +292,9 @@ function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
             </div>
           ))}
         </dl>
+        <div className="px-5 pb-5">
+          <FingerprintId key={c.id} citizenId={c.id} value={c.fingerprintId} />
+        </div>
       </Panel>
 
       <Panel title="Permis et licences" icon={IdCard}>
