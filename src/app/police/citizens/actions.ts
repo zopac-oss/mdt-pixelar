@@ -35,7 +35,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
   const hairColor = text(form, "hairColor");
   if (!hairColor) return { error: "Indiquez la couleur des cheveux.", values };
   const phone = text(form, "phone");
-  if (!/^555-?\d{3,6}$/.test(phone)) return { error: "Indiquez le téléphone au format 555-123456 (6 chiffres maximum après 555).", values };
+  if (!/^555-?\d{6}$/.test(phone)) return { error: "Indiquez le téléphone au format 555-123456 (6 chiffres après 555).", values };
   const job = text(form, "job");
   const homeIds = form.getAll("homeId").map(String);
   const homeKinds = form.getAll("homeKind").map(String);
