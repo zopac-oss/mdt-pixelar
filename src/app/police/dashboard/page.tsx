@@ -78,7 +78,6 @@ export default async function Dashboard() {
     .map((e) => ({ ...e, status: summonsStatus(e, now) }) as SimpleEntry)
     .filter((e) => e.status === "Envoyée" || e.status === "Passée")
     .sort((a, b) => Number(a.status === "Passée") - Number(b.status === "Passée") || (a.at ?? "").localeCompare(b.at ?? ""));
-  const next = summons.find((e) => e.status === "Envoyée" && e.at);
   const worn = allBracelets.filter((b) => b.status === "Actif" && b.endsAt > now);
   const trials = reports.filter((r) => r.status === "Transmis DOJ Division");
   const jailed = allPrison.filter((e) => e.status === "Incarcéré" && prisonEnd(e) > now).sort((a, b) => prisonEnd(a).localeCompare(prisonEnd(b)));
@@ -117,7 +116,7 @@ export default async function Dashboard() {
         <Shortcut
           icon={Activity}
           title="Incidents actifs"
-          text={incidents.length ? `${incidents.length} en cours` : "Consulter les opérations"}
+          text="Voir les opérations"
           href="/police/incidents"
         />
         <Shortcut icon={FileText} title="Rapports" text="Ouvrir le registre" href="/police/registry/arrest-reports" />
@@ -128,7 +127,7 @@ export default async function Dashboard() {
       <div className="grid gap-3">
         <section className="card flex flex-col">
           <CardTitle icon={UserRound} note={`${myWeek.length} ${myWeek.length > 1 ? "rapports envoyés" : "rapport envoyé"} en 7 jours`}>
-            Mon service
+            Rapports à suivre
           </CardTitle>
           {todo.length > TODO_SHOWN && (
             <Link
@@ -237,7 +236,7 @@ export default async function Dashboard() {
                 icon: <CalendarClock aria-hidden className="size-4" />,
                 count: summons.length,
                 content: (
-                  <OpsList title="Convocations" href="/police/registry/convocations" total={summons.length} icon={CalendarClock} empty="Aucune convocation en cours">
+                  <OpsList href="/police/registry/convocations" total={summons.length} icon={CalendarClock} empty="Aucune convocation en cours">
                     {summons.slice(0, SHOWN).map((e) => (
                       <Person
                         key={e.id}
@@ -255,9 +254,9 @@ export default async function Dashboard() {
                 id: "recherches",
                 label: "Recherchés",
                 icon: <Search aria-hidden className="size-4" />,
-                count: wanted.length,
+                // Sans nombre : il est déjà dans les chiffres du haut, qui ouvrent cet onglet
                 content: (
-                  <OpsList title="Personnes recherchées" href="/police/justice/mandats" total={wanted.length} icon={Search} empty="Personne n'est recherché">
+                  <OpsList href="/police/justice/mandats" total={wanted.length} icon={Search} empty="Personne n'est recherché">
                     {/* Toutes affichées : aucune autre page ne réunit mandats et fiches « Most Wanted » */}
                     {wanted.map(({ c, warrants: ws }) => (
                       <Person
@@ -278,7 +277,7 @@ export default async function Dashboard() {
                 icon: <Watch aria-hidden className="size-4" />,
                 count: worn.length,
                 content: (
-                  <OpsList title="Bracelets électroniques" href="/police/registry/bracelets" total={worn.length} icon={Watch} empty="Aucun bracelet posé">
+                  <OpsList href="/police/registry/bracelets" total={worn.length} icon={Watch} empty="Aucun bracelet posé">
                     {worn.slice(0, SHOWN).map((b) => {
                       const check = braceletCheck(b, now);
                       return (
@@ -300,7 +299,7 @@ export default async function Dashboard() {
                 icon: <Gavel aria-hidden className="size-4" />,
                 count: trials.length,
                 content: (
-                  <OpsList title="Rapports en attente de jugement" href="/police/registry/arrest-reports" total={trials.length} icon={Gavel} empty="Aucun jugement en attente">
+                  <OpsList href="/police/registry/arrest-reports" total={trials.length} icon={Gavel} empty="Aucun jugement en attente">
                     {trials.slice(0, SHOWN).map((r) => (
                       <li key={r.id}>
                         <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-2.5">
@@ -323,7 +322,7 @@ export default async function Dashboard() {
                 icon: <Landmark aria-hidden className="size-4" />,
                 count: jailed.length,
                 content: (
-                  <OpsList title="Prison fédérale" href="/police/registry/prison" total={jailed.length} icon={Landmark} empty="Personne en prison fédérale">
+                  <OpsList href="/police/registry/prison" total={jailed.length} icon={Landmark} empty="Personne en prison fédérale">
                     {jailed.slice(0, SHOWN).map((e) => (
                       <Person key={e.id} citizen={dir.citizen(e.citizen)} href="/police/registry/prison" detail={e.reason} end={`Sortie le ${formatDateTime(prisonEnd(e))}`} />
                     ))}
@@ -341,19 +340,17 @@ export default async function Dashboard() {
 
         <div>
           <section className="card overflow-hidden">
-            <CardTitle icon={Activity}>À suivre</CardTitle>
+            <CardTitle icon={Activity} count={incidents.length || undefined}>Incidents en cours</CardTitle>
             <div className="grid gap-2 px-3 pb-3">
-              <Next label="Prochaine convocation" href={next ? "/police/registry/convocations" : undefined} title={next ? dir.citizenName(next.citizen) : "Aucune convocation à venir"}>
-                {next?.at ? `${formatDateTime(new Date(next.at).toISOString())}${next.place ? ` · ${next.place}` : ""}` : "Les prochains rendez-vous apparaîtront ici."}
-              </Next>
+              {!incidents.length && <p className="px-2 pb-1 text-[13.5px] text-text-2">Aucun incident en cours.</p>}
               {incidents.slice(0, 3).map((i) => {
                 const hostages = i.people.filter((p) => p.role === "Otage").length;
                 return (
-                  <Next key={i.id} label="Incident en cours" href={`/police/incidents/${i.id}`} title={incidentTitle(i, groups)}>
+                  <IncidentCard key={i.id} href={`/police/incidents/${i.id}`} title={incidentTitle(i, groups)}>
                     {hostages > 0 && <span className="text-danger">{hostages > 1 ? `${hostages} otages` : "1 otage"} · </span>}
                     {i.location && `${i.location} · `}
                     {since(i.openedAt)}
-                  </Next>
+                  </IncidentCard>
                 );
               })}
             </div>
@@ -371,9 +368,9 @@ export default async function Dashboard() {
   );
 }
 
-/** Lignes affichées par onglet ; au-delà, « Tout voir » ouvre le registre. */
+/** Lignes affichées par onglet ; au-delà, le lien du bas ouvre le registre. */
 const SHOWN = 6;
-/** Rapports affichés dans « Mon service ». */
+/** Rapports affichés dans « Rapports à suivre ». */
 const TODO_SHOWN = 8;
 
 function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIcon; label: string; value: number; hint?: string; href?: string; tone?: "danger" }) {
@@ -476,15 +473,9 @@ function Fold({ icon: Icon, title, status, none, children }: { icon: LucideIcon;
   );
 }
 
-function OpsList({ title, href, total, icon: Icon, empty, children }: { title: string; href: string; total: number; icon: LucideIcon; empty: string; children: ReactNode }) {
+function OpsList({ href, total, icon: Icon, empty, children }: { href: string; total: number; icon: LucideIcon; empty: string; children: ReactNode }) {
   return (
     <>
-      <div className="flex items-center justify-between gap-4 px-5 pt-1 pb-2">
-        <h3 className="text-[14.5px] font-semibold tracking-[-0.01em]">{title}</h3>
-        <Link href={href} className="-my-2 py-2 text-[13px] text-accent-ink underline-offset-4 hover:underline">
-          Tout voir
-        </Link>
-      </div>
       {total ? (
         <ul className="divide-y divide-line pb-2">{children}</ul>
       ) : (
@@ -493,6 +484,10 @@ function OpsList({ title, href, total, icon: Icon, empty, children }: { title: s
           {empty}
         </div>
       )}
+      {/* L'onglet ouvert sert de titre : pas de second titre au-dessus de la liste */}
+      <Link href={href} className="row-link mt-auto border-t border-line px-5 py-3 text-center text-[13px] text-accent-ink">
+        Ouvrir le registre
+      </Link>
     </>
   );
 }
@@ -516,20 +511,11 @@ function Person({ citizen, href, detail, end, badge }: { citizen?: Citizen; href
   );
 }
 
-function Next({ label, title, href, children }: { label: string; title: string; href?: string; children: ReactNode }) {
-  const cls = "block rounded-[var(--radius)] bg-white/5 px-3.5 py-3";
-  const content = (
-    <>
-      <span className="block text-[12px] text-text-3">{label}</span>
-      <span className="mt-0.5 line-clamp-2 text-[13.5px] font-semibold [overflow-wrap:anywhere]">{title}</span>
+function IncidentCard({ title, href, children }: { title: string; href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="block rounded-[var(--radius)] bg-white/5 px-3.5 py-3 transition-colors duration-150 hover:bg-white/10">
+      <span className="line-clamp-2 text-[13.5px] font-semibold [overflow-wrap:anywhere]">{title}</span>
       <span className="mt-0.5 block text-[12.5px] text-text-2">{children}</span>
-    </>
-  );
-  return href ? (
-    <Link href={href} className={cn(cls, "transition-colors duration-150 hover:bg-white/10")}>
-      {content}
     </Link>
-  ) : (
-    <div className={cls}>{content}</div>
   );
 }

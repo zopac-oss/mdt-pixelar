@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type OpsTab = { id: string; label: string; icon: ReactNode; count: number; content: ReactNode };
+export type OpsTab = { id: string; label: string; icon: ReactNode; count?: number; content: ReactNode };
 
 /** Onglets du suivi opérationnel : une barre de pastilles. Un lien « #id » de la page ouvre l'onglet du même nom. */
 export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
@@ -50,7 +50,9 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
             >
               <span className="hidden @[44rem]:block">{t.icon}</span>
               {t.label}
-              <span className={cn("tabular rounded-full px-1.5 text-[11.5px] leading-5", on ? "bg-white/12" : "bg-white/7")}>{t.count}</span>
+              {t.count !== undefined && (
+                <span className={cn("tabular rounded-full px-1.5 text-[11.5px] leading-5", on ? "bg-white/12" : "bg-white/7")}>{t.count}</span>
+              )}
             </button>
           );
         })}
