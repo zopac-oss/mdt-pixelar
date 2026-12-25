@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Activity, CalendarClock, ChevronRight, ClipboardCheck, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Radar, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
+import { Activity, CalendarClock, ChevronRight, ClipboardCheck, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Radio, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listBracelets, listGroups, listReports, listSimple, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canFlagCitizen } from "@/lib/me";
@@ -119,7 +119,7 @@ export default async function Dashboard() {
       </nav>
 
       <section aria-label="Suivi opérationnel" className="card mt-3 flex flex-col overflow-hidden lg:min-h-0 lg:flex-[3_1_0%]">
-          <CardTitle icon={Radar}>Suivi opérationnel</CardTitle>
+          <CardTitle icon={Radio}>Suivi opérationnel</CardTitle>
           <OpsTabs
             tabs={[
               {
