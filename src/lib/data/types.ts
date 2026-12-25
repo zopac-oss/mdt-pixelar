@@ -56,6 +56,8 @@ export type Citizen = {
   mostWanted?: boolean;
   /** Actuellement en cellule ou à l'hôpital : signalé depuis la fiche, affiché sur le tableau de bord. */
   held?: { place: HeldPlace; at: string; by: string };
+  /** Identifiant du relevé d'empreintes (ex. « #09430 »), saisi dans les coordonnées de la fiche. */
+  fingerprintId?: string;
   /** Lieux d'habitation : location ou achat. */
   homes?: { id: string; address: string; kind: "Location" | "Achat" }[];
   address?: string;

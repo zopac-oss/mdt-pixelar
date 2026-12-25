@@ -81,6 +81,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     deceased: canFlagCitizen(me) ? form.get("deceased") === "on" || undefined : existing?.deceased,
     mostWanted: canFlagCitizen(me) ? form.get("mostWanted") === "on" || undefined : existing?.mostWanted,
     held: existing?.held,
+    fingerprintId: existing?.fingerprintId,
     homes: homes.length ? homes : undefined,
     photo,
     createdAt: existing?.createdAt ?? nowIso(),
@@ -136,5 +137,15 @@ export async function setFingerprint(citizenId: string, src: string | null): Pro
   await trash("fingerprint", c.id, src ? "Empreintes remplacées" : "Empreintes retirées", () => `${c.firstName} ${c.lastName}`);
   if (src) await put<Fingerprint>("fingerprint", { id: c.id, src, by: me.username, at: nowIso() });
   revalidatePath(`/police/citizens/${c.id}`);
+  return {};
+}
+
+/** Identifiant de l'empreinte, texte libre ; vide pour l'effacer. */
+export async function setFingerprintId(citizenId: string, value: string): Promise<{ error?: string }> {
+  await requireMe();
+  const c = await get<Citizen>("citizen", citizenId);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  await put<Citizen>("citizen", { ...c, fingerprintId: String(value).trim().slice(0, 40) || undefined });
+  revalidatePath("/police", "layout");
   return {};
 }

@@ -13,7 +13,7 @@ export default async function CitizensPage() {
   const rows = citizens.map((c) => ({
     id: c.id,
     name: `${c.lastName} ${c.firstName}`,
-    search: `${c.firstName} ${c.lastName} ${c.phone ?? ""} ${c.job ?? ""} ${c.affiliation ?? ""}`,
+    search: `${c.firstName} ${c.lastName} ${c.phone ?? ""} ${c.job ?? ""} ${c.affiliation ?? ""} ${c.fingerprintId ?? ""}`,
     birth: `${formatDate(c.birthDate)} · ${ageAt(c.birthDate, now)} ans`,
     phone: c.phone,
     job: c.job,
