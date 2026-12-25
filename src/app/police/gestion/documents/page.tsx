@@ -15,6 +15,8 @@ const PRESETS: Preset[] = [
   { file: "tampon-command-staff.svg", label: "Command Staff", kind: "stamp" },
   { file: "tampon-traffic.svg", label: "Traffic Division", kind: "stamp" },
   { file: "tampon-metro.svg", label: "Metropolitan Division", kind: "stamp" },
+  { file: "tampon-k9.svg", label: "K9", kind: "stamp" },
+  { file: "tampon-bomb-squad.svg", label: "Bomb Squad", kind: "stamp" },
   { file: "tampon-academy.svg", label: "Police Academy", kind: "stamp" },
   { file: "tampon-copie-conforme.svg", label: "Copie conforme", kind: "stamp" },
   { file: "tampon-confidentiel.svg", label: "Confidentiel", kind: "stamp" },
@@ -23,6 +25,8 @@ const PRESETS: Preset[] = [
   { file: "filigrane-doj.svg", label: "Filigrane DOJ Division", kind: "watermark" },
   { file: "filigrane-division-doj.svg", label: "Filigrane DOJ Division", kind: "watermark" },
   { file: "filigrane-academy.svg", label: "Filigrane Police Academy", kind: "watermark" },
+  { file: "filigrane-k9.svg", label: "Filigrane K9", kind: "watermark" },
+  { file: "filigrane-bomb-squad.svg", label: "Filigrane Bomb Squad", kind: "watermark" },
 ];
 
 export const metadata: Metadata = { title: "Documents imprimés" };
@@ -53,7 +57,7 @@ async function Documents() {
       <section aria-labelledby="modeles" className="mt-8">
         <h2 id="modeles" className="text-[15px] font-semibold">Modèles par pôle</h2>
         <p className="mt-1 mb-4 text-[13px] text-text-2">
-          Un clic pose le modèle comme tampon ou filigrane du service. Les mandats prennent tout seuls le tampon du Tribunal à côté de la signature du juge.
+          Un clic pose le modèle comme tampon ou filigrane du service. Les rapports du K9 et du Bomb Squad prennent tout seuls les leurs, et les mandats le tampon du Tribunal à côté de la signature du juge.
         </p>
         <StampGallery presets={PRESETS} />
       </section>

@@ -33,6 +33,8 @@ export const PLATOONS = [
     role: "D Platoon",
     name: "Platoon D",
     code: "BS",
+    /** Tampon et filigrane propres au pôle (public/tampons) ; sans ce champ : ceux de la Metro. */
+    seal: "bomb-squad",
     unit: "Bomb Squad",
     mission: "Explosifs et neutralisation.",
     ranks: ["Lieutenant BS", "Sergeant BS", "Senior Bomb Technician", "Bomb Technician", "Bomb Technician Trainee"],
@@ -43,6 +45,7 @@ export const PLATOONS = [
     role: "K9 Platoon",
     name: "Platoon K9",
     code: "K9",
+    seal: "k9",
     unit: "Canine Operations",
     mission: "Détection canine : armes, stupéfiants, explosifs.",
     ranks: ["Lieutenant K9", "Sergeant K9", "Officer K9", "Officer Trainee K9"],
@@ -64,6 +67,12 @@ export const PLATOON_ROLES: string[] = PLATOONS.map((p) => p.role);
 export const platoon = (slug: string | undefined) => PLATOONS.find((p) => p.slug === slug);
 /** Couleur du pôle, comme sur l'organigramme (bleu B, vert C, rouge D, jaune K9, violet H). */
 export const poleColor = (slug: string | undefined) => platoon(slug)?.color ?? "#5b9cff";
+
+/** Tampon et filigrane des documents du pôle (indéfinis : ceux de la Metropolitan Division). */
+export function poleSeal(slug: string | undefined): { stamp?: string; watermark?: string } {
+  const p = platoon(slug);
+  return p && "seal" in p ? { stamp: `/tampons/tampon-${p.seal}.svg`, watermark: `/tampons/filigrane-${p.seal}.svg` } : {};
+}
 
 /** Commandement de la division, au-dessus des pôles. */
 export const COMMAND = [

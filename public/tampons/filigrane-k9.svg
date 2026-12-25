@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs>
+  <path id="t" d="M59.05,251.30 A150,150 0 1 1 340.95,251.30"/>
+  <path id="b" d="M55.29,252.67 A154,154 0 0 0 344.71,252.67"/>
+</defs>
+<g font-family="Georgia, 'Times New Roman', serif">
+  <circle cx="200" cy="200" r="192" fill="none" stroke="#1c2b47" stroke-width="8"/>
+  <circle cx="200" cy="200" r="180" fill="none" stroke="#1c2b47" stroke-width="2"/>
+  <circle cx="200" cy="200" r="116" fill="none" stroke="#1c2b47" stroke-width="3"/>
+  <text font-size="30.0" font-weight="700" fill="#1c2b47" letter-spacing="2"><textPath href="#t" startOffset="50%" text-anchor="middle">CANINE OPERATIONS</textPath></text>
+  <text font-size="14.1" font-weight="700" fill="#1c2b47" letter-spacing="2" dominant-baseline="hanging"><textPath href="#b" startOffset="50%" text-anchor="middle">LOS SANTOS POLICE DEPARTMENT</textPath></text>
+  <polygon points="51.5,244.0 54.0,250.6 61.0,250.9 55.5,255.3 57.4,262.1 51.5,258.2 45.7,262.1 47.5,255.3 42.0,250.9 49.1,250.6" fill="#1c2b47"/>
+  <polygon points="348.5,244.0 350.9,250.6 358.0,250.9 352.5,255.3 354.3,262.1 348.5,258.2 342.6,262.1 344.5,255.3 339.0,250.9 346.0,250.6" fill="#1c2b47"/>
+  <g fill="#1c2b47" transform="translate(200 174) scale(1.12)">
+  <ellipse cx="-39" cy="-6" rx="11" ry="16" transform="rotate(-24 -39 -6)"/>
+  <ellipse cx="-15" cy="-31" rx="12" ry="18" transform="rotate(-8 -15 -31)"/>
+  <ellipse cx="15" cy="-31" rx="12" ry="18" transform="rotate(8 15 -31)"/>
+  <ellipse cx="39" cy="-6" rx="11" ry="16" transform="rotate(24 39 -6)"/>
+  <path d="M0 -6 C14 -6 20 6 28 16 C38 28 32 45 17 44 C10 43.5 6 41 0 41 C-6 41 -10 43.5 -17 44 C-32 45 -38 28 -28 16 C-20 6 -14 -6 0 -6 Z"/>
+</g><text x="200" y="278" font-size="52" font-weight="900" text-anchor="middle" fill="#1c2b47" letter-spacing="4">K9</text>
+</g>
+</svg>
