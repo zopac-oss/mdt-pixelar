@@ -91,7 +91,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           </section>
 
           <section className="card p-5">
-            <SectionTitle icon={Briefcase}>Emploi et appartenance</SectionTitle>
+            <SectionTitle icon={Briefcase}>Emploi, appartenance et empreinte</SectionTitle>
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Emploi ou entreprise" name="job" list="citizen-jobs" autoComplete="off" placeholder="Tapez pour chercher (ex. Weazel News)" defaultValue={val("job", citizen?.job)} hint="Les entreprises du registre sont proposées." />
               <datalist id="citizen-jobs">
@@ -100,6 +100,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
                 ))}
               </datalist>
               <Input label="Appartenance" name="affiliation" placeholder="Gang, organisation…" defaultValue={val("affiliation", citizen?.affiliation)} />
+              <Input label="Identifiant empreinte" name="fingerprintId" maxLength={40} autoComplete="off" spellCheck={false} placeholder="Ex. #09430" defaultValue={val("fingerprintId", citizen?.fingerprintId)} />
             </div>
           </section>
 

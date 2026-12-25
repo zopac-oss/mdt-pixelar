@@ -285,6 +285,7 @@ function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
             ["Date de naissance", c.birthDate ? `${formatDate(c.birthDate)} · ${ageAt(c.birthDate, now)} ans` : undefined],
             ["Adresse", c.address],
             ["Appartenance", c.affiliation],
+            ...(c.fingerprintId ? [["Identifiant empreinte", c.fingerprintId] as const] : []),
           ] as const).map(([k, v]) => (
             <div key={k}>
               <dt className="text-[12.5px] text-text-3">{k}</dt>
@@ -292,9 +293,11 @@ function Identity({ c, now, d }: { c: Citizen; now: string; d: CitizenData }) {
             </div>
           ))}
         </dl>
-        <div className="px-5 pb-5">
-          <FingerprintId key={c.id} citizenId={c.id} value={c.fingerprintId} />
-        </div>
+        {!c.fingerprintId && (
+          <div className="px-5 pb-5">
+            <FingerprintId key={c.id} citizenId={c.id} />
+          </div>
+        )}
       </Panel>
 
       <Panel title="Permis et licences" icon={IdCard}>

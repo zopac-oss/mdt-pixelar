@@ -4,29 +4,25 @@ import { useId, useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { setFingerprintId } from "../actions";
 
-/** Case « Identifiant empreinte » des coordonnées : s'écrit directement dans la fiche, avec un bouton pour enregistrer. */
-export function FingerprintId({ citizenId, value = "" }: { citizenId: string; value?: string }) {
+/**
+ * Case « Identifiant empreinte » des coordonnées, tant que rien n'est enregistré.
+ * Une fois enregistré, la page l'affiche en texte comme les autres infos ; il se corrige dans « Modifier la fiche ».
+ */
+export function FingerprintId({ citizenId }: { citizenId: string }) {
   const id = useId();
-  const [text, setText] = useState(value);
-  const [saved, setSaved] = useState(value);
+  const [text, setText] = useState("");
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const next = text.trim();
-  const dirty = next !== saved;
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!dirty) return;
+        if (!next) return;
         start(async () => {
           try {
-            const res = await setFingerprintId(citizenId, next);
-            setError(res.error);
-            if (!res.error) {
-              setSaved(next);
-              setText(next);
-            }
+            setError((await setFingerprintId(citizenId, next)).error);
           } catch {
             setError("L'identifiant n'a pas été enregistré, réessayez.");
           }
@@ -46,7 +42,7 @@ export function FingerprintId({ citizenId, value = "" }: { citizenId: string; va
           placeholder="Ex. #09430"
           className="tabular h-10 w-full min-w-0 max-w-64 rounded-md border border-line bg-raised px-3 text-[14.5px] outline-none transition-colors duration-150 placeholder:text-text-3 hover:border-line-strong focus:border-accent focus:bg-panel disabled:opacity-50"
         />
-        {dirty && (
+        {next && (
           <button type="submit" disabled={pending} className="btn btn-primary h-10 shrink-0">
             <Check aria-hidden className="size-4" />
             {pending ? "Enregistrement…" : "Enregistrer"}
