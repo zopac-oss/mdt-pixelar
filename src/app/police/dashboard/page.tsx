@@ -5,8 +5,7 @@ import { Activity, CalendarClock, ChevronRight, ClipboardCheck, FilePen, FileTex
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listBracelets, listGroups, listReports, listSimple, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canFlagCitizen } from "@/lib/me";
-import { get, list } from "@/lib/store";
-import type { Seen } from "@/lib/seen";
+import { get } from "@/lib/store";
 import { NotePad } from "./NotePad";
 import { HomeBanner } from "./HomeBanner";
 import { HOME_IMAGES, serviceDocs } from "@/lib/service";
@@ -26,13 +25,12 @@ export default async function Dashboard() {
   const [reports, allIncidents, warrants, dir, groups] = await Promise.all([listReports(), activeIncidents(), activeWarrants(), directory(), listGroups()]);
   // Incidents de son service et ceux que l'autre service a partagés
   const incidents = allIncidents.filter((i) => canSeeIncident(me, i));
-  const [note, seen, docs] = await Promise.all([get<DashNote>("dash-note", me.username), list<Seen>("agent-seen"), serviceDocs()]);
+  const [note, docs] = await Promise.all([get<DashNote>("dash-note", me.username), serviceDocs()]);
   const chosen = HOME_IMAGES.filter((h) => docs[h]).map((h) => `/api/service-image/${h}?v=${encodeURIComponent(docs.updatedAt ?? "")}`);
   // Sans photo choisie par le service : les fonds dessinés du MDT
   const backgrounds = chosen.length ? chosen : ["/fonds/fond-skyline.svg", "/fonds/fond-patrouille.svg", "/fonds/fond-carte.svg", "/fonds/fond-cote.svg"];
   const now = await nowIso();
   const nowMs = Date.parse(now);
-  const online = seen.filter((x) => nowMs - Date.parse(x.at) < 3600000).length;
   const since = (iso: string) => {
     const m = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 60000));
     if (m >= 2880) return `depuis ${Math.floor(m / 1440)} jours`;
@@ -102,10 +100,9 @@ export default async function Dashboard() {
           tone="danger"
           label="Personnes recherchées"
           value={wanted.length}
-          hint={`${warrants.length} ${warrants.length > 1 ? "mandats actifs" : "mandat actif"}`}
           href="#recherches"
         />
-        <Figure icon={Shield} label="Effectifs du service" value={staff} hint={`${online} en ligne`} href={canFlagCitizen(me) ? "/police/organization" : undefined} />
+        <Figure icon={Shield} label="Effectifs du service" value={staff} href={canFlagCitizen(me) ? "/police/organization" : undefined} />
       </section>
 
       <nav aria-label="Accès rapides" className="mt-3 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
@@ -330,7 +327,7 @@ export default async function Dashboard() {
 /** Lignes affichées par onglet ; au-delà, le lien du bas ouvre le registre. */
 const SHOWN = 6;
 
-function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIcon; label: string; value: number; hint?: string; href?: string; tone?: "danger" }) {
+function Figure({ icon: Icon, label, value, href, tone }: { icon: LucideIcon; label: string; value: number; href?: string; tone?: "danger" }) {
   const cls = "group flex items-center gap-4 border-line px-5 py-3.5 max-sm:not-last:border-b sm:py-1.5 sm:not-last:border-r compact:gap-3 compact:py-1";
   const content = (
     <>
@@ -344,10 +341,7 @@ function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIc
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12.5px] text-text-2">{label}</span>
-        <span className="flex items-baseline gap-2.5">
-          <span className="tabular text-[26px] compact:text-[20px] leading-tight font-semibold tracking-[-0.02em]">{value}</span>
-          {hint && <span className="truncate text-[12.5px] text-text-3">{hint}</span>}
-        </span>
+        <span className="block tabular text-[26px] compact:text-[20px] leading-tight font-semibold tracking-[-0.02em]">{value}</span>
       </span>
       {href && <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3 max-xl:hidden transition-colors duration-150 group-hover:text-text" />}
     </>
