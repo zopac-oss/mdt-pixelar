@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { FilePen, Hospital, Lock } from "lucide-react";
-import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listGroups, listReports, nowIso, type Citizen, type Warrant } from "@/lib/data";
+import { Activity, CalendarClock, ChevronDown, ChevronRight, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Search, Shield, UserRound, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
+import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listBracelets, listGroups, listReports, listSimple, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canReview, canFlagCitizen } from "@/lib/me";
 import { get, list } from "@/lib/store";
@@ -15,6 +15,9 @@ import { Avatar, Badge, StatusBadge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
 import { cn } from "@/lib/cn";
 import { canSeeIncident } from "../incidents/access";
+import { braceletCheck } from "../registry/bracelets/checkin";
+import { prisonEnd, summonsStatus, type SimpleEntry } from "../registry/simple";
+import { OpsTabs } from "./OpsTabs";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -27,21 +30,22 @@ export default async function Dashboard() {
   const chosen = HOME_IMAGES.filter((h) => docs[h]).map((h) => `/api/service-image/${h}?v=${encodeURIComponent(docs.updatedAt ?? "")}`);
   // Sans photo choisie par le service : les fonds dessinés du MDT
   const backgrounds = chosen.length ? chosen : ["/fonds/fond-skyline.svg", "/fonds/fond-patrouille.svg", "/fonds/fond-carte.svg", "/fonds/fond-cote.svg"];
-  const nowMs = Date.parse(await nowIso());
+  const now = await nowIso();
+  const nowMs = Date.parse(now);
   const online = seen.filter((x) => nowMs - Date.parse(x.at) < 3600000).length;
   const since = (iso: string) => {
     const m = Math.max(0, Math.round((nowMs - Date.parse(iso)) / 60000));
     if (m >= 2880) return `depuis ${Math.floor(m / 1440)} jours`;
     return m < 60 ? `depuis ${m} min` : `depuis ${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`;
   };
-  const mine = reports.filter((r) => r.authorId === me.username && (r.status === "Refusé" || r.status === "Brouillon"));
-  const toCheck = canReview(me) ? reports.filter((r) => r.status === "Soumis") : [];
-  const weekAgo = new Date(await nowIso()).getTime() - 7 * 86400000;
+  // À faire par l'agent : ses rapports refusés, puis ceux à vérifier (DOJ Division) ou ceux qu'il a envoyés
+  const drafts = reports.filter((r) => r.authorId === me.username && r.status === "Brouillon");
+  const refused = reports.filter((r) => r.authorId === me.username && r.status === "Refusé");
+  const weekAgo = nowMs - 7 * 86400000;
   const myWeek = reports.filter((r) => r.authorId === me.username && r.status !== "Brouillon" && new Date(r.createdAt).getTime() > weekAgo);
-  const myWaiting = reports.filter((r) => r.authorId === me.username && r.status === "Soumis");
-  // Ceux qui valident voient les rapports à vérifier, les autres leurs rapports envoyés
-  const reviewing = canReview(me) ? toCheck : myWaiting;
-  // Most wanted : un citoyen par carte, les dangereux puis ceux qui ont le plus de mandats.
+  const reviewing = reports.filter((r) => r.status === "Soumis" && (canReview(me) || r.authorId === me.username));
+  const todo = [...refused, ...reviewing];
+  // Recherchés : un citoyen par ligne, les « Most Wanted » puis ceux qui ont le plus de mandats.
   const byCitizen = new Map<string, { c: Citizen; warrants: Warrant[] }>();
   for (const w of warrants) {
     const c = dir.citizen(w.citizenId);
@@ -60,248 +64,472 @@ export default async function Dashboard() {
         return { key: `${i.id}:${p.citizenId}`, incident: i, role: p.role, citizen: c, name: c ? fullName(c) : (p.name ?? "Inconnu") };
       }),
   );
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date(await nowIso())));
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date(nowMs)));
   const hello = hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
-  const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(new Date(nowMs));
   // Les fiches cochées « Most Wanted » par la SPV y figurent même sans mandat ; jamais un décédé
   for (const c of dir.citizens) if (c.mostWanted && !byCitizen.has(c.id)) byCitizen.set(c.id, { c, warrants: [] });
   const wanted = [...byCitizen.values()].filter((x) => !x.c.deceased).sort((a, b) => Number(!!b.c.mostWanted) - Number(!!a.c.mostWanted) || b.warrants.length - a.warrants.length);
   // Signalés en cellule ou à l'hôpital depuis leur fiche, le plus récent en premier
   const held = dir.citizens.flatMap((c) => (c.held ? [{ c, held: c.held }] : [])).sort((a, b) => b.held.at.localeCompare(a.held.at));
 
+  // Suivi opérationnel : mêmes règles d'affichage que les registres (statuts calculés selon l'heure)
+  const [allSummons, allBracelets, allPrison] = await Promise.all([listSimple("summons"), listBracelets(), listSimple("prison")]);
+  const summons = allSummons
+    .map((e) => ({ ...e, status: summonsStatus(e, now) }) as SimpleEntry)
+    .filter((e) => e.status === "Envoyée" || e.status === "Passée")
+    .sort((a, b) => Number(a.status === "Passée") - Number(b.status === "Passée") || (a.at ?? "").localeCompare(b.at ?? ""));
+  const next = summons.find((e) => e.status === "Envoyée" && e.at);
+  const worn = allBracelets.filter((b) => b.status === "Actif" && b.endsAt > now);
+  const trials = reports.filter((r) => r.status === "Transmis DOJ Division");
+  const jailed = allPrison.filter((e) => e.status === "Incarcéré" && prisonEnd(e) > now).sort((a, b) => prisonEnd(a).localeCompare(prisonEnd(b)));
+  const staff = dir.agents.filter((a) => a.status === "Actif" && a.service === (me.service ?? "LSPD")).length;
+
   return (
-    <div className="dash-fit">
-      <HomeBanner
-        images={backgrounds}
-        footer={
-          /* Chiffres du service : une seule bande au pied de la photo, chaque chiffre ouvre sa page */
-          <section aria-label="Chiffres du service" className="grid grid-cols-2 sm:grid-cols-4">
-            <Stat label="Incidents en cours" value={incidents.length} href="/police/incidents" alert />
-            <Stat label="Mandats actifs" value={warrants.length} href="/police/registry/warrants" />
-            <Stat label="Agents en ligne" value={online} href={canFlagCitizen(me) ? "/police/organization" : undefined} />
-            <Stat label={"Mes rapports (7\u00a0j)"} value={myWeek.length} href="/police/registry/arrest-reports" />
-          </section>
-        }
-      >
+    <div className="dash">
+      <HomeBanner images={backgrounds}>
         <div className="min-w-0">
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-balance">
-            {hello} {me.firstName}
-          </h1>
-          <p className="mt-1 text-[14px] text-text-2 first-letter:uppercase">{today}</p>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-balance">Tableau de bord</h1>
+          <p className="mt-1 text-[14px] text-text-2">
+            {hello} {me.firstName}, voici ce qui demande votre attention pendant ce service.
+          </p>
         </div>
-        <Link href="/police/registry/arrest-reports/nouveau" className="btn btn-primary h-11!">
+        <Link href="/police/registry/arrest-reports/nouveau" className="btn h-11! bg-white px-5! font-semibold! text-[#0b1a3d] hover:bg-[#dfe9ff]">
           <FilePen aria-hidden className="size-4" />
           Rédiger un rapport
         </Link>
       </HomeBanner>
 
-      {/*
-        Trois colonnes : le terrain, les personnes, le bureau de l'agent. Chaque bloc prend la hauteur de son contenu ;
-        quand la place manque, une longue liste défile dans son bloc, pas la page.
-      */}
-      <div className="dash-cols grid gap-4 fit:grid-cols-[1.1fr_1.25fr_1fr] fit:gap-3">
-        <Column>
-          <Block title="Incidents en cours" count={incidents.length} tone="danger" href="/police/incidents" empty="Aucun incident en cours.">
-            {incidents.map((i) => {
-              const hostages = i.people.filter((p) => p.role === "Otage").length;
-              return (
-                <li key={i.id}>
-                  <Link href={`/police/incidents/${i.id}`} className="row-link block px-5 py-3">
-                    <span className="line-clamp-2 text-[13.5px] font-medium [overflow-wrap:anywhere]">{incidentTitle(i, groups)}</span>
-                    <span className="mt-0.5 block truncate text-[12.5px] text-text-3">
-                      {hostages > 0 && <span className="text-danger">{hostages > 1 ? `${hostages} otages` : "1 otage"} · </span>}
-                      {i.location && `${i.location} · `}
-                      {since(i.openedAt)}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </Block>
-          <Block title="Attente de procédure" count={waiting.length} tone="warn" empty="Aucun suspect sans rapport.">
-            {waiting.map((w) => (
-              <li key={w.key} className="flex items-center gap-3 py-2 pr-3 pl-5">
-                <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={34} />
-                <Link href={`/police/incidents/${w.incident.id}`} className="min-w-0 flex-1 py-0.5">
-                  <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
-                  <span className="block truncate text-[12.5px] text-text-3">
-                    {w.role} · {incidentTitle(w.incident, groups)}
-                  </span>
-                </Link>
-                {w.citizen ? (
-                  <Link
-                    href={`/police/registry/arrest-reports/nouveau?incident=${w.incident.id}&citizen=${w.citizen.id}`}
-                    aria-label={`Rédiger le rapport d'arrestation de ${w.name}`}
-                    className="btn btn-ghost shrink-0 px-3 text-[12.5px]"
-                  >
-                    <FilePen aria-hidden className="size-3.5" /> RA
-                  </Link>
-                ) : (
-                  <Badge tone="warn">Non recensé</Badge>
-                )}
-              </li>
-            ))}
-          </Block>
-        </Column>
+      <section aria-label="Chiffres du service" className="card grid sm:grid-cols-3 sm:py-3">
+        <Figure icon={Users} label="Citoyens enregistrés" value={dir.citizens.length} />
+        <Figure
+          icon={Search}
+          tone="danger"
+          label="Personnes recherchées"
+          value={wanted.length}
+          hint={`${warrants.length} ${warrants.length > 1 ? "mandats actifs" : "mandat actif"}`}
+          href="#recherches"
+        />
+        <Figure icon={Shield} label="Effectifs du service" value={staff} hint={`${online} en ligne`} href={canFlagCitizen(me) ? "/police/organization" : undefined} />
+      </section>
 
-        <Column>
-          <Block
-            title="Most wanted"
-            count={wanted.length}
-            tone="danger"
-            empty="Personne n'est recherché."
-            className="fit:min-h-[180px]"
-            listClassName="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-x-3 gap-y-4 px-5 pt-1 pb-4"
-          >
-            {wanted.map(({ c, warrants: ws }) => (
-              <li key={c.id}>
-                <Link href={`/police/citizens/${c.id}?tab=judiciaire`} className="group block">
-                  <Portrait name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} />
-                  <span className="mt-2 line-clamp-2 text-[13px] leading-snug [overflow-wrap:anywhere] font-medium">{fullName(c)}</span>
-                  <span className="line-clamp-2 text-[12px] leading-snug text-text-3">
-                    {ws.length > 1 && `${ws.length} mandats · `}
-                    {ws[0]?.reason ?? "Recherché par la Supervisor team"}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </Block>
-          <Block title="Cellules et hôpital" count={held.length} tone="warn" empty="Personne en cellule ni à l'hôpital.">
-            {held.map(({ c, held: h }) => {
-              const Icon = h.place === "Cellules Mission Row" ? Lock : Hospital;
-              return (
-                <li key={c.id}>
-                  <Link href={`/police/citizens/${c.id}`} className="row-link flex items-center gap-3 px-5 py-2.5">
-                    <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={34} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-medium">{fullName(c)}</span>
-                      <span className="flex items-center gap-1.5 text-[12.5px] text-text-2">
-                        <Icon aria-hidden className="size-3.5 shrink-0 text-warn" />
-                        <span className="truncate">{h.place}</span>
-                      </span>
-                    </span>
-                    <span className="tabular shrink-0 text-[12.5px] text-text-3">{since(h.at)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </Block>
-        </Column>
+      <nav aria-label="Accès rapides" className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Shortcut icon={Users} title="Citoyens" text="Rechercher un dossier" href="/police/citizens" />
+        <Shortcut
+          icon={Activity}
+          title="Incidents actifs"
+          text={incidents.length ? `${incidents.length} en cours` : "Consulter les opérations"}
+          href="/police/incidents"
+        />
+        <Shortcut icon={FileText} title="Rapports" text="Ouvrir le registre" href="/police/registry/arrest-reports" />
+        <Shortcut icon={MapIcon} title="Plans opérationnels" text="Dossiers et schémas" href="/police/plans" />
+      </nav>
 
-        <Column>
-          {mine.length > 0 && (
-            <Block title="À reprendre" count={mine.length} tone="warn" empty="">
-              {mine.map((r) => (
+      <SectionTitle note="Rédaction et procédures en cours">Votre service</SectionTitle>
+      <div className="grid gap-3">
+        <section className="card flex flex-col">
+          <CardTitle icon={UserRound} note={`${myWeek.length} ${myWeek.length > 1 ? "rapports envoyés" : "rapport envoyé"} en 7 jours`}>
+            Mon service
+          </CardTitle>
+          {todo.length > TODO_SHOWN && (
+            <Link
+              href={canReview(me) ? "/police/procedure-verification" : "/police/registry/arrest-reports"}
+              className="row-link order-last border-t border-line px-5 py-3 text-[13px] text-accent-ink"
+            >
+              Voir les {todo.length} rapports
+            </Link>
+          )}
+          {todo.length ? (
+            <ul className="divide-y divide-line border-t border-line">
+              {todo.slice(0, TODO_SHOWN).map((r) => (
                 <li key={r.id}>
-                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-2.5">
-                    <span className="line-clamp-2 text-[13.5px] font-medium">{r.title}</span>
-                    <span className="mt-1 flex items-center justify-between gap-3">
-                      <span className="tabular truncate text-[12.5px] text-text-3">{r.number}</span>
-                      <StatusBadge status={r.status} />
-                    </span>
-                    {r.refusalReason && (
-                      <span className="mt-1.5 block text-[12.5px] text-text-2">
-                        <span className="text-danger">Motif du refus : </span>
-                        {r.refusalReason}
+                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-4 px-5 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                      <span className="block truncate text-[12.5px] text-text-3">
+                        {r.number} · {r.authorId === me.username ? "" : `${dir.agentName(r.authorId)} · `}
+                        {formatDateTime(r.createdAt)}
                       </span>
-                    )}
+                      {r.status === "Refusé" && r.refusalReason && (
+                        <span className="mt-0.5 block text-[12.5px] text-text-2">
+                          <span className="text-danger">Motif du refus : </span>
+                          {r.refusalReason}
+                        </span>
+                      )}
+                    </span>
+                    {r.status === "Soumis" ? <Badge tone="accent">{canReview(me) ? "À vérifier" : "En vérification"}</Badge> : <StatusBadge status={r.status} />}
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3" />
                   </Link>
                 </li>
               ))}
-            </Block>
+            </ul>
+          ) : (
+            <p className="px-5 pb-4 text-[13.5px] text-text-2">Rien en attente.</p>
           )}
-          <Block title={canReview(me) ? "À vérifier" : "En vérification"} count={reviewing.length} tone="accent" empty="Aucun rapport en attente.">
-            {reviewing.map((r) => (
-              <li key={r.id}>
-                <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-2.5">
-                  <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
-                  <span className="block truncate text-[12.5px] text-text-3">
-                    {r.number} · {canReview(me) ? `${dir.agentName(r.authorId)} · ` : "envoyé le "}
-                    {formatDateTime(r.createdAt)}
-                  </span>
+        </section>
+
+        <section className="card dash-strong">
+          <CardTitle icon={FilePen} count={drafts.length}>
+            Rapports en cours de rédaction
+          </CardTitle>
+          {drafts.length ? (
+            <ul className="divide-y divide-line border-t border-line">
+              {drafts.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-4 px-5 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                      <span className="block truncate text-[12.5px] text-text-2">
+                        {r.number} · commencé le {formatDateTime(r.createdAt)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-[13px] text-accent-ink">Reprendre</span>
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 pb-4 text-[13.5px] text-accent-ink">Aucun rapport en cours de rédaction. Vos brouillons enregistrés apparaissent ici.</p>
+          )}
+        </section>
+
+        <Fold icon={UserRoundSearch} title="Individus en attente de procédure" status={waiting.length ? `${waiting.length} à suivre` : undefined} none="Aucun">
+          {waiting.map((w) => (
+            <li key={w.key} className="flex items-center gap-3 px-5 py-2.5">
+              <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={34} />
+              <Link href={`/police/incidents/${w.incident.id}`} className="min-w-0 flex-1 py-0.5">
+                <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
+                <span className="block truncate text-[12.5px] text-text-3">
+                  {w.role} · {incidentTitle(w.incident, groups)}
+                </span>
+              </Link>
+              {w.citizen ? (
+                <Link
+                  href={`/police/registry/arrest-reports/nouveau?incident=${w.incident.id}&citizen=${w.citizen.id}`}
+                  aria-label={`Rédiger le rapport d'arrestation de ${w.name}`}
+                  className="btn btn-ghost shrink-0"
+                >
+                  <FilePen aria-hidden className="size-3.5" /> RA
                 </Link>
-              </li>
-            ))}
-          </Block>
-          <section className="flex flex-col fit:min-h-[112px] fit:flex-1">
-            <h2 className="px-5 pt-3.5 pb-2 text-[15px] font-semibold tracking-[-0.01em]">Mes notes</h2>
+              ) : (
+                <Badge tone="warn">Non recensé</Badge>
+              )}
+            </li>
+          ))}
+        </Fold>
+
+        <Fold icon={Hospital} title="Cellules et hôpital" status={held.length ? `${held.length} en ce moment` : undefined} none="Personne">
+          {held.map(({ c, held: h }) => (
+            <Person key={c.id} citizen={c} href={`/police/citizens/${c.id}`} detail={h.place} end={since(h.at)} />
+          ))}
+        </Fold>
+      </div>
+
+      <SectionTitle note="Une vue par mission">Suivi opérationnel</SectionTitle>
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="flex flex-col gap-3">
+          <section aria-label="Suivi opérationnel" className="card">
+          <OpsTabs
+            tabs={[
+              {
+                id: "convocations",
+                label: "Convocations",
+                icon: <CalendarClock aria-hidden className="size-4" />,
+                count: summons.length,
+                content: (
+                  <OpsList title="Convocations" href="/police/registry/convocations" total={summons.length} icon={CalendarClock} empty="Aucune convocation en cours">
+                    {summons.slice(0, SHOWN).map((e) => (
+                      <Person
+                        key={e.id}
+                        citizen={dir.citizen(e.citizen)}
+                        href="/police/registry/convocations"
+                        detail={[e.reason, e.place].filter(Boolean).join(" · ")}
+                        end={e.at ? formatDateTime(new Date(e.at).toISOString()) : undefined}
+                        badge={e.status === "Passée" ? <Badge tone="warn">Passée</Badge> : undefined}
+                      />
+                    ))}
+                  </OpsList>
+                ),
+              },
+              {
+                id: "recherches",
+                label: "Recherchés",
+                icon: <Search aria-hidden className="size-4" />,
+                count: wanted.length,
+                content: (
+                  <OpsList title="Personnes recherchées" href="/police/justice/mandats" total={wanted.length} icon={Search} empty="Personne n'est recherché">
+                    {/* Toutes affichées : aucune autre page ne réunit mandats et fiches « Most Wanted » */}
+                    {wanted.map(({ c, warrants: ws }) => (
+                      <Person
+                        key={c.id}
+                        citizen={c}
+                        href={`/police/citizens/${c.id}?tab=judiciaire`}
+                        detail={ws[0]?.reason ?? "Recherché par la Supervisor team"}
+                        end={ws.length > 1 ? `${ws.length} mandats` : undefined}
+                        badge={c.mostWanted ? <Badge tone="danger">Most wanted</Badge> : undefined}
+                      />
+                    ))}
+                  </OpsList>
+                ),
+              },
+              {
+                id: "bracelets",
+                label: "Bracelets",
+                icon: <Watch aria-hidden className="size-4" />,
+                count: worn.length,
+                content: (
+                  <OpsList title="Bracelets électroniques" href="/police/registry/bracelets" total={worn.length} icon={Watch} empty="Aucun bracelet posé">
+                    {worn.slice(0, SHOWN).map((b) => {
+                      const check = braceletCheck(b, now);
+                      return (
+                        <Person
+                          key={b.id}
+                          citizen={dir.citizen(b.citizenId)}
+                          href="/police/registry/bracelets"
+                          detail={`Jusqu'au ${formatDateTime(b.endsAt)}`}
+                          badge={<Badge tone={check.tone}>{check.label}</Badge>}
+                        />
+                      );
+                    })}
+                  </OpsList>
+                ),
+              },
+              {
+                id: "jugements",
+                label: "Jugements",
+                icon: <Gavel aria-hidden className="size-4" />,
+                count: trials.length,
+                content: (
+                  <OpsList title="Rapports en attente de jugement" href="/police/registry/arrest-reports" total={trials.length} icon={Gavel} empty="Aucun jugement en attente">
+                    {trials.slice(0, SHOWN).map((r) => (
+                      <li key={r.id}>
+                        <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-2.5">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
+                            <span className="block truncate text-[12.5px] text-text-3">
+                              {r.number} · {r.citizenIds.map((id) => dir.citizenName(id)).join(", ") || "Aucun individu"}
+                            </span>
+                          </span>
+                          <span className="tabular shrink-0 text-[12.5px] text-text-3">{formatDateTime(r.createdAt)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </OpsList>
+                ),
+              },
+              {
+                id: "prison",
+                label: "Prison fédérale",
+                icon: <Landmark aria-hidden className="size-4" />,
+                count: jailed.length,
+                content: (
+                  <OpsList title="Prison fédérale" href="/police/registry/prison" total={jailed.length} icon={Landmark} empty="Personne en prison fédérale">
+                    {jailed.slice(0, SHOWN).map((e) => (
+                      <Person key={e.id} citizen={dir.citizen(e.citizen)} href="/police/registry/prison" detail={e.reason} end={`Sortie le ${formatDateTime(prisonEnd(e))}`} />
+                    ))}
+                  </OpsList>
+                ),
+              },
+            ]}
+          />
+        </section>
+          <section className="card flex flex-1 flex-col">
+            <CardTitle icon={NotebookPen}>Mes notes</CardTitle>
             <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
           </section>
-        </Column>
+        </div>
+
+        <div>
+          <section className="card overflow-hidden">
+            <CardTitle icon={Activity}>À suivre</CardTitle>
+            <div className="grid gap-2 px-3 pb-3">
+              <Next label="Prochaine convocation" href={next ? "/police/registry/convocations" : undefined} title={next ? dir.citizenName(next.citizen) : "Aucune convocation à venir"}>
+                {next?.at ? `${formatDateTime(new Date(next.at).toISOString())}${next.place ? ` · ${next.place}` : ""}` : "Les prochains rendez-vous apparaîtront ici."}
+              </Next>
+              {incidents.slice(0, 3).map((i) => {
+                const hostages = i.people.filter((p) => p.role === "Otage").length;
+                return (
+                  <Next key={i.id} label="Incident en cours" href={`/police/incidents/${i.id}`} title={incidentTitle(i, groups)}>
+                    {hostages > 0 && <span className="text-danger">{hostages > 1 ? `${hostages} otages` : "1 otage"} · </span>}
+                    {i.location && `${i.location} · `}
+                    {since(i.openedAt)}
+                  </Next>
+                );
+              })}
+            </div>
+            <p className="flex items-center gap-3 border-t border-line px-5 py-3 text-[12.5px] text-text-3">
+              <Shield aria-hidden className="size-4 shrink-0" />
+              <span>
+                <span className="block text-text-2">{me.service === "BCSO" ? "Blaine County Sheriff's Office" : "Los Santos Police Department"}</span>
+                Servir. Protéger. Unir.
+              </span>
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   );
 }
 
-function Stat({ label, value, href, alert }: { label: string; value: number; href?: string; alert?: boolean }) {
-  const cls =
-    "flex items-baseline gap-2.5 border-line px-6 py-3 max-sm:odd:border-r max-sm:nth-[n+3]:border-t sm:not-last:border-r fit:px-5";
+/** Lignes affichées par onglet ; au-delà, « Tout voir » ouvre le registre. */
+const SHOWN = 6;
+/** Rapports affichés dans « Mon service ». */
+const TODO_SHOWN = 8;
+
+function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIcon; label: string; value: number; hint?: string; href?: string; tone?: "danger" }) {
+  const cls = "group flex items-center gap-4 border-line px-5 py-3.5 max-sm:not-last:border-b sm:py-1.5 sm:not-last:border-r";
   const content = (
     <>
-      <span className={cn("tabular text-[24px] leading-none font-semibold tracking-[-0.02em]", !value ? "text-text-3" : alert ? "text-danger" : "text-text")}>{value}</span>
-      <span className="text-[13px] leading-snug text-text-2">{label}</span>
+      <span
+        className={cn(
+          "grid size-11 shrink-0 place-items-center rounded-full border",
+          tone === "danger" ? "border-danger/30 bg-danger-soft text-danger" : "border-accent/30 bg-accent-soft text-accent-ink",
+        )}
+      >
+        <Icon aria-hidden className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[12.5px] text-text-2">{label}</span>
+        <span className="flex items-baseline gap-2.5">
+          <span className="tabular text-[26px] leading-tight font-semibold tracking-[-0.02em]">{value}</span>
+          {hint && <span className="truncate text-[12.5px] text-text-3">{hint}</span>}
+        </span>
+      </span>
+      {href && <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3 max-xl:hidden transition-colors duration-150 group-hover:text-text" />}
+    </>
+  );
+  if (!href) return <div className={cls}>{content}</div>;
+  // Lien vers un endroit de la page : balise simple, pour que l'onglet demandé s'ouvre
+  return href.startsWith("#") ? (
+    <a href={href} className={cls}>
+      {content}
+    </a>
+  ) : (
+    <Link href={href} className={cls}>
+      {content}
+    </Link>
+  );
+}
+
+function Shortcut({ icon: Icon, title, text, href }: { icon: LucideIcon; title: string; text: string; href: string }) {
+  return (
+    <Link href={href} className="card group flex items-center gap-2.5 px-3.5 py-3 transition-colors duration-150 hover:border-line-strong">
+      <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-accent-soft text-accent-ink max-sm:hidden">
+        <Icon aria-hidden className="size-[18px]" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[13.5px] font-semibold">{title}</span>
+        <span className="block truncate text-[12px] text-text-2">{text}</span>
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3 transition-colors duration-150 group-hover:text-text" />
+    </Link>
+  );
+}
+
+function SectionTitle({ note, children }: { note: string; children: ReactNode }) {
+  return (
+    <div className="mt-7 mb-3 flex items-baseline justify-between gap-4">
+      <h2 className="flex items-center gap-2.5 text-[16px] font-semibold tracking-[-0.01em]">
+        <span aria-hidden className="size-2 rounded-full bg-accent ring-3 ring-accent-soft" />
+        {children}
+      </h2>
+      <p className="text-[12.5px] text-text-3 max-sm:hidden">{note}</p>
+    </div>
+  );
+}
+
+function CardTitle({ icon: Icon, count, note, children }: { icon: LucideIcon; count?: number; note?: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5 px-5 pt-4 pb-3">
+      <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
+      <h3 className="min-w-0 truncate text-[14.5px] font-semibold tracking-[-0.01em]">{children}</h3>
+      {count !== undefined && <span className="tabular text-[14.5px] font-semibold text-accent-ink">{count}</span>}
+      {note && <span className="ml-auto shrink-0 text-[12.5px] text-text-3">{note}</span>}
+    </div>
+  );
+}
+
+/** Ligne repliée : un clic ouvre la liste dans la page. Sans rien à suivre, elle ne s'ouvre pas. */
+function Fold({ icon: Icon, title, status, none, children }: { icon: LucideIcon; title: string; status?: string; none: string; children: ReactNode }) {
+  const head = (
+    <>
+      <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
+      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{title}</span>
+    </>
+  );
+  if (!status)
+    return (
+      <div className="card flex h-[52px] items-center gap-2.5 px-5">
+        {head}
+        <span className="text-[12.5px] text-text-3">{none}</span>
+      </div>
+    );
+  return (
+    <details className="card group overflow-hidden">
+      <summary className="row-link flex h-[52px] cursor-pointer list-none items-center gap-2.5 px-5 [&::-webkit-details-marker]:hidden">
+        {head}
+        <span className="text-[12.5px] font-semibold text-warn">{status}</span>
+        <ChevronDown aria-hidden className="size-4 text-warn transition-transform duration-150 group-open:rotate-180" />
+      </summary>
+      <ul className="divide-y divide-line border-t border-line">{children}</ul>
+    </details>
+  );
+}
+
+function OpsList({ title, href, total, icon: Icon, empty, children }: { title: string; href: string; total: number; icon: LucideIcon; empty: string; children: ReactNode }) {
+  return (
+    <>
+      <div className="flex items-center justify-between gap-4 px-5 pt-1 pb-2">
+        <h3 className="text-[14.5px] font-semibold tracking-[-0.01em]">{title}</h3>
+        <Link href={href} className="-my-2 py-2 text-[13px] text-accent-ink underline-offset-4 hover:underline">
+          Tout voir
+        </Link>
+      </div>
+      {total ? (
+        <ul className="divide-y divide-line pb-2">{children}</ul>
+      ) : (
+        <div className="grid flex-1 place-content-center justify-items-center gap-3 px-5 py-12 text-[13.5px] text-accent-ink">
+          <Icon aria-hidden className="size-8 text-accent" strokeWidth={1.5} />
+          {empty}
+        </div>
+      )}
+    </>
+  );
+}
+
+function Person({ citizen, href, detail, end, badge }: { citizen?: Citizen; href: string; detail?: string; end?: string; badge?: ReactNode }) {
+  const name = citizen ? fullName(citizen) : "Citoyen supprimé";
+  return (
+    <li>
+      <Link href={href} className="row-link flex items-center gap-3 px-5 py-2.5">
+        <Avatar name={name} photo={citizen && photoSrc("citizen", citizen.id, citizen.photo)} size={36} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13.5px] font-medium">{name}</span>
+          <span className="block truncate text-[12.5px] text-text-3">{detail}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-3 max-sm:flex-col max-sm:items-end max-sm:gap-1">
+          {end && <span className="tabular text-[12.5px] text-text-2">{end}</span>}
+          {badge}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function Next({ label, title, href, children }: { label: string; title: string; href?: string; children: ReactNode }) {
+  const cls = "block rounded-[var(--radius)] bg-white/5 px-3.5 py-3";
+  const content = (
+    <>
+      <span className="block text-[12px] text-text-3">{label}</span>
+      <span className="mt-0.5 line-clamp-2 text-[13.5px] font-semibold [overflow-wrap:anywhere]">{title}</span>
+      <span className="mt-0.5 block text-[12.5px] text-text-2">{children}</span>
     </>
   );
   return href ? (
-    <Link href={href} className={cn(cls, "row-link")}>
+    <Link href={href} className={cn(cls, "transition-colors duration-150 hover:bg-white/10")}>
       {content}
     </Link>
   ) : (
     <div className={cls}>{content}</div>
-  );
-}
-
-/** Une colonne du tableau de bord : une seule carte, ses blocs séparés par un trait. */
-function Column({ children }: { children: ReactNode }) {
-  return <div className="card flex flex-col divide-y divide-line overflow-hidden fit:min-h-0">{children}</div>;
-}
-
-/** Un bloc : titre et nombre, puis sa liste. Vide, il se réduit à une ligne et laisse la place aux autres. */
-function Block({
-  title,
-  count,
-  tone,
-  href,
-  empty,
-  className,
-  listClassName = "divide-y divide-line",
-  children,
-}: {
-  title: string;
-  count: number;
-  tone: "danger" | "warn" | "accent";
-  href?: string;
-  empty: string;
-  className?: string;
-  listClassName?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={cn("@container flex flex-col", count ? cn("fit:min-h-[84px]", className) : "shrink-0")}>
-      <div className="flex shrink-0 items-center gap-2.5 px-5 pt-3.5 pb-2">
-        <h2 className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
-        {count > 0 && <Badge tone={tone} className="tabular h-5 px-2">{count}</Badge>}
-        {href && (
-          <Link href={href} className="-my-2 ml-auto hidden shrink-0 py-2 pl-2 text-[13px] text-accent-ink underline-offset-4 hover:underline @[17rem]:block">
-            Tout voir
-          </Link>
-        )}
-      </div>
-      {count ? <ul className={cn("dash-list", listClassName)}>{children}</ul> : <p className="px-5 pb-4 text-[13.5px] text-text-3">{empty}</p>}
-    </section>
-  );
-}
-
-/** Photo d'identité en portrait ; sans photo, les initiales. */
-function Portrait({ name, photo }: { name: string; photo?: string }) {
-  const frame = "h-[104px] w-full rounded-[var(--radius-sm)] border border-line-strong transition-colors duration-150 group-hover:border-accent";
-  if (photo)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photo} alt="" className={cn(frame, "bg-raised object-cover object-[50%_20%]")} />;
-  const initials = name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
-  return (
-    <span aria-hidden className={cn(frame, "grid place-items-center bg-raised text-[24px] font-semibold text-text-3")}>
-      {initials}
-    </span>
   );
 }

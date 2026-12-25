@@ -408,36 +408,30 @@ main .grid > * {
 }
 
 /*
-  Tableau de bord : tient dans l'écran, la page ne défile pas (écran large d'au moins 1024 × 560).
-  La hauteur et la marge négative annulent exactement le haut (12 px) et le bas (64 px) de <main>.
+  Tableau de bord : direction choisie par Kiwis, un bleu plus franc que le reste du MDT.
+  Seules les variables changent ici, les composants restent les mêmes.
 */
-@custom-variant fit (@media (min-width: 1024px) and (min-height: 560px));
-@media (min-width: 1024px) and (min-height: 560px) {
-  .dash-fit {
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - var(--topbar-h) - 28px);
-    margin-bottom: -48px;
-  }
-  /* La photo prend la place que les listes n'utilisent pas (jusqu'à 40 % de l'écran), puis les colonnes */
-  .dash-banner {
-    flex: 1000 0 auto;
-    max-height: 40dvh;
-  }
-  .dash-cols {
-    flex: 1 1 auto;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .dash-list {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  .dash-list a:focus-visible {
-    outline-offset: -2px;
-  }
+.dash {
+  --panel: #0c1c48;
+  --raised: #14306b;
+  --hover: #1c3b7c;
+  --line: #1e3368;
+  --line-strong: #2d4a8c;
+  --text-2: #a9b6d3;
+  --text-3: #8492b4;
+}
+.dash::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0a2356 0%, #071639 45%, #050e24 100%);
+}
+/* Carte mise en avant : les rapports en cours de rédaction */
+.card.dash-strong {
+  background: linear-gradient(180deg, #113071, #0d2459);
+  border-color: var(--line-strong);
 }
 
 /* Barre de défilement fine (blocs qui défilent dans la page) */
