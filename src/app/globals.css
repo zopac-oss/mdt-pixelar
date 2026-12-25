@@ -430,12 +430,6 @@ main .grid > * {
   pointer-events: none;
   background: linear-gradient(180deg, #0e1629 0%, #0a1120 28%, #080e1b 55%, #080c18 100%);
 }
-/* Carte mise en avant : les rapports en cours de rédaction */
-.card.dash-strong {
-  background: linear-gradient(180deg, #111b30, #10192c);
-  border-color: var(--line-strong);
-}
-
 /* Barre de défilement fine (blocs qui défilent dans la page) */
 .scroll-thin {
   scrollbar-width: thin;

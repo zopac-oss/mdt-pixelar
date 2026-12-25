@@ -27,7 +27,7 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
       {tabs.map((t) => (
         <span key={t.id} id={t.id} className="scroll-mt-24" />
       ))}
-      <div role="tablist" className="m-3 flex gap-1 overflow-x-auto rounded-[var(--radius)] bg-bg/55 p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="m-3 flex gap-0.5 overflow-x-auto sm:flex-wrap rounded-[var(--radius)] bg-bg/55 p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => {
           const on = t.id === active.id;
           return (
@@ -44,11 +44,11 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
                 if (location.hash) history.replaceState(null, "", location.pathname);
               }}
               className={cn(
-                "flex h-10 flex-auto shrink-0 items-center justify-center gap-2 rounded-[var(--radius-sm)] px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+                "flex h-10 flex-auto shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
                 on ? "bg-white/13 text-text" : "text-text-2 hover:text-text",
               )}
             >
-              <span className="hidden @[44rem]:block">{t.icon}</span>
+              <span className="hidden @[72rem]:block">{t.icon}</span>
               {t.label}
               {t.count !== undefined && (
                 <span className={cn("tabular rounded-full px-1.5 text-[11.5px] leading-5", on ? "bg-white/12" : "bg-white/7")}>{t.count}</span>

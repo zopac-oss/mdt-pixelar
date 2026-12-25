@@ -1,17 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Activity, CalendarClock, ChevronDown, ChevronRight, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Search, Shield, UserRound, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
+import { Activity, CalendarClock, ChevronRight, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listBracelets, listGroups, listReports, listSimple, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
-import { requireMe, canReview, canFlagCitizen } from "@/lib/me";
+import { requireMe, canFlagCitizen } from "@/lib/me";
 import { get, list } from "@/lib/store";
 import type { Seen } from "@/lib/seen";
 import { NotePad } from "./NotePad";
 import { HomeBanner } from "./HomeBanner";
 import { HOME_IMAGES, serviceDocs } from "@/lib/service";
 import type { DashNote } from "./actions";
-import { Avatar, Badge, StatusBadge } from "@/components/ui";
+import { Avatar, Badge } from "@/components/ui";
 import { photoSrc } from "@/lib/photo";
 import { cn } from "@/lib/cn";
 import { canSeeIncident } from "../incidents/access";
@@ -38,13 +38,6 @@ export default async function Dashboard() {
     if (m >= 2880) return `depuis ${Math.floor(m / 1440)} jours`;
     return m < 60 ? `depuis ${m} min` : `depuis ${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, "0")}` : ""}`;
   };
-  // À faire par l'agent : ses rapports refusés, puis ceux à vérifier (DOJ Division) ou ceux qu'il a envoyés
-  const drafts = reports.filter((r) => r.authorId === me.username && r.status === "Brouillon");
-  const refused = reports.filter((r) => r.authorId === me.username && r.status === "Refusé");
-  const weekAgo = nowMs - 7 * 86400000;
-  const myWeek = reports.filter((r) => r.authorId === me.username && r.status !== "Brouillon" && new Date(r.createdAt).getTime() > weekAgo);
-  const reviewing = reports.filter((r) => r.status === "Soumis" && (canReview(me) || r.authorId === me.username));
-  const todo = [...refused, ...reviewing];
   // Recherchés : un citoyen par ligne, les « Most Wanted » puis ceux qui ont le plus de mandats.
   const byCitizen = new Map<string, { c: Citizen; warrants: Warrant[] }>();
   for (const w of warrants) {
@@ -123,111 +116,8 @@ export default async function Dashboard() {
         <Shortcut icon={MapIcon} title="Plans opérationnels" text="Dossiers et schémas" href="/police/plans" />
       </nav>
 
-      <SectionTitle note="Rédaction et procédures en cours">Votre service</SectionTitle>
-      <div className="grid gap-3">
-        <section className="card flex flex-col">
-          <CardTitle icon={UserRound} note={`${myWeek.length} ${myWeek.length > 1 ? "rapports envoyés" : "rapport envoyé"} en 7 jours`}>
-            Rapports à suivre
-          </CardTitle>
-          {todo.length > TODO_SHOWN && (
-            <Link
-              href={canReview(me) ? "/police/procedure-verification" : "/police/registry/arrest-reports"}
-              className="row-link order-last border-t border-line px-5 py-3 text-[13px] text-accent-ink"
-            >
-              Voir les {todo.length} rapports
-            </Link>
-          )}
-          {todo.length ? (
-            <ul className="divide-y divide-line border-t border-line">
-              {todo.slice(0, TODO_SHOWN).map((r) => (
-                <li key={r.id}>
-                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-4 px-5 py-3">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
-                      <span className="block truncate text-[12.5px] text-text-3">
-                        {r.number} · {r.authorId === me.username ? "" : `${dir.agentName(r.authorId)} · `}
-                        {formatDateTime(r.createdAt)}
-                      </span>
-                      {r.status === "Refusé" && r.refusalReason && (
-                        <span className="mt-0.5 block text-[12.5px] text-text-2">
-                          <span className="text-danger">Motif du refus : </span>
-                          {r.refusalReason}
-                        </span>
-                      )}
-                    </span>
-                    {r.status === "Soumis" ? <Badge tone="accent">{canReview(me) ? "À vérifier" : "En vérification"}</Badge> : <StatusBadge status={r.status} />}
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-5 pb-4 text-[13.5px] text-text-2">Rien en attente.</p>
-          )}
-        </section>
-
-        <section className="card dash-strong">
-          <CardTitle icon={FilePen} count={drafts.length}>
-            Rapports en cours de rédaction
-          </CardTitle>
-          {drafts.length ? (
-            <ul className="divide-y divide-line border-t border-line">
-              {drafts.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-4 px-5 py-3">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
-                      <span className="block truncate text-[12.5px] text-text-2">
-                        {r.number} · commencé le {formatDateTime(r.createdAt)}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-[13px] text-accent-ink">Reprendre</span>
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-5 pb-4 text-[13.5px] text-accent-ink">Aucun rapport en cours de rédaction. Vos brouillons enregistrés apparaissent ici.</p>
-          )}
-        </section>
-
-        <Fold icon={UserRoundSearch} title="Individus en attente de procédure" status={waiting.length ? `${waiting.length} à suivre` : undefined} none="Aucun">
-          {waiting.map((w) => (
-            <li key={w.key} className="flex items-center gap-3 px-5 py-2.5">
-              <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={34} />
-              <Link href={`/police/incidents/${w.incident.id}`} className="min-w-0 flex-1 py-0.5">
-                <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
-                <span className="block truncate text-[12.5px] text-text-3">
-                  {w.role} · {incidentTitle(w.incident, groups)}
-                </span>
-              </Link>
-              {w.citizen ? (
-                <Link
-                  href={`/police/registry/arrest-reports/nouveau?incident=${w.incident.id}&citizen=${w.citizen.id}`}
-                  aria-label={`Rédiger le rapport d'arrestation de ${w.name}`}
-                  className="btn btn-ghost shrink-0"
-                >
-                  <FilePen aria-hidden className="size-3.5" /> RA
-                </Link>
-              ) : (
-                <Badge tone="warn">Non recensé</Badge>
-              )}
-            </li>
-          ))}
-        </Fold>
-
-        <Fold icon={Hospital} title="Cellules et hôpital" status={held.length ? `${held.length} en ce moment` : undefined} none="Personne">
-          {held.map(({ c, held: h }) => (
-            <Person key={c.id} citizen={c} href={`/police/citizens/${c.id}`} detail={h.place} end={since(h.at)} />
-          ))}
-        </Fold>
-      </div>
-
       <SectionTitle note="Une vue par mission">Suivi opérationnel</SectionTitle>
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="flex flex-col gap-3">
-          <section aria-label="Suivi opérationnel" className="card">
+      <section aria-label="Suivi opérationnel" className="card">
           <OpsTabs
             tabs={[
               {
@@ -267,6 +157,51 @@ export default async function Dashboard() {
                         end={ws.length > 1 ? `${ws.length} mandats` : undefined}
                         badge={c.mostWanted ? <Badge tone="danger">Most wanted</Badge> : undefined}
                       />
+                    ))}
+                  </OpsList>
+                ),
+              },
+              {
+                id: "attente",
+                label: "Attente de procédure",
+                icon: <UserRoundSearch aria-hidden className="size-4" />,
+                count: waiting.length,
+                content: (
+                  <OpsList href="/police/incidents" link="Ouvrir les incidents actifs" total={waiting.length} icon={UserRoundSearch} empty="Aucun individu en attente de procédure">
+                    {waiting.map((w) => (
+                      <li key={w.key} className="flex items-center gap-3 px-5 py-2.5">
+                        <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={34} />
+                        <Link href={`/police/incidents/${w.incident.id}`} className="min-w-0 flex-1 py-0.5">
+                          <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
+                          <span className="block truncate text-[12.5px] text-text-3">
+                            {w.role} · {incidentTitle(w.incident, groups)}
+                          </span>
+                        </Link>
+                        {w.citizen ? (
+                          <Link
+                            href={`/police/registry/arrest-reports/nouveau?incident=${w.incident.id}&citizen=${w.citizen.id}`}
+                            aria-label={`Rédiger le rapport d'arrestation de ${w.name}`}
+                            className="btn btn-ghost shrink-0"
+                          >
+                            <FilePen aria-hidden className="size-3.5" /> RA
+                          </Link>
+                        ) : (
+                          <Badge tone="warn">Non recensé</Badge>
+                        )}
+                      </li>
+                    ))}
+                  </OpsList>
+                ),
+              },
+              {
+                id: "cellules",
+                label: "Cellules et hôpital",
+                icon: <Hospital aria-hidden className="size-4" />,
+                count: held.length,
+                content: (
+                  <OpsList total={held.length} icon={Hospital} empty="Personne en cellule ni à l'hôpital">
+                    {held.map(({ c, held: h }) => (
+                      <Person key={c.id} citizen={c} href={`/police/citizens/${c.id}`} detail={h.place} end={since(h.at)} />
                     ))}
                   </OpsList>
                 ),
@@ -331,13 +266,13 @@ export default async function Dashboard() {
               },
             ]}
           />
-        </section>
-          <section className="card flex flex-1 flex-col">
-            <CardTitle icon={NotebookPen}>Mes notes</CardTitle>
-            <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
-          </section>
-        </div>
+      </section>
 
+      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="card flex flex-col">
+          <CardTitle icon={NotebookPen}>Mes notes</CardTitle>
+          <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
+        </section>
         <div>
           <section className="card overflow-hidden">
             <CardTitle icon={Activity} count={incidents.length || undefined}>Incidents en cours</CardTitle>
@@ -370,8 +305,6 @@ export default async function Dashboard() {
 
 /** Lignes affichées par onglet ; au-delà, le lien du bas ouvre le registre. */
 const SHOWN = 6;
-/** Rapports affichés dans « Rapports à suivre ». */
-const TODO_SHOWN = 8;
 
 function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIcon; label: string; value: number; hint?: string; href?: string; tone?: "danger" }) {
   const cls = "group flex items-center gap-4 border-line px-5 py-3.5 max-sm:not-last:border-b sm:py-1.5 sm:not-last:border-r";
@@ -435,45 +368,18 @@ function SectionTitle({ note, children }: { note: string; children: ReactNode })
   );
 }
 
-function CardTitle({ icon: Icon, count, note, children }: { icon: LucideIcon; count?: number; note?: string; children: ReactNode }) {
+function CardTitle({ icon: Icon, count, children }: { icon: LucideIcon; count?: number; children: ReactNode }) {
   return (
     <div className="flex items-center gap-2.5 px-5 pt-4 pb-3">
       <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
       <h3 className="min-w-0 truncate text-[14.5px] font-semibold tracking-[-0.01em]">{children}</h3>
       {count !== undefined && <span className="tabular text-[14.5px] font-semibold text-accent-ink">{count}</span>}
-      {note && <span className="ml-auto shrink-0 text-[12.5px] text-text-3">{note}</span>}
     </div>
   );
 }
 
 /** Ligne repliée : un clic ouvre la liste dans la page. Sans rien à suivre, elle ne s'ouvre pas. */
-function Fold({ icon: Icon, title, status, none, children }: { icon: LucideIcon; title: string; status?: string; none: string; children: ReactNode }) {
-  const head = (
-    <>
-      <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
-      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{title}</span>
-    </>
-  );
-  if (!status)
-    return (
-      <div className="card flex h-[52px] items-center gap-2.5 px-5">
-        {head}
-        <span className="text-[12.5px] text-text-3">{none}</span>
-      </div>
-    );
-  return (
-    <details className="card group overflow-hidden">
-      <summary className="row-link flex h-[52px] cursor-pointer list-none items-center gap-2.5 px-5 [&::-webkit-details-marker]:hidden">
-        {head}
-        <span className="text-[12.5px] font-semibold text-warn">{status}</span>
-        <ChevronDown aria-hidden className="size-4 text-warn transition-transform duration-150 group-open:rotate-180" />
-      </summary>
-      <ul className="divide-y divide-line border-t border-line">{children}</ul>
-    </details>
-  );
-}
-
-function OpsList({ href, total, icon: Icon, empty, children }: { href: string; total: number; icon: LucideIcon; empty: string; children: ReactNode }) {
+function OpsList({ href, link = "Ouvrir le registre", total, icon: Icon, empty, children }: { href?: string; link?: string; total: number; icon: LucideIcon; empty: string; children: ReactNode }) {
   return (
     <>
       {total ? (
@@ -485,9 +391,11 @@ function OpsList({ href, total, icon: Icon, empty, children }: { href: string; t
         </div>
       )}
       {/* L'onglet ouvert sert de titre : pas de second titre au-dessus de la liste */}
-      <Link href={href} className="row-link mt-auto border-t border-line px-5 py-3 text-center text-[13px] text-accent-ink">
-        Ouvrir le registre
-      </Link>
+      {href && (
+        <Link href={href} className="row-link mt-auto border-t border-line px-5 py-3 text-center text-[13px] text-accent-ink">
+          {link}
+        </Link>
+      )}
     </>
   );
 }
