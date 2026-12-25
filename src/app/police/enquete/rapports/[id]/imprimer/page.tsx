@@ -9,7 +9,7 @@ import { BackLink } from "@/components/ui";
 import { PrintViewer } from "@/components/print/PrintViewer";
 import { Block, DocBody, DocFooter, DocHeader, Item, Sheet, Signature } from "@/components/print/Sheet";
 import { metroAccess } from "../../../access";
-import { platoon } from "../../../poles/platoons";
+import { platoon, poleSeal } from "../../../poles/platoons";
 import { canReadReport, getMetroReport } from "../../data";
 import { reportType, shownDate } from "../../types";
 
@@ -24,6 +24,7 @@ export default async function PrintMetroReportPage({ params }: PageProps<"/polic
   const [dir, vehicles, weapons, groups, incident] = await Promise.all([directory(), listVehicles(), listWeapons(), listGroups(), r.incidentId ? getIncident(r.incidentId) : null]);
   const t = reportType(r.type);
   const p = platoon(r.pole)!;
+  const seal = poleSeal(r.pole);
   const author = dir.agent(r.createdBy);
   const profile = author ? await get<AgentProfile>("agent", r.createdBy) : null;
   const service = author?.service ?? "LSPD";
@@ -35,7 +36,7 @@ export default async function PrintMetroReportPage({ params }: PageProps<"/polic
     <>
       <BackLink href={`/police/enquete/rapports/${r.id}`} className="no-print">Retour au rapport</BackLink>
       <PrintViewer fileName={`${label} - ${r.number}`} title={`Imprimer : ${label.toLowerCase()}`} pages={["le rapport"]} description={`${p.name} · ${p.unit}. Statut : ${r.status}.`}>
-        <Sheet label="le rapport">
+        <Sheet label="le rapport" watermark={seal.watermark}>
           <DocHeader service={service} title={label} note={`Metropolitan Division · ${p.name} (${p.unit})`} reference={r.number} date={shownDate(r.date)} />
           <DocBody>
             <Block title="Informations">
@@ -89,8 +90,8 @@ export default async function PrintMetroReportPage({ params }: PageProps<"/polic
               </Block>
             )}
             <div className="flex gap-4 py-6">
-              <Signature label="Signature du rédacteur" name={author ? fullName(author) : undefined} date={shownDate(r.date).split(" ")[0]} font={profile?.signatureFont} />
-              <Signature label="Validation de l'encadrement" name={reviewer ? fullName(reviewer) : undefined} stamp={reviewer ? undefined : ""} />
+              <Signature label="Signature du rédacteur" name={author ? fullName(author) : undefined} date={shownDate(r.date).split(" ")[0]} font={profile?.signatureFont} stamp={seal.stamp} />
+              <Signature label="Validation de l'encadrement" name={reviewer ? fullName(reviewer) : undefined} stamp={reviewer ? seal.stamp : ""} />
             </div>
           </DocBody>
           <DocFooter service={service} reference={r.number} />

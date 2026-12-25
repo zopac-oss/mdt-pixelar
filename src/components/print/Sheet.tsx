@@ -58,11 +58,11 @@ export function Seal({ service = "LSPD", size = 96, faded = false }: { service?:
 }
 
 /** Une page A4 (794 × 1123 px à 96 ppp). */
-export function Sheet({ children, className = "", label }: { children: ReactNode; className?: string; label: string }) {
+export function Sheet({ children, className = "", label, watermark }: { children: ReactNode; className?: string; label: string; /** Filigrane imposé (par défaut celui du pôle d'où l'on imprime). */ watermark?: string }) {
   return (
     <div data-sheet={label} className={`sheet relative flex min-h-[1123px] w-[794px] flex-col bg-white text-[11px] leading-snug text-[#111] ${className}`}>
       {/* Filigrane du pôle d'où l'on imprime (sinon celui du service, image vide s'il n'y en a pas) */}
-      <PoleImg kind="watermark" className="pointer-events-none absolute top-1/2 left-1/2 w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
+      <PoleImg kind="watermark" src={watermark} className="pointer-events-none absolute top-1/2 left-1/2 w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.07]" />
       {children}
     </div>
   );

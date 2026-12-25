@@ -2,6 +2,7 @@ import { BackLink } from "@/components/ui";
 import type { Metadata } from "next";
 import { activeIncidents, directory, fullName, getIncident, listCharges, listDrugs, listGroups } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
+import { listRaTemplates } from "@/lib/ra-templates";
 import { options } from "./options";
 import { requireMe, withRole } from "@/lib/me";
 import { ReportForm, type ReportPrefill } from "./ReportForm";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Nouveau rapport" };
 export default async function NewReportPage({ searchParams }: PageProps<"/police/registry/arrest-reports/nouveau">) {
   const sp = await searchParams;
   const me = await requireMe();
-  const [dir, inc, open, drugs, groups] = await Promise.all([directory(), typeof sp.incident === "string" ? getIncident(sp.incident) : null, activeIncidents(), listDrugs(), listGroups()]);
+  const [dir, inc, open, drugs, groups, templates] = await Promise.all([directory(), typeof sp.incident === "string" ? getIncident(sp.incident) : null, activeIncidents(), listDrugs(), listGroups(), listRaTemplates()]);
   const person = typeof sp.citizen === "string" ? dir.citizen(sp.citizen) : undefined;
   const citizenId = person ? person.id : undefined;
   // Titre affiché de l'incident (date, gangs, motif), suivi de la personne quand le RA est rédigé pour elle
@@ -36,7 +37,7 @@ export default async function NewReportPage({ searchParams }: PageProps<"/police
   return (
     <>
       <BackLink href="/police/registry/arrest-reports">Rapports d&apos;arrestation</BackLink>
-      <ReportForm doj={doj} key={`${inc?.id ?? ""}-${citizenId ?? ""}`} prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: incidentTitle(i, groups), location: i.location }))} drugs={drugs.map((d) => d.name)} />
+      <ReportForm templates={templates} doj={doj} key={`${inc?.id ?? ""}-${citizenId ?? ""}`} prefill={prefill} {...options(dir)} charges={listCharges()} incidents={open.map((i) => ({ id: i.id, title: incidentTitle(i, groups), location: i.location }))} drugs={drugs.map((d) => d.name)} />
     </>
   );
 }

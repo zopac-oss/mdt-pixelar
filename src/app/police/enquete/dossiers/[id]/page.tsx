@@ -118,10 +118,10 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
     <>
       <BackLink href="/police/enquete/dossiers">Retour aux dossiers</BackLink>
       <header className="mb-5 flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[min(100%,24rem)] flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">
-              <span aria-hidden className="size-3 rounded-full" style={{ background: file.color ?? "#f59e0b" }} />
+              <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: file.color ?? "#f59e0b" }} />
               {file.name}
             </h1>
             {type && <Badge>{type}</Badge>}
@@ -155,7 +155,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           {owner && (
             <Modal title="Accès au dossier" subtitle={file.name} triggerClass="btn btn-ghost" trigger={<><Settings2 aria-hidden className="size-4" /> Accès</>}>
               <AccessForm file={file.id} status={file.status} confidential={file.confidential} agents={dir.agents.filter((a) => !file.allowed.includes(a.id) && a.id !== file.createdBy).map((a) => ({ id: a.id, name: `${a.matricule} | ${fullName(a)}` }))} />
-              <p className="mt-5 mb-2 text-[12px] font-medium tracking-wide text-text-2 uppercase">Agents autorisés</p>
+              <p className="mt-5 mb-2 text-[13px] font-medium text-text-2">Agents autorisés</p>
               {file.allowed.length ? (
                 <ul className="divide-y divide-line rounded-[var(--radius)] border border-line">
                   {file.allowed.map((aid) => (
@@ -190,7 +190,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
 
       {tab === "synthese" && (
         <section className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             {[
               { label: "Membres", n: file.members.length, href: "?tab=membres" },
               { label: "Véhicules liés", n: linkedVehicles.length, href: "?tab=vehicules" },
@@ -209,8 +209,8 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
             })}
           </div>
           {file.members.length ? (
-            <div className="card overflow-x-auto">
-              <table className="w-full min-w-[760px] text-[13px]">
+            <div className="card @container/stack">
+              <table className="@max-[900px]/stack:stacked w-full text-[13px]">
                 <thead>
                   <tr className="border-b border-line text-left text-[12px] text-text-3">
                     <th className="px-4 py-2.5 font-medium">Individu</th>
@@ -247,10 +247,10 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
                             </div>
                           </div>
                         </td>
-                        <td className="px-3 py-2.5"><div className="flex flex-wrap gap-1">{flags.length ? flags.map((f) => <Badge key={f.t} tone={f.tone}>{f.t}</Badge>) : <span className="text-text-3">Aucune</span>}</div></td>
-                        <td className="px-3 py-2.5">{cv.length ? cv.map((v) => <p key={v.id} className="tabular whitespace-nowrap">{v.plate} <span className="text-text-3">{v.model}</span>{v.status !== "En règle" && <span className="text-danger"> · {v.status}</span>}</p>) : <span className="text-text-3">—</span>}</td>
-                        <td className="px-3 py-2.5">{cw.length ? cw.map((w) => <p key={w.id} className="tabular whitespace-nowrap">{w.serial} <span className="text-text-3">{w.model}</span></p>) : <span className="text-text-3">—</span>}</td>
-                        <td className="px-3 py-2.5">{ras.length ? <span>{ras.length} rapport{ras.length > 1 ? "s" : ""} <span className="text-text-3">· dernier {ras[0].number}</span></span> : <span className="text-text-3">Vierge</span>}</td>
+                        <td data-label="Alertes" className="px-3 py-2.5"><div className="flex flex-wrap gap-1">{flags.length ? flags.map((f) => <Badge key={f.t} tone={f.tone}>{f.t}</Badge>) : <span className="text-text-3">Aucune</span>}</div></td>
+                        <td data-label="Véhicules" className="px-3 py-2.5">{cv.length ? cv.map((v) => <p key={v.id} className="tabular">{v.plate} <span className="text-text-3">{v.model}</span>{v.status !== "En règle" && <span className="text-danger"> · {v.status}</span>}</p>) : <span className="text-text-3">—</span>}</td>
+                        <td data-label="Armes" className="px-3 py-2.5">{cw.length ? cw.map((w) => <p key={w.id} className="tabular">{w.serial} <span className="text-text-3">{w.model}</span></p>) : <span className="text-text-3">—</span>}</td>
+                        <td data-label="Casier" className="px-3 py-2.5">{ras.length ? <span>{ras.length} rapport{ras.length > 1 ? "s" : ""} <span className="text-text-3">· dernier {ras[0].number}</span></span> : <span className="text-text-3">Vierge</span>}</td>
                         <td className="px-2 py-2"><Link href={`/police/citizens/${c.id}`} aria-label="Ouvrir la fiche citoyen" title="Ouvrir la fiche citoyen" className={iconBtn}><ArrowUpRight aria-hidden className="size-4" /></Link></td>
                       </tr>
                     );

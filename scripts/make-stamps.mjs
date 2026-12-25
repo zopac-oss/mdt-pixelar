@@ -24,6 +24,26 @@ const scales = (cx, cy, s, c) => `<g fill="none" stroke="${c}" stroke-width="${s
   <path d="M${cx + s * 0.6} ${cy - s * 0.38} L${cx + s * 0.38} ${cy + s * 0.05} M${cx + s * 0.6} ${cy - s * 0.38} L${cx + s * 0.82} ${cy + s * 0.05} M${cx + s * 0.34} ${cy + s * 0.05} Q${cx + s * 0.6} ${cy + s * 0.3} ${cx + s * 0.86} ${cy + s * 0.05} Z"/>
 </g>`;
 
+/** Empreinte de patte (K9), centrée en (cx, cy), taille s. */
+const paw = (cx, cy, s, c) => `<g fill="${c}" transform="translate(${cx} ${cy}) scale(${s / 100})">
+  <ellipse cx="-39" cy="-6" rx="11" ry="16" transform="rotate(-24 -39 -6)"/>
+  <ellipse cx="-15" cy="-31" rx="12" ry="18" transform="rotate(-8 -15 -31)"/>
+  <ellipse cx="15" cy="-31" rx="12" ry="18" transform="rotate(8 15 -31)"/>
+  <ellipse cx="39" cy="-6" rx="11" ry="16" transform="rotate(24 39 -6)"/>
+  <path d="M0 -6 C14 -6 20 6 28 16 C38 28 32 45 17 44 C10 43.5 6 41 0 41 C-6 41 -10 43.5 -17 44 C-32 45 -38 28 -28 16 C-20 6 -14 -6 0 -6 Z"/>
+</g>`;
+
+/** Bombe à mèche allumée (Bomb Squad), centrée en (cx, cy), taille s. */
+const bomb = (cx, cy, s, c) => `<g fill="${c}" transform="translate(${cx} ${cy}) scale(${s / 100})">
+  <circle cx="-9" cy="14" r="35"/>
+  <rect x="-10" y="-9" width="20" height="16" rx="3" transform="translate(16 -11) rotate(45)"/>
+  <path d="M20 -15 C27 -29 38 -29 41 -21" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M45 -30 L49 -42 M52 -23 L63 -28 M50 -13 L59 -6 M37 -34 L33 -44" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>
+</g>`;
+
+/** Emblèmes posés au-dessus du sigle. */
+const EMBLEMS = { paw, bomb };
+
 /** Grain d'encre : le tampon n'est jamais parfaitement plein. */
 const ink = `<filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
   <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
@@ -37,6 +57,9 @@ function stamp({ top, bottom, center, sub, color, glyph }) {
   const botSize = fit(bottom, BOT(R + 2), 12);
   const mid = glyph === "scales"
     ? scales(c, c - 6, 34, color)
+    : EMBLEMS[glyph]
+    ? `${EMBLEMS[glyph](c, c - 14, 44, color)}
+  <text x="${c}" y="${c + 34}" font-size="28" font-weight="900" text-anchor="middle" fill="${color}" letter-spacing="1">${esc(center)}</text>`
     : `<text x="${c}" y="${c + 9}" font-size="${center.length > 4 ? 21 : center.length > 3 ? 25 : 34}" font-weight="900" text-anchor="middle" fill="${color}" letter-spacing="1">${esc(center)}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
 <defs>${ink}
@@ -77,6 +100,8 @@ function watermark({ top, bottom, center, color, glyph }) {
   const c = 200, R = 150;
   const mid = glyph === "scales"
     ? scales(c, c - 4, 80, color)
+    : EMBLEMS[glyph]
+    ? `${EMBLEMS[glyph](c, c - 26, 112, color)}<text x="${c}" y="${c + 78}" font-size="52" font-weight="900" text-anchor="middle" fill="${color}" letter-spacing="4">${esc(center)}</text>`
     : `<polygon points="${star(c, c - 22, 62, 26)}" fill="${color}"/><text x="${c}" y="${c + 78}" font-size="${center.length > 4 ? 36 : 46}" font-weight="900" text-anchor="middle" fill="${color}" letter-spacing="4">${esc(center)}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
 <defs>
@@ -99,13 +124,15 @@ function watermark({ top, bottom, center, color, glyph }) {
 
 const STAMPS = {
   "tampon-lspd": { top: "LOS SANTOS POLICE DEPARTMENT", bottom: "STATE OF SAN ANDREAS", center: "LSPD", color: "#1d4ed8" },
-  "tampon-division-doj": { top: "DIVISION DOJ · LSPD", bottom: "LIAISON JUDICIAIRE", center: "DOJ", sub: "VÉRIFIÉ", color: "#b91c1c" },
+  "tampon-division-doj": { top: "DOJ DIVISION · LSPD", bottom: "LIAISON JUDICIAIRE", center: "DOJ", sub: "VÉRIFIÉ", color: "#b91c1c" },
   "tampon-tribunal": { top: "TRIBUNAL DE SAN ANDREAS", bottom: "DEPARTMENT OF JUSTICE", glyph: "scales", sub: "LE JUGE", color: "#b91c1c" },
   "tampon-parquet": { top: "PARQUET DE SAN ANDREAS", bottom: "MINISTÈRE PUBLIC", center: "PROC.", color: "#1e3a8a" },
   "tampon-avocat": { top: "BARREAU DE SAN ANDREAS", bottom: "DÉFENSE", glyph: "scales", sub: "AVOCAT", color: "#334155" },
   "tampon-command-staff": { top: "COMMAND STAFF · LSPD", bottom: "DIRECTION DU SERVICE", center: "CS", color: "#111827" },
   "tampon-traffic": { top: "TRAFFIC DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "TD", color: "#0f766e" },
   "tampon-metro": { top: "METROPOLITAN DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "METRO", color: "#334155" },
+  "tampon-k9": { top: "CANINE OPERATIONS", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "K9", glyph: "paw", color: "#b45309" },
+  "tampon-bomb-squad": { top: "BOMB SQUAD", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "BS", glyph: "bomb", color: "#b91c1c" },
   "tampon-academy": { top: "POLICE ACADEMY", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "PA", color: "#a16207" },
 };
 const BOXES = {
@@ -116,9 +143,11 @@ const BOXES = {
 const MARKS = {
   "filigrane-lspd": { top: "LOS SANTOS POLICE DEPARTMENT", bottom: "TO PROTECT AND TO SERVE", center: "LSPD", color: "#1c2b47" },
   "filigrane-doj": { top: "DEPARTMENT OF JUSTICE", bottom: "STATE OF SAN ANDREAS", glyph: "scales", color: "#1c2b47" },
-  "filigrane-division-doj": { top: "DIVISION DOJ", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "DOJ", color: "#1c2b47" },
+  "filigrane-division-doj": { top: "DOJ DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "DOJ", color: "#1c2b47" },
   "filigrane-academy": { top: "POLICE ACADEMY", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "PA", color: "#1c2b47" },
   "filigrane-metro": { top: "METROPOLITAN DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "METRO", color: "#1c2b47" },
+  "filigrane-k9": { top: "CANINE OPERATIONS", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "K9", glyph: "paw", color: "#1c2b47" },
+  "filigrane-bomb-squad": { top: "BOMB SQUAD", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "BS", glyph: "bomb", color: "#1c2b47" },
   "filigrane-traffic": { top: "TRAFFIC DIVISION", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "TD", color: "#1c2b47" },
   "filigrane-command-staff": { top: "COMMAND STAFF", bottom: "LOS SANTOS POLICE DEPARTMENT", center: "CS", color: "#1c2b47" },
 };

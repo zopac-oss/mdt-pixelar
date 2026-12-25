@@ -31,7 +31,7 @@ export function NotePad({ initial, updatedAt }: { initial: string; updatedAt?: s
     state === "saving" ? "Enregistrement…" : state === "dirty" ? "Modifié" : state === "error" ? "Échec de l'enregistrement, réessayez" : at ? `Enregistré à ${new Date(at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "Enregistré tout seul";
 
   return (
-    <div className="p-5 pt-1 fit:flex fit:min-h-0 fit:flex-1 fit:flex-col fit:pb-3">
+    <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 compact:pb-2">
       <label htmlFor="dash-note" className="sr-only">Mes notes</label>
       <textarea
         id="dash-note"
@@ -46,9 +46,9 @@ export function NotePad({ initial, updatedAt }: { initial: string; updatedAt?: s
           timer.current = setTimeout(() => save(v), 1000);
         }}
         onBlur={() => save(text)}
-        className="h-32 w-full resize-none fit:h-auto fit:min-h-0 fit:flex-1 rounded-md [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden border border-line bg-raised px-3 py-2.5 text-[13.5px] leading-relaxed text-text outline-none transition-colors duration-150 placeholder:text-text-3 hover:border-line-strong focus:border-accent focus:bg-panel"
+        className="min-h-28 lg:min-h-0 w-full flex-1 resize-none rounded-[var(--radius-sm)] [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden border border-line bg-bg/45 px-3 py-2.5 text-[13.5px] leading-relaxed text-text outline-none transition-colors duration-150 placeholder:text-text-3 hover:border-line-strong focus:border-accent focus:bg-panel"
       />
-      <p aria-live="polite" className={`mt-1.5 text-[12px] ${state === "error" ? "text-danger" : "text-text-3"}`}>
+      <p aria-live="polite" className={`mt-1.5 shrink-0 px-2 text-[12px] compact:mt-1 ${state === "error" ? "text-danger" : "text-text-3"}`}>
         {label} · visible de vous seul
       </p>
     </div>

@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, ClipboardList, FilePlus2, FolderSearch, Hash, Pill, UsersRound } from "lucide-react";
+import { Check, ClipboardCheck, ClipboardList, FilePlus2, FileText, FolderSearch, Hash, Pill, UsersRound } from "lucide-react";
 import { directory, fullName, listFiles, listGroups } from "@/lib/data";
 import { requireMe } from "@/lib/me";
-import { Badge, Empty, Panel } from "@/components/ui";
+import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
 import { cn } from "@/lib/cn";
 import Loading from "../../../loading";
@@ -20,7 +20,8 @@ import { listDogs, listMetroReports, listVet } from "../../rapports/data";
 import { DOG_STATUS, REPORT_STATUS, STATUS_TONE, reportType, shownDate } from "../../rapports/types";
 import { TypeList } from "../../rapports/TypeList";
 import { AddMember, DogForm, MemberRow } from "../PoleForms";
-import { C_TOOLS, tabClass } from "../PoleCBar";
+import { C_TOOLS } from "../PoleCBar";
+import { LinkTabs, StatTile } from "../../ui";
 import { DogCard } from "../DogCard";
 import { deleteDog } from "../../rapports/actions";
 import { RowDelete } from "../../../registry/RowDelete";
@@ -60,24 +61,21 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
   return (
     <>
       <PoleHeader slug={p.slug} tier={mine.tier} rank={mine.rank} actions={<Link href={`/police/enquete/rapports/nouveau?pole=${p.slug}`} className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>} />
-      <nav aria-label="Parties du pôle" className="mb-4 flex flex-wrap items-center gap-x-1 border-b border-line">
-        {tabs.map((t) => (
-          <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "font-medium text-text" : "border-transparent")} style={tab === t.key ? { borderColor: p.color } : undefined}>
-            {t.label}
-            {t.key === "rapports" && review && toReview.length > 0 && <span className="tabular rounded bg-warn-soft px-1.5 text-[11.5px] text-warn">{toReview.length}</span>}
-            {t.key === "effectif" && <span className="tabular rounded bg-raised px-1.5 text-[11.5px] text-text-3">{members.length}</span>}
-          </Link>
-        ))}
-        {p.slug === "c" && C_TOOLS.map((t) => <Link key={t.href} href={t.href} className={tabClass(false)}>{t.label}</Link>)}
-      </nav>
+      <LinkTabs
+        label="Parties du pôle"
+        tabs={[
+          ...tabs.map((t) => ({ href: `?tab=${t.key}`, label: t.label, on: tab === t.key, count: t.key === "rapports" && review ? toReview.length : t.key === "effectif" ? members.length : undefined, warn: t.key === "rapports" })),
+          ...(p.slug === "c" ? C_TOOLS.map((t) => ({ href: t.href, label: t.label })) : []),
+        ]}
+      />
 
       {tab === "apercu" && (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="grid content-start gap-4">
             <div className="grid gap-3 sm:grid-cols-3">
-              <Stat label="Membres" value={members.length} href="?tab=effectif" color={p.color} />
-              <Stat label="Rapports" value={poleReports.length} href="?tab=rapports" color={p.color} />
-              <Stat label="À valider" value={toReview.length} href={review ? "/police/enquete/rapports?vue=a-valider&pole=" + p.slug : "?tab=rapports"} warn={toReview.length > 0} />
+              <StatTile label="Membres" value={members.length} href="?tab=effectif" icon={UsersRound} />
+              <StatTile label="Rapports" value={poleReports.length} href="?tab=rapports" icon={FileText} />
+              <StatTile label="À valider" value={toReview.length} href={review ? "/police/enquete/rapports?vue=a-valider&pole=" + p.slug : "?tab=rapports"} icon={ClipboardCheck} warn={toReview.length > 0} />
             </div>
             <Panel title="Rédiger un rapport">
               <TypeList bare pole={p.slug} href={(t) => `/police/enquete/rapports/nouveau?pole=${p.slug}&type=${t.id}`} />
@@ -88,9 +86,9 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
                 <ul className="divide-y divide-line border-t border-line">
                   {poleReports.slice(0, 5).map((r) => (
                     <li key={r.id}>
-                      <Link href={`/police/enquete/rapports/${r.id}`} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px] hover:bg-hover">
+                      <Link href={`/police/enquete/rapports/${r.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-[13.5px] hover:bg-hover">
                         <span className="tabular w-24 shrink-0 text-text-3">{r.number}</span>
-                        <span className="min-w-0 flex-1 truncate">{r.title} <span className="text-text-3">· {reportType(r.type)?.label}</span></span>
+                        <span className="min-w-[min(100%,12rem)] flex-1 break-words">{r.title} <span className="text-text-3">· {reportType(r.type)?.label}</span></span>
                         <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
                       </Link>
                     </li>
@@ -108,11 +106,11 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
                 const t = tierOf(p, rank);
                 const strong = t === "lead" || t === "supervisor";
                 return (
-                  <li key={rank} className="rounded-[var(--radius-sm)] border px-3 py-2" style={strong ? { borderColor: `${p.color}${t === "lead" ? "99" : "55"}`, background: `${p.color}${t === "lead" ? "1f" : "0f"}` } : { borderColor: "var(--line)" }}>
+                  <li key={rank} className={cn("rounded-[var(--radius-sm)] border px-3 py-2", t === "lead" ? "border-line-strong bg-raised" : "border-line")}>
                     <p className="flex items-center gap-2 text-[13px] font-semibold">
-                      <span className="tabular grid size-5 shrink-0 place-items-center rounded text-[11px] font-bold" style={strong ? { background: p.color, color: "#0b1222" } : { background: "var(--raised)", color: "var(--text-3)" }}>{i + 1}</span>
-                      <span className="min-w-0 flex-1 truncate" style={strong ? { color: p.color } : undefined}>{rank}</span>
-                      {strong && <span className="text-[10.5px] font-medium tracking-wide text-text-3 uppercase">{TIER_LABEL[t]}</span>}
+                      <span className="tabular grid size-5 shrink-0 place-items-center rounded bg-raised text-[11px] text-text-3">{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate">{rank}</span>
+                      {strong && <Badge tone={t === "lead" ? "accent" : "neutral"}>{TIER_LABEL[t]}</Badge>}
                     </p>
                     {who.length ? who.map((m) => <p key={m.id} className="mt-0.5 truncate pl-7 text-[12.5px] text-text-2">{m.matricule} | {fullName(m)}</p>) : <p className="mt-0.5 pl-7 text-[12px] text-text-3">Vacant</p>}
                   </li>
@@ -221,29 +219,11 @@ function PoleHeader({ slug, tier, rank, actions }: { slug: string; tier?: Tier |
   const p = platoon(slug)!;
   const level = tier === "command" ? "Commandement" : tier ? rank ?? "Sans grade de pôle" : undefined;
   return (
-    <header className="card relative mb-4 flex flex-wrap items-center gap-4 overflow-hidden px-5 py-4" style={{ backgroundImage: `linear-gradient(100deg, ${p.color}2e, transparent 55%)`, borderColor: `${p.color}55` }}>
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: p.color }} />
-      <PoleIcon slug={p.slug} size={48} />
-      <div className="min-w-0 flex-1">
-        <h1 className="text-[22px] font-bold tracking-wide uppercase" style={{ color: p.color }}>{p.name} <span className="text-[15px] font-semibold tracking-normal text-text normal-case">· {p.unit}</span></h1>
-        <p className="mt-0.5 text-[13px] text-text-2">{p.mission}</p>
-      </div>
-      {level && (
-        <span className="rounded-full border px-3 py-1 text-[12.5px] font-medium" style={{ borderColor: `${p.color}88`, color: p.color, background: `${p.color}14` }}>
-          {level}{tier && tier !== "command" && <span className="text-text-3"> · {TIER_LABEL[tierOf(p, rank)]}</span>}
-        </span>
-      )}
-      {actions}
-    </header>
-  );
-}
-
-function Stat({ label, value, href, warn, color }: { label: string; value: number; href: string; warn?: boolean; color?: string }) {
-  return (
-    <Link href={href} className="card px-4 py-3 transition-colors duration-150 hover:bg-hover">
-      <span className={cn("tabular block text-[22px] font-semibold leading-tight", warn && "text-warn")} style={warn ? undefined : { color }}>{value}</span>
-      <span className="block text-[13px] text-text-2">{label}</span>
-    </Link>
+    <PageHeader
+      title={<span className="flex items-center gap-3"><PoleIcon slug={p.slug} size={36} />{p.name} · {p.unit}</span>}
+      description={<>{p.mission}{level && <> · Vous : <span className="text-text">{level}</span></>}</>}
+      actions={actions}
+    />
   );
 }
 
@@ -264,7 +244,7 @@ async function InvestigationTools() {
         {tools.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="flex h-full items-center gap-3 rounded-[var(--radius-sm)] border border-line px-3 py-2.5 transition-colors duration-150 hover:border-line-strong hover:bg-hover">
-              <t.icon aria-hidden className="size-4 shrink-0" style={{ color: platoon("c")!.color }} />
+              <t.icon aria-hidden className="size-4 shrink-0 text-accent" />
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-medium">{t.label}</span>
                 <span className="block truncate text-[12px] text-text-3">{t.n}</span>

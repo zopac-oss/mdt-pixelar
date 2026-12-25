@@ -93,11 +93,11 @@ export default async function MetroReportPage({ params }: PageProps<"/police/enq
         <section className="card p-5">
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <div>
-              <dt className="text-[12px] font-medium tracking-wide text-text-3 uppercase">Date des faits</dt>
+              <dt className="text-[12.5px] text-text-3">Date des faits</dt>
               <dd className="tabular mt-0.5 text-[14px]">{shownDate(r.date)}</dd>
             </div>
             <div>
-              <dt className="text-[12px] font-medium tracking-wide text-text-3 uppercase">Lieu</dt>
+              <dt className="text-[12.5px] text-text-3">Lieu</dt>
               <dd className="mt-0.5 text-[14px]">{r.place || "—"}</dd>
             </div>
             {(t?.fields ?? []).map((f) => {
@@ -105,7 +105,7 @@ export default async function MetroReportPage({ params }: PageProps<"/police/enq
               if (!v) return null;
               return (
                 <div key={f.id} className={f.kind === "textarea" ? "sm:col-span-2" : ""}>
-                  <dt className="text-[12px] font-medium tracking-wide text-text-3 uppercase">{f.label}</dt>
+                  <dt className="text-[12.5px] text-text-3">{f.label}</dt>
                   <dd className="mt-0.5 text-[14px] whitespace-pre-line">{f.kind === "datetime" ? shownDate(v) : v}</dd>
                 </div>
               );
@@ -113,7 +113,7 @@ export default async function MetroReportPage({ params }: PageProps<"/police/enq
           </dl>
           {!!r.photos?.length && (
             <div className="mt-5 border-t border-line pt-4">
-              <p className="mb-2 text-[12px] font-medium tracking-wide text-text-3 uppercase">Photos ({r.photos.length})</p>
+              <p className="mb-2 text-[12.5px] text-text-3">Photos ({r.photos.length})</p>
               <ZoomArea>
                 <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
                   {r.photos.map((ph, i) => <li key={ph.id}><ImageZoom src={ph.data} alt={`Photo ${i + 1} du rapport`} className="aspect-square w-full rounded-md border border-line object-cover" /></li>)}

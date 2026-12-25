@@ -34,7 +34,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
           if (!list.length) return null;
           return (
             <section key={cat} className="card">
-              <div className="sticky top-[var(--topbar-h)] z-[1] flex items-center gap-4 rounded-t-[var(--radius-lg)] border-b border-line bg-panel px-5 py-3.5">
+              <div className="sticky top-[var(--topbar-h)] z-[1] flex items-center gap-4 max-sm:gap-2.5 max-sm:px-4 rounded-t-[var(--radius-lg)] border-b border-line bg-panel px-5 py-3.5">
                 <h2 className="flex min-w-0 flex-1 items-baseline gap-2 text-[14.5px] font-semibold">
                   {cat}
                   <span className="tabular text-[12.5px] font-normal text-text-3">{list.length}</span>
@@ -47,7 +47,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
                   const on = sel.has(c.code);
                   return (
                     <li key={c.code}>
-                      <label className={cn("flex cursor-pointer items-center gap-4 px-5 py-3 transition-colors duration-150 hover:bg-hover", on && "bg-accent-soft")}>
+                      <label className={cn("flex cursor-pointer items-center gap-4 px-5 py-3 max-sm:gap-2.5 max-sm:px-4 transition-colors duration-150 hover:bg-hover", on && "bg-accent-soft")}>
                         <input
                           type="checkbox"
                           checked={on}
@@ -56,7 +56,7 @@ export function PenalCode({ charges }: { charges: Charge[] }) {
                         />
                         <span className="w-16 shrink-0 font-mono text-[12px] text-text-3 max-sm:hidden">{chargeRef(c)}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[13.5px]">{c.label}</span>
+                          <span className="block text-[13.5px] hyphens-auto break-words">{c.label}</span>
                           {c.note && <span className="block text-[12.5px] text-text-3">{c.note}</span>}
                         </span>
                         <span className="tabular w-16 shrink-0 sm:w-24 text-right text-[13px] text-text-2">{c.fine ? money(c.fine) : "—"}</span>

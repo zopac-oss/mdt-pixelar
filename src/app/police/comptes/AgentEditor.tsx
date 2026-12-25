@@ -12,9 +12,9 @@ type Account = { username: string; firstName: string; lastName: string; matricul
 
 function Box({ name, value, checked, label, hint }: { name: string; value: string; checked: boolean; label: string; hint?: string }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-line bg-raised px-3 py-2 text-[13.5px] transition-colors duration-150 select-none hover:border-line-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
+    <label className="flex cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md border border-line bg-raised px-3 py-2 text-[13.5px] transition-colors duration-150 select-none hover:border-line-strong has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
       <input type="checkbox" name={name} value={value} defaultChecked={checked} className="size-4 accent-[var(--accent)]" />
-      <span className="min-w-0 flex-1">{label}</span>
+      <span className={hint ? "min-w-[9rem] flex-1" : "min-w-0 flex-1"}>{label}</span>
       {hint && <span className="text-[12px] text-text-3">{hint}</span>}
     </label>
   );

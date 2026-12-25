@@ -21,13 +21,13 @@ function Item({ b }: { b: Block }) {
   if ("table" in b)
     return (
       <li className="py-2">
-        <div className="overflow-x-auto rounded-md border border-line">
-          <table className="w-full text-[13px]">
+        <div className="@container/stack rounded-md border border-line">
+          <table className="@max-[520px]/stack:stacked w-full text-[13px]">
             <thead className="bg-raised text-left text-[12px] text-text-3">
               <tr>{b.table.head.map((h) => <th key={h} scope="col" className="px-3 py-2 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {b.table.rows.map((row, i) => <tr key={i}>{row.map((c, j) => <td key={j} className={j === 0 ? "px-3 py-2 font-medium" : "px-3 py-2 text-text-2"}>{c}</td>)}</tr>)}
+              {b.table.rows.map((row, i) => <tr key={i}>{row.map((c, j) => <td key={j} data-label={j ? b.table.head[j] : undefined} className={j === 0 ? "px-3 py-2 font-medium" : "px-3 py-2 text-text-2"}>{c}</td>)}</tr>)}
             </tbody>
           </table>
         </div>

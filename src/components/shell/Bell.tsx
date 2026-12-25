@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Bell as BellIcon, Volume2, VolumeX } from "lucide-react";
+import { Bell as BellIcon, Trash2, Volume2, VolumeX } from "lucide-react";
 import { chime, setSound, soundOn, subscribeSound, unlockAudio } from "./chime";
 import { cn } from "@/lib/cn";
-import { readNotice } from "./notice-actions";
+import { useArmed } from "../ConfirmAction";
+import { readNotice, removeAllNotices, removeNotice } from "./notice-actions";
 
 type Item = { id: string; at: string; text: string; href?: string; read: boolean };
 
@@ -15,9 +16,12 @@ const when = (iso: string) => new Date(iso).toLocaleString("fr-FR", { day: "2-di
 /** Cloche de la barre du haut : messages pour l'agent (rapport refusé, sanction, suivi rookie…). */
 export function Bell({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
+  const [confirmAll, setConfirmAll] = useArmed();
+  // Une notification supprimée disparaît tout de suite, sans attendre le serveur (« all » : toutes)
+  const [shown, hide] = useOptimistic(items, (cur, id: string) => (id === "all" ? [] : cur.filter((i) => i.id !== id)));
   const [, start] = useTransition();
   const box = useRef<HTMLDivElement>(null);
-  const unread = items.filter((i) => !i.read).length;
+  const unread = shown.filter((i) => !i.read).length;
   const router = useRouter();
   const sound = useSyncExternalStore(subscribeSound, soundOn, () => true);
 
@@ -65,7 +69,10 @@ export function Bell({ items }: { items: Item[] }) {
         type="button"
         aria-label={unread ? `Notifications : ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications"}
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setConfirmAll(false);
+          setOpen((o) => !o);
+        }}
         className="relative grid size-9 place-items-center rounded-full text-text-3 transition-colors duration-150 hover:bg-hover hover:text-text"
       >
         <BellIcon aria-hidden className="size-4" />
@@ -98,9 +105,10 @@ export function Bell({ items }: { items: Item[] }) {
               </button>
             )}
           </div>
-          {items.length ? (
+          {shown.length ? (
+            <>
             <ul className="max-h-[360px] divide-y divide-line overflow-y-auto">
-              {items.map((n) => {
+              {shown.map((n) => {
                 const body = (
                   <>
                     <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-accent")} />
@@ -115,16 +123,50 @@ export function Bell({ items }: { items: Item[] }) {
                   if (!n.read) start(() => readNotice(n.id));
                 };
                 return (
-                  <li key={n.id}>
+                  <li key={n.id} className="flex items-stretch hover:bg-hover">
                     {n.href ? (
-                      <Link href={n.href} onClick={mark} className="flex gap-2.5 px-4 py-2.5 hover:bg-hover">{body}</Link>
+                      <Link href={n.href} onClick={mark} className="flex min-w-0 flex-1 gap-2.5 py-2.5 pl-4">{body}</Link>
                     ) : (
-                      <button type="button" onClick={mark} className="flex w-full gap-2.5 px-4 py-2.5 text-left hover:bg-hover">{body}</button>
+                      <button type="button" onClick={mark} className="flex min-w-0 flex-1 gap-2.5 py-2.5 pl-4 text-left">{body}</button>
                     )}
+                    <button
+                      type="button"
+                      aria-label={`Supprimer la notification : ${n.text}`}
+                      title="Supprimer"
+                      onClick={() =>
+                        start(async () => {
+                          hide(n.id);
+                          await removeNotice(n.id);
+                        })
+                      }
+                      className="grid min-h-11 w-11 shrink-0 place-items-center text-text-3 transition-colors duration-150 hover:text-danger"
+                    >
+                      <Trash2 size={15} aria-hidden />
+                    </button>
                   </li>
                 );
               })}
             </ul>
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirmAll) return setConfirmAll(true);
+                setConfirmAll(false);
+                const until = items.reduce((m, i) => (i.at > m ? i.at : m), "");
+                start(async () => {
+                  hide("all");
+                  await removeAllNotices(until);
+                });
+              }}
+              className={cn(
+                "flex min-h-11 w-full items-center justify-center gap-2 border-t border-line px-4 text-[13px] transition-colors duration-150 hover:bg-hover",
+                confirmAll ? "font-semibold text-danger" : "text-text-2",
+              )}
+            >
+              <Trash2 size={15} aria-hidden />
+              {confirmAll ? "Cliquez encore pour tout supprimer" : "Tout supprimer"}
+            </button>
+            </>
           ) : (
             <p className="px-4 py-6 text-center text-[13px] text-text-3">Aucune notification.</p>
           )}

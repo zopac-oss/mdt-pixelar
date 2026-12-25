@@ -57,7 +57,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
               <Trash2 aria-hidden className="size-4" />
             </ConfirmAction>
           )}
-          <form action={setSessionStatus} className="flex items-center gap-2">
+          <form action={setSessionStatus} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={session.id} />
             <label className="sr-only" htmlFor="status">Statut de la session</label>
             <select key={session.status} id="status" name="status" defaultValue={session.status} className="h-9 rounded-md border border-line bg-raised px-3 text-[13px] outline-none focus:border-accent">
@@ -69,7 +69,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
         }
       />
 
-      <nav aria-label="Onglets de la session" className="mb-5 flex gap-1 border-b border-line">
+      <nav aria-label="Onglets de la session" className="mb-5 flex flex-wrap gap-x-1 border-b border-line">
         {TABS.map((t) => (
           <Link
             key={t.key}
@@ -142,7 +142,7 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
       {tab === "criteres" && (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <Panel title={`Grille : ${template.name}`} action={<span className="text-[12.5px] text-text-3">Seuil de réussite {template.threshold} %</span>}>
-            <table className="w-full text-[13.5px]">
+            <div className="@container/stack"><table className="@max-[520px]/stack:stacked w-full text-[13.5px]">
               <thead className="text-left text-[12px] text-text-3">
                 <tr className="border-b border-line">
                   <th className="px-5 py-2.5 font-medium">N°</th>
@@ -154,14 +154,14 @@ export default async function SessionPage({ params, searchParams }: PageProps<"/
               <tbody className="divide-y divide-line">
                 {template.criteria.map((k, i) => (
                   <tr key={k.name}>
-                    <td className="ident px-5 py-3 text-text-3">{i + 1}</td>
+                    <td data-label="N°" className="ident px-5 py-3 text-text-3">{i + 1}</td>
                     <td className="py-3 font-medium">{k.name}</td>
-                    <td className="py-3">{k.eliminatory ? <Badge tone="danger">Critère éliminatoire</Badge> : <span className="text-text-3">Non</span>}</td>
-                    <td className="ident px-5 py-3 text-right">{k.max}</td>
+                    <td data-label="Éliminatoire" className="py-3">{k.eliminatory ? <Badge tone="danger">Critère éliminatoire</Badge> : <span className="text-text-3">Non</span>}</td>
+                    <td data-label="Note max" className="ident px-5 py-3 text-right">{k.max}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </Panel>
           <Panel title="Changer de grille">
             <ActionForm action={setSessionTemplate.bind(null, session.id)} submit="Enregistrer" className="space-y-3 p-5">

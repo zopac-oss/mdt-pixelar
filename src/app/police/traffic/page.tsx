@@ -54,9 +54,9 @@ export default async function TrafficHome() {
           {reports.length ? (
             <ul className="divide-y divide-line">
               {reports.slice(0, 6).map((r) => (
-                <li key={r.id} className="flex items-center gap-3 px-5 py-3 text-[13.5px]">
+                <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 text-[13.5px]">
                   <Plate>{r.plate}</Plate>
-                  <span className="min-w-0 flex-1 truncate">{[r.model, r.color].filter(Boolean).join(" · ") || "Véhicule inconnu"}</span>
+                  <span className="min-w-[min(100%,9rem)] flex-1 truncate">{[r.model, r.color].filter(Boolean).join(" · ") || "Véhicule inconnu"}</span>
                   <Badge tone={r.reason === "Volé" || r.reason === "Recherché" ? "danger" : "warn"}>{r.reason}</Badge>
                   <span className="hidden text-[12.5px] text-text-3 sm:inline">{formatDateTime(r.createdAt)}</span>
                 </li>

@@ -500,7 +500,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                           </p>
                         </div>
                         {open && (
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex flex-wrap items-center gap-1">
                             <form action={setWounded}>
                               <input type="hidden" name="incident" value={inc.id} />
                               <input type="hidden" name="wounded" value={w.id} />
@@ -605,9 +605,9 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 const charges = r.charges.map((ch) => { const x = getCharge(ch.code); return x ? `${x.label}${ch.count > 1 ? ` (x${ch.count})` : ""}` : null; }).filter(Boolean).join(", ");
                 return (
                   <li key={r.id}>
-                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="card flex items-start gap-3 px-3.5 py-2 transition-colors hover:border-line-strong hover:bg-hover/40">
+                    <Link href={`/police/registry/arrest-reports/${r.id}`} className="card flex items-start gap-3 px-3.5 py-2 transition-colors max-sm:flex-wrap hover:border-line-strong hover:bg-hover/40">
                       <FileText aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
-                      <span className="min-w-0 flex-1">
+                      <span className="min-w-[min(80%,13rem)] flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="text-[13.5px] font-semibold">{names || r.title}</span>
                           <span className="font-mono text-[11.5px] text-text-3">{r.number}</span>
@@ -678,14 +678,14 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 if (!c) {
                   if (!p.name) return null;
                   return (
-                    <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
-                      <span className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-4">
+                    <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1">
+                      <span className="flex min-w-[min(100%,20rem)] flex-1 flex-wrap items-center gap-x-3 gap-y-1 py-2 pl-4">
                         <Avatar name={p.name} size={30} />
-                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{p.name}</span>
+                        <span className="min-w-[8rem] flex-1 break-words text-[13.5px] font-medium">{p.name}</span>
                         <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
                         {groupChip(p.groupId)}
                       </span>
-                      <span className="flex items-center gap-1.5 pl-4 sm:pl-3">
+                      <span className="flex flex-wrap items-center gap-1.5 pl-4 sm:pl-3">
                         <Badge tone="warn">Non recensé</Badge>
                         {open && (
                           <Link href="/police/citizens/nouveau" className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-[12.5px] text-accent hover:bg-hover">
@@ -707,10 +707,10 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
                 }
                 const ras = reports.filter((r) => r.incidentId === inc.id && r.citizenIds.includes(c.id));
                 return (
-                  <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1 sm:flex-nowrap">
-                    <Link href={`/police/citizens/${c.id}`} className="row-link flex min-w-0 flex-1 items-center gap-3 py-2 pl-4">
+                  <li key={p.citizenId} className="flex flex-wrap items-center gap-y-1">
+                    <Link href={`/police/citizens/${c.id}`} className="row-link flex min-w-[min(100%,20rem)] flex-1 flex-wrap items-center gap-x-3 gap-y-1 py-2 pl-4">
                       <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={30} />
-                      <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{fullName(c)}</span>
+                      <span className="min-w-[8rem] flex-1 break-words text-[13.5px] font-medium">{fullName(c)}</span>
                       <Badge tone={ROLE_TONE[p.role]}>{p.role}</Badge>
                       {groupChip(p.groupId)}
                     </Link>
@@ -745,7 +745,7 @@ async function IncidentView({ params }: Pick<PageProps<"/police/incidents/[id]">
             {(inc.vehicles ?? []).length ? (
               <ul className="divide-y divide-line">
                 {(inc.vehicles ?? []).map((v) => (
-                  <li key={v.plate} className="flex flex-wrap items-center gap-3 px-3.5 py-2 text-[13px]">
+                  <li key={v.plate} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2 text-[13px]">
                     <span className="rounded border border-line-strong bg-raised px-2 py-0.5 font-mono text-[12.5px] tracking-wider">{v.plate}</span>
                     <span className="min-w-0 flex-1">{[v.model, v.color].filter(Boolean).join(" · ")}</span>
                     <span className="text-text-2">{v.ownerId ? dir.citizenName(v.ownerId) : "Propriétaire inconnu"}</span>

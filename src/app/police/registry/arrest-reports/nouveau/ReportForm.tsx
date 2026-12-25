@@ -12,7 +12,7 @@ import { addReportPhoto } from "../photo-actions";
 import { shrinkPhoto } from "@/app/police/citizens/photo";
 import { imagesOf, usePhotoPaste } from "@/components/photo-paste";
 import { WEAPON_TYPES, type SeizedWeapon } from "@/lib/data/weapon-types";
-import { linkIncident, RA_TEMPLATE, RA_TEMPLATES, type ReportTemplate } from "./ra-template";
+import { DEFAULT_TEMPLATE_ID, linkIncident, matchesTemplate, type ReportTemplate } from "./ra-template";
 import { chargeRef } from "@/lib/data/penal-code";
 import { cn } from "@/lib/cn";
 
@@ -296,6 +296,7 @@ export function ReportForm({
   incidents,
   drugs = [],
   doj,
+  templates,
 }: {
   prefill: ReportPrefill;
   citizens: Option[];
@@ -306,6 +307,8 @@ export function ReportForm({
   drugs?: string[];
   /** Choix du procureur, du juge et de l'avocat (création et modification). */
   doj?: DojChoices;
+  /** Templates du corps du rapport (Supervision, « Builders Templates RA »). */
+  templates: ReportTemplate[];
 }) {
   const router = useRouter();
   const [dojPick, setDojPick] = useState(doj?.current ?? {});
@@ -314,6 +317,9 @@ export function ReportForm({
   const setRow = (key: string, list: string[]) => setRowShots((m) => ({ ...m, [key]: list }));
 
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
+  const [templateQuery, setTemplateQuery] = useState("");
+  /** Template dont le choix remplacerait un texte déjà écrit : attend un second clic. */
+  const [replacing, setReplacing] = useState<string>();
   const templateMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -380,11 +386,16 @@ export function ReportForm({
     return list;
   }, [incidents, prefill.incidentId, prefill.incidentTitle]);
   const [incidentId, setIncidentId] = useState(prefill.incidentId ?? "");
-  const [facts, setFacts] = useState(() => {
-    if (prefill.facts) return prefill.facts;
-    const inc = linkable.find((i) => i.id === prefill.incidentId);
-    return inc ? linkIncident(RA_TEMPLATE, inc) : RA_TEMPLATE;
-  });
+  /** Texte d'une template, avec l'incident actif relié s'il y en a un. */
+  const templateText = (tpl: ReportTemplate | undefined, incident: string) => {
+    const inc = linkable.find((i) => i.id === incident);
+    return !tpl ? "" : inc ? linkIncident(tpl.body, inc) : tpl.body;
+  };
+  const [templateId, setTemplateId] = useState(prefill.facts ? undefined : DEFAULT_TEMPLATE_ID);
+  const template = templates.find((t) => t.id === templateId);
+  /** Texte posé par la template : s'il n'a pas bougé, on peut le remplacer sans rien perdre. */
+  const [untouched, setUntouched] = useState(() => (prefill.facts ? "" : templateText(template, prefill.incidentId ?? "")));
+  const [facts, setFacts] = useState(prefill.facts || untouched);
   const [nothing, setNothing] = useState(false);
   const [tab, setTab] = useState<Tab>("intervenants");
   const [seized, setSeized] = useState<{ item: string; qty: string; category?: "Drogue" | "Argent" | "Objet" }[]>(prefill.seized ?? []);
@@ -396,12 +407,17 @@ export function ReportForm({
 
   function pickIncident(id: string) {
     setIncidentId(id);
-    setFacts((f) => linkIncident(f, linkable.find((i) => i.id === id) ?? null));
+    const inc = linkable.find((i) => i.id === id) ?? null;
+    setFacts((f) => linkIncident(f, inc));
+    setUntouched((f) => linkIncident(f, inc));
   }
 
   function applyTemplate(tpl: ReportTemplate) {
-    const linkedIncident = linkable.find((i) => i.id === incidentId) ?? null;
-    setFacts(tpl.id === "default" ? linkIncident(tpl.body, linkedIncident) : tpl.body);
+    if (facts.trim() && facts !== untouched && replacing !== tpl.id) return setReplacing(tpl.id);
+    const body = templateText(tpl, incidentId);
+    setFacts(body);
+    setUntouched(body);
+    setTemplateId(tpl.id);
     setTemplateMenuOpen(false);
   }
 
@@ -434,7 +450,7 @@ export function ReportForm({
         )}
       </div>
 
-      <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
+      <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit sm:flex-wrap sm:rounded-[20px]">
         {TABS.map(([key, label, Icon]) => {
           const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length + Object.values(rowShots).reduce((n, l) => n + l.length, 0) : 0;
           return (
@@ -511,30 +527,47 @@ export function ReportForm({
                 <div ref={templateMenuRef} className="relative">
                   <button
                     type="button"
-                    onClick={() => setTemplateMenuOpen((prev) => !prev)}
+                    onClick={() => {
+                      setTemplateMenuOpen((prev) => !prev);
+                      setTemplateQuery("");
+                      setReplacing(undefined);
+                    }}
                     aria-expanded={templateMenuOpen}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 py-1 text-[12.5px] text-text-3 hover:border-accent hover:text-text"
+                    className="inline-flex items-center h-9 max-w-[320px] gap-1.5 rounded-md border border-line bg-raised px-3 text-[12.5px] text-text-2 hover:border-accent hover:text-text"
                   >
-                    <span>Changer la template</span>
+                    <span className="truncate">{template ? `Template : ${template.label}` : "Choisir une template"}</span>
                     <span aria-hidden="true">▾</span>
                   </button>
 
                   {templateMenuOpen && (
-                    <div
-                      role="menu"
-                      className="absolute right-0 z-30 mt-1.5 w-64 rounded-md border border-line bg-panel py-1 shadow-lg"
-                    >
-                      {RA_TEMPLATES.map((tpl) => (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => applyTemplate(tpl)}
-                          className="flex w-full items-center justify-between px-3 py-2 text-left text-[12.5px] text-text hover:bg-raised"
-                        >
-                          <span>{tpl.label}</span>
-                        </button>
-                      ))}
+                    <div className="absolute right-0 z-30 mt-1.5 w-80 max-w-[calc(100vw-4rem)] rounded-md border border-line-strong bg-panel p-1.5 shadow-lg">
+                      <input
+                        aria-label="Rechercher une template"
+                        value={templateQuery}
+                        onChange={(e) => setTemplateQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                        placeholder="Nom ou situation"
+                        className="mb-1.5 h-10 w-full rounded-md border border-line bg-raised px-3 text-[13px] outline-none placeholder:text-text-3 focus:border-accent"
+                      />
+                      <ul className="max-h-[300px] overflow-y-auto">
+                        {templates.filter((t) => matchesTemplate(t, templateQuery)).map((tpl) => (
+                          <li key={tpl.id}>
+                            <button
+                              type="button"
+                              aria-current={tpl.id === templateId ? "true" : undefined}
+                              onClick={() => applyTemplate(tpl)}
+                              className={cn("w-full rounded-md px-3 py-2.5 text-left hover:bg-hover", tpl.id === templateId && "bg-accent-soft")}
+                            >
+                              <span className="block text-[13px] text-text [overflow-wrap:anywhere]">{tpl.label}</span>
+                              {replacing === tpl.id ? (
+                                <span className="mt-0.5 block text-[12px] text-warn">Le texte déjà écrit sera remplacé. Cliquez encore pour confirmer.</span>
+                              ) : (
+                                tpl.situation && <span className="mt-0.5 block text-[12px] text-text-3 [overflow-wrap:anywhere]">{tpl.situation}</span>
+                              )}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
                 </div>
@@ -548,13 +581,13 @@ export function ReportForm({
                   spellCheck
                   className="min-h-[560px] w-full resize-y rounded-md border border-line bg-raised px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none placeholder:text-text-3 focus:border-accent"
                 />
-                <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque X. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
+                <p className="mt-1.5 text-[12px] text-text-3">Remplacez chaque champ entre crochets [ ]. Supprimez les parties qui ne servent pas (ex. course-poursuite).</p>
               </div>
             </Panel>
 
             <Panel title="Chefs d'inculpation" action={totals.category && <CategoryBadge category={totals.category} />}>
               {chosen.length > 0 && (
-                <table className="w-full text-left text-[13.5px]">
+                <div className="@container/stack"><table className="@max-[520px]/stack:stacked w-full text-left text-[13.5px]">
                   <thead>
                     <tr className="border-b border-line text-[12.5px] text-text-3">
                       <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
@@ -570,9 +603,9 @@ export function ReportForm({
                           {picked[c.code] > 1 && <span className="text-text-3">{picked[c.code]} × </span>}
                           {c.label}
                         </td>
-                        <td className="py-3"><CategoryBadge category={c.category} /></td>
-                        <td className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
-                        <td className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
+                        <td data-label="Catégorie" className="py-3"><CategoryBadge category={c.category} /></td>
+                        <td data-label="Amende" className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
+                        <td data-label="Peine" className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
                       </tr>
                     ))}
                   </tbody>
@@ -583,7 +616,7 @@ export function ReportForm({
                       <td className="tabular py-3 pr-5 text-right">{totals.minutes} min</td>
                     </tr>
                   </tfoot>
-                </table>
+                </table></div>
               )}
               <div className={cn("px-5 pb-5", chosen.length > 0 && "border-t border-line pt-4")}>
                 <p className="mb-2 text-[13px] font-medium text-text-2">{chosen.length ? "Ajouter un chef d'inculpation" : "Choisir les chefs d'inculpation"}</p>

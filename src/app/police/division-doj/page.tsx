@@ -43,7 +43,7 @@ async function DivisionDoj() {
       />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
-          <Link key={t.label} href={t.href} className="card flex items-center gap-3 p-4 transition-colors duration-150 hover:border-line-strong">
+          <Link key={t.label} href={t.href} className="card flex items-center gap-3 p-4 max-[380px]:flex-col max-[380px]:items-start transition-colors duration-150 hover:border-line-strong">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink">
               <t.icon size={18} aria-hidden />
             </span>
@@ -62,9 +62,9 @@ async function DivisionDoj() {
             {atDoj.slice(0, 8).map((r) => (
               <li key={r.id}>
                 <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-3">
-                  <span className="flex items-center gap-2 text-[13.5px]">
+                  <span className="flex flex-wrap items-center gap-2 text-[13.5px]">
                     <span className="font-mono text-[12px] text-text-3">{r.number}</span>
-                    <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium max-sm:order-last max-sm:basis-full">{r.title}</span>
                     <Badge tone={r.dojStatus === "Attente de jugement" ? "accent" : "warn"}>{r.dojStatus ?? "En attente"}</Badge>
                   </span>
                   <span className="mt-0.5 block truncate text-[12px] text-text-3">
@@ -81,11 +81,11 @@ async function DivisionDoj() {
           <ul className="divide-y divide-line">
             {mandates.slice(0, 8).map((w) => (
               <li key={w.id}>
-                <Link href={`/police/justice/mandats/${w.id}`} className="row-link flex items-center gap-2 px-5 py-3 text-[13.5px]">
+                <Link href={`/police/justice/mandats/${w.id}`} className="row-link flex flex-wrap items-center gap-2 px-5 py-3 text-[13.5px]">
                   <span className="font-mono text-[12px] text-text-3">{w.number}</span>
-                  <span className="min-w-0 flex-1 truncate">
-                    {w.kind} · {dir.citizenName(w.citizenId)}
-                    <span className="block text-[12px] text-text-3">Demandé le {formatDateTime(w.requestedAt)} par {name(w.requestedBy)}</span>
+                  <span className="min-w-[min(100%,12rem)] flex-1 max-sm:order-last max-sm:basis-full">
+                    <span className="block truncate">{w.kind} · {dir.citizenName(w.citizenId)}</span>
+                    <span className="block truncate text-[12px] text-text-3">Demandé le {formatDateTime(w.requestedAt)} par {name(w.requestedBy)}</span>
                   </span>
                   <Badge tone={STATUS_TONE[w.status]}>{w.status}</Badge>
                 </Link>
@@ -99,8 +99,8 @@ async function DivisionDoj() {
           <ul className="divide-y divide-line">
             {upcoming.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-[13.5px]">
-                <span className="tabular w-[150px] shrink-0 text-text-2">{showWhen(h.at)}</span>
-                <span className="min-w-0 flex-1 font-medium">{h.title}</span>
+                <span className="tabular shrink-0 sm:w-[150px] text-text-2">{showWhen(h.at)}</span>
+                <span className="min-w-[min(100%,14rem)] flex-1 font-medium">{h.title}</span>
                 <span className="text-[12.5px] text-text-3">{h.place}</span>
                 {(h.createdBy === me.username || me.roles.includes("Juge") || commands(me, "DOJ Division")) && <DeleteHearingButton id={h.id} />}
                 {h.reportId && (

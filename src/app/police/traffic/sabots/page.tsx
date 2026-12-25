@@ -38,15 +38,15 @@ export default async function BootsPage() {
               ))}
             </span>
           )}
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 text-[13.5px]">
+          <span className="min-w-[min(100%,12rem)] flex-1">
+            <span className="flex flex-wrap items-center gap-2 text-[13.5px]">
               <Plate>{b.plate}</Plate>
               <span className="truncate">{b.place}</span>
             </span>
             <span className="mt-1 block text-[12.5px] text-text-2">{b.reason}</span>
             <span className="block text-[12px] text-text-3">Posé le {formatDateTime(b.createdAt)} par {b.by}</span>
           </span>
-          <form action={removeBoot} className="flex items-center gap-3">
+          <form action={removeBoot} className="flex flex-wrap items-center gap-3">
             <input type="hidden" name="id" value={b.id} />
             <label className="flex items-center gap-2 text-[13px] text-text-2">
               <input type="checkbox" name="paid" className="size-4 accent-[var(--color-accent)]" />

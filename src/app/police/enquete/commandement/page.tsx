@@ -79,11 +79,11 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
             const month = own.filter((r) => r.createdAt >= since).length;
             const noRank = members.filter((x) => !rankOf.get(x.id)?.[p.slug]).length;
             return (
-              <li key={p.slug} className="card p-4" style={{ borderTop: `3px solid ${p.color}` }}>
+              <li key={p.slug} className="card p-4">
                 <div className="flex items-center gap-3">
                   <PoleIcon slug={p.slug} size={34} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold" style={{ color: p.color }}>{label(p)}</p>
+                    <p className="truncate text-[15px] font-semibold">{label(p)}</p>
                     <p className="truncate text-[12.5px] text-text-3">{p.unit}</p>
                   </div>
                 </div>
@@ -112,14 +112,14 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
                 const members = metroAgents.filter((x) => x.profile?.roles.includes(p.role));
                 return (
                   <li key={p.slug} className="px-5 py-3">
-                    <p className="mb-1.5 text-[13px] font-semibold" style={{ color: p.color }}>{label(p)}</p>
+                    <p className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold"><PoleIcon slug={p.slug} size={22} />{label(p)}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {members.length ? (
                         members
                           .map((x) => ({ x, r: rankOf.get(x.id)?.[p.slug] }))
                           .sort((u, v) => (p.ranks as readonly string[]).indexOf(u.r ?? "~") - (p.ranks as readonly string[]).indexOf(v.r ?? "~"))
                           .map(({ x, r }) => (
-                            <span key={x.id} className="rounded-md border border-line px-2 py-1 text-[12.5px]" style={r === p.ranks[0] ? { borderColor: p.color } : undefined}>
+                            <span key={x.id} className={cn("rounded-md border px-2 py-1 text-[12.5px]", r === p.ranks[0] ? "border-accent/50 bg-accent-soft" : "border-line")}>
                               {x.matricule} | {fullName(x)} <span className="text-text-3">· {r ?? "sans grade"}</span>
                             </span>
                           ))
@@ -144,8 +144,8 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
       {tab === "stats" && (
         <div className="space-y-4">
           <Panel title="Statistiques collectives (30 derniers jours)">
-            <div className="overflow-x-auto border-t border-line">
-              <table className="tabular w-full text-[13px]">
+            <div className="@container/stack border-t border-line">
+              <table className="@max-[720px]/stack:stacked tabular w-full text-[13px]">
                 <thead className="text-left text-[12px] text-text-3">
                   <tr>{["Platoon", "Effectif", "Rapports", "Validés", "À valider", "À corriger", "Événements"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr>
                 </thead>
@@ -154,13 +154,13 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
                     const own = reports.filter((r) => r.pole === p.slug && r.createdAt >= since);
                     return (
                       <tr key={p.slug}>
-                        <td className="px-4 py-2 font-medium" style={{ color: p.color }}>{p.name}</td>
-                        <td className="px-4 py-2">{metroAgents.filter((x) => x.profile?.roles.includes(p.role)).length}</td>
-                        <td className="px-4 py-2">{own.length}</td>
-                        <td className="px-4 py-2">{own.filter((r) => r.status === "Validé").length}</td>
-                        <td className="px-4 py-2">{own.filter((r) => r.status === "Soumis").length}</td>
-                        <td className="px-4 py-2">{own.filter((r) => r.status === "À corriger").length}</td>
-                        <td className="px-4 py-2">{events.filter((e) => e.pole === p.slug && e.start >= since.slice(0, 16)).length}</td>
+                        <td className="px-4 py-2 font-medium">{p.name}</td>
+                        <td data-label="Effectif" className="px-4 py-2">{metroAgents.filter((x) => x.profile?.roles.includes(p.role)).length}</td>
+                        <td data-label="Rapports" className="px-4 py-2">{own.length}</td>
+                        <td data-label="Validés" className="px-4 py-2">{own.filter((r) => r.status === "Validé").length}</td>
+                        <td data-label="À valider" className="px-4 py-2">{own.filter((r) => r.status === "Soumis").length}</td>
+                        <td data-label="À corriger" className="px-4 py-2">{own.filter((r) => r.status === "À corriger").length}</td>
+                        <td data-label="Événements" className="px-4 py-2">{events.filter((e) => e.pole === p.slug && e.start >= since.slice(0, 16)).length}</td>
                       </tr>
                     );
                   })}
@@ -212,7 +212,7 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
                   {f.confidential && (
                     <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                       <div>
-                        <p className="mb-1.5 text-[12px] font-medium tracking-wide text-text-2 uppercase">Agents habilités ({f.allowed.length})</p>
+                        <p className="mb-1.5 text-[13px] font-medium text-text-2">Agents habilités ({f.allowed.length})</p>
                         <div className="flex flex-wrap gap-1.5">
                           <span className="rounded-md bg-raised px-2 py-1 text-[12.5px] text-text-3">Auteur : {dir.agentName(f.createdBy)}</span>
                           {f.allowed.map((u) => (
@@ -255,7 +255,7 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
               <Badge key="k" tone={DECISION_TONE[d.kind] ?? "neutral"}>{d.kind}</Badge>,
               d.agentId ? dir.agentName(d.agentId) : "—",
               <span key="t" className="block max-w-[360px]">
-                {d.pole && <span className="mr-1 font-medium" style={{ color: platoon(d.pole)?.color }}>{platoon(d.pole)?.code}</span>}
+                {d.pole && <span className="mr-1 font-medium text-text-2">{platoon(d.pole)?.code} ·</span>}
                 {d.text}
                 {d.reason && <span className="block text-[12px] text-text-3">Motif : {d.reason}</span>}
               </span>,

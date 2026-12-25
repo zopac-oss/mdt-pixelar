@@ -45,23 +45,28 @@ INTERROGATOIRE
 
 [Aucun interrogatoire n’a été réalisé dans le cadre de cette intervention.]`;
 
-export type ReportTemplateId =
-  | "default"
-  | "fusillade"
-  | "sup_cambu"
-  | "vente_drogue"
-  | "k9"
-  | "braquage";
+/** Template déjà en place dans un nouveau rapport. */
+export const DEFAULT_TEMPLATE_ID = "default";
 
 export interface ReportTemplate {
-  id: ReportTemplateId;
+  id: string;
   label: string;
+  /** Quand l'utiliser, affiché sous le nom. */
+  situation?: string;
   body: string;
+  createdAt?: string;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Recherche d'une template par son nom ou sa situation. */
+export const matchesTemplate = (t: ReportTemplate, query: string) => plain(`${t.label} ${t.situation ?? ""}`).includes(plain(query.trim()));
+
+/** Templates d'origine. Les autres s'écrivent dans Supervision, « Builders Templates RA » (voir `src/lib/ra-templates.ts`). */
 export const RA_TEMPLATES: ReportTemplate[] = [
   {
-    id: "default",
+    id: DEFAULT_TEMPLATE_ID,
     label: "Par défaut",
     body: RA_TEMPLATE,
   },

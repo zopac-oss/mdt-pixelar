@@ -5,7 +5,7 @@ import { directory, fullName } from "@/lib/data";
 import { requireMe, isHighRank } from "@/lib/me";
 import { list } from "@/lib/store";
 import { GRADES } from "@/lib/accounts";
-import { Badge, Empty, Panel } from "@/components/ui";
+import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { RowDelete } from "../registry/RowDelete";
 import { cn } from "@/lib/cn";
@@ -56,7 +56,7 @@ export default async function MetroHome({ searchParams }: PageProps<"/police/enq
   const scopes = scopeOptions(a);
   return (
     <>
-      {tab === "accueil" ? <Hero a={a} me={me} /> : <MetroTitle title="Metropolitan Division" description="Calendrier, règlements intérieurs et matériel de la division" />}
+      {tab === "accueil" ? <Hero a={a} /> : <MetroTitle title="Metropolitan Division" description="Calendrier, règlements intérieurs et matériel de la division" />}
       <nav aria-label="Parties de l'accueil" className="mb-4 flex flex-wrap items-center gap-x-1 border-b border-line">
         {TABS.map((t) => (
           <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-[13.5px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}>
@@ -77,33 +77,21 @@ export default async function MetroHome({ searchParams }: PageProps<"/police/enq
 type MeT = Awaited<ReturnType<typeof requireMe>>;
 
 /** Bandeau d'accueil : bienvenue, Platoons de l'agent avec son grade, raccourcis. */
-function Hero({ a, me }: { a: MetroAccess; me: MeT }) {
+function Hero({ a }: { a: MetroAccess }) {
   const mine = PLATOONS.filter((p) => a.poles[p.slug].tier);
   const role = a.co ? "Commanding Officer" : a.aco ? "Assistant Commanding Officer" : a.command ? "Command Staff" : null;
+  const parts = [role, ...mine.map((p) => `${p.name}${a.poles[p.slug].rank ? ` (${a.poles[p.slug].rank})` : ""}`)].filter(Boolean);
   return (
-    <header className="mb-4 overflow-hidden rounded-[var(--radius-lg,16px)] border border-line bg-[linear-gradient(120deg,#13224a_0%,#0f1830_55%,#0b1328_100%)]">
-      <div className="flex flex-wrap items-center gap-4 px-5 py-4">
-        <PoleIcon slug="command" size={48} />
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-medium tracking-[0.14em] text-text-3 uppercase">Metropolitan Division</p>
-          <h1 className="text-[22px] font-semibold tracking-tight">Bonjour, {me.firstName} {me.lastName}</h1>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {role && <span className="rounded-full border border-[#d4ad3a66] bg-[#d4ad3a1f] px-2.5 py-0.5 text-[12px] font-medium text-[#d4ad3a]">{role}</span>}
-            {mine.map((p) => (
-              <span key={p.slug} className="rounded-full border px-2.5 py-0.5 text-[12px] font-medium" style={{ color: p.color, borderColor: `${p.color}66`, background: `${p.color}1a` }}>
-                {p.name}{a.poles[p.slug].rank ? ` · ${a.poles[p.slug].rank}` : ""}
-              </span>
-            ))}
-            {!mine.length && !role && <span className="text-[12.5px] text-text-3">Aucun Platoon pour l&apos;instant.</span>}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/police/enquete/rapports/nouveau" className="btn btn-primary h-10"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>
-          <Link href="?tab=calendrier" className="btn btn-ghost h-10"><CalendarDays aria-hidden className="size-4" /> Calendrier</Link>
-          <Link href="/police/enquete/membres" className="btn btn-ghost h-10"><Users aria-hidden className="size-4" /> Membres</Link>
-        </div>
-      </div>
-    </header>
+    <PageHeader
+      title="Metropolitan Division"
+      description={parts.length ? parts.join(" · ") : "Aucun Platoon pour l'instant."}
+      actions={
+        <>
+          <Link href="/police/enquete/membres" className="btn btn-ghost"><Users aria-hidden className="size-4" /> Membres</Link>
+          <Link href="/police/enquete/rapports/nouveau" className="btn btn-primary"><FilePlus2 aria-hidden className="size-4" /> Nouveau rapport</Link>
+        </>
+      }
+    />
   );
 }
 
@@ -119,7 +107,7 @@ async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
   const toFix = reports.filter((r) => r.createdBy === me.username && (r.status === "À corriger" || r.status === "Brouillon"));
   return (
     <div className="space-y-4">
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
         {PLATOONS.map((p) => {
           const open = !!a.poles[p.slug].tier;
           const members = dir.agents.filter((x) => x.status !== "Suspendu" && x.profile?.roles.includes(p.role)).length;
@@ -127,7 +115,7 @@ async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
             <>
               <PoleIcon slug={p.slug} size={34} />
               <span className="min-w-0">
-                <span className="block truncate text-[13.5px] font-semibold" style={{ color: open ? p.color : undefined }}>{p.name}</span>
+                <span className="block truncate text-[13.5px] font-semibold">{p.name}</span>
                 <span className="block truncate text-[12px] text-text-3">{p.code} · {members} membre{members > 1 ? "s" : ""}</span>
               </span>
             </>
@@ -135,9 +123,9 @@ async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
           return (
             <li key={p.slug}>
               {open ? (
-                <Link href={`/police/enquete/poles/${p.slug}`} className="card flex h-full items-center gap-2.5 px-3 py-2.5 transition-colors duration-150 hover:bg-hover" style={{ borderTop: `3px solid ${p.color}` }}>{body}</Link>
+                <Link href={`/police/enquete/poles/${p.slug}`} className="card flex h-full items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-hover">{body}</Link>
               ) : (
-                <div className="card flex h-full items-center gap-2.5 px-3 py-2.5 opacity-50" title="Réservé aux membres de ce Platoon">{body}</div>
+                <div className="card flex h-full items-center gap-3 px-4 py-3 opacity-50" title="Réservé aux membres de ce Platoon">{body}</div>
               )}
             </li>
           );
@@ -147,10 +135,9 @@ async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           {pending.length > 0 && (
-            <section className="card border-warn/40 p-4" style={{ borderColor: "color-mix(in srgb, var(--warn) 45%, transparent)" }}>
-              <h2 className="mb-2 text-[14px] font-semibold text-warn">Convocation{pending.length > 1 ? "s" : ""} à confirmer ({pending.length})</h2>
-              <ul className="space-y-2">{pending.map((e) => <EventRow key={e.id} e={e} me={me.username} />)}</ul>
-            </section>
+            <Panel title="Convocations à confirmer" action={<Badge tone="warn">{pending.length}</Badge>}>
+              <ul className="space-y-2 px-4 pb-4">{pending.map((e) => <EventRow key={e.id} e={e} me={me.username} />)}</ul>
+            </Panel>
           )}
           <Panel title="Prochains rendez-vous" action={<Link href="?tab=calendrier" className="text-[13px] text-accent hover:underline">Tout le calendrier</Link>}>
             {upcoming.filter((e) => !pending.includes(e)).length ? (
@@ -182,7 +169,7 @@ async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
                 {myDocs.slice(0, 4).map((d) => (
                   <li key={d.id}>
                     <Link href={`?tab=bibliotheque&doc=${d.id}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-hover">
-                      <BookOpen aria-hidden className="size-4 shrink-0" style={{ color: colorOf(d.pole) }} />
+                      <BookOpen aria-hidden className="size-4 shrink-0 text-text-3" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-medium">{d.title}</span>
                         <span className="block truncate text-[11.5px] text-text-3">{d.category} · {scopeName(d.pole)}</span>
@@ -220,13 +207,13 @@ function EventRow({ e, me }: { e: MetroEvent; me: string }) {
   const mine = e.responses[me]?.answer;
   const c = colorOf(e.pole);
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-md border border-line px-3 py-2" style={{ borderLeft: `3px solid ${c}` }}>
+    <li className="flex flex-wrap items-center gap-3 rounded-md border border-line px-3 py-2">
       <div className="tabular w-12 shrink-0 text-center leading-tight">
         <p className="text-[18px] font-bold">{e.start.slice(8, 10)}</p>
-        <p className="text-[11px] text-text-3 uppercase">{SHORT_MONTHS[Number(e.start.slice(5, 7)) - 1]}</p>
+        <p className="text-[11px] text-text-3">{SHORT_MONTHS[Number(e.start.slice(5, 7)) - 1]}</p>
       </div>
       <Link href={`?tab=calendrier&m=${e.start.slice(0, 7)}&e=${e.id}`} className="min-w-0 flex-1 basis-40 hover:underline">
-        <p className="truncate text-[13.5px] font-medium">{e.title}</p>
+        <p className="flex items-center gap-2 truncate text-[13.5px] font-medium"><span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: c }} />{e.title}</p>
         <p className="truncate text-[12px] text-text-3">{e.kind} · {e.start.slice(11, 16)}{e.place && ` · ${e.place}`} · {scopeName(e.pole)}</p>
       </Link>
       <div className="flex gap-1">
@@ -280,7 +267,7 @@ async function Calendar({ a, me, month, selected, scopes }: { a: MetroAccess; me
           <span className="flex-1" />
           {scopes.length > 0 && <EventForm scopes={scopes} agents={agents} />}
         </header>
-        <div className="grid grid-cols-7 border-b border-line text-center text-[11.5px] font-medium tracking-wide text-text-3 uppercase">
+        <div className="grid grid-cols-7 border-b border-line text-center text-[12px] font-medium text-text-3">
           {DAYS.map((d) => <span key={d} className="py-1.5">{d}</span>)}
         </div>
         <div className="grid grid-cols-7">
@@ -294,8 +281,9 @@ async function Calendar({ a, me, month, selected, scopes }: { a: MetroAccess; me
                     <ul className="space-y-0.5">
                       {own.slice(0, 2).map((e) => (
                         <li key={e.id}>
-                          <Link href={`?m=${m}&e=${e.id}`} className={cn("block truncate rounded px-1 py-0.5 text-[11.5px] leading-tight hover:brightness-125", e.id === selected && "ring-1 ring-text")} style={{ background: `${colorOf(e.pole)}26`, color: colorOf(e.pole) }}>
-                            <span className="tabular">{e.start.slice(11, 16)}</span> {e.title}
+                          <Link href={`?m=${m}&e=${e.id}`} className={cn("flex items-center gap-1 truncate rounded bg-raised px-1 py-0.5 text-[11.5px] leading-tight text-text hover:bg-hover", e.id === selected && "ring-1 ring-accent")}>
+                            <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: colorOf(e.pole) }} />
+                            <span className="truncate"><span className="tabular text-text-3">{e.start.slice(11, 16)}</span> {e.title}</span>
                           </Link>
                         </li>
                       ))}
@@ -332,8 +320,8 @@ async function Calendar({ a, me, month, selected, scopes }: { a: MetroAccess; me
 function EventLine({ e }: { e: MetroEvent }) {
   return (
     <li>
-      <Link href={`?m=${e.start.slice(0, 7)}&e=${e.id}`} className="block rounded-md border border-line px-3 py-2 hover:bg-hover" style={{ borderLeft: `3px solid ${colorOf(e.pole)}` }}>
-        <p className="truncate text-[13.5px] font-medium">{e.title}</p>
+      <Link href={`?m=${e.start.slice(0, 7)}&e=${e.id}`} className="block rounded-md border border-line px-3 py-2 hover:bg-hover">
+        <p className="flex items-center gap-2 truncate text-[13.5px] font-medium"><span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: colorOf(e.pole) }} />{e.title}</p>
         <p className="truncate text-[12px] text-text-3">{e.kind} · {dayLabel(e.start)} à {e.start.slice(11, 16)}</p>
       </Link>
     </li>
@@ -346,7 +334,7 @@ function EventDetail({ ev, a, me, name, scopes, agents, month }: { ev: MetroEven
   const answers = Object.entries(ev.responses);
   const isConcerned = concerned(a, me, ev);
   return (
-    <section className="card p-4" style={{ borderTop: `3px solid ${colorOf(ev.pole)}` }}>
+    <section className="card p-4">
       <div className="flex items-start gap-2">
         <Badge tone={ev.kind === "Convocation" ? "warn" : "accent"}>{ev.kind}</Badge>
         <span className="flex-1" />
@@ -363,7 +351,7 @@ function EventDetail({ ev, a, me, name, scopes, agents, month }: { ev: MetroEven
       {ev.kind === "Convocation" && ev.invitees.length > 0 && <p className="mt-2 text-[12.5px] text-text-3">Convoqués : {ev.invitees.map(name).join(", ")}</p>}
       {isConcerned && (
         <div className="mt-3 border-t border-line pt-3">
-          <p className="mb-1.5 text-[12px] font-medium tracking-wide text-text-2 uppercase">Ma présence</p>
+          <p className="mb-1.5 text-[13px] font-medium text-text-2">Ma présence</p>
           <div className="flex flex-wrap gap-1.5">
             {ANSWERS.map((x) => (
               <form key={x} action={answerEvent}>
@@ -376,7 +364,7 @@ function EventDetail({ ev, a, me, name, scopes, agents, month }: { ev: MetroEven
         </div>
       )}
       <div className="mt-3 border-t border-line pt-3">
-        <p className="mb-1.5 text-[12px] font-medium tracking-wide text-text-2 uppercase">Réponses ({answers.length})</p>
+        <p className="mb-1.5 text-[13px] font-medium text-text-2">Réponses ({answers.length})</p>
         {answers.length ? (
           <ul className="max-h-40 space-y-1 overflow-y-auto text-[12.5px]">
             {answers.map(([id, r]) => (
@@ -428,7 +416,7 @@ async function Library({ a, me, selected, filter, scopes }: { a: MetroAccess; me
               if (!inCat.length) return null;
               return (
                 <div key={c} className="mb-2">
-                  <p className="px-2 pt-1 pb-1 text-[11.5px] font-medium tracking-wide text-text-3 uppercase">{c}</p>
+                  <p className="px-2 pt-1 pb-1 text-[12px] font-medium text-text-3">{c}</p>
                   {inCat.map((d) => (
                     <Link key={d.id} href={`?tab=bibliotheque${filter ? `&p=${filter}` : ""}&doc=${d.id}`} aria-current={d.id === doc?.id ? "page" : undefined} className={cn("flex items-center gap-2 rounded-md px-2 py-2 text-[13.5px] hover:bg-hover", d.id === doc?.id && "bg-accent-soft font-medium")}>
                       <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: colorOf(d.pole) }} />
@@ -535,7 +523,7 @@ async function Material({ a, me, scopes }: { a: MetroAccess; me: Awaited<ReturnT
         {os.length ? (
           <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2 xl:grid-cols-3">
             {os.map((o) => (
-              <li key={o.id} className="overflow-hidden rounded-[var(--radius)] border border-line" style={{ borderTop: `3px solid ${colorOf(o.pole)}` }}>
+              <li key={o.id} className="overflow-hidden rounded-[var(--radius)] border border-line">
                 <div className="relative grid h-44 place-items-center overflow-hidden bg-raised">
                   {o.photo ? <ImageZoom src={o.photo} alt={o.name} caption={`${o.name} · ${o.code}`} buttonClass="absolute inset-0 h-full cursor-zoom-in" className="size-full object-cover object-top" /> : <Shirt aria-hidden className="size-8 text-text-3" />}
                 </div>

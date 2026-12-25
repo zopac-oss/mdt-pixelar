@@ -52,9 +52,9 @@ export function Grid({ c, me, canDecide, grades }: { c: Ceremony; me: string; ca
       </div>
 
       <div className="card overflow-auto" style={{ maxHeight: "calc(100dvh - 240px)", minHeight: 260 }}>
-        <table className="w-full table-fixed border-separate border-spacing-0 text-[13px]" style={{ minWidth: 200 + 180 + c.judges.length * 116 }}>
+        <table className="w-full table-fixed border-separate [--agent:132px] md:[--agent:200px] border-spacing-0 text-[13px]" style={{ minWidth: `calc(var(--agent) + 180px + ${c.judges.length * 112}px)` }}>
           <colgroup>
-            <col style={{ width: 200 }} />
+            <col style={{ width: "var(--agent)" }} />
             {c.judges.map((j) => <col key={j.id} />)}
             <col style={{ width: 180 }} />
           </colgroup>
@@ -66,7 +66,7 @@ export function Grid({ c, me, canDecide, grades }: { c: Ceremony; me: string; ca
               {spv.length > 0 && <TeamHead label="Supervisor team" count={spv.length} span={spv.length} />}
               {cs.length > 0 && <TeamHead label="Command Staff" count={cs.length} span={cs.length} />}
               {!c.judges.length && <th className="sticky top-0 z-20 border-b border-line-strong bg-panel" />}
-              <th rowSpan={2} className="sticky top-0 right-0 z-30 border-b border-l-2 border-line-strong bg-panel px-4 pb-3 text-left align-bottom text-[11.5px] font-semibold tracking-wide text-text uppercase">
+              <th rowSpan={2} className="sticky top-0 z-20 border-b border-l-2 border-line-strong bg-panel px-4 pb-3 text-left align-bottom text-[11.5px] font-semibold tracking-wide text-text uppercase md:right-0 md:z-30">
                 Décision finale
               </th>
             </tr>
@@ -159,7 +159,7 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
           <tr key={r.id} className="group">
             <th scope="row" className="sticky left-0 z-10 border-r-2 border-b border-line-strong bg-panel px-3 py-2 text-left font-normal group-hover:bg-raised">
               <span className="flex min-w-0 items-center gap-2.5">
-                <Avatar name={name(r)} size={28} />
+                <span className="shrink-0 max-md:hidden"><Avatar name={name(r)} size={28} /></span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-text">{name(r)}</span>
                   <span className="tabular block text-[12px] text-text-3">Matricule {r.matricule}</span>
@@ -200,7 +200,7 @@ function GroupRows({ grade, rows, c, me, open, canDecide, cols, onEdit }: { grad
               );
             })}
             {!c.judges.length && <td className="border-b border-line-strong" />}
-            <td className="sticky right-0 z-10 border-b border-l-2 border-line-strong bg-panel p-0 group-hover:bg-raised">
+            <td className="border-b border-l-2 border-line-strong bg-panel p-0 group-hover:bg-raised md:sticky md:right-0 md:z-10">
               {(() => {
                 const body = d ? (
                   <span className="block min-w-0 space-y-1">

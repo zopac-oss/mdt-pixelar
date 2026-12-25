@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs>
+  <path id="t" d="M59.05,251.30 A150,150 0 1 1 340.95,251.30"/>
+  <path id="b" d="M55.29,252.67 A154,154 0 0 0 344.71,252.67"/>
+</defs>
+<g font-family="Georgia, 'Times New Roman', serif">
+  <circle cx="200" cy="200" r="192" fill="none" stroke="#1c2b47" stroke-width="8"/>
+  <circle cx="200" cy="200" r="180" fill="none" stroke="#1c2b47" stroke-width="2"/>
+  <circle cx="200" cy="200" r="116" fill="none" stroke="#1c2b47" stroke-width="3"/>
+  <text font-size="30.0" font-weight="700" fill="#1c2b47" letter-spacing="2"><textPath href="#t" startOffset="50%" text-anchor="middle">BOMB SQUAD</textPath></text>
+  <text font-size="14.1" font-weight="700" fill="#1c2b47" letter-spacing="2" dominant-baseline="hanging"><textPath href="#b" startOffset="50%" text-anchor="middle">LOS SANTOS POLICE DEPARTMENT</textPath></text>
+  <polygon points="51.5,244.0 54.0,250.6 61.0,250.9 55.5,255.3 57.4,262.1 51.5,258.2 45.7,262.1 47.5,255.3 42.0,250.9 49.1,250.6" fill="#1c2b47"/>
+  <polygon points="348.5,244.0 350.9,250.6 358.0,250.9 352.5,255.3 354.3,262.1 348.5,258.2 342.6,262.1 344.5,255.3 339.0,250.9 346.0,250.6" fill="#1c2b47"/>
+  <g fill="#1c2b47" transform="translate(200 174) scale(1.12)">
+  <circle cx="-9" cy="14" r="35"/>
+  <rect x="-10" y="-9" width="20" height="16" rx="3" transform="translate(16 -11) rotate(45)"/>
+  <path d="M20 -15 C27 -29 38 -29 41 -21" fill="none" stroke="#1c2b47" stroke-width="6" stroke-linecap="round"/>
+  <path d="M45 -30 L49 -42 M52 -23 L63 -28 M50 -13 L59 -6 M37 -34 L33 -44" fill="none" stroke="#1c2b47" stroke-width="5" stroke-linecap="round"/>
+</g><text x="200" y="278" font-size="52" font-weight="900" text-anchor="middle" fill="#1c2b47" letter-spacing="4">BS</text>
+</g>
+</svg>

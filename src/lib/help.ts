@@ -50,6 +50,7 @@ const R: [RegExp, PageHelp][] = [
   ] }],
   [/^\/police\/registry\/arrest-reports\/(nouveau|[^/]+\/modifier)$/, { title: "Rédiger un RA", tips: [
     "Remplissez les onglets dans l'ordre : Agents et individus, Photos, Rapport et chefs, Objets saisis, Peine et DOJ Division.",
+    "Onglet Rapport et chefs : le bouton « Template » choisit le texte de départ selon la situation.",
     "La peine et l'amende se calculent toutes seules avec les chefs d'inculpation choisis.",
     "Photos générales dans l'onglet Photos ; photo d'une arme ou d'un objet avec son bouton « Photo ».",
     "Les fautes se corrigent en écrivant ; les mots douteux s'affichent sous le champ.",
@@ -160,6 +161,12 @@ const R: [RegExp, PageHelp][] = [
   [/^\/police\/comptes$/, { title: "Gestion des agents", tips: [
     "Créez un compte sans mot de passe : l'agent le choisit à sa première connexion.",
     "Un clic sur un agent ouvre sa fiche pour changer grade, rôles ou divisions.",
+  ] }],
+  [/^\/police\/ra-templates$/, { title: "Builders Templates RA", tips: [
+    "Une template par situation : son nom, quand l'utiliser, et le texte du rapport.",
+    "Les boutons au-dessus du texte posent un champ [à remplir] à l'endroit du curseur.",
+    "Dès l'enregistrement, les agents la trouvent en rédigeant un RA, onglet « Rapport et chefs ».",
+    "Modifier ou supprimer une template ne change pas les rapports déjà écrits.",
   ] }],
   [/^\/police\/sanctions$/, { title: "Convocations et sanctions", tips: ["« Convoquer ou sanctionner » : l'agent concerné est prévenu par la cloche."] }],
   [/^\/police\/statistiques$/, { title: "Statistiques", tips: ["RA par agent, délai de vérification et rookies en retard (14 jours sans avoir tout validé)."] }],

@@ -54,7 +54,7 @@ export async function VehicleFile({ plate, back, readOnly }: { plate: string; ba
                 {mine.map((r) => (
                   <Line key={r.id}>
                     <Badge tone={r.reason === "Volé" || r.reason === "Recherché" ? "danger" : "warn"}>{r.reason}</Badge>
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-[min(100%,12rem)] flex-1">
                       {r.place ?? "Lieu non précisé"}
                       {r.details && <span className="block whitespace-pre-line text-[12.5px] text-text-2">{r.details}</span>}
                     </span>
@@ -80,7 +80,7 @@ export async function VehicleFile({ plate, back, readOnly }: { plate: string; ba
               <ul className="divide-y divide-line">
                 {involved.map((i) => (
                   <Line key={i.id}>
-                    <Link href={`/police/incidents/${i.id}`} className="min-w-0 flex-1 font-medium text-accent-ink underline-offset-4 hover:underline">
+                    <Link href={`/police/incidents/${i.id}`} className="min-w-[min(100%,12rem)] flex-1 font-medium text-accent-ink underline-offset-4 hover:underline">
                       {incidentTitle(i, groups)}
                       <span className="block text-[12.5px] font-normal text-text-2">{i.location}</span>
                     </Link>
@@ -99,14 +99,14 @@ export async function VehicleFile({ plate, back, readOnly }: { plate: string; ba
                 {seized.map((z) => (
                   <Line key={z.id}>
                     <Badge tone={z.ended ? "neutral" : "danger"}>{z.ended ? `Saisie · ${z.ended.outcome.toLowerCase()}` : "En fourrière"}</Badge>
-                    <span className="min-w-0 flex-1">{z.reason} · {z.place}</span>
+                    <span className="min-w-[min(100%,12rem)] flex-1">{z.reason} · {z.place}</span>
                     <When at={z.createdAt} by={z.by} />
                   </Line>
                 ))}
                 {booted.map((b) => (
                   <Line key={b.id}>
                     <Badge tone={b.removed ? "neutral" : "danger"}>{b.removed ? "Sabot retiré" : "Sabot posé"}</Badge>
-                    <span className="min-w-0 flex-1">{b.reason} · {b.place}</span>
+                    <span className="min-w-[min(100%,12rem)] flex-1">{b.reason} · {b.place}</span>
                     <When at={b.createdAt} by={b.by} />
                   </Line>
                 ))}
@@ -120,7 +120,7 @@ export async function VehicleFile({ plate, back, readOnly }: { plate: string; ba
               <ul className="divide-y divide-line">
                 {fined.map((t) => (
                   <Line key={t.id}>
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-[min(100%,12rem)] flex-1">
                       {getCharge(t.charge ?? "")?.label ?? "Contravention"}
                       <span className="block text-[12.5px] text-text-2">{t.place}</span>
                     </span>

@@ -44,8 +44,8 @@ export function MultiPick({
           {picked.map((p) => {
             const it = byId.get(p.id);
             return (
-              <li key={p.id} className="flex items-center gap-2 px-3 py-1.5">
-                <span className="min-w-0 flex-1">
+              <li key={p.id} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
+                <span className="min-w-[min(100%,9rem)] flex-1">
                   <span className="block truncate text-[13.5px] font-medium">{it?.title ?? "Fiche supprimée"}</span>
                   {it?.sub && <span className="block truncate text-[12px] text-text-3">{it.sub}</span>}
                 </span>

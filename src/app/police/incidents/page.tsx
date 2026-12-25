@@ -43,7 +43,7 @@ export default async function IncidentsPage() {
                   {pinned.length > 0 && (
                     <span className="mt-2.5 flex flex-wrap gap-1.5">
                       {pinned.map((n) => (
-                        <Badge key={n.id} tone="warn">
+                        <Badge key={n.id} tone="warn" className="!h-auto min-h-6 max-w-full !shrink !whitespace-normal">
                           {n.kind}
                           {n.count ? ` × ${n.count}` : ""}
                           {n.text ? ` · ${n.text.length > 40 ? n.text.slice(0, 40) + "…" : n.text}` : ""}

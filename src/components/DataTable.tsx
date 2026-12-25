@@ -124,12 +124,14 @@ export function DataTable({
     set(v);
     setPage(0);
   };
+  // Beaucoup de colonnes : elles manquent de place plus tôt
+  const wide = columns.length > 6;
   const field = "h-9 rounded-md border border-line bg-raised px-2.5 text-[13px] text-text outline-none focus:border-accent";
 
   return (
     <div className="card">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
-        <label className="relative min-w-[240px] flex-1">
+        <label className="relative min-w-[min(240px,100%)] flex-1">
           <span className="sr-only">{searchPlaceholder}</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
           <input
@@ -163,19 +165,19 @@ export function DataTable({
           </div>
         )}
         {hasDates && (
-          <div className="flex items-center gap-1.5 text-[12.5px] text-text-3">
-            <label className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-text-3 max-sm:w-full">
+            <label className="flex items-center gap-1.5 max-sm:flex-1">
               Du
-              <input type="date" value={from} onChange={(e) => touch(setFrom)(e.target.value)} aria-label="Date de début" className={field} />
+              <input type="date" value={from} onChange={(e) => touch(setFrom)(e.target.value)} aria-label="Date de début" className={cn(field, "max-sm:min-w-[130px] max-sm:flex-1")} />
             </label>
-            <label className="flex items-center gap-1.5">
+            <label className="flex items-center gap-1.5 max-sm:flex-1">
               au
-              <input type="date" value={to} onChange={(e) => touch(setTo)(e.target.value)} aria-label="Date de fin" className={field} />
+              <input type="date" value={to} onChange={(e) => touch(setTo)(e.target.value)} aria-label="Date de fin" className={cn(field, "max-sm:min-w-[130px] max-sm:flex-1")} />
             </label>
           </div>
         )}
         {agents.length > 1 && (
-          <select value={agent} onChange={(e) => touch(setAgent)(e.target.value)} aria-label="Agent" className={cn(field, "max-w-[220px]")}>
+          <select value={agent} onChange={(e) => touch(setAgent)(e.target.value)} aria-label="Agent" className={cn(field, "max-w-[220px] max-sm:max-w-none max-sm:flex-1")}>
             <option value="">Tous les agents</option>
             {agents.map((a) => (
               <option key={a} value={a}>{a}</option>
@@ -191,9 +193,40 @@ export function DataTable({
         {toolbar}
       </div>
 
-      {/* Défilement horizontal seulement sur petit écran : au-delà, les titres de colonnes restent collés en haut */}
-      <div className="max-lg:overflow-x-auto">
-        <table className="w-full text-left">
+      {/* Bloc étroit : chaque ligne devient une fiche (voir `stacked`). Au-delà, les titres de colonnes restent collés en haut */}
+      <div className="@container/stack">
+        {shown.length > 1 && (
+          <div className={cn("hidden items-center gap-2 border-b border-line px-5 py-2.5 text-[12.5px] text-text-3", wide ? "@max-[900px]/stack:flex" : "@max-[720px]/stack:flex")}>
+            <label className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="shrink-0">Trier par</span>
+              <select
+                value={sort?.col ?? ""}
+                onChange={(e) => {
+                  setSort(e.target.value === "" ? null : { col: Number(e.target.value), dir: sort?.dir ?? 1 });
+                  setPage(0);
+                }}
+                className={cn(field, "min-w-0 flex-1")}
+              >
+                <option value="">Ordre habituel</option>
+                {columns.map((c, i) => (c.label ? <option key={c.label} value={i}>{c.label}</option> : null))}
+              </select>
+            </label>
+            {sort && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSort({ col: sort.col, dir: sort.dir === 1 ? -1 : 1 });
+                  setPage(0);
+                }}
+                aria-label={sort.dir === 1 ? "Ordre croissant : inverser" : "Ordre décroissant : inverser"}
+                className="grid size-9 shrink-0 place-items-center rounded-md border border-line text-text-2 hover:bg-hover hover:text-text"
+              >
+                {sort.dir === 1 ? <ArrowUp aria-hidden className="size-4" /> : <ArrowDown aria-hidden className="size-4" />}
+              </button>
+            )}
+          </div>
+        )}
+        <table className={cn("w-full text-left", wide ? "@max-[900px]/stack:stacked" : "@max-[720px]/stack:stacked")}>
           <thead>
             <tr className="border-b border-line text-[12.5px] text-text-3">
               {columns.map((c, i) => (
@@ -232,6 +265,7 @@ export function DataTable({
                 {r.cells.map((cell, i) => (
                   <td
                     key={i}
+                    data-label={i > 0 ? columns[i]?.label || undefined : undefined}
                     className={cn(
                       "py-3 text-[13.5px]",
                       i === 0 ? "pl-5 text-text" : "pl-4 text-text-2",

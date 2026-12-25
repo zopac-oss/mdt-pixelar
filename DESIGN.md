@@ -38,16 +38,18 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 
 - Sombre, simple, un seul accent : fonds bleu marine (`#070d1a`, panneaux `#0f1830`) et bleu vif `#5b9cff` (texte, traits, focus) ; le bleu LSPD `#1c2b47` reste pour les documents imprimés.
 - Vert, ambre et rouge servent uniquement à des états (validé, à vérifier, danger). Pas de violet.
-- Exception voulue par Kiwis : chaque Platoon de la Metro garde sa couleur de l'organigramme (B bleu `#3b82f6`, C vert `#22c55e`, D rouge `#ef4444`, K9 jaune `#eab308`, H violet `#a855f7`), sur son icône, son en-tête, ses onglets et sa hiérarchie (`color` dans `src/app/police/enquete/poles/platoons.ts`).
+- Exception voulue par Kiwis : chaque Platoon de la Metro garde sa couleur de l'organigramme (B bleu `#3b82f6`, C vert `#22c55e`, D rouge `#ef4444`, K9 jaune `#eab308`, H violet `#a855f7`), seulement sur son icône et une petite pastille (calendrier, listes) ; en-têtes, onglets, cartes et hiérarchie suivent le style du reste du MDT (`color` dans `src/app/police/enquete/poles/platoons.ts`).
 - Police Geist (sans et mono). Chiffres alignés avec la classe `tabular`.
 - Rayons 8 / 12 / 16 px. Cartes : classe `card`. Boutons : `btn` + `btn-primary`, `btn-ghost` ou `btn-danger`.
 - Pensé pour la tablette en jeu (environ 1280 × 720) et le téléphone : rien ne doit déborder à 390 px.
+- Tableaux : quand leur bloc devient étroit (téléphone, colonne à côté d'un formulaire), chaque ligne devient une carte. `DataTable` le fait seul ; pour un tableau écrit à la main, entourer d'un `@container/stack`, mettre `@max-[720px]/stack:stacked` sur la `<table>` (ou `stacked-grid` pour une grille de cases) et `data-label="Nom de la colonne"` sur chaque cellule (utilitaires dans `globals.css`). Pas de largeur minimale ni de défilement horizontal sur un tableau, sauf la grille de la cérémonie.
+- Lignes « texte + badge + boutons » : `flex-wrap` sur la ligne et `min-w-[min(100%,12rem)] flex-1` sur le texte, pour que les boutons passent dessous au lieu d'écraser le texte.
 - Animations courtes (moins de 250 ms, courbe `--ease-out`), seulement à l'ouverture des fenêtres et sur les boutons.
 - Documents imprimés : charte LSPD (`/lspd.png`, bleu `#1c2b47`, or `#d4ad3a`).
 - Tout le texte de l'interface est en français.
 - Menu latéral : un seul groupe ouvert à la fois, sans exception (ouvrir un groupe referme les autres). Choix de Kiwis : aucun groupe toujours ouvert.
-- Tableau de bord : tient dans l'écran sans défilement, avec des blocs compacts.
-- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources (Règlement, Code pénal, Plans, Ressources PA), puis Justice, les divisions (page « Accueil » en premier ; menu de la Metropolitan Division : Accueil (calendrier, bibliothèque, matériel), Rapports, les Platoons, puis Commandement réservé au CO, à l'ACO et au Command Staff), Supervision (rapports d'incident agents, convocations et sanctions, effectifs) et Command Staff (dont les statistiques).
+- Tableau de bord : direction donnée par Kiwis (capture du 25/12/2026), un bleu nuit sobre (cartes `#0f172a`), réglé par les variables de `.dash` dans `globals.css`. De haut en bas : photo du service avec le titre et un bouton blanc, chiffres dans une seule carte, quatre accès rapides, « Suivi opérationnel » (sept onglets, titre dans la carte comme les autres blocs). En bas, trois blocs : « À vérifier » (rapports de l'agent refusés, avec le motif, en plus de la notification), incidents en cours et notes. Pas d'autre bloc de rapports (retirés par Kiwis : ils sont dans le registre). Une information ne s'affiche qu'une fois sur la page. Contenu centré, 1280 px au plus, avec de l'espace à gauche et à droite (demande de Kiwis, cette page seulement). La page ne défile pas dès 1024 px de large : les listes défilent dans leur bloc (variante `compact` pour les écrans peu hauts).
+- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources (Règlement, Code pénal, Plans, Ressources PA), puis Justice, les divisions (page « Accueil » en premier ; menu de la Metropolitan Division : Accueil (calendrier, bibliothèque, matériel), Rapports, les Platoons, puis Commandement réservé au CO, à l'ACO et au Command Staff), Supervision (rapports d'incident agents, convocations et sanctions, cérémonie, templates de RA) et Command Staff (dont les statistiques).
 
 ## Reprendre l'UI avec Claude
 
@@ -85,6 +87,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | --- | --- | --- |
 | `citizen` | `Citizen` | `src/lib/data/types.ts` |
 | `report` (rapports d'arrestation) | `ArrestReport` | `src/lib/data/types.ts` |
+| `fingerprint` (photo des empreintes, `id` = celui du citoyen) | `Fingerprint` | `src/lib/data/types.ts` |
 | `ra-photo` | `ReportPhoto` | `src/lib/data/types.ts` |
 | `incident` | `Incident` (avec `IncidentInfo`) | `src/lib/data/types.ts` |
 | `vehicle`, `weapon`, `warrant`, `bracelet` | `Vehicle` (avec `companyId` pour la flotte d'une entreprise), `Weapon`, `Warrant`, `Bracelet` | `src/lib/data/types.ts` |
@@ -97,6 +100,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | `metro-event`, `metro-doc`, `metro-vehicle`, `metro-outfit` (accueil Metro : calendrier, règlements, accréditations véhicules, tenues) | `MetroEvent`, `MetroDoc`, `MetroVehicle`, `MetroOutfit` | `src/app/police/enquete/accueil/types.ts` |
 | `metro-decision`, `metro-view` (décisions du commandement Metro, journal des consultations) | `MetroDecision`, `MetroView` | `src/app/police/enquete/commandement/types.ts`, `src/app/police/enquete/journal.ts` |
 | `op-plan` (plans opérationnels dessinés : diapositives, photo de fond, éléments) | `OpPlan` | `src/app/police/plans/types.ts` |
+| `ra-template` (templates de rapport d'arrestation, en plus de celles d'origine) | `ReportTemplate` | `src/app/police/registry/arrest-reports/nouveau/ra-template.ts`, `src/lib/ra-templates.ts` |
 | `contract` (contrats de travail signés) | `Contract` | `src/lib/contract.ts` |
 | `agent` (profil agent : divisions, formations, signature…) | `AgentProfile` | `src/lib/unit.ts` |
 | `pa-session`, `pa-candidate`, `pa-rookie`, `pa-…` (Police Academy), `td-…` (Traffic Division), `agent-note` | types déclarés à côté de leur page | `src/app/police/academy/`, `src/app/police/traffic/`, `src/app/police/organization/agents/[id]/notes.ts` |

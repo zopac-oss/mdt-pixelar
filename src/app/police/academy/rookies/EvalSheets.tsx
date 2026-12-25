@@ -59,8 +59,8 @@ export function EvalSheets({ rookieId, evals, canWrite, canDelete }: { rookieId:
       {canWrite && (
         <Panel title="Nouvelle fiche d'évaluation">
           <ActionForm action={addRookieEval.bind(null, rookieId)} submit="Enregistrer la fiche" reset className="p-5">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-[13px]">
+            <div className="@container/stack">
+              <table className="@max-[560px]/stack:stacked-grid w-full text-[13px]">
                 <thead className="text-[11.5px] text-text-3">
                   <tr className="border-b border-line">
                     <th scope="col" className="py-2 pr-3 text-left font-medium">Critère</th>
@@ -73,11 +73,11 @@ export function EvalSheets({ rookieId, evals, canWrite, canDelete }: { rookieId:
                     <tr key={c}>
                       <th scope="row" className="py-2 pr-3 text-left font-medium">{c}</th>
                       {MARKS.map((m) => (
-                        <td key={m.v} className="px-2 py-2 text-center">
+                        <td key={m.v} data-label={m.label} className="px-2 py-2 text-center">
                           <input type="radio" name={`m:${c}`} value={m.v} aria-label={`${c} : ${m.label}`} className="size-4 accent-[var(--color-accent)]" />
                         </td>
                       ))}
-                      <td className="py-2 pl-3">
+                      <td data-full="" className="py-2 pl-3">
                         <input name={`c:${c}`} maxLength={300} aria-label={`Commentaire : ${c}`} placeholder="Facultatif" className="h-8 w-full rounded-md border border-line bg-raised px-2.5 text-[13px] outline-none focus:border-accent" />
                       </td>
                     </tr>

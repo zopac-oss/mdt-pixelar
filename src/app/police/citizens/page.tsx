@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { activeWarrants, ageAt, formatDate, listCitizens, nowIso } from "@/lib/data";
+import { photoSrc } from "@/lib/photo";
 import { PageHeader } from "@/components/ui";
 import { CitizenTable } from "./CitizenTable";
 
@@ -13,7 +14,8 @@ export default async function CitizensPage() {
   const rows = citizens.map((c) => ({
     id: c.id,
     name: `${c.lastName} ${c.firstName}`,
-    search: `${c.firstName} ${c.lastName} ${c.phone ?? ""} ${c.job ?? ""} ${c.affiliation ?? ""}`,
+    photo: photoSrc("citizen", c.id, c.photo),
+    search: `${c.firstName} ${c.lastName} ${c.phone ?? ""} ${c.job ?? ""} ${c.affiliation ?? ""} ${c.fingerprintId ?? ""}`,
     birth: `${formatDate(c.birthDate)} · ${ageAt(c.birthDate, now)} ans`,
     phone: c.phone,
     job: c.job,

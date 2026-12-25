@@ -90,11 +90,11 @@ async function Mandates({ searchParams }: Pick<PageProps<"/police/justice/mandat
                       <Icon aria-hidden className="size-5" />
                     )}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/police/justice/mandats/${w.id}`} className="block truncate text-[14px] font-semibold after:absolute after:inset-0">
+                  <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-60px)]">
+                    <Link href={`/police/justice/mandats/${w.id}`} className="block text-[14px] font-semibold after:absolute after:inset-0 sm:truncate">
                       {w.kind} contre {dir.citizenName(w.citizenId)}
                     </Link>
-                    <span className="block truncate text-[12.5px] text-text-3">
+                    <span className="block text-[12.5px] text-text-3 sm:truncate">
                       {w.reason} · demandé par {dir.agentName(w.requestedBy)} le {formatDate(w.requestedAt)}
                     </span>
                   </div>

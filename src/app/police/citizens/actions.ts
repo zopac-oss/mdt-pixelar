@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { canFlagCitizen, isHighRank, nowIso, requireMe, text } from "@/lib/me";
 import { get, newId, put } from "@/lib/store";
-import type { Citizen } from "@/lib/data/types";
+import { HELD_PLACES, type Citizen, type Fingerprint, type HeldPlace } from "@/lib/data/types";
 import { LICENSES } from "./licenses";
 import { ETHNICITIES } from "./options";
 import { photoError } from "./photo";
@@ -35,7 +35,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
   const hairColor = text(form, "hairColor");
   if (!hairColor) return { error: "Indiquez la couleur des cheveux.", values };
   const phone = text(form, "phone");
-  if (!/^555-?\d{3,7}$/.test(phone)) return { error: "Indiquez le téléphone au format 555-123456.", values };
+  if (!/^555-?\d{6}$/.test(phone)) return { error: "Indiquez le téléphone au format 555-123456 (6 chiffres après 555).", values };
   const job = text(form, "job");
   const homeIds = form.getAll("homeId").map(String);
   const homeKinds = form.getAll("homeKind").map(String);
@@ -80,6 +80,8 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     // Décédé et Most Wanted : seulement la SPV et les Lieutenants et plus, sinon on garde l'existant
     deceased: canFlagCitizen(me) ? form.get("deceased") === "on" || undefined : existing?.deceased,
     mostWanted: canFlagCitizen(me) ? form.get("mostWanted") === "on" || undefined : existing?.mostWanted,
+    held: existing?.held,
+    fingerprintId: text(form, "fingerprintId").slice(0, 40) || undefined,
     homes: homes.length ? homes : undefined,
     photo,
     createdAt: existing?.createdAt ?? nowIso(),
@@ -107,6 +109,46 @@ export async function setCitizenPhoto(id: string, photo: string | null): Promise
   const bad = photo === null ? undefined : photoError(photo);
   if (bad) return { error: bad };
   await put<Citizen>("citizen", { ...c, photo: photo ?? undefined });
+  revalidatePath("/police", "layout");
+  return {};
+}
+
+/** Signale la personne en cellule ou à l'hôpital, ou retire le signalement (null). */
+export async function setCitizenHeld(id: string, place: HeldPlace | null): Promise<{ error?: string }> {
+  const me = await requireMe();
+  if (place !== null && !HELD_PLACES.includes(place)) return { error: "Choisissez un lieu de la liste." };
+  const c = await get<Citizen>("citizen", id);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  await put<Citizen>("citizen", { ...c, held: place ? { place, at: nowIso(), by: me.username } : undefined });
+  revalidatePath("/police", "layout");
+  return {};
+}
+
+/** Les empreintes doivent rester lisibles en grand : elles pèsent plus qu'une photo d'identité. */
+const FINGERPRINT_LIMIT = 700_000;
+
+/** Photo des empreintes : la pose, la remplace, ou la retire (null). L'ancienne photo reste dans le journal. */
+export async function setFingerprint(citizenId: string, src: string | null): Promise<{ error?: string }> {
+  const me = await requireMe();
+  const c = await get<Citizen>("citizen", citizenId);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  const bad = src === null ? undefined : photoError(src, FINGERPRINT_LIMIT);
+  if (bad) return { error: bad };
+  await trash("fingerprint", c.id, src ? "Empreintes remplacées" : "Empreintes retirées", () => `${c.firstName} ${c.lastName}`);
+  if (src) await put<Fingerprint>("fingerprint", { id: c.id, src, by: me.username, at: nowIso() });
+  revalidatePath(`/police/citizens/${c.id}`);
+  return {};
+}
+
+/** Première saisie de l'identifiant de l'empreinte. Ensuite, il ne change que par « Modifier la fiche ». */
+export async function setFingerprintId(citizenId: string, value: string): Promise<{ error?: string }> {
+  await requireMe();
+  const c = await get<Citizen>("citizen", citizenId);
+  if (!c) return { error: "Ce citoyen n'existe plus." };
+  const fingerprintId = String(value).trim().slice(0, 40);
+  if (!fingerprintId) return { error: "Indiquez l'identifiant de l'empreinte." };
+  if (c.fingerprintId) return { error: "Un identifiant est déjà enregistré : passez par « Modifier la fiche »." };
+  await put<Citizen>("citizen", { ...c, fingerprintId });
   revalidatePath("/police", "layout");
   return {};
 }

@@ -75,7 +75,7 @@ export default async function SeizuresPage() {
           <li key={z.id} className="card flex flex-col gap-3 p-5">
             <div className="flex flex-wrap items-center gap-3">
               <Plate>{z.plate}</Plate>
-              <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{[z.model, z.color].filter(Boolean).join(" · ")}</span>
+              <span className="min-w-[min(100%,10rem)] flex-1 truncate text-[14px] font-medium">{[z.model, z.color].filter(Boolean).join(" · ")}</span>
               <Badge tone="danger">{z.reason}</Badge>
               {canDelete && <RowDelete action={deleteSeizure.bind(null, z.id)} label={`la saisie de ${z.plate}`} />}
             </div>

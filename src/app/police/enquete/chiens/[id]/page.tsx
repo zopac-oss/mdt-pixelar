@@ -58,7 +58,7 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
           <h2 className="px-4 pt-3.5 text-[15px] font-semibold">Dossier individuel du chien</h2>
           <nav aria-label="Parties du dossier" className="mt-1 flex flex-wrap border-b border-line px-2">
             {TABS.map((t) => (
-              <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[13px] text-text-2 hover:text-text", tab === t.key ? "font-medium text-text" : "border-transparent")} style={tab === t.key ? { borderColor: p.color } : undefined}>
+              <Link key={t.key} href={`?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined} className={cn("-mb-px flex items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-[13px] text-text-2 hover:text-text", tab === t.key ? "border-accent font-medium text-text" : "border-transparent")}>
                 {t.label}
                 <span className="tabular rounded bg-raised px-1.5 text-[11px] text-text-3">{count[t.key]}</span>
               </Link>
@@ -74,9 +74,9 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
                 {(tab === "medical" ? visits : vaccines).length ? (
                   <ul className="divide-y divide-line rounded-[var(--radius)] border border-line">
                     {(tab === "medical" ? visits : vaccines).map((v) => (
-                      <li key={v.id} className="flex items-start gap-3 px-3 py-2.5 text-[13.5px]">
+                      <li key={v.id} className="flex flex-wrap items-start gap-x-3 gap-y-1.5 px-3 py-2.5 text-[13.5px]">
                         <span className="tabular w-24 shrink-0 text-text-2">{ymd(v.date)}</span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-[min(100%,12rem)] flex-1">
                           <p className="font-medium">{v.kind}{v.vet && <span className="font-normal text-text-3"> · {v.vet}</span>}</p>
                           {v.notes && <p className="mt-0.5 text-[12.5px] whitespace-pre-line text-text-2">{v.notes}</p>}
                           <p className="mt-0.5 text-[12px] text-text-3">Noté par {dir.agentName(v.by)}{v.next && <> · prochain rendez-vous le <span className={v.next < today ? "text-danger" : undefined}>{ymd(v.next)}</span></>}</p>
@@ -103,8 +103,8 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
                     {dog.certifications.map((c) => {
                       const expired = !!c.expires && c.expires < today;
                       return (
-                        <li key={c.id} className="flex items-center gap-3 px-3 py-2.5 text-[13.5px]">
-                          <div className="min-w-0 flex-1">
+                        <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5 text-[13.5px]">
+                          <div className="min-w-[min(100%,12rem)] flex-1">
                             <p className="font-medium">{c.label}</p>
                             <p className="text-[12px] text-text-3">Obtenue le {ymd(c.date)}{c.expires && ` · valable jusqu'au ${ymd(c.expires)}`} · {dir.agentName(c.by)}</p>
                           </div>
@@ -171,9 +171,9 @@ export default async function DogPage({ params, searchParams }: PageProps<"/poli
                 {dog.behavior?.length ? (
                   <ul className="divide-y divide-line rounded-[var(--radius)] border border-line">
                     {dog.behavior.map((b) => (
-                      <li key={b.id} className="flex items-start gap-3 px-3 py-2.5 text-[13.5px]">
+                      <li key={b.id} className="flex flex-wrap items-start gap-x-3 gap-y-1.5 px-3 py-2.5 text-[13.5px]">
                         <span className="tabular w-24 shrink-0 text-text-2">{ymd(b.date)}</span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-[min(100%,12rem)] flex-1">
                           <p className="whitespace-pre-line">{b.text}</p>
                           <p className="mt-0.5 text-[12px] text-text-3">{dir.agentName(b.by)}</p>
                         </div>

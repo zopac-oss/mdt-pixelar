@@ -29,6 +29,10 @@ export type Charge = {
   note?: string;
 };
 
+/** Où une personne peut être signalée : un seul lieu à la fois. */
+export const HELD_PLACES = ["Cellules Mission Row", "Hôpital Sud", "Hôpital Nord"] as const;
+export type HeldPlace = (typeof HELD_PLACES)[number];
+
 export type Citizen = {
   id: string;
   firstName: string;
@@ -50,6 +54,10 @@ export type Citizen = {
   /** Décédé et Most Wanted : réglés par la Supervisor team (SPV) et les Lieutenants et plus. */
   deceased?: boolean;
   mostWanted?: boolean;
+  /** Actuellement en cellule ou à l'hôpital : signalé depuis la fiche, affiché sur le tableau de bord. */
+  held?: { place: HeldPlace; at: string; by: string };
+  /** Identifiant du relevé d'empreintes (ex. « #09430 »), saisi dans les coordonnées de la fiche. */
+  fingerprintId?: string;
   /** Lieux d'habitation : location ou achat. */
   homes?: { id: string; address: string; kind: "Location" | "Achat" }[];
   address?: string;
@@ -57,6 +65,14 @@ export type Citizen = {
   createdBy?: string; // identifiant de l'agent
   /** Photo d'identité collée avec Ctrl+V (JPEG réduit, en data URL). */
   photo?: string;
+};
+
+/** Empreintes d'un citoyen : une photo, rangée à part de sa fiche (id = id du citoyen). */
+export type Fingerprint = {
+  id: string;
+  src: string;
+  by: string;
+  at: string;
 };
 
 export const REPORT_STEPS = [

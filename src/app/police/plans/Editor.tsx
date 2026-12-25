@@ -411,7 +411,7 @@ export function Editor({
     <div data-wide-page className="flex flex-col gap-3 lg:h-[calc(100dvh-var(--topbar-h)-24px)] lg:min-h-[560px]">
       {/* En-tête : nom du plan, état, actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-[min(100%,18rem)] flex-1 items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius)] border border-line-strong bg-accent-soft text-accent">
             <MapIconSmall />
           </span>

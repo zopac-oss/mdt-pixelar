@@ -17,8 +17,8 @@ function PeopleList({ people, badge }: { people: Agent[]; badge?: (a: Agent) => 
         const b = badge?.(a);
         return (
           <li key={a.id}>
-            <Link href={`/police/organization/agents/${a.id}`} className="row-link flex items-center justify-between gap-3 px-5 py-2.5 text-[13.5px]">
-              <span className="truncate">{a.matricule} | {fullName(a)}</span>
+            <Link href={`/police/organization/agents/${a.id}`} className="row-link flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-2.5 text-[13.5px]">
+              <span className="min-w-0 break-words">{a.matricule} | {fullName(a)}</span>
               <span className="flex shrink-0 items-center gap-2">
                 {b && <Badge tone="warn">{b}</Badge>}
                 <span className="text-[12.5px] text-text-3">{a.grade}</span>
