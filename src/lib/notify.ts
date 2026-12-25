@@ -4,7 +4,7 @@
 */
 import "server-only";
 import { listAccounts } from "./accounts";
-import { list, newId, put, type Kind } from "./store";
+import { list, newId, put, remove, type Kind } from "./store";
 
 export type Notice = { id: string; to: string; at: string; text: string; href?: string; readAt?: string };
 const KIND: Kind = "notice";
@@ -28,4 +28,10 @@ export async function myNotices(username: string) {
 export async function markRead(username: string, id?: string) {
   const now = new Date().toISOString();
   for (const n of await list<Notice>(KIND)) if (n.to === username && !n.readAt && (!id || n.id === id)) await put<Notice>(KIND, { ...n, readAt: now });
+}
+
+/** Supprime une notification de l'agent, ou toutes celles reçues jusqu'à `until` (une notification arrivée entre-temps reste). */
+export async function deleteNotices(username: string, which: { id: string } | { until: string }) {
+  const mine = (await list<Notice>(KIND)).filter((n) => n.to === username && ("id" in which ? n.id === which.id : n.at <= which.until));
+  await Promise.all(mine.map((n) => remove(KIND, n.id)));
 }

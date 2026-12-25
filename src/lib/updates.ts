@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-25",
     title: "Templates de rapport d’arrestation et style de la Metro",
     items: [
+      { area: "Notifications", text: "Cloche en haut de l’écran : chaque notification a une corbeille pour la supprimer, et « Tout supprimer », en bas de la liste, les efface toutes après un second clic. Cela ne concerne que vos propres notifications ; un rapport refusé reste dans « À vérifier » jusqu’à ce que vous le renvoyiez." },
       { area: "Citoyens", text: "Fiche d’un citoyen, bloc « Coordonnées » : une case « Identifiant empreinte » pour noter l’identifiant du relevé (ex. #09430). Une fois enregistré, il s’affiche en texte comme les autres infos et se corrige dans « Modifier la fiche ». La recherche de la page Citoyens retrouve la personne avec cet identifiant." },
       { area: "Citoyens", text: "Fiche d’un citoyen : nouvel onglet « Empreintes », avec une case pour la photo des empreintes (fichier, glisser-déposer ou Ctrl+V). Le document s’affiche à ses proportions, comme une feuille posée sur la fiche, avec l’agent et la date d’ajout à côté ; un clic l’agrandit dans la page pour lire les détails. Il peut être remplacé ou retiré ; l’ancienne photo reste dans le journal des actions." },
       { area: "Citoyens", text: "Recensement d’un citoyen : le téléphone compte exactement 6 chiffres après 555 (555-XXXXXX). Un chiffre de plus ne s’écrit pas, un numéro plus court est refusé, et le tiret se pose tout seul." },
