@@ -419,21 +419,24 @@ main .grid > * {
     height: calc(100dvh - var(--topbar-h) - 28px);
     margin-bottom: -48px;
   }
+  /* La photo prend la place que les listes n'utilisent pas (jusqu'à 40 % de l'écran), puis les colonnes */
+  .dash-banner {
+    flex: 1000 0 auto;
+    max-height: 40dvh;
+  }
+  .dash-cols {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
   .dash-list {
-    flex: 1;
+    flex: 0 1 auto;
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
   }
   .dash-list a:focus-visible {
     outline-offset: -2px;
-  }
-  .dash-fit section.card {
-    overflow: hidden;
-  }
-  /* Blocs vides : le message se resserre sur un écran peu haut */
-  .dash-fit section.card > p {
-    padding-block: 4px 12px;
   }
 }
 
