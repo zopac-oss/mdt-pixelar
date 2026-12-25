@@ -23,6 +23,7 @@ import {
   type ReportPhoto,
 } from "@/lib/data";
 import { getMe } from "@/lib/me";
+import { photoSrc } from "@/lib/photo";
 import { canReview, isHighRank } from "@/lib/me";
 import {
   closeReport,
@@ -451,7 +452,7 @@ async function ReportView({
                                 href={`/police/citizens/${cid}`}
                                 className="row-link flex items-center gap-3 px-5 py-3"
                               >
-                                <Avatar name={fullName(c)} size={32} />
+                                <Avatar name={fullName(c)} photo={photoSrc("citizen", c.id, c.photo)} size={32} />
                                 <span className="text-[13.5px] font-medium">
                                   {fullName(c)}
                                 </span>

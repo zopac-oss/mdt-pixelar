@@ -8,6 +8,8 @@ import { Avatar, Badge, Empty } from "@/components/ui";
 type Row = {
   id: string;
   name: string;
+  /** Adresse de la photo d'identité ; vide : initiales. */
+  photo?: string;
   search: string;
   birth: string;
   phone?: string;
@@ -51,41 +53,44 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
         </label>
       </div>
 
-      <table className="w-full text-left">
-        <thead>
-          <tr className="border-b border-line text-[12.5px] text-text-3">
-            <th scope="col" className="py-2.5 pl-5 font-medium">Nom</th>
-            <th scope="col" className="py-2.5 font-medium">Naissance</th>
-            <th scope="col" className="py-2.5 font-medium">Téléphone</th>
-            <th scope="col" className="py-2.5 font-medium">Emploi</th>
-            <th scope="col" className="py-2.5 font-medium">Appartenance</th>
-            <th scope="col" className="py-2.5 pr-5 text-right font-medium">Alertes</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {shown.map((r) => (
-            <tr key={r.id} className="row-link relative">
-              <td className="py-3 pl-5">
-                <Link href={`/police/citizens/${r.id}`} className="flex items-center gap-3 font-medium after:absolute after:inset-0">
-                  <Avatar name={r.name} size={32} />
-                  {r.name}
-                </Link>
-              </td>
-              <td className="tabular py-3 text-[13.5px] text-text-2">{r.birth}</td>
-              <td className="tabular py-3 text-[13.5px] text-text-2">{r.phone ?? <span className="text-text-3">—</span>}</td>
-              <td className="py-3 text-[13.5px] text-text-2">{r.job ?? <span className="text-text-3">—</span>}</td>
-              <td className="py-3 text-[13.5px] text-text-2">{r.affiliation ?? <span className="text-text-3">—</span>}</td>
-              <td className="py-3 pr-5">
-                <span className="flex justify-end gap-1.5">
-                  {r.wanted && <Badge tone="danger">Mandat actif</Badge>}
-                  {r.mostWanted && <Badge tone="danger">Most Wanted</Badge>}
-                  {r.deceased && <Badge>Décédé</Badge>}
-                </span>
-              </td>
+      {/* Sur téléphone, le tableau défile dans sa carte */}
+      <div className="max-lg:overflow-x-auto">
+        <table className="w-full text-left max-lg:whitespace-nowrap">
+          <thead>
+            <tr className="border-b border-line text-[12.5px] text-text-3">
+              <th scope="col" className="py-2.5 pl-5 font-medium">Nom</th>
+              <th scope="col" className="py-2.5 pl-4 font-medium">Naissance</th>
+              <th scope="col" className="py-2.5 pl-4 font-medium">Téléphone</th>
+              <th scope="col" className="py-2.5 pl-4 font-medium">Emploi</th>
+              <th scope="col" className="py-2.5 pl-4 font-medium">Appartenance</th>
+              <th scope="col" className="py-2.5 pr-5 pl-4 text-right font-medium">Alertes</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {shown.map((r) => (
+              <tr key={r.id} className="row-link relative">
+                <td className="py-3 pl-5">
+                  <Link href={`/police/citizens/${r.id}`} className="flex items-center gap-3 font-medium after:absolute after:inset-0">
+                    <Avatar name={r.name} photo={r.photo} size={44} />
+                    {r.name}
+                  </Link>
+                </td>
+                <td className="tabular py-3 pl-4 text-[13.5px] text-text-2">{r.birth}</td>
+                <td className="tabular py-3 pl-4 text-[13.5px] text-text-2">{r.phone ?? <span className="text-text-3">—</span>}</td>
+                <td className="py-3 pl-4 text-[13.5px] text-text-2">{r.job ?? <span className="text-text-3">—</span>}</td>
+                <td className="py-3 pl-4 text-[13.5px] text-text-2">{r.affiliation ?? <span className="text-text-3">—</span>}</td>
+                <td className="py-3 pr-5 pl-4">
+                  <span className="flex justify-end gap-1.5">
+                    {r.wanted && <Badge tone="danger">Mandat actif</Badge>}
+                    {r.mostWanted && <Badge tone="danger">Most Wanted</Badge>}
+                    {r.deceased && <Badge>Décédé</Badge>}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {!shown.length && <Empty>{rows.length ? `Aucun citoyen ne correspond à « ${q} ».` : "Aucun citoyen. Cliquez sur « Recenser un citoyen » pour créer la première fiche."}</Empty>}
     </div>
   );
