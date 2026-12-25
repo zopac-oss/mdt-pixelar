@@ -307,13 +307,6 @@ export default async function Dashboard() {
               );
             })}
           </div>
-          <p className="flex items-center gap-3 border-t border-line px-5 py-3 text-[12.5px] text-text-3 compact:hidden">
-            <Shield aria-hidden className="size-4 shrink-0" />
-            <span>
-              <span className="block text-text-2">{me.service === "BCSO" ? "Blaine County Sheriff's Office" : "Los Santos Police Department"}</span>
-              Servir. Protéger. Unir.
-            </span>
-          </p>
         </section>
         <section className="card flex min-h-0 flex-col overflow-hidden">
           <CardTitle icon={NotebookPen}>Mes notes</CardTitle>
