@@ -14,25 +14,25 @@
      raised #1a1b20, hover #202127, line #222329, line-strong #2e2f37 */
   /* Bleu marine plus franc (proche de mdt.pixelar.fr). Avant : bg #090d16, panel #101828,
      raised #1c2b47, hover #22345a, line #1b2740, line-strong #2a3a5c */
-  --bg: #070d1a;
-  --panel: #0f1830;
-  --raised: #172645;
-  --hover: #1d3054;
-  --line: #1c2a47;
-  --line-strong: #2b3d64;
+  --bg: #060d1c;
+  --panel: #0e1930;
+  --raised: #172748;
+  --hover: #1e3461;
+  --line: #1b2e54;
+  --line-strong: #2c487d;
 
-  --text: #eceef2;
-  --text-2: #a4a7b0;
-  --text-3: #7c808a;
+  --text: #eef2f8;
+  --text-2: #a9b6cc;
+  --text-3: #7d8da8;
 
   /* Bleu LSPD #1c2b47 (hsl 219 43% 19%) : fonds pleins. Pour ce qui doit se lire sur fond
      sombre (traits, points, texte), la même teinte éclaircie. Ancien bleu : #4b8dff. */
   --lspd: #1c2b47;
   /* Accent bleu vif. Avant : #6d8cc5 / #8ba3d0 / #1c2b47 / #afc0df */
-  --accent: #5b9cff;
-  --accent-hover: #86b6ff;
-  --accent-soft: rgba(59, 130, 246, 0.16);
-  --accent-ink: #9cc3ff;
+  --accent: #4d94ff;
+  --accent-hover: #7ab0ff;
+  --accent-soft: rgba(77, 148, 255, 0.16);
+  --accent-ink: #99c2ff;
   --on-accent: #ffffff;
 
   --ok: #3ecf8e;
