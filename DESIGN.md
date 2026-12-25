@@ -38,7 +38,7 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 
 - Sombre, simple, un seul accent : fonds bleu marine (`#070d1a`, panneaux `#0f1830`) et bleu vif `#5b9cff` (texte, traits, focus) ; le bleu LSPD `#1c2b47` reste pour les documents imprimés.
 - Vert, ambre et rouge servent uniquement à des états (validé, à vérifier, danger). Pas de violet.
-- Exception voulue par Kiwis : chaque Platoon de la Metro garde sa couleur de l'organigramme (B bleu `#3b82f6`, C vert `#22c55e`, D rouge `#ef4444`, K9 jaune `#eab308`, H violet `#a855f7`), sur son icône, son en-tête, ses onglets et sa hiérarchie (`color` dans `src/app/police/enquete/poles/platoons.ts`).
+- Exception voulue par Kiwis : chaque Platoon de la Metro garde sa couleur de l'organigramme (B bleu `#3b82f6`, C vert `#22c55e`, D rouge `#ef4444`, K9 jaune `#eab308`, H violet `#a855f7`), seulement sur son icône et une petite pastille (calendrier, listes) ; en-têtes, onglets, cartes et hiérarchie suivent le style du reste du MDT (`color` dans `src/app/police/enquete/poles/platoons.ts`).
 - Police Geist (sans et mono). Chiffres alignés avec la classe `tabular`.
 - Rayons 8 / 12 / 16 px. Cartes : classe `card`. Boutons : `btn` + `btn-primary`, `btn-ghost` ou `btn-danger`.
 - Pensé pour la tablette en jeu (environ 1280 × 720) et le téléphone : rien ne doit déborder à 390 px.

@@ -1,25 +1,13 @@
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { PageHeader } from "@/components/ui";
 
-const TONES = {
-  accent: "text-accent bg-accent-soft",
-  danger: "text-danger bg-danger-soft",
-  warn: "text-warn bg-warn-soft",
-  ok: "text-ok bg-ok-soft",
-};
-
-/** Titre des pages Metro : titre, compteur, actions à droite (sans icône). */
-export function MetroTitle({ title, count, tone = "accent", description, actions }: { icon?: LucideIcon; title: string; count?: number; tone?: keyof typeof TONES; description?: string; actions?: React.ReactNode }) {
+/** Titre des pages Metro : le même en-tête que le reste du MDT (le compteur suit le titre, discret). */
+export function MetroTitle({ title, count, description, actions }: { icon?: LucideIcon; title: string; count?: number; tone?: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <header className="mb-5 flex flex-wrap items-center gap-3">
-      <div className="min-w-0 flex-1">
-        <h1 className="flex items-center gap-2 text-[22px] font-semibold tracking-tight">
-          {title}
-          {count !== undefined && <span className={cn("tabular rounded-md px-1.5 py-0.5 text-[12.5px] font-medium", TONES[tone])}>{count}</span>}
-        </h1>
-        {description && <p className="mt-0.5 text-[13px] text-text-2">{description}</p>}
-      </div>
-      {actions}
-    </header>
+    <PageHeader
+      title={title}
+      description={count !== undefined ? <>{description}{description ? " · " : ""}<span className="tabular">{count}</span> au total</> : description}
+      actions={actions}
+    />
   );
 }

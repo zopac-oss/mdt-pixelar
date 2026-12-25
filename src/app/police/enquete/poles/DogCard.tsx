@@ -34,7 +34,7 @@ export function DogCard({ dog, handler, visits, reports, href, actions }: { dog:
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[18px] font-bold tracking-wide uppercase">{href ? <Link href={href} className="hover:underline">{dog.name}</Link> : dog.name}</p>
+          <p className="truncate text-[17px] font-semibold">{href ? <Link href={href} className="hover:underline">{dog.name}</Link> : dog.name}</p>
           <p className="text-[12.5px] text-text-3">Fiche cynophile{dog.number && <> · <span className="tabular">{dog.number}</span></>}</p>
           <Badge tone={state.tone} className="mt-1">{state.label}</Badge>
           <dl className="mt-2 space-y-1 text-[13.5px]">

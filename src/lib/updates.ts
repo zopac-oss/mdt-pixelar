@@ -10,10 +10,11 @@ export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
     date: "2026-12-25",
-    title: "Templates de rapport d’arrestation",
+    title: "Templates de rapport d’arrestation et style de la Metro",
     items: [
       { area: "Supervision", text: "Nouvel onglet « Builders Templates RA » : la Supervisor team et le Command Staff écrivent autant de templates de rapport d’arrestation qu’ils veulent (nom, situation, texte), avec des boutons qui posent les champs à remplir (Lieu, Date, Agents, Plaque…). On peut modifier, dupliquer ou supprimer une template (une copie reste dans le journal). Les templates déjà en place y sont reprises et se modifient aussi. Droits ajustables par grade dans Permissions." },
       { area: "Rapports d’arrestation", text: "Rédaction d’un RA, onglet « Rapport et chefs » : le bouton « Template » liste toutes les templates avec leur situation et une recherche. L’incident actif lié s’écrit dans la template choisie. Si du texte a déjà été écrit, un second clic est demandé avant de le remplacer." },
+      { area: "Metropolitan Division", text: "Toutes les pages de la catégorie reprennent le style du reste du MDT : en-tête de page classique (titre, description, boutons à droite) à la place des bandeaux en dégradé, onglets et tuiles de chiffres identiques au Traffic Division, titres sans majuscules ni couleurs, cartes sans bordure colorée. La couleur de chaque Platoon ne reste que sur son icône et sur une petite pastille (calendrier, rapports). Rien ne change dans le fonctionnement des pages." },
     ],
   },
   {

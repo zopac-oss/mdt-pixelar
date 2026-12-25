@@ -155,7 +155,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
           {owner && (
             <Modal title="Accès au dossier" subtitle={file.name} triggerClass="btn btn-ghost" trigger={<><Settings2 aria-hidden className="size-4" /> Accès</>}>
               <AccessForm file={file.id} status={file.status} confidential={file.confidential} agents={dir.agents.filter((a) => !file.allowed.includes(a.id) && a.id !== file.createdBy).map((a) => ({ id: a.id, name: `${a.matricule} | ${fullName(a)}` }))} />
-              <p className="mt-5 mb-2 text-[12px] font-medium tracking-wide text-text-2 uppercase">Agents autorisés</p>
+              <p className="mt-5 mb-2 text-[13px] font-medium text-text-2">Agents autorisés</p>
               {file.allowed.length ? (
                 <ul className="divide-y divide-line rounded-[var(--radius)] border border-line">
                   {file.allowed.map((aid) => (

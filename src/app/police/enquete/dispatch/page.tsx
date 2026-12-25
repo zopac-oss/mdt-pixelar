@@ -59,7 +59,7 @@ function Row({ f, ctx }: { f: MetroFile; ctx: Ctx }) {
 function Section({ title, list, empty, ctx }: { title: string; list: MetroFile[]; empty: string; ctx: Ctx }) {
   return (
     <section className="card overflow-hidden">
-      <h2 className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[13px] font-semibold tracking-wide uppercase" style={{ color: ctx.color }}>
+      <h2 className="flex items-center gap-2 border-b border-line px-5 py-3 text-[15px] font-semibold tracking-[-0.01em]">
         {title} <span className="tabular rounded bg-raised px-1.5 text-[11.5px] font-medium text-text-3">{list.length}</span>
       </h2>
       {list.length ? <ul className="divide-y divide-line">{list.map((f) => <Row key={f.id} f={f} ctx={ctx} />)}</ul> : <p className="px-4 py-6 text-center text-[13.5px] text-text-3">{empty}</p>}
@@ -89,7 +89,7 @@ export default async function DispatchPage() {
     <>
       <MetroTitle title="Dispatch des enquêtes" count={open.length} description={manage ? "Attribuez chaque dossier ouvert à un enquêteur principal et à son équipe" : "Qui travaille sur quel dossier ouvert"} />
       <section aria-label="Charge des enquêteurs" className="mb-4">
-        <h2 className="mb-2 text-[12px] font-medium tracking-wide text-text-2 uppercase">Charge des enquêteurs</h2>
+        <h2 className="mb-2 text-[13px] font-medium text-text-2">Charge des enquêteurs</h2>
         {agents.length ? (
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {agents.map((x) => {
@@ -99,7 +99,7 @@ export default async function DispatchPage() {
                   <p className="truncate text-[13.5px] font-medium">{x.name}</p>
                   <p className="truncate text-[12px] text-text-3">{x.rank ?? "Grade non défini"}</p>
                   <p className="tabular mt-1 text-[12.5px] text-text-2">
-                    <span className="font-semibold" style={{ color: p.color }}>{n.lead}</span> principal · <span className="font-semibold text-text">{n.team}</span> en équipe
+                    <span className="font-semibold text-text">{n.lead}</span> principal · <span className="font-semibold text-text">{n.team}</span> en équipe
                   </p>
                 </li>
               );
