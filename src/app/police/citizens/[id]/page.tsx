@@ -181,7 +181,7 @@ async function CitizenView({
           {tab === "biens" && <Assets d={data} citizen={c} />}
           {tab === "declarations" && <Statements d={data} />}
           {tab === "empreintes" && (
-            <FingerprintPhoto id={c.id} name={fullName(c)} src={prints?.src} detail={prints ? `Ajoutées par ${dir.agentName(prints.by)} le ${formatDateTime(prints.at)}` : undefined} />
+            <FingerprintPhoto id={c.id} name={fullName(c)} src={prints?.src} by={prints ? dir.agentName(prints.by) : undefined} at={prints ? formatDateTime(prints.at) : undefined} />
           )}
         </div>
 
