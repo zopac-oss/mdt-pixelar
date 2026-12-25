@@ -513,29 +513,6 @@ main .grid > * {
   }
 }
 
-/*
-  Tableau de bord : direction choisie par Kiwis, le bleu nuit de sa capture de référence.
-  Sa capture sature les couleurs : ces valeurs sont celles d'avant saturation, ne pas les relever sur l'image.
-  Seules les variables changent ici, les composants restent les mêmes.
-*/
-/* Le menu et la barre du haut prennent la même teinte tant que cette page est ouverte */
-:is(.dash, body:has(.dash)) {
-  --panel: #0f172a;
-  --raised: #1a2438;
-  --hover: #1b263c;
-  --line: #1f293b;
-  --line-strong: #303c52;
-  --text-2: #a3adbf;
-  --text-3: #7c879b;
-}
-.dash::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, #0e1629 0%, #0a1120 28%, #080e1b 55%, #080c18 100%);
-}
 /* Barre de défilement fine (blocs qui défilent dans la page) */
 .scroll-thin {
   scrollbar-width: thin;
