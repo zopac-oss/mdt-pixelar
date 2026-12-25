@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Ordinateur ou tablette en jeu, écran peu haut : version resserrée du tableau de bord, qui tient sans défiler */
+@custom-variant compact (@media (min-width: 1024px) and (max-height: 999px));
 
 /*
   MDT PIXELAR WL — système visuel

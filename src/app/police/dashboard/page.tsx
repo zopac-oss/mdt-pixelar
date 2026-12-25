@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Activity, CalendarClock, ChevronRight, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
+import { Activity, CalendarClock, ChevronRight, ClipboardCheck, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listBracelets, listGroups, listReports, listSimple, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canFlagCitizen } from "@/lib/me";
@@ -74,14 +74,18 @@ export default async function Dashboard() {
   const worn = allBracelets.filter((b) => b.status === "Actif" && b.endsAt > now);
   const trials = reports.filter((r) => r.status === "Transmis DOJ Division");
   const jailed = allPrison.filter((e) => e.status === "Incarcéré" && prisonEnd(e) > now).sort((a, b) => prisonEnd(a).localeCompare(prisonEnd(b)));
+  // Rapports de l'agent refusés par la DOJ Division, le dernier refus en premier : à corriger puis renvoyer
+  const refusedAt = (r: (typeof reports)[number]) => r.history?.findLast((h) => h.action === "Refusé")?.at ?? r.createdAt;
+  const refused = reports.filter((r) => r.authorId === me.username && r.status === "Refusé").sort((a, b) => refusedAt(b).localeCompare(refusedAt(a)));
   const staff = dir.agents.filter((a) => a.status === "Actif" && a.service === (me.service ?? "LSPD")).length;
 
   return (
-    <div className="dash">
+    // Dès 1024 px de large (tablette en jeu), la page tient dans l'écran : seules les listes défilent, dans leur bloc
+    <div className="dash lg:-mb-12 lg:flex lg:h-[calc(100dvh-var(--topbar-h)-28px)] lg:min-h-[520px] lg:flex-col">
       <HomeBanner images={backgrounds}>
         <div className="min-w-0">
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-balance">Tableau de bord</h1>
-          <p className="mt-1 text-[14px] text-text-2">
+          <h1 className="text-[28px] compact:text-[23px] leading-tight font-semibold tracking-[-0.02em] text-balance">Tableau de bord</h1>
+          <p className="mt-1 text-[14px] compact:mt-0 text-text-2">
             {hello} {me.firstName}, voici ce qui demande votre attention pendant ce service.
           </p>
         </div>
@@ -91,7 +95,7 @@ export default async function Dashboard() {
         </Link>
       </HomeBanner>
 
-      <section aria-label="Chiffres du service" className="card grid sm:grid-cols-3 sm:py-3">
+      <section aria-label="Chiffres du service" className="card grid shrink-0 sm:grid-cols-3 sm:py-3 compact:py-1">
         <Figure icon={Users} label="Citoyens enregistrés" value={dir.citizens.length} />
         <Figure
           icon={Search}
@@ -104,7 +108,7 @@ export default async function Dashboard() {
         <Figure icon={Shield} label="Effectifs du service" value={staff} hint={`${online} en ligne`} href={canFlagCitizen(me) ? "/police/organization" : undefined} />
       </section>
 
-      <nav aria-label="Accès rapides" className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <nav aria-label="Accès rapides" className="mt-3 grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
         <Shortcut icon={Users} title="Citoyens" text="Rechercher un dossier" href="/police/citizens" />
         <Shortcut
           icon={Activity}
@@ -117,7 +121,7 @@ export default async function Dashboard() {
       </nav>
 
       <SectionTitle note="Une vue par mission">Suivi opérationnel</SectionTitle>
-      <section aria-label="Suivi opérationnel" className="card">
+      <section aria-label="Suivi opérationnel" className="card overflow-hidden lg:min-h-0 lg:flex-[3_1_0%]">
           <OpsTabs
             tabs={[
               {
@@ -169,7 +173,7 @@ export default async function Dashboard() {
                 content: (
                   <OpsList href="/police/incidents" link="Ouvrir les incidents actifs" total={waiting.length} icon={UserRoundSearch} empty="Aucun individu en attente de procédure">
                     {waiting.map((w) => (
-                      <li key={w.key} className="flex items-center gap-3 px-5 py-2.5">
+                      <li key={w.key} className="flex items-center gap-3 px-5 py-2.5 compact:py-1.5">
                         <Avatar name={w.name} photo={w.citizen && photoSrc("citizen", w.citizen.id, w.citizen.photo)} size={34} />
                         <Link href={`/police/incidents/${w.incident.id}`} className="min-w-0 flex-1 py-0.5">
                           <span className="block truncate text-[13.5px] font-medium">{w.name}</span>
@@ -237,7 +241,7 @@ export default async function Dashboard() {
                   <OpsList href="/police/registry/arrest-reports" total={trials.length} icon={Gavel} empty="Aucun jugement en attente">
                     {trials.slice(0, SHOWN).map((r) => (
                       <li key={r.id}>
-                        <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-2.5">
+                        <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-2.5 compact:py-1.5">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
                             <span className="block truncate text-[12.5px] text-text-3">
@@ -268,36 +272,56 @@ export default async function Dashboard() {
           />
       </section>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="card flex flex-col">
+      <div className="mt-3 grid gap-3 lg:min-h-0 lg:flex-[2_1_0%] lg:grid-cols-3 lg:grid-rows-[minmax(0,1fr)]">
+        <section className="card flex min-h-0 flex-col overflow-hidden">
+          <CardTitle icon={ClipboardCheck} count={refused.length || undefined} tone="danger">À vérifier</CardTitle>
+          {refused.length ? (
+            <ul className="scroll-thin min-h-0 flex-1 divide-y divide-line overflow-y-auto border-t border-line">
+              {refused.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link block px-5 py-2.5">
+                    <span className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{r.title}</span>
+                      <Badge tone="danger">Refusé</Badge>
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 text-[12.5px] text-text-2 [overflow-wrap:anywhere]">
+                      {r.number} · {r.refusalReason ?? "Motif non précisé"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 pb-4 text-[13.5px] text-text-2">Aucun rapport refusé à corriger.</p>
+          )}
+        </section>
+        <section className="card flex min-h-0 flex-col overflow-hidden">
+          <CardTitle icon={Activity} count={incidents.length || undefined}>Incidents en cours</CardTitle>
+          <div className="scroll-thin grid min-h-0 flex-1 content-start gap-2 overflow-y-auto px-3 pb-3">
+            {!incidents.length && <p className="px-2 text-[13.5px] text-text-2">Aucun incident en cours.</p>}
+            {incidents.map((i) => {
+              const hostages = i.people.filter((p) => p.role === "Otage").length;
+              return (
+                <IncidentCard key={i.id} href={`/police/incidents/${i.id}`} title={incidentTitle(i, groups)}>
+                  {hostages > 0 && <span className="text-danger">{hostages > 1 ? `${hostages} otages` : "1 otage"} · </span>}
+                  {i.location && `${i.location} · `}
+                  {since(i.openedAt)}
+                </IncidentCard>
+              );
+            })}
+          </div>
+          <p className="flex items-center gap-3 border-t border-line px-5 py-3 text-[12.5px] text-text-3 compact:hidden">
+            <Shield aria-hidden className="size-4 shrink-0" />
+            <span>
+              <span className="block text-text-2">{me.service === "BCSO" ? "Blaine County Sheriff's Office" : "Los Santos Police Department"}</span>
+              Servir. Protéger. Unir.
+            </span>
+          </p>
+        </section>
+        <section className="card flex min-h-0 flex-col overflow-hidden">
           <CardTitle icon={NotebookPen}>Mes notes</CardTitle>
           <NotePad initial={note?.text ?? ""} updatedAt={note?.updatedAt} />
         </section>
-        <div>
-          <section className="card overflow-hidden">
-            <CardTitle icon={Activity} count={incidents.length || undefined}>Incidents en cours</CardTitle>
-            <div className="grid gap-2 px-3 pb-3">
-              {!incidents.length && <p className="px-2 pb-1 text-[13.5px] text-text-2">Aucun incident en cours.</p>}
-              {incidents.slice(0, 3).map((i) => {
-                const hostages = i.people.filter((p) => p.role === "Otage").length;
-                return (
-                  <IncidentCard key={i.id} href={`/police/incidents/${i.id}`} title={incidentTitle(i, groups)}>
-                    {hostages > 0 && <span className="text-danger">{hostages > 1 ? `${hostages} otages` : "1 otage"} · </span>}
-                    {i.location && `${i.location} · `}
-                    {since(i.openedAt)}
-                  </IncidentCard>
-                );
-              })}
-            </div>
-            <p className="flex items-center gap-3 border-t border-line px-5 py-3 text-[12.5px] text-text-3">
-              <Shield aria-hidden className="size-4 shrink-0" />
-              <span>
-                <span className="block text-text-2">{me.service === "BCSO" ? "Blaine County Sheriff's Office" : "Los Santos Police Department"}</span>
-                Servir. Protéger. Unir.
-              </span>
-            </p>
-          </section>
-        </div>
       </div>
     </div>
   );
@@ -307,12 +331,12 @@ export default async function Dashboard() {
 const SHOWN = 6;
 
 function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIcon; label: string; value: number; hint?: string; href?: string; tone?: "danger" }) {
-  const cls = "group flex items-center gap-4 border-line px-5 py-3.5 max-sm:not-last:border-b sm:py-1.5 sm:not-last:border-r";
+  const cls = "group flex items-center gap-4 border-line px-5 py-3.5 max-sm:not-last:border-b sm:py-1.5 sm:not-last:border-r compact:gap-3 compact:py-1";
   const content = (
     <>
       <span
         className={cn(
-          "grid size-11 shrink-0 place-items-center rounded-full border",
+          "grid size-11 compact:size-9 shrink-0 place-items-center rounded-full border",
           tone === "danger" ? "border-danger/30 bg-danger-soft text-danger" : "border-accent/30 bg-accent-soft text-accent-ink",
         )}
       >
@@ -321,7 +345,7 @@ function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIc
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12.5px] text-text-2">{label}</span>
         <span className="flex items-baseline gap-2.5">
-          <span className="tabular text-[26px] leading-tight font-semibold tracking-[-0.02em]">{value}</span>
+          <span className="tabular text-[26px] compact:text-[20px] leading-tight font-semibold tracking-[-0.02em]">{value}</span>
           {hint && <span className="truncate text-[12.5px] text-text-3">{hint}</span>}
         </span>
       </span>
@@ -343,7 +367,7 @@ function Figure({ icon: Icon, label, value, hint, href, tone }: { icon: LucideIc
 
 function Shortcut({ icon: Icon, title, text, href }: { icon: LucideIcon; title: string; text: string; href: string }) {
   return (
-    <Link href={href} className="card group flex items-center gap-2.5 px-3.5 py-3 transition-colors duration-150 hover:border-line-strong">
+    <Link href={href} className="card group flex items-center gap-2.5 px-3.5 py-3 transition-colors duration-150 hover:border-line-strong compact:py-1.5">
       <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-accent-soft text-accent-ink max-sm:hidden">
         <Icon aria-hidden className="size-[18px]" />
       </span>
@@ -358,7 +382,7 @@ function Shortcut({ icon: Icon, title, text, href }: { icon: LucideIcon; title: 
 
 function SectionTitle({ note, children }: { note: string; children: ReactNode }) {
   return (
-    <div className="mt-7 mb-3 flex items-baseline justify-between gap-4">
+    <div className="mt-7 mb-3 flex shrink-0 items-baseline compact:mt-3 compact:mb-2 justify-between gap-4">
       <h2 className="flex items-center gap-2.5 text-[16px] font-semibold tracking-[-0.01em]">
         <span aria-hidden className="size-2 rounded-full bg-accent ring-3 ring-accent-soft" />
         {children}
@@ -368,31 +392,31 @@ function SectionTitle({ note, children }: { note: string; children: ReactNode })
   );
 }
 
-function CardTitle({ icon: Icon, count, children }: { icon: LucideIcon; count?: number; children: ReactNode }) {
+function CardTitle({ icon: Icon, count, tone, children }: { icon: LucideIcon; count?: number; tone?: "danger"; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5 px-5 pt-4 pb-3">
+    <div className="flex shrink-0 items-center gap-2.5 px-5 pt-4 pb-3 compact:pt-2.5 compact:pb-2">
       <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
       <h3 className="min-w-0 truncate text-[14.5px] font-semibold tracking-[-0.01em]">{children}</h3>
-      {count !== undefined && <span className="tabular text-[14.5px] font-semibold text-accent-ink">{count}</span>}
+      {count !== undefined && <span className={cn("tabular text-[14.5px] font-semibold", tone === "danger" ? "text-danger" : "text-accent-ink")}>{count}</span>}
     </div>
   );
 }
 
-/** Ligne repliée : un clic ouvre la liste dans la page. Sans rien à suivre, elle ne s'ouvre pas. */
+/** Liste d'un onglet : elle défile dans son bloc, le lien vers le registre reste visible en dessous. */
 function OpsList({ href, link = "Ouvrir le registre", total, icon: Icon, empty, children }: { href?: string; link?: string; total: number; icon: LucideIcon; empty: string; children: ReactNode }) {
   return (
     <>
       {total ? (
-        <ul className="divide-y divide-line pb-2">{children}</ul>
+        <ul className="scroll-thin min-h-0 flex-1 divide-y divide-line overflow-y-auto">{children}</ul>
       ) : (
-        <div className="grid flex-1 place-content-center justify-items-center gap-3 px-5 py-12 text-[13.5px] text-accent-ink">
-          <Icon aria-hidden className="size-8 text-accent" strokeWidth={1.5} />
+        <div className="grid flex-1 place-content-center justify-items-center gap-3 px-5 py-12 compact:gap-1.5 compact:py-1 text-[13.5px] text-accent-ink">
+          <Icon aria-hidden className="size-8 compact:size-6 text-accent" strokeWidth={1.5} />
           {empty}
         </div>
       )}
       {/* L'onglet ouvert sert de titre : pas de second titre au-dessus de la liste */}
       {href && (
-        <Link href={href} className="row-link mt-auto border-t border-line px-5 py-3 text-center text-[13px] text-accent-ink">
+        <Link href={href} className="row-link mt-auto shrink-0 border-t border-line px-5 py-3 compact:py-2 text-center text-[13px] text-accent-ink">
           {link}
         </Link>
       )}
@@ -404,7 +428,7 @@ function Person({ citizen, href, detail, end, badge }: { citizen?: Citizen; href
   const name = citizen ? fullName(citizen) : "Citoyen supprimé";
   return (
     <li>
-      <Link href={href} className="row-link flex items-center gap-3 px-5 py-2.5">
+      <Link href={href} className="row-link flex items-center gap-3 px-5 py-2.5 compact:py-1.5">
         <Avatar name={name} photo={citizen && photoSrc("citizen", citizen.id, citizen.photo)} size={36} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13.5px] font-medium">{name}</span>

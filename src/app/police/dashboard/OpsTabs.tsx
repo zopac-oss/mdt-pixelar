@@ -27,7 +27,7 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
       {tabs.map((t) => (
         <span key={t.id} id={t.id} className="scroll-mt-24" />
       ))}
-      <div role="tablist" className="m-3 flex gap-0.5 overflow-x-auto sm:flex-wrap rounded-[var(--radius)] bg-bg/55 p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="m-3 flex shrink-0 gap-0.5 compact:m-2 overflow-x-auto sm:flex-wrap rounded-[var(--radius)] bg-bg/55 p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => {
           const on = t.id === active.id;
           return (
@@ -44,7 +44,7 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
                 if (location.hash) history.replaceState(null, "", location.pathname);
               }}
               className={cn(
-                "flex h-10 flex-auto shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+                "flex h-10 compact:h-9 flex-auto shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
                 on ? "bg-white/13 text-text" : "text-text-2 hover:text-text",
               )}
             >
@@ -57,7 +57,7 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
           );
         })}
       </div>
-      <div key={active.id} role="tabpanel" id="suivi-contenu" aria-labelledby={`onglet-${active.id}`} className="fade-in flex flex-1 flex-col">
+      <div key={active.id} role="tabpanel" id="suivi-contenu" aria-labelledby={`onglet-${active.id}`} className="fade-in flex min-h-0 flex-1 flex-col">
         {active.content}
       </div>
     </div>

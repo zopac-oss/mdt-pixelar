@@ -11,7 +11,7 @@ export function HomeBanner({ images, children }: { images: string[]; children: R
     return () => clearInterval(id);
   }, [images.length]);
   return (
-    <div className="relative isolate mb-3 overflow-hidden rounded-[var(--radius-lg)] border border-line">
+    <div className="relative isolate mb-3 shrink-0 overflow-hidden rounded-[var(--radius-lg)] border border-line">
       {images.map((src, n) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -26,7 +26,7 @@ export function HomeBanner({ images, children }: { images: string[]; children: R
       {/* Voile sombre à gauche et en bas : le texte reste lisible quelle que soit la photo, le reste de l'image se voit */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,15,29,0.88)_0%,rgba(9,15,29,0.45)_45%,rgba(9,15,29,0)_100%)]" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[rgba(9,15,29,0.8)] to-transparent" />
-      <div className="flex min-h-[clamp(150px,24dvh,260px)] flex-wrap content-end items-end justify-between gap-4 px-5 pt-10 pb-5">{children}</div>
+      <div className="flex min-h-[clamp(150px,20dvh,260px)] flex-wrap content-end items-end justify-between gap-4 px-5 pt-10 pb-5 compact:min-h-[clamp(88px,15dvh,150px)] compact:pt-3 compact:pb-3">{children}</div>
     </div>
   );
 }
