@@ -79,7 +79,8 @@ export default async function Dashboard() {
 
   return (
     // Dès 1024 px de large (tablette en jeu), la page tient dans l'écran : seules les listes défilent, dans leur bloc
-    <div className="dash lg:-mb-12 lg:flex lg:h-[calc(100dvh-var(--topbar-h)-28px)] lg:min-h-[520px] lg:flex-col">
+    // Cadres centrés : la marge de chaque côté grandit avec l'écran, jusqu'à 1280 px de contenu
+    <div className="dash mx-auto lg:max-w-[min(1280px,248px+52.5vw)] lg:-mb-12 lg:flex lg:h-[calc(100dvh-var(--topbar-h)-28px)] lg:min-h-[520px] lg:flex-col">
       <HomeBanner images={backgrounds}>
         <div className="min-w-0">
           <h1 className="text-[28px] compact:text-[23px] leading-tight font-semibold tracking-[-0.02em] text-balance">Tableau de bord</h1>
@@ -354,7 +355,7 @@ function Figure({ icon: Icon, label, value, href, tone }: { icon: LucideIcon; la
 
 function Shortcut({ icon: Icon, title, text, href }: { icon: LucideIcon; title: string; text: string; href: string }) {
   return (
-    <Link href={href} className="card group flex items-center gap-2.5 px-3.5 py-3 transition-colors duration-150 hover:border-line-strong compact:py-1.5">
+    <Link href={href} className="card group flex items-center gap-2.5 px-3.5 py-3 transition-colors duration-150 hover:border-line-strong compact:gap-2 compact:px-2.5 compact:py-1.5">
       <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-accent-soft text-accent-ink max-sm:hidden">
         <Icon aria-hidden className="size-[18px]" />
       </span>
