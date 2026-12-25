@@ -47,24 +47,24 @@ export function HeldPicker({ id, place, detail }: { id: string; place?: HeldPlac
   };
 
   return (
-    <section aria-label="Cellules et hôpital" className="card mb-4 px-5 py-3">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-2 text-[13.5px] text-text-2">
-            <Lock aria-hidden className="size-4" /> En cellule
-          </span>
-          {box("Cellules Mission Row", "Poste de Mission Row")}
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-2 text-[13.5px] text-text-2">
-            <Hospital aria-hidden className="size-4" /> À l&apos;hôpital
-          </span>
+    <section aria-label="Cellules et hôpital" className="card space-y-3 px-4 py-3.5">
+      <div>
+        <p className="mb-2 flex items-center gap-2 text-[13px] text-text-2">
+          <Lock aria-hidden className="size-4" /> En cellule
+        </p>
+        <div className="grid">{box("Cellules Mission Row", "Poste de Mission Row")}</div>
+      </div>
+      <div>
+        <p className="mb-2 flex items-center gap-2 text-[13px] text-text-2">
+          <Hospital aria-hidden className="size-4" /> À l&apos;hôpital
+        </p>
+        <div className="grid grid-cols-2 gap-2">
           {box("Hôpital Sud", "Sud")}
           {box("Hôpital Nord", "Nord")}
         </div>
-        {current && current === place && detail && <span className="text-[12.5px] text-text-3">{detail}</span>}
       </div>
-      {error && <p role="alert" className="mt-2 text-[12.5px] text-danger">{error}</p>}
+      {current && current === place && detail && <p className="text-[12.5px] text-text-3">{detail}</p>}
+      {error && <p role="alert" className="text-[12.5px] text-danger">{error}</p>}
     </section>
   );
 }

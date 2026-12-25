@@ -150,8 +150,6 @@ async function CitizenView({
         </div>
       )}
 
-      <HeldPicker id={c.id} place={c.held?.place} detail={c.held && `Signalé par ${dir.agentName(c.held.by)} le ${formatDateTime(c.held.at)}`} />
-
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="order-2 min-w-0 lg:order-1">
           <nav aria-label="Sections du dossier" className="mb-5 flex gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
@@ -179,7 +177,8 @@ async function CitizenView({
           {tab === "declarations" && <Statements d={data} />}
         </div>
 
-        <aside className="order-1 space-y-4 lg:sticky lg:top-[calc(var(--topbar-h)+8px)] lg:order-2">
+        {/* Écran peu haut (tablette) : la colonne se cale par le bas, pour que tout reste atteignable en défilant */}
+        <aside className="order-1 space-y-4 lg:sticky lg:order-2 lg:[@media(max-height:1039px)]:bottom-4 lg:[@media(max-height:1039px)]:self-end lg:[@media(min-height:1040px)]:top-[calc(var(--topbar-h)+8px)]">
           <div className="mx-auto max-w-[300px] lg:max-w-none">
             <PhotoPaste id={c.id} name={fullName(c)} photo={c.photo} />
           </div>
@@ -225,6 +224,7 @@ async function CitizenView({
               </form>
             )}
           </div>
+          <HeldPicker id={c.id} place={c.held?.place} detail={c.held && `Signalé par ${dir.agentName(c.held.by)} le ${formatDateTime(c.held.at)}`} />
         </aside>
       </div>
     </>
