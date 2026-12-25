@@ -48,22 +48,6 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
       <PageHeader
         title="Suivi rookie"
         description={`${rookies.length} rookie${rookies.length > 1 ? "s" : ""} en formation. Chaque critère validé garde le nom du formateur et la date.`}
-        actions={
-          (inDivision(me, "Police Academy") || isHighRank(me)) && (
-            <Modal
-              title="Nouveau compte rookie"
-              subtitle="Le compte est créé au grade Rookie. Il choisira son mot de passe à sa première connexion."
-              trigger={
-                <>
-                  <UserPlus aria-hidden className="size-4" />
-                  Nouveau compte rookie
-                </>
-              }
-            >
-              <AccountForm grades={["Rookie"]} bare />
-            </Modal>
-          )
-        }
       />
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <RookieList
