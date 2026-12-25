@@ -9,6 +9,15 @@ export type Update = { version: string; date: string; title: string; items: { ar
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-25",
+    title: "Templates de rapport d’arrestation",
+    items: [
+      { area: "Supervision", text: "Nouvel onglet « Builders Templates RA » : la Supervisor team et le Command Staff écrivent autant de templates de rapport d’arrestation qu’ils veulent (nom, situation, texte), avec des boutons qui posent les champs à remplir (Lieu, Date, Agents, Plaque…). On peut modifier, dupliquer ou supprimer une template (une copie reste dans le journal). Les templates déjà en place y sont reprises et se modifient aussi. Droits ajustables par grade dans Permissions." },
+      { area: "Rapports d’arrestation", text: "Rédaction d’un RA, onglet « Rapport et chefs » : le bouton « Template » liste toutes les templates avec leur situation et une recherche. L’incident actif lié s’écrit dans la template choisie. Si du texte a déjà été écrit, un second clic est demandé avant de le remplacer." },
+    ],
+  },
+  {
+    version: "2026.12.22",
     date: "2026-12-22",
     title: "Plaques reliées aux dossiers d’enquête",
     items: [

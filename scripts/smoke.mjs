@@ -23,6 +23,7 @@ const PAGES = [
   ["/police/citizens", "Citoyens"],
   ["/police/registry/arrest-reports", "Rapports d"],
   ["/police/registry/arrest-reports/nouveau", "Nouveau rapport d"],
+  ["/police/ra-templates", "Builders Templates RA"],
   ["/police/academy/rookies", "Suivi rookie"],
   ["/police/comptes", "Gestion des agents"],
   ["/police/journal", "Journal des actions"],

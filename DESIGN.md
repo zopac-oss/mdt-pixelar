@@ -47,7 +47,7 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 - Tout le texte de l'interface est en français.
 - Menu latéral : un seul groupe ouvert à la fois, sans exception (ouvrir un groupe referme les autres). Choix de Kiwis : aucun groupe toujours ouvert.
 - Tableau de bord : tient dans l'écran sans défilement, avec des blocs compacts.
-- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources (Règlement, Code pénal, Plans, Ressources PA), puis Justice, les divisions (page « Accueil » en premier ; menu de la Metropolitan Division : Accueil (calendrier, bibliothèque, matériel), Rapports, les Platoons, puis Commandement réservé au CO, à l'ACO et au Command Staff), Supervision (rapports d'incident agents, convocations et sanctions, effectifs) et Command Staff (dont les statistiques).
+- Tableau de bord : page d'accueil, lien seul en haut du menu, hors des catégories. Pas de catégorie Terrain (supprimée par Kiwis). Ordre des catégories : Procédures (incidents actifs, documents que l'agent rédige, liaison EMS), Registres (citoyens et fichiers consultés), Ressources (Règlement, Code pénal, Plans, Ressources PA), puis Justice, les divisions (page « Accueil » en premier ; menu de la Metropolitan Division : Accueil (calendrier, bibliothèque, matériel), Rapports, les Platoons, puis Commandement réservé au CO, à l'ACO et au Command Staff), Supervision (rapports d'incident agents, convocations et sanctions, cérémonie, templates de RA) et Command Staff (dont les statistiques).
 
 ## Reprendre l'UI avec Claude
 
@@ -97,6 +97,7 @@ La forme attendue de chaque fiche est décrite par un type TypeScript :
 | `metro-event`, `metro-doc`, `metro-vehicle`, `metro-outfit` (accueil Metro : calendrier, règlements, accréditations véhicules, tenues) | `MetroEvent`, `MetroDoc`, `MetroVehicle`, `MetroOutfit` | `src/app/police/enquete/accueil/types.ts` |
 | `metro-decision`, `metro-view` (décisions du commandement Metro, journal des consultations) | `MetroDecision`, `MetroView` | `src/app/police/enquete/commandement/types.ts`, `src/app/police/enquete/journal.ts` |
 | `op-plan` (plans opérationnels dessinés : diapositives, photo de fond, éléments) | `OpPlan` | `src/app/police/plans/types.ts` |
+| `ra-template` (templates de rapport d'arrestation, en plus de celles d'origine) | `ReportTemplate` | `src/app/police/registry/arrest-reports/nouveau/ra-template.ts`, `src/lib/ra-templates.ts` |
 | `contract` (contrats de travail signés) | `Contract` | `src/lib/contract.ts` |
 | `agent` (profil agent : divisions, formations, signature…) | `AgentProfile` | `src/lib/unit.ts` |
 | `pa-session`, `pa-candidate`, `pa-rookie`, `pa-…` (Police Academy), `td-…` (Traffic Division), `agent-note` | types déclarés à côté de leur page | `src/app/police/academy/`, `src/app/police/traffic/`, `src/app/police/organization/agents/[id]/notes.ts` |

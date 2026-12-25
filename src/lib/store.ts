@@ -76,7 +76,8 @@ export type Kind =
   | "metro-outfit"
   | "metro-decision"
   | "metro-view"
-  | "ceremony";
+  | "ceremony"
+  | "ra-template";
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 
