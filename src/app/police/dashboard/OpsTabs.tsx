@@ -22,12 +22,12 @@ export function OpsTabs({ tabs }: { tabs: OpsTab[] }) {
   }, [ids]);
 
   return (
-    <div className="@container flex h-full flex-col">
+    <div className="@container flex min-h-0 flex-1 flex-col">
       {/* Repères des liens « #id » : la page défile jusqu'aux onglets */}
       {tabs.map((t) => (
-        <span key={t.id} id={t.id} className="scroll-mt-24" />
+        <span key={t.id} id={t.id} className="scroll-mt-36" />
       ))}
-      <div role="tablist" className="m-3 flex shrink-0 gap-0.5 compact:m-2 overflow-x-auto sm:flex-wrap rounded-[var(--radius)] bg-bg/55 p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="mx-3 mb-3 flex shrink-0 gap-0.5 compact:mx-2 compact:mb-2 overflow-x-auto sm:flex-wrap rounded-[var(--radius)] bg-bg/55 p-1 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => {
           const on = t.id === active.id;
           return (

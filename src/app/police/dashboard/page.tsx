@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Activity, CalendarClock, ChevronRight, ClipboardCheck, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
+import { Activity, CalendarClock, ChevronRight, ClipboardCheck, FilePen, FileText, Gavel, Hospital, Landmark, Map as MapIcon, NotebookPen, Radar, Search, Shield, UserRoundSearch, Users, Watch, type LucideIcon } from "lucide-react";
 import { activeIncidents, activeWarrants, directory, formatDateTime, fullName, listBracelets, listGroups, listReports, listSimple, nowIso, type Citizen, type Warrant } from "@/lib/data";
 import { incidentTitle } from "@/lib/data/incident-title";
 import { requireMe, canFlagCitizen } from "@/lib/me";
@@ -117,8 +117,8 @@ export default async function Dashboard() {
         <Shortcut icon={MapIcon} title="Plans opérationnels" text="Dossiers et schémas" href="/police/plans" />
       </nav>
 
-      <SectionTitle note="Une vue par mission">Suivi opérationnel</SectionTitle>
-      <section aria-label="Suivi opérationnel" className="card overflow-hidden lg:min-h-0 lg:flex-[3_1_0%]">
+      <section aria-label="Suivi opérationnel" className="card mt-3 flex flex-col overflow-hidden lg:min-h-0 lg:flex-[3_1_0%]">
+          <CardTitle icon={Radar}>Suivi opérationnel</CardTitle>
           <OpsTabs
             tabs={[
               {
@@ -374,23 +374,11 @@ function Shortcut({ icon: Icon, title, text, href }: { icon: LucideIcon; title: 
   );
 }
 
-function SectionTitle({ note, children }: { note: string; children: ReactNode }) {
-  return (
-    <div className="mt-7 mb-3 flex shrink-0 items-baseline compact:mt-3 compact:mb-2 justify-between gap-4">
-      <h2 className="flex items-center gap-2.5 text-[16px] font-semibold tracking-[-0.01em]">
-        <span aria-hidden className="size-2 rounded-full bg-accent ring-3 ring-accent-soft" />
-        {children}
-      </h2>
-      <p className="text-[12.5px] text-text-3 max-sm:hidden">{note}</p>
-    </div>
-  );
-}
-
 function CardTitle({ icon: Icon, count, tone, children }: { icon: LucideIcon; count?: number; tone?: "danger"; children: ReactNode }) {
   return (
     <div className="flex shrink-0 items-center gap-2.5 px-5 pt-4 pb-3 compact:pt-2.5 compact:pb-2">
       <Icon aria-hidden className="size-4 shrink-0 text-accent-ink" />
-      <h3 className="min-w-0 truncate text-[14.5px] font-semibold tracking-[-0.01em]">{children}</h3>
+      <h2 className="min-w-0 truncate text-[14.5px] font-semibold tracking-[-0.01em]">{children}</h2>
       {count !== undefined && <span className={cn("tabular text-[14.5px] font-semibold", tone === "danger" ? "text-danger" : "text-accent-ink")}>{count}</span>}
     </div>
   );
