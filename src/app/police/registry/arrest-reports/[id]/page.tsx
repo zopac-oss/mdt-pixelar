@@ -100,70 +100,79 @@ function Timeline({ report }: { report: ArrestReport }) {
     : steps.indexOf(report.status as (typeof steps)[number]);
 
   return (
-    <ol aria-label="Parcours du rapport" className="flex items-start">
-      {steps.map((s, i) => {
-        const done = i < reached || (i === reached && s === "Clôturé");
-        const current = i === reached && !done;
-        const isRefusal = refused && i === reached;
-        const label = isRefusal ? "Refusé" : REPORT_LABEL[s];
-        return (
-          <li
-            key={s}
-            className="flex flex-1 flex-col last:flex-none"
-            aria-current={current ? "step" : undefined}
-          >
-            <div className="flex w-full items-center">
-              <span
-                className={cn(
-                  "grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold",
-                  isRefusal && "border-danger bg-danger text-on-accent",
-                  !isRefusal &&
-                    done &&
-                    "border-accent bg-accent text-on-accent",
-                  !isRefusal &&
-                    current &&
-                    "border-accent bg-accent-soft text-accent-ink ring-4 ring-accent-soft",
-                  !isRefusal &&
-                    !done &&
-                    !current &&
-                    "border-line-strong text-text-3",
-                )}
-              >
-                {isRefusal ? (
-                  <X aria-hidden className="size-3.5" />
-                ) : done ? (
-                  <Check aria-hidden className="size-3.5" />
-                ) : (
-                  i + 1
-                )}
-              </span>
-              {i < steps.length - 1 && (
+    <>
+      <ol aria-label="Parcours du rapport" className="flex items-start">
+        {steps.map((s, i) => {
+          const done = i < reached || (i === reached && s === "Clôturé");
+          const current = i === reached && !done;
+          const isRefusal = refused && i === reached;
+          const label = isRefusal ? "Refusé" : REPORT_LABEL[s];
+          return (
+            <li
+              key={s}
+              className="flex flex-1 flex-col last:flex-none"
+              aria-current={current ? "step" : undefined}
+            >
+              <div className="flex w-full items-center">
                 <span
                   className={cn(
-                    "h-px flex-1",
-                    i < reached ? "bg-accent" : "bg-line-strong",
+                    "grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold",
+                    isRefusal && "border-danger bg-danger text-on-accent",
+                    !isRefusal &&
+                      done &&
+                      "border-accent bg-accent text-on-accent",
+                    !isRefusal &&
+                      current &&
+                      "border-accent bg-accent-soft text-accent-ink ring-4 ring-accent-soft",
+                    !isRefusal &&
+                      !done &&
+                      !current &&
+                      "border-line-strong text-text-3",
                   )}
-                />
-              )}
-            </div>
-            <span
-              className={cn(
-                "mt-2 self-start text-[12.5px] whitespace-nowrap",
-                isRefusal
-                  ? "font-medium text-danger"
-                  : current
-                    ? "font-medium text-text"
-                    : done
-                      ? "text-text-2"
-                      : "text-text-3",
-              )}
-            >
-              {label}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+                >
+                  {isRefusal ? (
+                    <X aria-hidden className="size-3.5" />
+                  ) : done ? (
+                    <Check aria-hidden className="size-3.5" />
+                  ) : (
+                    i + 1
+                  )}
+                </span>
+                {i < steps.length - 1 && (
+                  <span
+                    className={cn(
+                      "h-px flex-1",
+                      i < reached ? "bg-accent" : "bg-line-strong",
+                    )}
+                  />
+                )}
+              </div>
+              <span
+                className={cn(
+                  "mt-2 self-start text-[12.5px] whitespace-nowrap max-md:sr-only",
+                  isRefusal
+                    ? "font-medium text-danger"
+                    : current
+                      ? "font-medium text-text"
+                      : done
+                        ? "text-text-2"
+                        : "text-text-3",
+                )}
+              >
+                {label}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {/* Petit écran : les libellés ne tiennent pas côte à côte, seule l'étape en cours est écrite */}
+      <p aria-hidden className="mt-2.5 text-[12.5px] text-text-3 md:hidden">
+        Étape {Math.max(reached, 0) + 1} sur {steps.length} :{" "}
+        <span className={cn("font-medium", refused ? "text-danger" : "text-text")}>
+          {refused ? "Refusé" : REPORT_LABEL[steps[Math.max(reached, 0)]]}
+        </span>
+      </p>
+    </>
   );
 }
 
@@ -298,7 +307,7 @@ async function ReportView({
 
       <nav
         aria-label="Vues du rapport"
-        className="mb-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit"
+        className="mb-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit sm:flex-wrap sm:rounded-[20px]"
       >
         {VIEWS.map(
           ([key, label, Icon]) =>
@@ -501,7 +510,7 @@ async function ReportView({
                     title="Chefs d'inculpation"
                     action={<CategoryBadge category={q} />}
                   >
-                    <table className="w-full text-left text-[13.5px]">
+                    <div className="@container/stack"><table className="@max-[520px]/stack:stacked w-full text-left text-[13.5px]">
                       <thead>
                         <tr className="border-b border-line text-[12.5px] text-text-3">
                           <th scope="col" className="py-2.5 pl-5 font-medium">
@@ -538,13 +547,13 @@ async function ReportView({
                                 )}
                                 {ch.label}
                               </td>
-                              <td className="py-3">
+                              <td data-label="Catégorie" className="py-3">
                                 <CategoryBadge category={ch.category} />
                               </td>
-                              <td className="tabular py-3 text-right text-text-2">
+                              <td data-label="Amende" className="tabular py-3 text-right text-text-2">
                                 {formatMoney(ch.fine * c.count)}
                               </td>
-                              <td className="tabular py-3 pr-5 text-right text-text-2">
+                              <td data-label="Peine" className="tabular py-3 pr-5 text-right text-text-2">
                                 {ch.minutes * c.count} min
                               </td>
                             </tr>
@@ -564,7 +573,7 @@ async function ReportView({
                           </td>
                         </tr>
                       </tfoot>
-                    </table>
+                    </table></div>
                   </Panel>
                 </>
               )}

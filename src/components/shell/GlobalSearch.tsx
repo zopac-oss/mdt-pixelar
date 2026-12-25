@@ -130,7 +130,7 @@ export function GlobalSearch() {
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="h-11 w-full rounded-full border border-line bg-panel pr-4 pl-10 sm:pr-16 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)] text-[13.5px] text-text placeholder:text-text-3 transition-colors duration-150 outline-none hover:border-line-strong focus:border-accent focus:bg-panel [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-full border border-line bg-panel pr-4 pl-10 sm:pr-16 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.7)] text-[13.5px] text-ellipsis text-text placeholder:text-text-3 transition-colors duration-150 outline-none hover:border-line-strong focus:border-accent focus:bg-panel [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd className="pointer-events-none absolute hidden sm:block top-1/2 right-3.5 -translate-y-1/2 rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] text-text-3">
           Ctrl K
@@ -141,14 +141,14 @@ export function GlobalSearch() {
         <div
           id="global-search-list"
           role="listbox"
-          className="pop-in absolute top-[calc(100%+6px)] right-0 left-0 z-50 overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]"
+          className="pop-in absolute top-[calc(100%+6px)] right-0 left-0 z-50 max-sm:fixed max-sm:inset-x-3 max-sm:top-[var(--topbar-h)] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]"
         >
           {loading && !hits.length ? (
             <p className="px-4 py-3.5 text-[13px] text-text-3">Recherche…</p>
           ) : !hits.length ? (
             <p className="px-4 py-3.5 text-[13px] text-text-2">Aucun résultat pour « {query.trim()} ».</p>
           ) : (
-            <div className="max-h-[420px] overflow-y-auto py-1.5">
+            <div className="max-h-[min(420px,calc(100dvh-var(--topbar-h)-64px))] overflow-y-auto py-1.5">
               {grouped.map((g) => (
                 <div key={g.kind} className="py-1">
                   <p className="px-4 pt-1 pb-1 text-[12px] font-medium text-text-3">{g.kind}s</p>

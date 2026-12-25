@@ -32,7 +32,7 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
   return (
     <div className="card">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5">
-        <label className="relative min-w-[260px] flex-1">
+        <label className="relative min-w-[min(260px,100%)] flex-1">
           <span className="sr-only">Filtrer les citoyens</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-3" />
           <input
@@ -53,9 +53,9 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
         </label>
       </div>
 
-      {/* Sur téléphone, le tableau défile dans sa carte */}
-      <div className="max-lg:overflow-x-auto">
-        <table className="w-full text-left max-lg:whitespace-nowrap">
+      {/* Bloc étroit : chaque citoyen devient une fiche (voir `stacked`) */}
+      <div className="@container/stack">
+        <table className="@max-[720px]/stack:stacked w-full text-left">
           <thead>
             <tr className="border-b border-line text-[12.5px] text-text-3">
               <th scope="col" className="py-2.5 pl-5 font-medium">Nom</th>
@@ -75,15 +75,16 @@ export function CitizenTable({ rows }: { rows: Row[] }) {
                     {r.name}
                   </Link>
                 </td>
-                <td className="tabular py-3 pl-4 text-[13.5px] text-text-2">{r.birth}</td>
-                <td className="tabular py-3 pl-4 text-[13.5px] text-text-2">{r.phone ?? <span className="text-text-3">—</span>}</td>
-                <td className="py-3 pl-4 text-[13.5px] text-text-2">{r.job ?? <span className="text-text-3">—</span>}</td>
-                <td className="py-3 pl-4 text-[13.5px] text-text-2">{r.affiliation ?? <span className="text-text-3">—</span>}</td>
-                <td className="py-3 pr-5 pl-4">
-                  <span className="flex justify-end gap-1.5">
+                <td data-label="Naissance" className="tabular py-3 pl-4 text-[13.5px] text-text-2">{r.birth}</td>
+                <td data-label="Téléphone" className="tabular py-3 pl-4 text-[13.5px] text-text-2">{r.phone ?? <span className="text-text-3">—</span>}</td>
+                <td data-label="Emploi" className="py-3 pl-4 text-[13.5px] text-text-2">{r.job ?? <span className="text-text-3">—</span>}</td>
+                <td data-label="Appartenance" className="py-3 pl-4 text-[13.5px] text-text-2">{r.affiliation ?? <span className="text-text-3">—</span>}</td>
+                <td data-label="Alertes" className="py-3 pr-5 pl-4">
+                  <span className="flex flex-wrap justify-end gap-1.5">
                     {r.wanted && <Badge tone="danger">Mandat actif</Badge>}
                     {r.mostWanted && <Badge tone="danger">Most Wanted</Badge>}
                     {r.deceased && <Badge>Décédé</Badge>}
+                    {!r.wanted && !r.mostWanted && !r.deceased && <span className="hidden text-text-3 @max-[720px]/stack:inline">Aucune</span>}
                   </span>
                 </td>
               </tr>

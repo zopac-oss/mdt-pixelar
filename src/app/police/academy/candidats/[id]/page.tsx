@@ -84,7 +84,7 @@ export default async function CandidatePage({ params }: PageProps<"/police/acade
             <UserRound aria-hidden className="size-10 text-text-3" />
           )}
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[min(100%,18rem)] flex-1">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <h2 className="text-[20px] font-semibold">{c.firstName} {c.lastName}</h2>
             {citizen && (
@@ -93,9 +93,9 @@ export default async function CandidatePage({ params }: PageProps<"/police/acade
               </Link>
             )}
           </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 2xl:grid-cols-6">
             <Tile label="Téléphone">{citizen?.phone ?? "—"}</Tile>
-            <Tile label="Discord"><span className="ident">{c.discord}</span></Tile>
+            <Tile label="Discord"><span className="ident [overflow-wrap:anywhere]">{c.discord}</span></Tile>
             <Tile label="Statut"><StatusTone status={status} /></Tile>
             <Tile label="Contacté">{stamp("contacted", !!c.contacted)}</Tile>
             <Tile label="Entretien fait">{stamp("interview", !!c.interview)}</Tile>

@@ -24,8 +24,8 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
   const rows = reports.flatMap((r) => (r.citizenIds.length ? r.citizenIds : [""]).map((cid) => ({ r, cid })));
   if (!rows.length) return <div className="card"><Empty>{empty}</Empty></div>;
   return (
-    <div className="card relative overflow-x-auto">
-      <table className="w-full min-w-[860px]">
+    <div className="card relative @container/stack">
+      <table className="@max-[900px]/stack:stacked w-full">
         <thead className="border-b border-line">
           <tr>
             <th scope="col" className={`${th} pl-5`}>Individu</th>
@@ -53,7 +53,7 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                     <Avatar name={name} size={32} photo={c ? photoSrc("citizen", c.id, c.photo) : undefined} />
                     <div className="min-w-0">
                       {c ? (
-                        <Link href={`/police/citizens/${c.id}`} className="block truncate text-[13.5px] font-semibold hover:text-accent-ink">{name}</Link>
+                        <Link href={`/police/citizens/${c.id}`} className="block text-[13.5px] font-semibold hover:text-accent-ink">{name}</Link>
                       ) : (
                         <span className="block text-[13.5px] font-semibold">{name}</span>
                       )}
@@ -61,24 +61,24 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                     </div>
                   </div>
                 </td>
-                <td className="max-w-[230px] py-3.5 pr-4">
+                <td data-label="Chefs" className="max-w-[230px] py-3.5 pr-4">
                   <span title={charges} className="line-clamp-2 text-[13px] font-medium">{charges || "—"}</span>
                 </td>
-                <td className="tabular py-3.5 pr-4 text-[13px] whitespace-nowrap">
+                <td data-label="Peine" className="tabular py-3.5 pr-4 text-[13px] whitespace-nowrap">
                   <span className="block font-medium">{formatMoney(s.fine)}</span>
                   <span className="block text-text-2">{s.minutes} min</span>
                   {s.from && <span className="block text-[11.5px] text-text-3">{s.from}</span>}
                 </td>
-                <td className="py-3.5 pr-4">
-                  {lawyer ? <Badge tone="ok" className="whitespace-nowrap">{fullName(lawyer)}</Badge> : <Badge>Non</Badge>}
+                <td data-label="Avocat" className="py-3.5 pr-4">
+                  {lawyer ? <Badge tone="ok" className="h-auto min-h-6 shrink whitespace-normal">{fullName(lawyer)}</Badge> : <Badge>Non</Badge>}
                 </td>
-                <td className="py-3.5 pr-4 text-[13px]">
+                <td data-label="Officier" className="py-3.5 pr-4 text-[13px]">
                   {author ? (
                     <div className="flex items-start gap-1.5">
-                      <Shield aria-hidden className="mt-0.5 size-3.5 shrink-0 text-text-3" />
+                      <Shield aria-hidden className="mt-0.5 size-3.5 shrink-0 text-text-3 @max-[900px]/stack:hidden" />
                       <div>
                         <span className="block">{author.matricule} | {fullName(author)}</span>
-                        <span className="tabular mt-0.5 flex items-center gap-1.5 text-[12px] whitespace-nowrap text-text-3">
+                        <span className="tabular mt-0.5 flex items-center gap-1.5 text-[12px] text-text-3 @max-[900px]/stack:justify-end">
                           <CalendarDays aria-hidden className="size-3.5" />
                           {formatDate(r.createdAt)} · {author.service}
                         </span>
@@ -86,7 +86,7 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                     </div>
                   ) : "—"}
                 </td>
-                <td className="py-3.5 pr-4">
+                <td data-label="Statut" className="py-3.5 pr-4">
                   {r.ci && open ? (
                     <Badge tone="warn" className="whitespace-nowrap">CI faite · à juger</Badge>
                   ) : r.dojStatus && r.dojStatus !== "Jugé" && open ? (
@@ -98,7 +98,7 @@ export function ReportTable({ reports, dir, mode, me, empty }: { reports: Arrest
                   )}
                 </td>
                 <td className="py-3.5 pr-5">
-                  <div className="flex flex-col items-start gap-1.5">
+                  <div className="flex flex-col items-start gap-1.5 @max-[900px]/stack:flex-row @max-[900px]/stack:flex-wrap">
                     {open && mode === "procureur" && r.doj?.prosecutor === me && !r.ci && (
                       <CiModal id={r.id} fine={s.fine} minutes={s.minutes} subtitle={`${r.number} · ${name}`} />
                     )}

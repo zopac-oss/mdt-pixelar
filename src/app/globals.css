@@ -152,6 +152,7 @@ main:has([data-wide-page]) {
   border-radius: 999px;
   font-weight: 550;
   font-size: 13.5px;
+  white-space: nowrap;
   transition:
     background-color 140ms var(--ease-out),
     border-color 140ms var(--ease-out),
@@ -302,11 +303,114 @@ main:has([data-wide-page]) {
     overflow: hidden;
   }
 }
+/* Tableaux venus d'un document (éditeur, Google Docs) : ils défilent dans leur cadre */
 @media (max-width: 767px) {
-  main table {
+  .gdoc table,
+  .rich table {
     display: block;
     overflow-x: auto;
-    white-space: nowrap;
+  }
+}
+
+/* Écran tactile : sous 16 px, un téléphone zoome tout seul dès qu'on touche un champ */
+@media (max-width: 1023px) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  select,
+  textarea,
+  [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+}
+
+/*
+  Tableau lisible sur un écran étroit : `stacked` range chaque ligne comme une petite fiche, un libellé
+  (data-label) et sa valeur par ligne. Sans data-label, la cellule prend toute la largeur (le titre).
+  S'utilise avec la largeur du bloc, pas de l'écran : bloc `@container/stack`, tableau `@max-[720px]/stack:stacked`.
+*/
+@utility stacked {
+  display: block;
+  min-width: 0;
+  & thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & :is(tbody, tfoot) {
+    display: block;
+  }
+  & tr {
+    display: block;
+    padding: 12px 20px;
+  }
+  & :is(td, tbody th) {
+    display: flow-root;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 4px 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & :is(td, tbody th):empty,
+  & td.hidden {
+    display: none;
+  }
+  & [data-label] {
+    text-align: right;
+  }
+  & [data-label]::before {
+    content: attr(data-label);
+    float: left;
+    max-width: 50%;
+    margin-right: 16px;
+    font-size: 12.5px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--text-3);
+  }
+  & [data-label] > .flex {
+    justify-content: flex-end;
+  }
+}
+/* Même idée pour une grille de cases (droits, notes) : le titre sur toute la largeur, les cases dessous avec leur libellé */
+@utility stacked-grid {
+  display: block;
+  min-width: 0;
+  & thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & caption,
+  & tbody {
+    display: block;
+  }
+  & tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 8px;
+    padding: 12px 20px;
+  }
+  & :is(td, tbody th) {
+    display: block;
+    padding: 0;
+  }
+  & tbody th,
+  & [data-full] {
+    grid-column: 1 / -1;
+  }
+  & [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    text-align: center;
+    color: var(--text-3);
   }
 }
 

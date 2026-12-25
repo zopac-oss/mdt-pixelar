@@ -26,7 +26,7 @@ async function GestionPage() {
   return (
     <div data-wide-page className="flex h-[calc(100dvh-var(--topbar-h)-24px)] min-h-[480px] flex-col gap-3">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[min(100%,20rem)] flex-1">
           <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Gestion Police Academy</h1>
           <p className="text-[13px] text-text-3">Le tableur de gestion, modifiable ici. Chaque changement est enregistré tout de suite dans le Google Sheet.
             {" "}Il ne s&apos;affiche pas ? Le tableur doit être partagé en « Tous les utilisateurs disposant du lien : Éditeur ».
@@ -38,7 +38,7 @@ async function GestionPage() {
               <Settings2 aria-hidden className="size-4" />
               Changer de tableur
             </summary>
-            <div className="card absolute right-0 z-20 mt-2 w-[min(460px,calc(100vw-32px))] p-4 shadow-xl">
+            <div className="card absolute right-0 z-20 mt-2 w-[min(460px,calc(100vw-32px))] max-sm:right-auto max-sm:left-0 p-4 shadow-xl">
               <ActionForm action={setPaSheet} submit="Enregistrer">
                 <Input label="Lien du Google Sheet" name="url" required defaultValue={url} placeholder="https://docs.google.com/spreadsheets/d/…" hint="Partagé en « Tous les utilisateurs disposant du lien : Éditeur » pour que chacun puisse le modifier depuis le MDT." />
               </ActionForm>

@@ -385,7 +385,7 @@ function Judicial({ d }: { d: CitizenData }) {
     <div className="space-y-5">
       <Panel title="Casier judiciaire" icon={Gavel} action={<span className="text-[12.5px] text-text-3">Seuls les rapports jugés y figurent</span>}>
         {recordLines.length ? (
-          <table className="w-full text-left text-[13.5px]">
+          <div className="@container/stack"><table className="@max-[520px]/stack:stacked w-full text-left text-[13.5px]">
             <thead>
               <tr className="border-b border-line text-[12.5px] text-text-3">
                 <th scope="col" className="py-2.5 pl-5 font-medium">Chef d&apos;inculpation</th>
@@ -398,13 +398,13 @@ function Judicial({ d }: { d: CitizenData }) {
               {recordLines.map((l, i) => (
                 <tr key={i}>
                   <td className="py-3 pl-5">{l.count > 1 && <span className="text-text-3">{l.count} × </span>}{l.charge.label}</td>
-                  <td className="py-3"><CategoryBadge category={l.charge.category} /></td>
-                  <td className="py-3"><Link href={`/police/registry/arrest-reports/${l.report.id}`} className="font-mono text-[12.5px] text-accent-ink hover:underline underline-offset-4">{l.report.number}</Link></td>
-                  <td className="tabular py-3 pr-5 text-right text-text-2">{formatDate(l.report.createdAt)}</td>
+                  <td data-label="Catégorie" className="py-3"><CategoryBadge category={l.charge.category} /></td>
+                  <td data-label="Rapport" className="py-3"><Link href={`/police/registry/arrest-reports/${l.report.id}`} className="font-mono text-[12.5px] text-accent-ink hover:underline underline-offset-4">{l.report.number}</Link></td>
+                  <td data-label="Date" className="tabular py-3 pr-5 text-right text-text-2">{formatDate(l.report.createdAt)}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         ) : (
           <Empty>Casier vierge.</Empty>
         )}

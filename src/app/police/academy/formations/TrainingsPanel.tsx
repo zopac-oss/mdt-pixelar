@@ -32,8 +32,8 @@ export async function TrainingsPanel({ me, className }: { me: Me; className?: st
       <ul className="divide-y divide-line">
         {upcoming.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-[13.5px]">
-            <span className="tabular w-[150px] shrink-0 text-text-2">{showWhen(t.at)}</span>
-            <span className="min-w-0 flex-1 font-medium">
+            <span className="tabular shrink-0 sm:w-[150px] text-text-2">{showWhen(t.at)}</span>
+            <span className="min-w-[min(100%,14rem)] flex-1 font-medium">
               Formation {t.training}
               {name(t.trainer) && <span className="font-normal text-text-2"> · {name(t.trainer)}</span>}
             </span>

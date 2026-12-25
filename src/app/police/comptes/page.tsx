@@ -38,13 +38,13 @@ export default async function CommandStaffPage() {
               const divisions = (p?.divisions ?? []).filter((d) => !p?.commands.includes(d));
               return (
                 <li key={acc.username}>
-                  <Link href={`/police/comptes/${acc.username}`} className="row-link flex items-center gap-3 px-5 py-3">
+                  <Link href={`/police/comptes/${acc.username}`} className="row-link flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 sm:flex-nowrap">
                     <Avatar name={`${acc.firstName} ${acc.lastName}`} size={32} />
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 max-sm:basis-[calc(100%-44px)]">
                       <span className="block text-[13.5px] font-medium">
                         {acc.matricule} | {acc.firstName} {acc.lastName}
                       </span>
-                      <span className="block truncate text-[12.5px] text-text-3">
+                      <span className="block text-[12.5px] text-text-3 sm:truncate">
                         {acc.grade} · {acc.service}
                         {divisions.length ? ` · ${divisions.join(", ")}` : ""}
                       </span>
@@ -57,7 +57,7 @@ export default async function CommandStaffPage() {
                       )}
                     </span>
                     {p?.suspended ? <Badge tone="danger">Suspendu</Badge> : !acc.passwordHash && <Badge tone="warn">Première connexion à faire</Badge>}
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3" />
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-text-3 max-sm:hidden" />
                   </Link>
                 </li>
               );

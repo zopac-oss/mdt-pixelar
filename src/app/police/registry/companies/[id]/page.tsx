@@ -124,18 +124,18 @@ export default async function CompanyPage({ params }: PageProps<"/police/registr
   const vehicleRow = (v: (typeof vehicles)[number], fleetRow: boolean) => (
     <tr key={v.id} className="border-t border-line">
       <td className="py-2.5 pl-5"><Plate>{v.plate}</Plate></td>
-      <td className="py-2.5 text-[13.5px]">{v.model}</td>
-      <td className="py-2.5 text-[13.5px] text-text-2">{v.color}</td>
-      {fleetRow && <td className="py-2.5 text-[13.5px]"><CitizenLink id={v.driverId} name={v.driverId ? dir.citizenName(v.driverId) : undefined} /></td>}
-      <td className="py-2.5">
+      <td data-label="Modèle" className="py-2.5 text-[13.5px]">{v.model}</td>
+      <td data-label="Couleur" className="py-2.5 text-[13.5px] text-text-2">{v.color}</td>
+      {fleetRow && <td data-label="Conducteur" className="py-2.5 text-[13.5px]"><CitizenLink id={v.driverId} name={v.driverId ? dir.citizenName(v.driverId) : undefined} /></td>}
+      <td data-label="Traffic" className="py-2.5">
         <span className="flex flex-wrap gap-1.5">
           {booted.has(normPlate(v.plate)) && <Badge tone="danger">Sabot posé</Badge>}
           {fines(v.plate) > 0 && <Badge tone="warn">{fines(v.plate)} infraction{fines(v.plate) > 1 ? "s" : ""}</Badge>}
           {!booted.has(normPlate(v.plate)) && !fines(v.plate) && <span className="text-text-3">—</span>}
         </span>
       </td>
-      <td className="py-2.5 text-right">{canEdit ? <StatusSelect kind="vehicle" id={v.id} status={v.status} options={VEHICLE_STATUS} /> : <Badge tone={vTone(v.status)}>{v.status}</Badge>}</td>
-      <td className="w-12 py-2.5 pr-3 text-right">
+      <td data-label="Statut" className="py-2.5 text-right">{canEdit ? <StatusSelect kind="vehicle" id={v.id} status={v.status} options={VEHICLE_STATUS} /> : <Badge tone={vTone(v.status)}>{v.status}</Badge>}</td>
+      <td data-label={fleetRow && canEdit ? "Flotte" : undefined} className="w-12 py-2.5 pr-3 text-right">
         {fleetRow && canEdit && (
           <ConfirmAction action={unlinkCompanyVehicle.bind(null, id, v.id)} ask={`Retirer ${v.plate} de la flotte ? Il reste au registre des véhicules.`} label="Retirer de la flotte" className={unlink}>
             <X aria-hidden className="size-4" />
@@ -155,8 +155,8 @@ export default async function CompanyPage({ params }: PageProps<"/police/registr
     <div className="space-y-4">
       <Panel title="Véhicules de l'entreprise" icon={Car} action={canEdit && <AddVehicle companyId={id} citizens={citizens} known={known} statuses={VEHICLE_STATUS} />}>
         {fleet.length ? (
-          <div className="overflow-x-auto pb-2">
-            <table className="w-full min-w-[640px]">
+          <div className="@container/stack pb-2">
+            <table className="@max-[640px]/stack:stacked w-full">
               {head(["Plaque", "Modèle", "Couleur", "Conducteur attitré", "Traffic", "Statut", ""])}
               <tbody>{fleet.map((v) => vehicleRow(v, true))}</tbody>
             </table>
@@ -167,8 +167,8 @@ export default async function CompanyPage({ params }: PageProps<"/police/registr
       </Panel>
       {manager.length > 0 && (
         <Panel title="Véhicules personnels du gérant">
-          <div className="overflow-x-auto pb-2">
-            <table className="w-full min-w-[560px]">
+          <div className="@container/stack pb-2">
+            <table className="@max-[640px]/stack:stacked w-full">
               {head(["Plaque", "Modèle", "Couleur", "Traffic", "Statut", ""])}
               <tbody>{manager.map((v) => vehicleRow(v, false))}</tbody>
             </table>

@@ -106,7 +106,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                       { key: "fiches", label: `Fiches d'évaluation (${evals.length})`, href: `${base}&tab=fiches` },
                       { key: "notes", label: `Notes (${file.notes.length})`, href: `${base}&tab=notes` },
                     ].map((t) => (
-                      <Link key={t.key} href={t.href} aria-current={tab === t.key ? "page" : undefined} className={cn("-mt-px border-t-2 px-3 py-2.5 text-[13.5px]", tab === t.key ? "border-accent font-medium" : "border-transparent text-text-2 hover:text-text")}>
+                      <Link key={t.key} href={t.href} aria-current={tab === t.key ? "page" : undefined} className={cn("-mt-px shrink-0 border-t-2 px-3 py-2.5 text-[13.5px] whitespace-nowrap", tab === t.key ? "border-accent font-medium" : "border-transparent text-text-2 hover:text-text")}>
                         {t.label}
                       </Link>
                     ))}
@@ -121,8 +121,8 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                     <table className="w-full text-[13.5px]">
                       <thead className="text-left text-[12px] text-text-3">
                         <tr className="border-b border-line">
-                          <th className="px-5 py-2.5 font-medium">Statut</th>
-                          <th className="py-2.5 font-medium">N°</th>
+                          <th className="py-2.5 pr-3 pl-5 font-medium">Statut</th>
+                          <th className="py-2.5 pr-3 font-medium max-sm:hidden">N°</th>
                           <th className="py-2.5 font-medium">Critère</th>
                           <th className="hidden py-2.5 font-medium md:table-cell">Validé par</th>
                           <th className="px-5 py-2.5 text-right font-medium">Action</th>
@@ -133,9 +133,9 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                           const s = file.checks[k];
                           return (
                             <tr key={k} className={s ? "bg-ok-soft/40" : undefined}>
-                              <td className="px-5 py-2.5"><Badge tone={s ? "ok" : "warn"}>{s ? "Validé" : "Non validé"}</Badge></td>
-                              <td className="ident py-2.5 text-text-3">{i + 1}</td>
-                              <td className="py-2.5 font-medium">{k}</td>
+                              <td className="py-2.5 pr-3 pl-5"><Badge tone={s ? "ok" : "warn"}>{s ? "Validé" : "Non validé"}</Badge></td>
+                              <td className="ident py-2.5 pr-3 text-text-3 max-sm:hidden">{i + 1}</td>
+                              <td className="py-2.5 font-medium [overflow-wrap:anywhere]">{k}</td>
                               <td className="hidden py-2.5 text-[12px] text-text-3 md:table-cell">{s ? `${s.by} · ${formatDateTime(s.at)}` : "—"}</td>
                               <td className="px-5 py-2.5 text-right">
                                 <form action={toggleRookieCheck}>

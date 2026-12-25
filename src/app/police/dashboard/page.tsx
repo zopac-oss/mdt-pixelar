@@ -239,8 +239,8 @@ export default async function Dashboard() {
                   <OpsList href="/police/registry/arrest-reports" total={trials.length} icon={Gavel} empty="Aucun jugement en attente">
                     {trials.slice(0, SHOWN).map((r) => (
                       <li key={r.id}>
-                        <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-3 px-5 py-2.5 compact:py-1.5">
-                          <span className="min-w-0 flex-1">
+                        <Link href={`/police/registry/arrest-reports/${r.id}`} className="row-link flex items-center gap-x-3 gap-y-1 px-5 py-2.5 max-sm:flex-wrap compact:py-1.5">
+                          <span className="min-w-0 flex-1 max-sm:basis-full">
                             <span className="block truncate text-[13.5px] font-medium">{r.title}</span>
                             <span className="block truncate text-[12.5px] text-text-3">
                               {r.number} · {r.citizenIds.map((id) => dir.citizenName(id)).join(", ") || "Aucun individu"}
@@ -404,13 +404,13 @@ function Person({ citizen, href, detail, end, badge }: { citizen?: Citizen; href
   const name = citizen ? fullName(citizen) : "Citoyen supprimé";
   return (
     <li>
-      <Link href={href} className="row-link flex items-center gap-3 px-5 py-2.5 compact:py-1.5">
+      <Link href={href} className="row-link flex items-center gap-x-3 gap-y-1 px-5 py-2.5 max-sm:flex-wrap compact:py-1.5">
         <Avatar name={name} photo={citizen && photoSrc("citizen", citizen.id, citizen.photo)} size={36} />
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 max-sm:min-w-[9.5rem]">
           <span className="block truncate text-[13.5px] font-medium">{name}</span>
           <span className="block truncate text-[12.5px] text-text-3">{detail}</span>
         </span>
-        <span className="flex shrink-0 items-center gap-3 max-sm:flex-col max-sm:items-end max-sm:gap-1">
+        <span className="flex shrink-0 items-center gap-3 max-sm:ml-12">
           {end && <span className="tabular text-[12.5px] text-text-2">{end}</span>}
           {badge}
         </span>

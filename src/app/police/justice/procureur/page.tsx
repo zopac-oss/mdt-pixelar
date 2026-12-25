@@ -53,8 +53,8 @@ async function Content() {
           label: "Dossiers d'arrestation",
           count: fileRows.length,
           content: fileRows.length ? (
-            <div className="card relative overflow-x-auto">
-              <table className="w-full min-w-[720px]">
+            <div className="card relative @container/stack">
+              <table className="@max-[720px]/stack:stacked w-full">
                 <thead className="border-b border-line">
                   <tr>
                     <th scope="col" className={`${th} pl-5`}>Individu</th>
@@ -76,14 +76,14 @@ async function Content() {
                             <span className="text-[13.5px] font-semibold">{name}</span>
                           </div>
                         </td>
-                        <td className="py-3.5 pr-4 text-[13px]">
+                        <td data-label="Rapports" className="py-3.5 pr-4 text-[13px]">
                           {rs.map((r) => (
                             <Link key={r.id} href={`/police/registry/arrest-reports/${r.id}`} className="block font-mono text-[12.5px] text-accent-ink hover:underline">{r.number}</Link>
                           ))}
                         </td>
-                        <td className="tabular py-3.5 pr-4 text-[13px]">{formatMoney(total.fine)}</td>
-                        <td className="tabular py-3.5 pr-4 text-[13px]">{total.minutes} min</td>
-                        <td className="tabular py-3.5 pr-4 text-[13px] text-text-2">{formatDate(last)}</td>
+                        <td data-label="Amende totale" className="tabular py-3.5 pr-4 text-[13px]">{formatMoney(total.fine)}</td>
+                        <td data-label="Peine totale" className="tabular py-3.5 pr-4 text-[13px]">{total.minutes} min</td>
+                        <td data-label="Dernier rapport" className="tabular py-3.5 pr-4 text-[13px] text-text-2">{formatDate(last)}</td>
                         <td className="py-3.5 pr-5 text-right">
                           {c && (
                             <Link href={`/police/citizens/${c.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium text-text-2 hover:bg-hover hover:text-text">
@@ -108,8 +108,8 @@ async function Content() {
           label: "Plaintes",
           count: complaints.length,
           content: complaints.length ? (
-            <div className="card relative overflow-x-auto">
-              <table className="w-full min-w-[640px]">
+            <div className="card relative @container/stack">
+              <table className="@max-[720px]/stack:stacked w-full">
                 <thead className="border-b border-line">
                   <tr>
                     <th scope="col" className={`${th} pl-5`}>Plaignant</th>
@@ -124,9 +124,9 @@ async function Content() {
                       <td className="py-3.5 pr-4 pl-5 text-[13.5px] font-semibold">
                         <Link href={`/police/citizens/${s.citizenId}`} className="hover:text-accent-ink">{dir.citizenName(s.citizenId)}</Link>
                       </td>
-                      <td className="max-w-[420px] py-3.5 pr-4 text-[13px] text-text-2"><span className="line-clamp-3">{s.summary}</span></td>
-                      <td className="tabular py-3.5 pr-4 text-[13px] whitespace-nowrap text-text-2">{formatDate(s.date)}</td>
-                      <td className="py-3.5 pr-5 text-[13px] text-text-2">{dir.agentName(s.agentId)}</td>
+                      <td data-label="Résumé" className="max-w-[420px] py-3.5 pr-4 text-[13px] text-text-2"><span className="line-clamp-3">{s.summary}</span></td>
+                      <td data-label="Date" className="tabular py-3.5 pr-4 text-[13px] whitespace-nowrap text-text-2">{formatDate(s.date)}</td>
+                      <td data-label="Prise par" className="py-3.5 pr-5 text-[13px] text-text-2">{dir.agentName(s.agentId)}</td>
                     </tr>
                   ))}
                 </tbody>

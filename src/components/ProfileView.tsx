@@ -33,7 +33,7 @@ export function ProfileView({ p, actions, avatar, children }: { p: Profile; acti
           <div className="self-start [&_.avatar]:!ring-[3px] [&_.avatar]:!ring-[#d4ad3a]">
             {avatar ?? <Avatar name={p.name} photo={p.photo} size={72} />}
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[min(100%,15rem)] flex-1">
             <p className="text-[11.5px] font-semibold tracking-[0.16em] uppercase" style={{ color: GOLD }}>
               {p.service === "BCSO" ? "Blaine County Sheriff's Office" : "Los Santos Police Department"}
             </p>

@@ -107,7 +107,7 @@ async function Overview({ a, me }: { a: MetroAccess; me: MeT }) {
   const toFix = reports.filter((r) => r.createdBy === me.username && (r.status === "À corriger" || r.status === "Brouillon"));
   return (
     <div className="space-y-4">
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
         {PLATOONS.map((p) => {
           const open = !!a.poles[p.slug].tier;
           const members = dir.agents.filter((x) => x.status !== "Suspendu" && x.profile?.roles.includes(p.role)).length;

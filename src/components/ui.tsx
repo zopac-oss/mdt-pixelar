@@ -26,7 +26,7 @@ export function PageHeader({
           <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-balance">{title}</h1>
           {description && <p className="mt-1 text-[13.5px] text-text-2">{description}</p>}
         </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
   );
@@ -49,8 +49,8 @@ export function Panel({
     // @container : dans un bloc étroit, l'icône s'efface et le titre tient sur une ligne
     <section className={cn("@container card flex flex-col", className)}>
       {title && (
-        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
-          <h2 className="flex min-w-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 pt-4 pb-3">
+          <h2 className="flex max-w-full min-w-0 items-center gap-2.5 text-[15px] font-semibold tracking-[-0.01em]">
             {Icon && (
               <span className="hidden size-7 shrink-0 place-items-center rounded-lg border border-line-strong bg-raised text-text-2 @[17rem]:grid">
                 <Icon aria-hidden className="size-3.5" />
@@ -81,7 +81,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: Tone; 
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium whitespace-nowrap max-sm:h-auto max-sm:min-h-6 max-sm:max-w-full max-sm:whitespace-normal",
         TONES[tone],
         className,
       )}

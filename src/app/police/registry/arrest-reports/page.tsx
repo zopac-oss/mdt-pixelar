@@ -80,9 +80,9 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
       </nav>
 
       {rows.length ? (
-        // Écran étroit : l'auteur passe sous le titre, et le tableau défile dans son bloc s'il manque encore de place
-        <div className="overflow-x-auto">
-        <table className="w-full text-left">
+        // Écran étroit : l'auteur passe sous le titre, puis chaque rapport devient une fiche (voir `stacked`)
+        <div className="@container/stack">
+        <table className="@max-[900px]/stack:stacked w-full text-left">
           <thead>
             <tr className="border-b border-line text-[12.5px] text-text-3">
               <th scope="col" className="py-2.5 pl-5 font-medium">Rapport</th>
@@ -109,18 +109,18 @@ async function ReportList({ searchParams }: Pick<PageProps<"/police/registry/arr
                       <span className="block text-[12.5px] text-text-3 xl:hidden">Par {author ? fullName(author) : "—"}</span>
                     </Link>
                   </td>
-                  <td className="py-3 pr-4 text-[13.5px] text-text-2">
+                  <td data-label="Individus" className="py-3 pr-4 text-[13.5px] text-text-2">
                     {people.map((p) => (
                       <span key={p!.id} className="block">{fullName(p!)}</span>
                     ))}
                   </td>
-                  <td className="py-3 pr-4"><CategoryBadge category={qualification(r)} /></td>
-                  <td className="tabular py-3 text-right text-[13.5px]">
+                  <td data-label="Qualification" className="py-3 pr-4"><CategoryBadge category={qualification(r)} /></td>
+                  <td data-label="Peine" className="tabular py-3 text-right text-[13.5px]">
                     <span className="block whitespace-nowrap">{s.minutes} min</span>
                     <span className="block text-[12.5px] text-text-3">{formatMoney(s.fine)}</span>
                   </td>
                   <td className="hidden py-3 pl-6 text-[13.5px] text-text-2 xl:table-cell">{author ? fullName(author) : "—"}</td>
-                  <td className="py-3 pr-5 text-right"><StatusBadge status={r.status} /></td>
+                  <td data-label="Statut" className="py-3 pr-5 text-right"><StatusBadge status={r.status} /></td>
                 </tr>
               );
             })}

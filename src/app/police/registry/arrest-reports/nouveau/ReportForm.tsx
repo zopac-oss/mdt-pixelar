@@ -450,7 +450,7 @@ export function ReportForm({
         )}
       </div>
 
-      <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit">
+      <nav aria-label="Parties du rapport" className="mt-5 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-panel p-1 [scrollbar-width:none] sm:w-fit sm:flex-wrap sm:rounded-[20px]">
         {TABS.map(([key, label, Icon]) => {
           const count = key === "intervenants" ? people.length + crew.length : key === "rapport" ? chosen.length : key === "saisies" ? (armed ? weapons.length : 0) + seized.length : key === "photos" ? shots.length + Object.values(rowShots).reduce((n, l) => n + l.length, 0) : 0;
           return (
@@ -587,7 +587,7 @@ export function ReportForm({
 
             <Panel title="Chefs d'inculpation" action={totals.category && <CategoryBadge category={totals.category} />}>
               {chosen.length > 0 && (
-                <table className="w-full text-left text-[13.5px]">
+                <div className="@container/stack"><table className="@max-[520px]/stack:stacked w-full text-left text-[13.5px]">
                   <thead>
                     <tr className="border-b border-line text-[12.5px] text-text-3">
                       <th scope="col" className="py-2.5 pl-5 font-medium">Chef</th>
@@ -603,9 +603,9 @@ export function ReportForm({
                           {picked[c.code] > 1 && <span className="text-text-3">{picked[c.code]} × </span>}
                           {c.label}
                         </td>
-                        <td className="py-3"><CategoryBadge category={c.category} /></td>
-                        <td className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
-                        <td className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
+                        <td data-label="Catégorie" className="py-3"><CategoryBadge category={c.category} /></td>
+                        <td data-label="Amende" className="tabular py-3 text-right text-text-2">{money(c.fine * picked[c.code])}</td>
+                        <td data-label="Peine" className="tabular py-3 pr-5 text-right text-text-2">{c.minutes * picked[c.code]} min</td>
                       </tr>
                     ))}
                   </tbody>
@@ -616,7 +616,7 @@ export function ReportForm({
                       <td className="tabular py-3 pr-5 text-right">{totals.minutes} min</td>
                     </tr>
                   </tfoot>
-                </table>
+                </table></div>
               )}
               <div className={cn("px-5 pb-5", chosen.length > 0 && "border-t border-line pt-4")}>
                 <p className="mb-2 text-[13px] font-medium text-text-2">{chosen.length ? "Ajouter un chef d'inculpation" : "Choisir les chefs d'inculpation"}</p>

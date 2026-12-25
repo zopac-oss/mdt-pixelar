@@ -86,9 +86,9 @@ async function Pole({ params, searchParams }: PageProps<"/police/enquete/poles/[
                 <ul className="divide-y divide-line border-t border-line">
                   {poleReports.slice(0, 5).map((r) => (
                     <li key={r.id}>
-                      <Link href={`/police/enquete/rapports/${r.id}`} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px] hover:bg-hover">
+                      <Link href={`/police/enquete/rapports/${r.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-2.5 text-[13.5px] hover:bg-hover">
                         <span className="tabular w-24 shrink-0 text-text-3">{r.number}</span>
-                        <span className="min-w-0 flex-1 truncate">{r.title} <span className="text-text-3">· {reportType(r.type)?.label}</span></span>
+                        <span className="min-w-[min(100%,12rem)] flex-1 break-words">{r.title} <span className="text-text-3">· {reportType(r.type)?.label}</span></span>
                         <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
                       </Link>
                     </li>

@@ -81,8 +81,8 @@ export function PermEditor({ grade, groups, levels, initial }: { grade: string; 
         <span className="flex items-center gap-1.5"><Check size={13} className="text-ok" aria-hidden /> Permis</span>
       </p>
       {groups.map((g) => (
-        <section key={g.label} className="card relative overflow-x-auto">
-          <table className="w-full min-w-[660px] text-[13px]">
+        <section key={g.label} className="card @container/stack relative">
+          <table className="@max-[660px]/stack:stacked-grid w-full text-[13px]">
             <caption className="border-b border-line px-5 py-3 text-left text-[13px] font-semibold">
               {g.label}
               {g.open && <span className="ml-2 text-[12px] font-normal text-text-3">Ouvert à tous : « Voir » ne se ferme pas.</span>}
@@ -103,7 +103,7 @@ export function PermEditor({ grade, groups, levels, initial }: { grade: string; 
                     <span className="block text-[12px] text-text-3">Règle habituelle : {i.who}</span>
                   </th>
                   {levels.map((l) => (
-                    <td key={l.id} className="px-1 py-2.5">
+                    <td key={l.id} data-label={l.label} className="px-1 py-2.5">
                       <div className="flex justify-center">
                         <Cell
                           label={`${l.label} : ${i.label}`}

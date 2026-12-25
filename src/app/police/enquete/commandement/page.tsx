@@ -144,8 +144,8 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
       {tab === "stats" && (
         <div className="space-y-4">
           <Panel title="Statistiques collectives (30 derniers jours)">
-            <div className="overflow-x-auto border-t border-line">
-              <table className="tabular w-full text-[13px]">
+            <div className="@container/stack border-t border-line">
+              <table className="@max-[720px]/stack:stacked tabular w-full text-[13px]">
                 <thead className="text-left text-[12px] text-text-3">
                   <tr>{["Platoon", "Effectif", "Rapports", "Validés", "À valider", "À corriger", "Événements"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr>
                 </thead>
@@ -155,12 +155,12 @@ export default async function CommandPage({ searchParams }: PageProps<"/police/e
                     return (
                       <tr key={p.slug}>
                         <td className="px-4 py-2 font-medium">{p.name}</td>
-                        <td className="px-4 py-2">{metroAgents.filter((x) => x.profile?.roles.includes(p.role)).length}</td>
-                        <td className="px-4 py-2">{own.length}</td>
-                        <td className="px-4 py-2">{own.filter((r) => r.status === "Validé").length}</td>
-                        <td className="px-4 py-2">{own.filter((r) => r.status === "Soumis").length}</td>
-                        <td className="px-4 py-2">{own.filter((r) => r.status === "À corriger").length}</td>
-                        <td className="px-4 py-2">{events.filter((e) => e.pole === p.slug && e.start >= since.slice(0, 16)).length}</td>
+                        <td data-label="Effectif" className="px-4 py-2">{metroAgents.filter((x) => x.profile?.roles.includes(p.role)).length}</td>
+                        <td data-label="Rapports" className="px-4 py-2">{own.length}</td>
+                        <td data-label="Validés" className="px-4 py-2">{own.filter((r) => r.status === "Validé").length}</td>
+                        <td data-label="À valider" className="px-4 py-2">{own.filter((r) => r.status === "Soumis").length}</td>
+                        <td data-label="À corriger" className="px-4 py-2">{own.filter((r) => r.status === "À corriger").length}</td>
+                        <td data-label="Événements" className="px-4 py-2">{events.filter((e) => e.pole === p.slug && e.start >= since.slice(0, 16)).length}</td>
                       </tr>
                     );
                   })}

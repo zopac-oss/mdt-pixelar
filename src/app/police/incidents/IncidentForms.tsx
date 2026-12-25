@@ -112,14 +112,14 @@ export function VehicleForm({ incident, citizens }: { incident: string; citizens
   const [state, action] = useActionState<IncidentState, FormData>(addVehicle, {});
   const ref = useResetOnOk(state);
   return (
-    <form ref={ref} action={action} className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-[140px_minmax(0,1fr)_120px_minmax(0,1fr)_auto] lg:items-end">
+    <form ref={ref} action={action} className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 xl:grid-cols-[140px_minmax(0,1fr)_120px_minmax(0,1fr)_auto] xl:items-end">
       <input type="hidden" name="incident" value={incident} />
       <Input label="Plaque" name="plate" required maxLength={9} placeholder="12ABC345" className="font-mono uppercase" />
       <Input label="Modèle" name="model" required placeholder="Ex. Sultan RS" />
       <Input label="Couleur" name="color" />
       <CitizenCombo label="Propriétaire" name="owner" citizens={citizens} placeholder="Nom du propriétaire (vide : inconnu)" />
       <SubmitButton>Ajouter</SubmitButton>
-      <div className="sm:col-span-2 lg:col-span-5"><FormMessage state={state} /></div>
+      <div className="sm:col-span-2 xl:col-span-5"><FormMessage state={state} /></div>
     </form>
   );
 }

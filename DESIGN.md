@@ -42,6 +42,8 @@ Next.js 16 change plusieurs API : lire `AGENTS.md` et `node_modules/next/dist/do
 - Police Geist (sans et mono). Chiffres alignés avec la classe `tabular`.
 - Rayons 8 / 12 / 16 px. Cartes : classe `card`. Boutons : `btn` + `btn-primary`, `btn-ghost` ou `btn-danger`.
 - Pensé pour la tablette en jeu (environ 1280 × 720) et le téléphone : rien ne doit déborder à 390 px.
+- Tableaux : quand leur bloc devient étroit (téléphone, colonne à côté d'un formulaire), chaque ligne devient une carte. `DataTable` le fait seul ; pour un tableau écrit à la main, entourer d'un `@container/stack`, mettre `@max-[720px]/stack:stacked` sur la `<table>` (ou `stacked-grid` pour une grille de cases) et `data-label="Nom de la colonne"` sur chaque cellule (utilitaires dans `globals.css`). Pas de largeur minimale ni de défilement horizontal sur un tableau, sauf la grille de la cérémonie.
+- Lignes « texte + badge + boutons » : `flex-wrap` sur la ligne et `min-w-[min(100%,12rem)] flex-1` sur le texte, pour que les boutons passent dessous au lieu d'écraser le texte.
 - Animations courtes (moins de 250 ms, courbe `--ease-out`), seulement à l'ouverture des fenêtres et sur les boutons.
 - Documents imprimés : charte LSPD (`/lspd.png`, bleu `#1c2b47`, or `#d4ad3a`).
 - Tout le texte de l'interface est en français.
