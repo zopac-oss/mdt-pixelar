@@ -9,7 +9,7 @@ export type GateRule = { division: string } | { role: string } | "review" | "spv
 const MESSAGES = {
   review: "Cette partie est réservée à la DOJ Division.",
   spv: "Cette partie est réservée à la Supervisor team (SPV) et au Command Staff.",
-  high: "Cette partie est réservée au Command Staff et aux Lieutenants et plus.",
+  high: "Cette partie est réservée au Command Staff",
   officer: "Cette partie est réservée aux Officers et plus.",
 };
 
