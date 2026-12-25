@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Citizen } from "@/lib/data/types";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
@@ -11,6 +11,15 @@ import { PhotoField } from "./PhotoField";
 import { HomesField } from "./HomesField";
 
 type Props = { citizen?: Citizen; licenses: string[]; companies?: string[]; /** Supervisor team (SPV) et Lieutenants et plus. */ canFlag?: boolean };
+
+/** Téléphone 555-XXXXXX : préfixe et tiret posés tout seuls, tout chiffre au-delà du sixième est ignoré. */
+function limitPhone(e: FormEvent<HTMLInputElement>) {
+  const input = e.currentTarget;
+  const digits = input.value.replace(/\D/g, "");
+  // Préfixe en cours de frappe ou d'effacement : on laisse faire
+  const next = digits.length < 3 && "555".startsWith(digits) ? digits : `555-${digits.replace(/^555/, "").slice(0, 6)}`;
+  if (input.value !== next) input.value = next;
+}
 
 /**
  * Next.js garde les pages déjà visitées en mémoire (cacheComponents) : sans clé, revenir sur « Modifier »
@@ -70,7 +79,7 @@ function CitizenFormFields({ citizen, licenses, companies = [], canFlag = false 
           <section className="card p-5">
             <h2 className="mb-4 text-[14.5px] font-semibold">Contact et domicile</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Téléphone" name="phone" type="tel" required pattern="555-?[0-9]{3,7}" title="Format 555-123456" placeholder="555-123456" defaultValue={val("phone", citizen?.phone) || "555-"} />
+              <Input label="Téléphone" name="phone" type="tel" required inputMode="numeric" pattern="555-?[0-9]{3,6}" title="Format 555-123456, 6 chiffres maximum après 555" placeholder="555-123456" onInput={limitPhone} defaultValue={val("phone", citizen?.phone) || "555-"} />
               <Input label="Adresse" name="address" defaultValue={val("address", citizen?.address)} />
             </div>
           </section>

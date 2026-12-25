@@ -12,6 +12,7 @@ export const UPDATES: Update[] = [
     date: "2026-12-25",
     title: "Templates de rapport d’arrestation et style de la Metro",
     items: [
+      { area: "Citoyens", text: "Recensement d’un citoyen : le téléphone est limité à 6 chiffres après 555 (555-XXXXXX). Un chiffre de plus ne s’écrit pas, et le tiret se pose tout seul." },
       { area: "Citoyens", text: "Fiche d’un citoyen : des cases en haut de la fiche signalent que la personne est en ce moment dans les cellules du Poste de Mission Row, ou à l’hôpital (Sud ou Nord). Un clic signale, un second clic retire ; un seul lieu à la fois, avec l’agent et l’heure du signalement." },
       { area: "Tableau de bord", text: "Nouveau bloc « Cellules et hôpital » : toutes les personnes signalées, avec le lieu et depuis combien de temps. Un clic ouvre la fiche." },
       { area: "Supervision", text: "Nouvel onglet « Builders Templates RA » : la Supervisor team et le Command Staff écrivent autant de templates de rapport d’arrestation qu’ils veulent (nom, situation, texte), avec des boutons qui posent les champs à remplir (Lieu, Date, Agents, Plaque…). On peut modifier, dupliquer ou supprimer une template (une copie reste dans le journal). Les templates déjà en place y sont reprises et se modifient aussi. Droits ajustables par grade dans Permissions." },
