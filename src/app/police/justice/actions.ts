@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog, logReport } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { canReview, commands, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { get, newId, put, remove } from "@/lib/store";
@@ -30,6 +31,7 @@ export async function setDojStatus(id: string, status: string) {
   if (status === "Classé sans suite") r.status = "Clôturé";
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: `Procureur : ${status}` }];
   await put("report", r);
+  await logReport("log-justice", r, `Statut : ${status}`);
   refresh();
 }
 
@@ -55,6 +57,7 @@ export async function immediateAppearance(_: JusticeState, form: FormData): Prom
   r.requisition = { ...p, note: `Comparution immédiate${note ? ` : ${note}` : ""}`, by: me.username, at };
   r.history = [...(r.history ?? []), { at, by: me.username, action: `Comparution immédiate : réquisition ${p.fine} $, ${p.minutes} min`, note }];
   await put("report", r);
+  await logReport("log-justice", r, "Comparution immédiate", `Réquisition : ${p.fine} $, ${p.minutes} min${note ? `\n${note}` : ""}`);
   await notify(r.authorId, `Comparution immédiate faite pour ton rapport ${r.number} : le juge doit maintenant juger.`, `/police/registry/arrest-reports/${r.id}`);
   if (r.doj?.judge && r.doj.judge !== me.username) await notify(r.doj.judge, `Rapport ${r.number} : comparution immédiate faite, à juger.`, `/police/registry/arrest-reports/${r.id}`);
   refresh();
@@ -96,6 +99,7 @@ export async function judge(_: JusticeState, form: FormData): Promise<JusticeSta
     { at, by: me.username, action: "Jugement enregistré", note: conclusion },
   ];
   await put("report", r);
+  await logReport("log-justice", r, "Jugement enregistré", `${p.fine} $, ${p.minutes} min\n${before !== after ? `Chefs : ${before} → ${after}\n` : ""}${conclusion}`);
   for (const to of [r.authorId, r.doj?.prosecutor, r.doj?.lawyer]) if (to && to !== me.username) await notify(to, `Le rapport ${r.number} est jugé : ${p.fine} $, ${p.minutes} min.`, `/police/registry/arrest-reports/${r.id}`);
   refresh();
   return { ok: "Jugement enregistré." };
@@ -113,6 +117,7 @@ export async function saveHearing(_: JusticeState, form: FormData): Promise<Just
   if (!place) return { error: "Indiquez le lieu." };
   const h: Hearing = { id: newId(), title, at, place, reportId: text(form, "reportId") || undefined, note: text(form, "note") || undefined, createdBy: me.username, createdAt: nowIso() };
   await put("hearing", h);
+  await discordLog("log-justice", "Audience ajoutée", title, { details: `${at.replace("T", " à ")} · ${place}`, href: "/police/division-doj" });
   refresh();
   return { ok: "Audience ajoutée." };
 }
@@ -122,5 +127,6 @@ export async function deleteHearing(id: string) {
   const h = await get<Hearing>("hearing", id);
   if (!h || (h.createdBy !== me.username && !can(me, "Juge") && !commands(me, "DOJ Division"))) return;
   await remove("hearing", id);
+  await discordLog("log-justice", "Audience supprimée", h.title, { href: "/police/division-doj", removal: "deleted" });
   refresh();
 }

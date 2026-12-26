@@ -9,6 +9,14 @@ export type Update = { version: string; date: string; title: string; items: { ar
 export const UPDATES: Update[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-26",
+    title: "Logs Discord de tout le MDT",
+    items: [
+      { area: "Command Staff", text: "Webhooks Discord : nouvel onglet « Logs du MDT ». Chaque action envoie un message sur Discord avec la fiche, le détail, l’agent et un lien : connexions (réussies, refusées, déconnexions), comptes et agents, réglages du MDT, supervision, citoyens, rapports d’arrestation, incidents actifs, plaintes et dépositions, convocations, contraventions, prison et bracelets, véhicules, armes et preuves, entreprises, DOJ Division et mandats, liaison EMS, Traffic Division, Police Academy, Metropolitan Division, dossiers d’enquête, consultations, plans et tchats. Chaque catégorie a ses salons et sa mise en forme. « Tous les logs » envoie tout dans un seul salon, « Suppressions et restaurations » regroupe ce qui est supprimé partout. Le nom des dossiers d’enquête confidentiels, le texte des notes internes et celui des messages de tchat envoyés ne partent pas sur Discord." },
+    ],
+  },
+  {
+    version: "2026.12.25",
     date: "2026-12-25",
     title: "Templates de rapport d’arrestation et style de la Metro",
     items: [

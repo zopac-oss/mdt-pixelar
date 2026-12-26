@@ -1,5 +1,6 @@
 "use server";
 
+import { changes as changed, discordLog } from "@/lib/discord-log";
 import { sendHook } from "@/lib/webhooks";
 import { logAction } from "@/lib/audit";
 import { redirect } from "next/navigation";
@@ -127,6 +128,8 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
   await updateAccount(username, id);
   await put("agent", next);
   if (changes.length) await logAction("Agent modifié", `${id.matricule} | ${id.firstName} ${id.lastName} : ${changes.join(" ; ")}`, { href: `/police/comptes/${encodeURIComponent(username)}` });
+  const identity = changed<{ firstName: string; lastName: string; matricule: string }>(acc, id, { firstName: "Prénom", lastName: "Nom", matricule: "Matricule" });
+  if (identity) await discordLog("log-account", "Identité d'un agent modifiée", `${id.matricule} | ${id.firstName} ${id.lastName}`, { details: identity, href: `/police/comptes/${encodeURIComponent(username)}` });
 
   if (newName !== username) {
     if (!(await renameAccount(username, newName))) return { error: `L'identifiant « ${newName} » est déjà pris.` };
@@ -165,7 +168,7 @@ export async function removeAccount(form: FormData) {
   const { passwordHash: _pw, ...account } = acc;
   void _pw;
   const profile = await get<AgentProfile>("agent", username);
-  await logAction("Compte supprimé", `${acc.matricule} | ${acc.firstName} ${acc.lastName} (${username}) · ${acc.grade}`, { kind: "agent", data: profile ?? undefined, account });
+  await logAction("Compte supprimé", `${acc.matricule} | ${acc.firstName} ${acc.lastName} (${username}) · ${acc.grade}`, { kind: "agent", data: profile ?? undefined, account, removal: "deleted" });
   await deleteAccount(username);
   await remove("agent", username);
   done();

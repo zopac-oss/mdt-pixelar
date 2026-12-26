@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog, type LogOptions } from "@/lib/discord-log";
 import { linkIncidentToGroupFiles } from "@/app/police/enquete/dossiers/auto";
 
 import { sendHook } from "@/lib/webhooks";
@@ -35,9 +36,17 @@ async function load(form: FormData) {
   return { me, inc };
 }
 
-async function save(inc: Incident) {
+/** Enregistre l'incident et envoie le log Discord de ce qui vient de changer. */
+async function save(inc: Incident, action: string, details?: LogOptions["details"]) {
   await put("incident", inc);
+  await discordLog("log-incident", `Incident : ${action}`, inc.title, { details, href: `/police/incidents/${inc.id}` });
   revalidatePath("/police", "layout");
+}
+
+/** Nom d'une personne de l'incident : citoyen recensé, ou nom écrit à la main. */
+async function personName(p: { citizenId?: string; name?: string }) {
+  const c = p.citizenId ? await get<Citizen>("citizen", p.citizenId) : null;
+  return c ? `${c.firstName} ${c.lastName}` : (p.name ?? "Inconnu");
 }
 
 export async function openIncident(_: IncidentState, form: FormData): Promise<IncidentState> {
@@ -67,7 +76,7 @@ export async function openIncident(_: IncidentState, form: FormData): Promise<In
     infos: [],
     claims: [],
   };
-  await save(inc);
+  await save(inc, shooting ? "dossier fusillade ouvert" : "ouverture", location);
   if (shooting) for (const g of gangs) await linkIncidentToGroupFiles(inc.id, g, me.username);
   redirect(`/police/incidents/${inc.id}`);
 }
@@ -81,6 +90,7 @@ export async function addInfo(_: IncidentState, form: FormData): Promise<Inciden
   const body = text(form, "text");
   const count = Number(text(form, "count"));
   if (!body && !picked && !(count > 0)) return { error: "Remplissez au moins un champ." };
+  const plate = text(form, "plate").toUpperCase() || undefined;
   inc.infos = [
     ...(inc.infos ?? []),
     {
@@ -90,20 +100,21 @@ export async function addInfo(_: IncidentState, form: FormData): Promise<Inciden
       agentId: me.username,
       time: nowIso(),
       pinned: form.get("pinned") === "on",
-      plate: text(form, "plate").toUpperCase() || undefined,
+      plate,
       count: Number.isFinite(count) && count > 0 ? Math.floor(count) : undefined,
     },
   ];
   if (!inc.agentIds.includes(me.username)) inc.agentIds.push(me.username);
-  await save(inc);
+  await save(inc, "information ajoutée", [kind, plate, body].filter(Boolean).join(" · "));
   return { ok: "Information ajoutée." };
 }
 
 export async function removeInfo(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
+  const gone = (inc.infos ?? []).find((n) => n.id === text(form, "info"));
   inc.infos = (inc.infos ?? []).filter((n) => n.id !== text(form, "info"));
-  await save(inc);
+  await save(inc, "information retirée", gone && `${gone.kind} · ${gone.text}`);
 }
 
 /** Photos de l'incident : plusieurs à la fois, fichier ou Ctrl+V, avec une catégorie facultative. */
@@ -120,15 +131,16 @@ export async function addIncidentPhotos(_: IncidentState, form: FormData): Promi
   const caption = text(form, "caption").slice(0, 120) || undefined;
   const category = text(form, "category").slice(0, 40) || undefined;
   inc.photos = [...(inc.photos ?? []), ...photos.map((data) => ({ id: newId(), data, caption, category, by: me.username, at: now }))].slice(-60);
-  await save(inc);
+  await save(inc, photos.length > 1 ? `${photos.length} photos ajoutées` : "photo ajoutée", [category, caption].filter(Boolean).join(" · "));
   return { ok: photos.length > 1 ? `${photos.length} photos ajoutées.` : "Photo ajoutée." };
 }
 
 export async function removeIncidentPhoto(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
+  const gone = (inc.photos ?? []).find((p) => p.id === text(form, "photo"));
   inc.photos = (inc.photos ?? []).filter((p) => p.id !== text(form, "photo"));
-  await save(inc);
+  await save(inc, "photo retirée", [gone?.category, gone?.caption].filter(Boolean).join(" · "));
 }
 
 /** Partage avec l'autre service (LSPD ↔ BCSO) : seul le service qui a ouvert l'incident décide. */
@@ -136,7 +148,7 @@ export async function setShared(form: FormData) {
   const { me, inc } = await load(form);
   if (!inc || incidentService(inc) !== (me.service ?? "LSPD")) return;
   inc.shared = form.get("shared") === "on";
-  await save(inc);
+  await save(inc, inc.shared ? "partagé avec l'autre service" : "partage retiré");
 }
 
 /** Dossier fusillade : un blessé, son emplacement, son état et l'agent désigné. */
@@ -164,7 +176,7 @@ export async function addWounded(_: IncidentState, form: FormData): Promise<Inci
       at: nowIso(),
     },
   ];
-  await save(inc);
+  await save(inc, "blessé ajouté", [citizen ? `${citizen.firstName} ${citizen.lastName}` : name, WOUND_STATES.includes(state) ? state : "Grave", location].join(" · "));
   return { ok: "Blessé ajouté." };
 }
 
@@ -176,14 +188,15 @@ export async function setWounded(form: FormData) {
   inc.wounded = (inc.wounded ?? []).map((w) =>
     w.id !== id ? w : { ...w, ...(WOUND_STATES.includes(state) ? { state } : {}), ...(form.has("ems") ? { ems: text(form, "ems") === "1" } : {}) },
   );
-  await save(inc);
+  await save(inc, "blessé mis à jour", async () => { const w = inc.wounded?.find((x) => x.id === id); return w && [await personName(w), w.state, w.ems ? "pris en charge par les EMS" : ""].filter(Boolean).join(" · "); });
 }
 
 export async function removeWounded(form: FormData) {
   const { inc } = await load(form);
   if (!inc || inc.closedAt) return;
+  const gone = (inc.wounded ?? []).find((w) => w.id === text(form, "wounded"));
   inc.wounded = (inc.wounded ?? []).filter((w) => w.id !== text(form, "wounded"));
-  await save(inc);
+  await save(inc, "blessé retiré", () => gone && personName(gone));
 }
 
 export async function togglePin(form: FormData) {
@@ -191,7 +204,7 @@ export async function togglePin(form: FormData) {
   if (!inc) return;
   const id = text(form, "info");
   inc.infos = (inc.infos ?? []).map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n));
-  await save(inc);
+  await save(inc, inc.infos.find((n) => n.id === id)?.pinned ? "information épinglée" : "information désépinglée", inc.infos.find((n) => n.id === id)?.text);
 }
 
 export async function addPerson(_: IncidentState, form: FormData): Promise<IncidentState> {
@@ -213,7 +226,7 @@ export async function addPerson(_: IncidentState, form: FormData): Promise<Incid
   } else if (unknown) {
     inc.people = [...inc.people, { citizenId: `x:${newId()}`, role, name: unknown, groupId }];
   } else return { error: "Choisissez un citoyen." };
-  await save(inc);
+  await save(inc, "personne ajoutée", async () => `${await personName({ citizenId, name: unknown })} · ${role}`);
   return { ok: "Personne ajoutée." };
 }
 
@@ -229,7 +242,7 @@ export async function addVehicle(_: IncidentState, form: FormData): Promise<Inci
   const ownerId = text(form, "owner") || undefined;
   if (ownerId && !(await get<Citizen>("citizen", ownerId))) return { error: "Propriétaire introuvable." };
   inc.vehicles = [...(inc.vehicles ?? []).filter((v) => v.plate !== plate), { plate, model, color, ownerId }];
-  await save(inc);
+  await save(inc, "véhicule ajouté", [plate, model, color].filter(Boolean).join(" · "));
   // Le véhicule reste propre à l'incident : il n'est plus ajouté au registre des véhicules
   return { ok: `${plate} ajouté à l'incident.` };
 }
@@ -239,22 +252,23 @@ export async function removeVehicle(form: FormData) {
   if (!inc) return;
   const plate = text(form, "plate");
   inc.vehicles = (inc.vehicles ?? []).filter((v) => v.plate !== plate);
-  await save(inc);
+  await save(inc, "véhicule retiré", plate);
 }
 
 export async function removePerson(form: FormData) {
   const { inc } = await load(form);
   if (!inc) return;
   const id = text(form, "citizen");
+  const gone = inc.people.find((p) => p.citizenId === id);
   inc.people = inc.people.filter((p) => p.citizenId !== id);
-  await save(inc);
+  await save(inc, "personne retirée", () => gone && personName(gone));
 }
 
 export async function joinIncident(form: FormData) {
   const { me, inc } = await load(form);
   if (!inc || inc.agentIds.includes(me.username)) return;
   inc.agentIds.push(me.username);
-  await save(inc);
+  await save(inc, "agent sur place");
 }
 
 /**
@@ -281,7 +295,7 @@ export async function savePatrol(_: IncidentState, form: FormData): Promise<Inci
   patrols.push({ id: old?.id ?? newId(), call: p.call, agentIds: crew, at: old?.at ?? nowIso(), vehicle });
   inc.patrols = patrols;
   inc.agentIds = [...new Set([...inc.agentIds, ...crew])];
-  await save(inc);
+  await save(inc, old ? "patrouille modifiée" : "patrouille ajoutée", [callSign(p.call, crew.map((a) => dir.agent(a)?.matricule ?? "?")), crew.map((a) => dir.agentName(a)).join(", "), vehicle].filter(Boolean).join(" · "));
   return { ok: `${callSign(p.call, crew.map((a) => dir.agent(a)?.matricule ?? "?"))} enregistrée.` };
 }
 
@@ -290,8 +304,9 @@ export async function removePatrol(form: FormData) {
   const { inc } = await load(form);
   if (!inc || inc.closedAt) return;
   const id = text(form, "patrol");
+  const gone = (inc.patrols ?? []).find((x) => x.id === id);
   inc.patrols = (inc.patrols ?? []).filter((x) => x.id !== id);
-  await save(inc);
+  await save(inc, "patrouille retirée", async () => { const dir = await directory(); return gone && `${gone.call} · ${gone.agentIds.map((a) => dir.agentName(a)).join(", ")}`; });
 }
 
 /** Lead terrain et Lead négociateur : seulement des agents formés (Lead Terrain, Lead Négociation). */
@@ -311,7 +326,7 @@ export async function setLeads(form: FormData) {
   if (inc.leadId && inc.leadId !== before.lead) await notify(inc.leadId, `Tu es lead terrain sur l'incident « ${inc.title} ».`, href);
   if (inc.negotiatorId && inc.negotiatorId !== before.neg) await notify(inc.negotiatorId, `Tu es lead négociateur sur l'incident « ${inc.title} ».`, href);
   for (const id of [inc.leadId, inc.negotiatorId]) if (id && !inc.agentIds.includes(id)) inc.agentIds.push(id);
-  await save(inc);
+  await save(inc, "leads modifiés", async () => { const dir = await directory(); return `Lead terrain : ${dir.agentName(inc.leadId)}\nLead négociateur : ${dir.agentName(inc.negotiatorId)}`; });
 }
 
 export async function addClaim(_: IncidentState, form: FormData): Promise<IncidentState> {
@@ -322,7 +337,7 @@ export async function addClaim(_: IncidentState, form: FormData): Promise<Incide
   const n = Number(text(form, "hostages") || 0);
   if (!Number.isInteger(n) || n < 0 || n > 99) return { error: "Le nombre d'otages est un nombre entier." };
   inc.claims = [...(inc.claims ?? []), { id: newId(), text: body, hostages: n || undefined, state: "Demandé", by: me.username, at: nowIso() }];
-  await save(inc);
+  await save(inc, "revendication ajoutée", [body, n ? `${n} otage${n > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "));
   return { ok: "Revendication ajoutée." };
 }
 
@@ -339,7 +354,7 @@ export async function setClaim(form: FormData) {
         ? { ...c, state, decidedBy: undefined, decidedAt: undefined }
         : { ...c, state, decidedBy: me.username, decidedAt: nowIso() },
   );
-  await save(inc);
+  await save(inc, `revendication ${state === "Demandé" ? "remise en attente" : state === "Accepté" ? "acceptée" : "refusée"}`, inc.claims.find((c) => c.id === id)?.text);
 }
 
 /** Plan opérationnel associé à l'incident (vide : aucun). */
@@ -352,7 +367,7 @@ export async function setPlan(form: FormData) {
     if (!plan || !canSeePlan(me, plan)) return;
   }
   inc.planId = id || undefined;
-  await save(inc);
+  await save(inc, id ? "plan opérationnel associé" : "plan opérationnel retiré", async () => (id ? (await get<OpPlan>("op-plan", id))?.title : undefined));
 }
 
 /** Gangs impliqués : plusieurs possibles, ils s'affichent dans le titre de l'incident. */
@@ -366,7 +381,7 @@ export async function addGang(form: FormData) {
   const current = inc.gangs ?? incidentGangs(inc, groups).map((g) => g.id);
   inc.gangs = [...new Set([...current, id])];
   inc.gang = undefined;
-  await save(inc);
+  await save(inc, "gang ajouté", groups.find((g) => g.id === id)?.name);
   // Dossiers d'enquête ouverts sur ce groupuscule : l'incident s'y ajoute tout seul
   const me = await requireMe();
   await linkIncidentToGroupFiles(inc.id, id, me.username);
@@ -379,14 +394,14 @@ export async function removeGang(form: FormData) {
   const current = inc.gangs ?? incidentGangs(inc, groups).map((g) => g.id);
   inc.gangs = current.filter((g) => g !== text(form, "gang"));
   inc.gang = undefined;
-  await save(inc);
+  await save(inc, "gang retiré", groups.find((g) => g.id === text(form, "gang"))?.name);
 }
 
 export async function closeIncident(form: FormData) {
   const { inc } = await load(form);
   if (!inc || inc.closedAt) return;
   inc.closedAt = nowIso();
-  await save(inc);
+  await save(inc, "clôture", inc.location);
   const [dir, groups] = await Promise.all([directory(), listGroups()]);
   await sendHook("incident", {
     title: incidentTitle(inc, groups),

@@ -1,5 +1,6 @@
 "use server";
 
+import { logReport } from "@/lib/discord-log";
 import { sendHook } from "@/lib/webhooks";
 import { notify } from "@/lib/notify";
 import { trash } from "@/lib/audit";
@@ -120,6 +121,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
     const year = now.slice(0, 4);
     number = `RA-${year}-${String(await nextNumber(`report-${year}`)).padStart(4, "0")}`;
   }
+  const step = existing && existing.status !== "Brouillon" && existing.status !== "Refusé" ? "Modifié par la Vérification procédure" : submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé";
   const report: ArrestReport = {
     ...(existing ?? {}),
     ...clean,
@@ -132,12 +134,13 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
     refusalReason: submit ? undefined : existing?.refusalReason,
     history: [
       ...(existing?.history ?? []),
-      { at: now, by: me.username, action: existing && existing.status !== "Brouillon" && existing.status !== "Refusé" ? "Modifié par la Vérification procédure" : submit ? "Soumis à la vérification" : existing ? "Brouillon modifié" : "Brouillon créé" },
+      { at: now, by: me.username, action: step },
     ],
   };
   // Tout agent qui rédige ou modifie le rapport choisit le procureur, le juge et l'avocat
   if (d.doj) await applyDoj(report, d.doj, me.username);
   await put("report", report);
+  await logReport("log-report", report, step);
   await linkToIncident(report);
   if (report.status !== "Brouillon") await registerWeapons(report);
   // Des photos attendent d'être envoyées : le formulaire les envoie puis ouvre le rapport lui-même
@@ -165,6 +168,7 @@ export async function validateReport(form: FormData) {
   if (doj) r.dojStatus = "Attente de jugement";
   r.history = [...(r.history ?? []), { at: now, by: me.username, action: doj ? "Validé et transmis à la DOJ Division (attente de jugement)" : "Validé et clôturé" }];
   await put("report", r);
+  await logReport("log-report", r, doj ? "Validé et transmis à la DOJ Division" : "Validé et clôturé");
   if (doj) for (const [to, role] of [[r.doj?.prosecutor, "procureur"], [r.doj?.judge, "juge"], [r.doj?.lawyer, "avocat"]] as const) if (to) await notify(to, `Le rapport ${r.number} attend son jugement : vous êtes désigné ${role}.`, `/police/registry/arrest-reports/${r.id}`);
   await notify(r.authorId, `Ton rapport ${r.number} est validé${doj ? " et transmis à la DOJ Division" : ""}.`, `/police/registry/arrest-reports/${r.id}`);
   const dir = await directory();
@@ -193,6 +197,7 @@ export async function refuseReport(_: ReportState, form: FormData): Promise<Repo
   r.refusalReason = reason;
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Refusé", note: reason }];
   await put("report", r);
+  await logReport("log-report", r, "Refusé", reason);
   await notify(r.authorId, `Ton rapport ${r.number} est refusé : ${reason}`, `/police/registry/arrest-reports/${r.id}`);
   done(r.id);
   return {};
@@ -212,6 +217,7 @@ export async function judgeReport(_: ReportState, form: FormData): Promise<Repor
   r.judgement = { fine: Math.round(fine), minutes: Math.round(minutes), note: text(form, "note") || undefined };
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Jugement enregistré", note: r.judgement.note }];
   await put("report", r);
+  await logReport("log-justice", r, "Jugement enregistré", `${r.judgement.fine} $, ${r.judgement.minutes} min${r.judgement.note ? `\n${r.judgement.note}` : ""}`);
   done(r.id);
   return {};
 }
@@ -237,6 +243,7 @@ export async function closeReport(form: FormData) {
   r.status = "Clôturé";
   r.history = [...(r.history ?? []), { at: nowIso(), by: me.username, action: "Clôturé" }];
   await put("report", r);
+  await logReport("log-report", r, "Clôturé");
   done(r.id);
 }
 

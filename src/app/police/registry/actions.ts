@@ -1,5 +1,6 @@
 "use server";
 
+import { changes, discordLog, logOfKind } from "@/lib/discord-log";
 import { sendHook } from "@/lib/webhooks";
 import { directory } from "@/lib/data";
 import { notifyLabel } from "@/lib/notify";
@@ -48,6 +49,22 @@ const STATUSES: Record<RegisterKind, string[]> = {
   statement: [],
 };
 
+const LABEL: Record<RegisterKind, string> = {
+  vehicle: "Véhicule", weapon: "Arme", warrant: "Mandat", bracelet: "Bracelet", statement: "Déclaration", company: "Entreprise", evidence: "Preuve", "agent-incident": "Incident agent", drug: "Drogue",
+  case: "Dossier d'enquête", sanction: "Sanction", "pa-doc": "Ressource P.A", summons: "Convocation", ticket: "Contravention", prison: "Prison fédérale", "ems-message": "Message EMS", plan: "Plan opérationnel",
+};
+
+/** Log Discord d'une fiche de registre, dans la catégorie de son type. */
+async function logEntry(kind: RegisterKind, what: string, entry: object, details?: string, href = PAGE[kind]) {
+  const e = entry as Record<string, string | undefined>;
+  const target = async () => {
+    const c = await get<Citizen>("citizen", e.citizen ?? e.citizenId ?? "");
+    return [e.plate, e.serial, e.name, e.title, e.agent, e.model, c && `${c.firstName} ${c.lastName}`].filter(Boolean).join(" · ") || undefined;
+  };
+  const text = details ?? ([e.type, e.category, e.sector, e.charge, e.days && `${e.days} jour${Number(e.days) > 1 ? "s" : ""}`, e.reason, e.message, e.summary, e.at, e.place, e.note].filter(Boolean).join(" · ") || undefined);
+  await discordLog(logOfKind(kind) ?? "log-admin", `${LABEL[kind]} : ${what}`, target, { details: text, href });
+}
+
 async function citizenOk(id: string) {
   return !!id && !!(await get<Citizen>("citizen", id));
 }
@@ -93,10 +110,12 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
         const title = shots.length > 1 ? `${entry.title} (${i + 1}/${shots.length})` : entry.title;
         await put<SimpleEntry>("evidence", { ...entry, id: i ? newId() : entry.id, title, url });
       }
+      await logEntry("evidence", shots.length > 1 ? `${shots.length} photos ajoutées` : "ajout", entry);
       revalidatePath("/police", "layout");
       return { ok: shots.length > 1 ? `${shots.length} preuves enregistrées.` : "Enregistré." };
     }
     await put<SimpleEntry>(kind as SimpleKind, entry);
+    await logEntry(kind, "ajout", entry);
     if (kind === "summons") {
       const dir = await directory();
       await sendHook("summons", {
@@ -130,7 +149,9 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     if (!model) return { error: "Indiquez le modèle." };
     const old = editId ? await get<Vehicle>("vehicle", editId) : null;
     if (editId && !old) return { error: "Ce véhicule n'existe plus." };
-    await put<Vehicle>("vehicle", { ...old, id: old?.id ?? newId(), plate, model, color: text(form, "color") || "—", ownerId: owner || undefined, status: (text(form, "status") || "En règle") as Vehicle["status"] });
+    const v: Vehicle = { ...old, id: old?.id ?? newId(), plate, model, color: text(form, "color") || "—", ownerId: owner || undefined, status: (text(form, "status") || "En règle") as Vehicle["status"] };
+    await put("vehicle", v);
+    await logEntry("vehicle", old ? "modification" : "ajout", { ...v, citizenId: owner }, old ? (changes({ ...old, ownerId: undefined }, { ...v, ownerId: undefined }, { plate: "Plaque", model: "Modèle", color: "Couleur", status: "Statut" }) ?? (old.ownerId !== v.ownerId ? "Propriétaire modifié" : "Aucun changement")) : v.status);
   } else if (kind === "weapon") {
     const serial = text(form, "serial").toUpperCase();
     const model = text(form, "model");
@@ -138,12 +159,15 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     if ((await list<Weapon>("weapon")).some((w) => w.serial === serial && w.id !== editId)) return { error: `Le numéro ${serial} est déjà enregistré.` };
     const old = editId ? await get<Weapon>("weapon", editId) : null;
     if (editId && !old) return { error: "Cette arme n'existe plus." };
-    await put<Weapon>("weapon", { ...old, id: old?.id ?? newId(), serial, model, category: text(form, "category") || "—", ownerId: owner || undefined, status: (text(form, "status") || "Déclarée") as Weapon["status"] });
+    const w: Weapon = { ...old, id: old?.id ?? newId(), serial, model, category: text(form, "category") || "—", ownerId: owner || undefined, status: (text(form, "status") || "Déclarée") as Weapon["status"] };
+    await put("weapon", w);
+    await logEntry("weapon", old ? "modification" : "ajout", { ...w, citizenId: owner }, old ? (changes({ ...old, ownerId: undefined }, { ...w, ownerId: undefined }, { serial: "Numéro de série", model: "Modèle", category: "Catégorie", status: "Statut" }) ?? (old.ownerId !== w.ownerId ? "Propriétaire modifié" : "Aucun changement")) : w.status);
   } else if (kind === "warrant") {
     if (!owner) return { error: "Choisissez le citoyen visé." };
     const reason = text(form, "reason");
     if (!reason) return { error: "Indiquez le motif du mandat." };
     await put<Warrant>("warrant", { id: newId(), citizenId: owner, reason, issuedAt: now, issuedBy: text(form, "issuedBy") || `${me.matricule} | ${me.firstName} ${me.lastName}`, status: "Actif" });
+    await logEntry("warrant", "ajout", { citizenId: owner, reason });
   } else if (kind === "bracelet") {
     if (!owner) return { error: "Choisissez le citoyen." };
     // Durée en heures (72 h au plus) ; les anciens formulaires envoyaient des jours
@@ -162,6 +186,7 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
       return { error: "Ce citoyen porte déjà un bracelet actif." };
     const ends = new Date(new Date(now).getTime() + hours * 3600000).toISOString();
     await put<Bracelet>("bracelet", { id: newId(), citizenId: owner, startedAt: now, endsAt: ends, status: "Actif", agentId: me.username, serial, reason, report: report || undefined });
+    await logEntry("bracelet", "pose", { citizenId: owner, serial }, `${hours} h · ${reason}`);
   } else {
     const k = text(form, "statementKind") as Statement["kind"];
     if (!["Plainte", "Déposition", "Interrogatoire"].includes(k)) return { error: "Type de déclaration inconnu." };
@@ -181,6 +206,7 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     if (accused && accused === owner) return { error: "Le plaignant ne peut pas être aussi le mis en cause." };
     const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, accusedId: accused || undefined, summary, date: now, agentId: me.username, qa: qa.length ? qa : undefined, photos: photos.length ? photos : undefined };
     await put<Statement>("statement", st);
+    await discordLog("log-statement", `${k} : ajout`, async () => { const c = await get<Citizen>("citizen", owner); return c ? `${c.firstName} ${c.lastName}` : undefined; }, { details: [role, summary].filter(Boolean).join(" · "), href: page });
     if (k === "Plainte" || k === "Déposition") {
       const dir = await directory();
       await sendHook(k === "Plainte" ? "complaint" : "deposition", {
@@ -214,7 +240,7 @@ export async function updateStatement(id: string, _: EntryState, form: FormData)
   const role = text(form, "role") as Statement["role"] | "";
   if (role && !["Victime", "Témoin", "Suspect"].includes(role)) return { error: "Rôle inconnu." };
   await put<Statement>("statement", { ...s, role: role || undefined, summary, qa: qa.length ? qa : undefined, editedAt: nowIso() });
-  await logAction(`${s.kind} modifiée`, summary.slice(0, 120));
+  await logAction(`${s.kind} modifiée`, summary.slice(0, 120), { log: "log-statement" });
   revalidatePath("/police", "layout");
   return { ok: "Modifications enregistrées." };
 }
@@ -230,6 +256,7 @@ export async function setEntryStatus(form: FormData) {
   const item = await get<{ id: string; status: string }>(kind, text(form, "id"));
   if (!item) return;
   await put(kind, { ...item, status });
+  await logEntry(kind, "statut", item, `${item.status} → ${status}`);
   revalidatePath("/police", "layout");
 }
 
@@ -241,6 +268,7 @@ export async function checkInBracelet(id: string) {
   const now = nowIso();
   if (!b || b.status !== "Actif" || b.endsAt <= now) return;
   await put<Bracelet>("bracelet", { ...b, checkIns: [...(b.checkIns ?? []), now].slice(-100) });
+  await logEntry("bracelet", "pointage", b, `Pointage n° ${(b.checkIns?.length ?? 0) + 1}`);
   revalidatePath("/police", "layout");
 }
 
@@ -279,6 +307,6 @@ export async function removeSeizure(reportId: string, line: string) {
   if (!item || !Number.isInteger(i)) return;
   const label = isWeapon ? `${(item as { type: string }).type}` : `${(item as { item: string; qty: string }).item} (${(item as { qty: string }).qty || "—"})`;
   await put("report", isWeapon ? { ...r, weapons: r.weapons!.filter((_, k) => k !== i) } : { ...r, seized: r.seized!.filter((_, k) => k !== i) });
-  await logAction("Saisie retirée d'un rapport", `${r.number} · ${label}`.slice(0, 120), { href: `/police/registry/arrest-reports/${r.id}` });
+  await logAction("Saisie retirée d'un rapport", `${r.number} · ${label}`.slice(0, 120), { log: "log-property", removal: "deleted", href: `/police/registry/arrest-reports/${r.id}` });
   revalidatePath("/police", "layout");
 }

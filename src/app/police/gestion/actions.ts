@@ -6,7 +6,7 @@ import { logAction } from "@/lib/audit";
 import { isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { NAV } from "@/lib/nav";
 import { DOC_IMAGES, forgetPerms, LEVELS, LOCKED_PAGES, OPEN_GROUPS, serviceDocs, type DocImage, type Level, type PagePerms, type PermRules } from "@/lib/service";
-import { entriesOf, HOOKS, hookOf, SAMPLE, sendHook, WEBHOOK_RE, type HookFormat, type Webhooks } from "@/lib/webhooks";
+import { entriesOf, HOOKS, hookOf, sampleOf, sendHook, WEBHOOK_RE, type HookFormat, type Webhooks } from "@/lib/webhooks";
 import { newId } from "@/lib/store";
 import { get, put } from "@/lib/store";
 
@@ -139,5 +139,5 @@ export async function testWebhook(form: FormData) {
   const cfg = await hooksCfg();
   cfg.hooks![h.id]![at] = target;
   await put<Webhooks>("service", cfg);
-  await sendHook(h.id, { ...SAMPLE[h.id], title: `[Essai] ${SAMPLE[h.id].title}` }, target.id);
+  await sendHook(h.id, { ...sampleOf(h.id), title: `[Essai] ${sampleOf(h.id).title}` }, target.id);
 }

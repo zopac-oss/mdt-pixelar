@@ -1,5 +1,6 @@
 "use server";
 
+import { logReport } from "@/lib/discord-log";
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { canReview, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
@@ -39,6 +40,7 @@ export async function addReportPhoto(form: FormData): Promise<{ error?: string }
   const at = nowIso();
   await put<ReportPhoto>("ra-photo", { id: newId(), reportId: r.id, target, src, caption, by: me.username, at });
   await put("report", { ...r, history: [...(r.history ?? []), { at, by: me.username, action: "Photo ajoutée", note: caption }] });
+  await logReport("log-report", r, "Photo ajoutée", caption);
   revalidatePath(`/police/registry/arrest-reports/${r.id}`);
   return {};
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { GRADES } from "@/lib/accounts";
@@ -12,6 +13,10 @@ import { CEREMONY_PAGE, DECISIONS, NEEDS_GRADE, OPINIONS, type Ceremony } from "
 export type CeremonyState = { error?: string; ok?: string };
 
 const label = (me: { matricule: string; firstName: string; lastName: string }) => `${me.matricule} | ${me.firstName} ${me.lastName}`;
+const rowName = (c: Ceremony, agent: string) => {
+  const r = c.rows.find((x) => x.id === agent);
+  return r ? `${r.matricule} | ${r.firstName} ${r.lastName}` : agent;
+};
 const done = (id?: string) => {
   revalidatePath(CEREMONY_PAGE);
   if (id) revalidatePath(`${CEREMONY_PAGE}/${id}`);
@@ -61,6 +66,7 @@ export async function refreshCeremony(id: string) {
   c.rows = sortRows([...c.rows, ...rows.filter((r) => !hasRow.has(r.id))]);
   c.judges = sortJudges([...c.judges, ...judges.filter((j) => !hasJudge.has(j.id))]);
   await put("ceremony", c);
+  await discordLog("log-supervision", "Cérémonie : effectif mis à jour", c.title, { href: `${CEREMONY_PAGE}/${id}` });
   done(id);
 }
 
@@ -77,6 +83,7 @@ export async function setOpinion(id: string, agent: string, choice: string, note
   else if (!(OPINIONS as readonly string[]).includes(choice)) return { error: "Choisissez un avis." };
   else mine[me.username] = { choice, note: note.trim().slice(0, 500) || undefined, at: nowIso() };
   await put("ceremony", c);
+  await discordLog("log-supervision", choice ? "Cérémonie : avis donné" : "Cérémonie : avis retiré", c.title, { details: [rowName(c, agent), choice, note.trim()].filter(Boolean).join(" · "), href: `${CEREMONY_PAGE}/${id}` });
   done(id);
   return { ok: "Avis enregistré." };
 }
@@ -95,6 +102,7 @@ export async function setDecision(id: string, agent: string, choice: string, gra
     c.decisions[agent] = { choice, grade: NEEDS_GRADE.includes(choice) ? grade || undefined : undefined, note: note.trim().slice(0, 500) || undefined, at: nowIso(), by: label(me) };
   }
   await put("ceremony", c);
+  await discordLog("log-supervision", choice ? "Cérémonie : décision rendue" : "Cérémonie : décision retirée", c.title, { details: [rowName(c, agent), choice, c.decisions[agent]?.grade, note.trim()].filter(Boolean).join(" · "), href: `${CEREMONY_PAGE}/${id}` });
   done(id);
   return { ok: "Décision enregistrée." };
 }

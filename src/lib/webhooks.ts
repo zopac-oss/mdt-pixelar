@@ -6,8 +6,10 @@
 import { after } from "next/server";
 import { headers } from "next/headers";
 import { get } from "@/lib/store";
+import { isLog, LOGS, type LogId } from "@/lib/log-hooks";
 
-export const HOOKS = [
+/** Documents : le rapport, la plainte ou la sanction part en entier. Les logs (une ligne par action) sont dans log-hooks.ts. */
+const DOCS = [
   { id: "arrest-report", group: "Rapports", label: "Rapports d'arrestation", hint: "Quand la DOJ Division valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
   { id: "incident", group: "Rapports", label: "Rapports d'incident", hint: "Quand un incident est clôturé.", fields: ["Infos épinglées", "Lieu", "Lead terrain", "Agents", "Personnes", "Durée"], title: "Incident clôturé · {titre}" },
   { id: "grade", group: "Rapports", label: "Rapports de grade", hint: "Promotion ou rétrogradation dans Gestion des agents.", fields: ["Ancien grade", "Nouveau grade", "Décidé par"], title: "{titre}" },
@@ -22,7 +24,9 @@ export const HOOKS = [
   { id: "sanction", group: "Service", label: "Sanctions", hint: "À chaque sanction ou convocation d'un agent.", fields: ["Agent", "Motif", "Sanction", "Décideur", "Date"], title: "{titre}" },
   { id: "contract", group: "Service", label: "Contrats de travail", hint: "Avec le bouton « Envoyer sur Discord » du contrat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
 ] as const;
-export type HookId = (typeof HOOKS)[number]["id"];
+type DocId = (typeof DOCS)[number]["id"];
+export type HookId = DocId | LogId;
+export const HOOKS: readonly { id: HookId; group: string; label: string; hint: string; fields: readonly string[]; title: string }[] = [...DOCS, ...LOGS];
 export const hookOf = (id: string) => HOOKS.find((h) => h.id === id);
 
 export type HookEntry = { id: string; url: string; name?: string; addedAt: string; addedBy: string };
@@ -41,7 +45,9 @@ export type Webhooks = {
 /** Seules les adresses de webhook Discord sont acceptées. */
 export const WEBHOOK_RE = /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 
-export const DEFAULT_COLORS: Record<HookId, string> = { "arrest-report": "#5b9cff", incident: "#ff6b6b", grade: "#3ecf8e", complaint: "#f5b947", deposition: "#8fb8ff", interrogation: "#8fb8ff", summons: "#f5b947", warrant: "#d4ad3a", record: "#5b9cff", registry: "#5b9cff", case: "#64748b", sanction: "#ef4444", contract: "#3ecf8e" };
+const LOG_COLOR = "#5b9cff";
+const DOC_COLORS: Record<DocId, string> = { "arrest-report": "#5b9cff", incident: "#ff6b6b", grade: "#3ecf8e", complaint: "#f5b947", deposition: "#8fb8ff", interrogation: "#8fb8ff", summons: "#f5b947", warrant: "#d4ad3a", record: "#5b9cff", registry: "#5b9cff", case: "#64748b", sanction: "#ef4444", contract: "#3ecf8e" };
+export const defaultColor = (id: HookId) => (isLog(id) ? LOG_COLOR : DOC_COLORS[id]);
 export const DEFAULT_FOOTER = "LSPD · Mobile Data Terminal";
 export const DEFAULT_AUTHOR = "MDT LSPD";
 
@@ -57,7 +63,7 @@ export type Post = { /** Champs en lignes « Nom : valeur » dans le texte (docu
 /** Message Discord prêt à partir, mise en forme appliquée. */
 export function buildEmbed(hook: HookId, post: Post, f: HookFormat = {}, base?: string) {
   const hide = new Set(f.hide ?? []);
-  const color = /^#[0-9a-f]{6}$/i.test(f.color ?? "") ? parseInt(f.color!.slice(1), 16) : (post.color ?? parseInt(DEFAULT_COLORS[hook].slice(1), 16));
+  const color = /^#[0-9a-f]{6}$/i.test(f.color ?? "") ? parseInt(f.color!.slice(1), 16) : (post.color ?? parseInt(defaultColor(hook).slice(1), 16));
   const title = (f.title || hookOf(hook)?.title || "{titre}").replace(/\{titre\}/g, post.title);
   const shown = (post.fields ?? []).filter((x) => x.value && !hide.has(x.name));
   const textHidden = hide.has("Résumé") || hide.has("Motif") || hide.has("Infos épinglées");
@@ -82,29 +88,62 @@ async function baseUrl() {
   return host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : undefined;
 }
 
+/** Un message dans un salon. Discord limite la cadence d'un webhook (429) : on attend le délai demandé, trois essais au plus. */
+async function postTo(url: string, body: string) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(5000) });
+      if (r.status !== 429) return;
+      const wait = Number(r.headers.get("retry-after")) || 1;
+      if (wait > 10) return;
+      await new Promise((ok) => setTimeout(ok, wait * 1000 + 100));
+    } catch {
+      // Discord injoignable : le document reste dans le MDT
+      return;
+    }
+  }
+}
+
+const messageOf = (hook: HookId, post: Post, f: HookFormat, base?: string) =>
+  JSON.stringify({ username: (f.author || DEFAULT_AUTHOR).slice(0, 80), embeds: [buildEmbed(hook, post, f, base)], allowed_mentions: { parse: [] } });
+
 /** Poste à chaque webhook du type, après la réponse. `only` : un seul webhook (essai). Ne lève jamais d'erreur. */
 export async function sendHook(hook: HookId, post: Post, only?: string) {
   const cfg = await get<Webhooks>("service", "webhooks");
   const targets = entriesOf(cfg, hook).filter((e) => WEBHOOK_RE.test(e.url) && (!only || e.id === only));
   if (!targets.length) return;
-  const f = cfg?.formats?.[hook] ?? {};
-  const embed = buildEmbed(hook, post, f, await baseUrl());
-  const body = JSON.stringify({ username: (f.author || DEFAULT_AUTHOR).slice(0, 80), embeds: [embed], allowed_mentions: { parse: [] } });
-  after(async () => {
-    await Promise.all(
-      targets.map((t) =>
-        fetch(t.url, { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(5000) }).catch(() => {
-          // Discord injoignable : le document reste dans le MDT
-        }),
-      ),
-    );
-  });
+  const body = messageOf(hook, post, cfg?.formats?.[hook] ?? {}, await baseUrl());
+  after(() => Promise.all(targets.map((t) => postTo(t.url, body))));
 }
+
+/**
+ * Log d'une action : au salon de sa catégorie, à « Tous les logs » et, pour une suppression ou une restauration,
+ * à « Suppressions et restaurations ». Un salon relié à plusieurs d'entre eux ne reçoit le message qu'une fois.
+ * `build` n'est appelé que si un salon est relié : sans webhook, un log ne coûte qu'une lecture.
+ */
+export async function sendLog(hook: LogId, removal: boolean, build: () => Promise<Post>) {
+  const cfg = await get<Webhooks>("service", "webhooks");
+  const hookByUrl = new Map<string, LogId>();
+  for (const h of [hook, ...(removal ? (["log-delete"] as const) : []), "log-all"] as LogId[])
+    for (const e of entriesOf(cfg, h)) if (WEBHOOK_RE.test(e.url) && !hookByUrl.has(e.url)) hookByUrl.set(e.url, h);
+  if (!hookByUrl.size) return;
+  const [post, base] = await Promise.all([build(), baseUrl()]);
+  after(() => Promise.all([...hookByUrl].map(([url, h]) => postTo(url, messageOf(h, post, cfg?.formats?.[h] ?? {}, base)))));
+}
+
+/** Mise en page d'un log : l'action en titre, puis la fiche, le détail et l'agent. */
+export const logPost = (action: string, x: { target?: string; details?: string; by?: string; path?: string; color?: number }): Post => ({
+  title: action,
+  path: x.path,
+  color: x.color,
+  lines: true,
+  fields: [{ name: "Fiche", value: x.target?.slice(0, 500) }, { name: "Détails", value: x.details?.slice(0, 1500) }, { name: "Par", value: x.by }],
+});
 
 const doc = (title: string, ref: string, path: string): Post => ({ title, path, lines: true, fields: [{ name: "Sujet", value: title.split(" · ")[1] }, { name: "Envoyé par", value: "28 | Elijah Miller" }, { name: "Référence", value: "`" + ref + "`" }] });
 
-/** Exemple de document pour l'aperçu et l'essai. */
-export const SAMPLE: Record<HookId, Post> = {
+/** Exemples pour l'aperçu et l'essai. */
+const DOC_SAMPLE: Record<DocId, Post> = {
   "arrest-report": { title: "RA-2026-0042 · Braquage de la Fleeca", path: "/police/registry/arrest-reports", fields: [{ name: "Suspect", value: "John Doe" }, { name: "Rédigé par", value: "118 | Tom Becker" }, { name: "Validé par", value: "28 | Elijah Miller" }, { name: "Suite", value: "Transmis à la DOJ Division" }, { name: "Charges", value: "2.1.1, 3.4.2", inline: false }] },
   incident: { title: "Prise d'otage · Banque de Vinewood", path: "/police/registry/incidents", description: "• 3 otages libérés\n• Suspects en fuite vers le nord", fields: [{ name: "Lieu", value: "Vinewood" }, { name: "Lead terrain", value: "28 | Elijah Miller" }, { name: "Agents", value: "6" }, { name: "Personnes", value: "4" }, { name: "Durée", value: "47 min" }] },
   grade: { title: "Promotion · 118 | Tom Becker", path: "/police/organization", fields: [{ name: "Ancien grade", value: "Officer III" }, { name: "Nouveau grade", value: "Sergeant I" }, { name: "Décidé par", value: "28 | Elijah Miller" }] },
@@ -119,6 +158,11 @@ export const SAMPLE: Record<HookId, Post> = {
   contract: doc("Contrat de travail · Tom Becker", "CT-118", "/police/gestion/contrats"),
   summons: { title: "Convocation · John Doe", path: "/police/registry/convocations", description: "Audition dans l'affaire du braquage.", fields: [{ name: "Rendez-vous", value: "18/12 à 21:00" }, { name: "Lieu", value: "Mission Row" }, { name: "Par", value: "28 | Elijah Miller" }] },
 };
+
+export function sampleOf(id: HookId): Post {
+  const log = LOGS.find((l) => l.id === id);
+  return log ? logPost(log.sample.action, { ...log.sample, by: "28 | Elijah Miller" }) : DOC_SAMPLE[id as DocId];
+}
 
 /** Au moins un salon relié pour ce type (le bouton « Envoyer sur Discord » ne s'affiche qu'alors). */
 export async function hookReady(hook: HookId) {

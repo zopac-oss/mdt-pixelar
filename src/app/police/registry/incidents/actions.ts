@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { get, newId, nextNumber, put } from "@/lib/store";
@@ -45,7 +46,7 @@ export async function declareIncident(_: DeclareState, form: FormData): Promise<
     createdById: me.username,
   };
   await put("incident-report", report);
-  await logAction("Rapport d'incident déclaré", `${report.number} · ${type}`);
+  await logAction("Rapport d'incident déclaré", `${report.number} · ${type}`, { log: "log-supervision", discord: report.spvOnly ? `${report.number} · réservé à la SPV` : undefined });
   if (!report.spvOnly) for (const a of agentIds) if (a !== me.username) await notify(a, `Vous êtes cité dans le rapport d'incident ${report.number} (${type}).`, `/police/registry/incidents/${report.id}`);
   revalidatePath("/police/registry/incidents");
   redirect(`/police/registry/incidents/${report.id}`);
@@ -57,6 +58,7 @@ export async function toggleIncidentReport(id: string) {
   const r = await get<IncidentReport>("incident-report", id);
   if (!r || (r.createdById !== me.username && !isHighRank(me))) return;
   await put("incident-report", { ...r, status: r.status === "Clos" ? "Ouvert" : "Clos" });
+  await discordLog("log-supervision", r.status === "Clos" ? "Rapport d'incident rouvert" : "Rapport d'incident clos", `${r.number} · ${r.spvOnly ? "réservé à la SPV" : r.type}`, { href: `/police/registry/incidents/${id}` });
   revalidatePath(`/police/registry/incidents/${id}`);
   revalidatePath("/police/registry/incidents");
 }
@@ -65,7 +67,7 @@ export async function toggleIncidentReport(id: string) {
 export async function deleteIncidentReport(id: string) {
   const me = await requireMe();
   if (!(await can(me, "/police/registry/incidents", "admin", isHighRank(me)))) return;
-  await trash("incident-report", id, "Rapport d'incident supprimé", (d) => `${d.number} · ${d.type}`);
+  await trash("incident-report", id, "Rapport d'incident supprimé", (d) => `${d.number} · ${d.type}`, (d) => `${d.number} · ${d.spvOnly ? "réservé à la SPV" : d.type}`);
   revalidatePath("/police/registry/incidents");
   redirect("/police/registry/incidents");
 }

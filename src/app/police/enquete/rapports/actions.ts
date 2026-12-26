@@ -1,9 +1,11 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { trash } from "@/lib/audit";
 import { nowIso, requireMe, text } from "@/lib/me";
+import { directory } from "@/lib/data";
 import { can } from "@/lib/service";
 import { get, newId, nextNumber, put } from "@/lib/store";
 import { canSeePole, metroAccess } from "../access";
@@ -23,6 +25,7 @@ const ids = (form: FormData, name: string) => {
   }
 };
 const done = () => revalidatePath("/police/enquete", "layout");
+const KENNEL = "/police/enquete/poles/k9?tab=chiens";
 
 /** Crée ou modifie un rapport ; « Enregistrer le brouillon » ou « Soumettre ». */
 export async function saveReport(_: ReportState, form: FormData): Promise<ReportState> {
@@ -88,6 +91,7 @@ export async function saveReport(_: ReportState, form: FormData): Promise<Report
     updatedAt: old ? at : undefined,
   };
   await put("metro-report", report);
+  await discordLog("log-metro", `Rapport Metro : ${report.history[report.history.length - 1].text.toLowerCase()}`, `${report.number} · ${title}`, { details: p.name, href: `/police/enquete/rapports/${report.id}` });
   done();
   redirect(`/police/enquete/rapports/${report.id}`);
 }
@@ -111,6 +115,7 @@ export async function reviewReport(_: ReportState, form: FormData): Promise<Repo
   r.review = { by: me.username, at: nowIso(), note };
   r.history = [...r.history, { at: r.review.at, by: me.username, text: r.status === "Validé" ? "Validé" : decision === "reopen" ? "Rouvert pour correction" : "Renvoyé en correction" }];
   await put("metro-report", r);
+  await discordLog("log-metro", `Rapport Metro : ${r.history[r.history.length - 1].text.toLowerCase()}`, `${r.number} · ${r.title}`, { details: note, href: `/police/enquete/rapports/${r.id}` });
   done();
   return { ok: r.status === "Validé" ? "Rapport validé." : "Rapport renvoyé à son auteur." };
 }
@@ -158,6 +163,7 @@ export async function saveDog(_: ReportState, form: FormData): Promise<ReportSta
     createdAt: old?.createdAt ?? nowIso(),
     createdBy: old?.createdBy ?? me.username,
   });
+  await discordLog("log-metro", old ? "Chien K9 modifié" : "Chien K9 ajouté", name, { details: async () => (moved ? `Maître-chien : ${(await directory()).agentName(handlerId)}` : undefined), href: KENNEL });
   done();
   return { ok: old ? "Fiche du chien enregistrée." : "Chien ajouté." };
 }
@@ -190,6 +196,7 @@ export async function saveVet(_: ReportState, form: FormData): Promise<ReportSta
     by: me.username,
     at: nowIso(),
   });
+  await discordLog("log-metro", "Visite vétérinaire K9 ajoutée", async () => (await get<MetroDog>("metro-dog", dogId))?.name, { details: `${kind} · ${fitness}`, href: KENNEL });
   done();
   return { ok: "Visite enregistrée." };
 }
@@ -240,6 +247,7 @@ export async function addDogCert(_: ReportState, form: FormData): Promise<Report
   const expires = text(form, "expires");
   dog.certifications = [...(dog.certifications ?? []), { id: newId(), label, date, expires: /^\d{4}-\d{2}-\d{2}$/.test(expires) ? expires : undefined, by: me.username, at: nowIso() }];
   await put("metro-dog", dog);
+  await discordLog("log-metro", "Chien K9 : certification ajoutée", dog.name, { details: label, href: KENNEL });
   done();
   return { ok: "Certification ajoutée." };
 }
@@ -256,6 +264,7 @@ export async function addDogBehavior(_: ReportState, form: FormData): Promise<Re
   if (!(BEHAVIOR_LEVELS as readonly string[]).includes(level)) return { error: "Choisissez l'appréciation." };
   dog.behavior = [{ id: newId(), date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : nowIso().slice(0, 10), level: level as (typeof BEHAVIOR_LEVELS)[number], text: note, by: me.username, at: nowIso() }, ...(dog.behavior ?? [])];
   await put("metro-dog", dog);
+  await discordLog("log-metro", "Chien K9 : observation ajoutée", dog.name, { details: `${level} · ${note}`, href: KENNEL });
   done();
   return { ok: "Observation enregistrée." };
 }
@@ -269,5 +278,6 @@ export async function removeDogEntry(dogId: string, list: "certifications" | "be
   if (list === "certifications") dog.certifications = (dog.certifications ?? []).filter((x) => x.id !== entryId);
   else dog.behavior = (dog.behavior ?? []).filter((x) => x.id !== entryId);
   await put("metro-dog", dog);
+  await discordLog("log-metro", list === "certifications" ? "Chien K9 : certification retirée" : "Chien K9 : observation retirée", dog.name, { href: KENNEL, removal: "deleted" });
   done();
 }

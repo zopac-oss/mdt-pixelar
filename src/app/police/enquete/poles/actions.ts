@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { get, newId, put } from "@/lib/store";
 import { logAction, trash } from "@/lib/audit";
@@ -18,6 +19,7 @@ export async function postPoleMessage(form: FormData): Promise<{ error?: string 
   const body = text(form, "text").slice(0, 1000);
   if (!body) return { error: "Écrivez un message." };
   await put<PoleMessage>("metro-post", { id: newId(), channel, at: nowIso(), by: me.username, text: body });
+  await discordLog("log-chat", "Message envoyé", `Salon ${platoon(channel.split(":")[0])?.name ?? "Metro"}`, { href: `/police/enquete/poles/${channel.split(":")[0]}` });
   return {};
 }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog, fileLabel, type LogOptions } from "@/lib/discord-log";
 import { canManagePole, inPoleC, metroAccess } from "@/app/police/enquete/access";
 import { logAction } from "@/lib/audit";
 import { directory } from "@/lib/data";
@@ -32,10 +33,18 @@ async function loadId(id: string) {
 }
 const load = (form: FormData) => loadId(text(form, "file"));
 
-async function save(f: MetroFile) {
+/** Enregistre le dossier et envoie le log Discord (sans nom ni détail pour un dossier confidentiel). */
+async function save(f: MetroFile, action?: string, details?: LogOptions["details"]) {
   await put("metro-file", f);
+  if (action) await discordLog("log-investigation", `Dossier d'enquête : ${action}`, fileLabel(f), { details: f.confidential ? undefined : details, href: `/police/enquete/dossiers/${f.id}` });
   revalidatePath("/police/enquete", "layout");
 }
+
+const citizenName = async (id: string) => {
+  const c = await get<Citizen>("citizen", id);
+  return c ? `${c.firstName} ${c.lastName}` : "Citoyen supprimé";
+};
+const LINKED: Record<string, string> = { incident: "incident lié", vehicle: "véhicule lié", plate: "plaque liée", weapon: "arme liée" };
 
 /** « Nouveau dossier libre » : titre, description, couleur. */
 export async function createFile(_: FileState, form: FormData): Promise<FileState> {
@@ -61,7 +70,7 @@ export async function createFile(_: FileState, form: FormData): Promise<FileStat
     createdAt: nowIso(),
     createdBy: me.username,
   };
-  await save(f);
+  await save(f, "création");
   redirect(`/police/enquete/dossiers/${f.id}`);
 }
 
@@ -73,7 +82,7 @@ export async function addFileMember(_: FileState, form: FormData): Promise<FileS
   if (!citizenId || !(await get<Citizen>("citizen", citizenId))) return { error: "Choisissez un citoyen recensé." };
   if (f.members.some((m) => m.citizenId === citizenId)) return { error: "Déjà dans le dossier." };
   f.members = [...f.members, { citizenId, by: me.username, at: nowIso() }];
-  await save(f);
+  await save(f, "membre ajouté", () => citizenName(citizenId));
   return { ok: "Membre ajouté." };
 }
 
@@ -86,7 +95,7 @@ export async function setMemberPhoto(fileId: string, citizenId: string, data: st
     if (bad) return { error: bad };
   }
   f.members = f.members.map((m) => (m.citizenId === citizenId ? { ...m, photo: data || undefined } : m));
-  await save(f);
+  await save(f, data ? "photo d'un membre ajoutée" : "photo d'un membre supprimée", () => citizenName(citizenId));
   return { ok: data ? "Photo ajoutée." : "Photo supprimée." };
 }
 
@@ -102,7 +111,7 @@ export async function addFileDocument(_: FileState, form: FormData): Promise<Fil
     { id: newId(), title: title.slice(0, 120), category: text(form, "category").slice(0, 60) || "Document libre", text: htmlText(html).slice(0, 2000), html, by: me.username, at: nowIso() },
     ...f.documents,
   ];
-  await save(f);
+  await save(f, "document ajouté", title);
   return { ok: "Document créé." };
 }
 
@@ -132,7 +141,7 @@ export async function linkFileItem(form: FormData) {
     f.statementIds = [...new Set([id, ...f.statementIds])];
   }
   f.links = { ...f.links, [id]: { by: me.username, at: nowIso() } };
-  await save(f);
+  await save(f, LINKED[what] ?? "interrogatoire lié");
 }
 
 /** Retire un membre, un document, une photo ou un lien. */
@@ -149,7 +158,7 @@ export async function unlinkFileItem(form: FormData) {
   f.weaponIds = f.weaponIds?.filter((x) => x !== id);
   f.plates = f.plates?.filter((x) => x !== id);
   f.allowed = f.allowed.filter((x) => x !== id);
-  await save(f);
+  await save(f, "élément retiré");
 }
 
 /** Statut, confidentialité et agents autorisés : l'auteur ou le Command Staff. */
@@ -161,7 +170,7 @@ export async function setFileAccess(_: FileState, form: FormData): Promise<FileS
   f.confidential = form.get("confidential") === "on";
   const agent = text(form, "agent");
   if (agent) f.allowed = [...new Set([...f.allowed, agent])];
-  await save(f);
+  await save(f, "accès et statut réglés", `${f.status} · ${f.confidential ? "confidentiel" : "ouvert au Platoon C"}`);
   return { ok: "Accès enregistré." };
 }
 
@@ -172,7 +181,7 @@ export async function makePublicLink(fileId: string): Promise<{ token?: string; 
   if (f.confidential && f.createdBy !== me.username && !isHighRank(me)) return { error: "Un dossier confidentiel n'est partagé que par son auteur ou le Command Staff." };
   if (!f.publicToken) {
     f.publicToken = randomBytes(18).toString("base64url");
-    await save(f);
+    await save(f, "lien public créé");
   }
   return { token: f.publicToken };
 }
@@ -181,7 +190,7 @@ export async function revokePublicLink(form: FormData) {
   const { me, f } = await load(form);
   if (!f || (f.createdBy !== me.username && !isHighRank(me))) return;
   f.publicToken = undefined;
-  await save(f);
+  await save(f, "lien public retiré");
 }
 
 /** Enregistre le dossier d'enquête et de descente (formulaire de la Metro). */
@@ -199,7 +208,7 @@ export async function saveRaid(_: FileState, form: FormData): Promise<FileState>
     if (v) fields[k] = v;
   }
   f.raid = { fields, updatedAt: nowIso(), updatedBy: me.username };
-  await save(f);
+  await save(f, "dossier de descente enregistré");
   return { ok: "Dossier de descente enregistré." };
 }
 
@@ -234,7 +243,7 @@ export async function dispatchFile(_: FileState, form: FormData): Promise<FileSt
   f.dispatchedBy = me.username;
   allowTeam(f);
   await save(f);
-  await logAction("Dispatch des enquêtes", `${f.name} : ${lead ? dir.agentName(lead) : "sans enquêteur principal"}`, { href: `/police/enquete/dossiers/${f.id}` });
+  await logAction("Dispatch des enquêtes", `${f.name} : ${lead ? dir.agentName(lead) : "sans enquêteur principal"}`, { discord: f.confidential ? fileLabel(f) : undefined, href: `/police/enquete/dossiers/${f.id}` });
   return { ok: "Dossier attribué." };
 }
 
@@ -249,7 +258,7 @@ export async function takeFile(form: FormData) {
   f.dispatchedBy = me.username;
   allowTeam(f);
   await save(f);
-  await logAction("Dispatch des enquêtes", `${f.name} : pris en charge`, { href: `/police/enquete/dossiers/${f.id}` });
+  await logAction("Dispatch des enquêtes", `${f.name} : pris en charge`, { discord: f.confidential ? fileLabel(f) : undefined, href: `/police/enquete/dossiers/${f.id}` });
 }
 
 /** Rejoindre ou quitter l'équipe d'un dossier. */
@@ -258,5 +267,5 @@ export async function toggleTeam(form: FormData) {
   if (!f || f.leadId === me.username) return;
   const team = f.team ?? [];
   f.team = team.includes(me.username) ? team.filter((x) => x !== me.username) : [...team, me.username];
-  await save(f);
+  await save(f, team.includes(me.username) ? "un enquêteur quitte l'équipe" : "un enquêteur rejoint l'équipe");
 }

@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog, type LogOptions } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { removeEntry } from "../actions";
@@ -30,6 +31,13 @@ const done = (id: string) => {
   revalidatePath(`${COMPANY_PAGE}/${id}`);
   revalidatePath("/police", "layout");
 };
+
+const citizenName = async (id: string) => {
+  const c = await citizen(id);
+  return c ? `${c.firstName} ${c.lastName}` : undefined;
+};
+const logCompany = (c: SimpleEntry | null, action: string, details: LogOptions["details"], removal?: LogOptions["removal"]) =>
+  discordLog("log-company", action, c?.name, { details, removal, href: c ? `${COMPANY_PAGE}/${c.id}` : undefined });
 
 /** Informations de l'entreprise (nom, secteur, quartier, gérant, téléphone, note). */
 export async function updateCompany(id: string, _: CompanyState, form: FormData): Promise<CompanyState> {
@@ -78,6 +86,7 @@ export async function addEmployee(companyId: string, _: CompanyState, form: Form
     createdAt: nowIso(),
     createdBy: `${me.matricule} | ${me.firstName} ${me.lastName}`,
   });
+  await logCompany(c, "Employé ajouté à une entreprise", async () => [await citizenName(citizenId), text(form, "role")].filter(Boolean).join(" · "));
   done(companyId);
   return { ok: "Employé ajouté." };
 }
@@ -88,6 +97,7 @@ export async function removeEmployee(companyId: string, id: string) {
   const e = await get<CompanyEmployee>("company-employee", id);
   if (!e || e.companyId !== companyId) return;
   await remove("company-employee", id);
+  await logCompany(await company(companyId), "Employé retiré d'une entreprise", () => citizenName(e.citizenId), "deleted");
   done(companyId);
 }
 
@@ -133,6 +143,7 @@ export async function unlinkCompanyVehicle(companyId: string, id: string) {
   const v = await get<Vehicle>("vehicle", id);
   if (!v || v.companyId !== companyId) return;
   await put<Vehicle>("vehicle", { ...v, companyId: undefined, driverId: undefined });
+  await logCompany(await company(companyId), "Véhicule retiré d'une entreprise", `${v.plate} · ${v.model}`, "deleted");
   done(companyId);
 }
 

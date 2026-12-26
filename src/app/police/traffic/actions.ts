@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { commands, inDivision, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { trash } from "@/lib/audit";
@@ -75,6 +76,7 @@ export async function reportVehicle(_: ActionState, form: FormData): Promise<Act
     createdAt: nowIso(),
   };
   await put("td-report", r);
+  await discordLog("log-traffic", "Véhicule signalé", [plate, r.model].filter(Boolean).join(" · "), { details: [reason, r.place, r.details].filter(Boolean).join(" · "), href: "/police/traffic/signalement" });
   return done(`Véhicule ${plate} signalé.`);
 }
 
@@ -84,6 +86,7 @@ export async function setReportStatus(form: FormData) {
   const status = text(form, "status") as TdReport["status"];
   if (!r || !REPORT_STATUS.includes(status)) return;
   await put("td-report", { ...r, status });
+  await discordLog("log-traffic", "Signalement : statut", r.plate, { details: `${r.status} → ${status}`, href: "/police/traffic/signalement" });
   done("");
 }
 
@@ -102,6 +105,7 @@ export async function addInfraction(_: ActionState, form: FormData): Promise<Act
   const at = when && !Number.isNaN(Date.parse(when)) ? new Date(when).toISOString() : nowIso();
   const i: TdInfraction = { id: newId(), plate, chargeCode: charge.code, place, at, photos, state: "À traiter", by: sign(me), createdAt: nowIso() };
   await put("td-infraction", i);
+  await discordLog("log-traffic", "Infraction ajoutée", plate, { details: `${charge.code} · ${place}`, href: "/police/traffic" });
   return done(`Infraction ajoutée pour ${plate}.`);
 }
 
@@ -111,6 +115,7 @@ export async function setInfractionState(form: FormData) {
   const state = text(form, "state") as TdInfraction["state"];
   if (!i || !INFRACTION_STATES.includes(state)) return;
   await put("td-infraction", { ...i, state });
+  await discordLog("log-traffic", "Infraction : statut", i.plate, { details: `${i.state} → ${state}`, href: "/police/traffic" });
   done("");
 }
 
@@ -126,6 +131,7 @@ export async function poseBoot(_: ActionState, form: FormData): Promise<ActionSt
   const { photos, error } = photosIn(form);
   if (error) return { error };
   await put("td-boot", { id: newId(), plate, place, reason, photos, by: sign(me), createdAt: nowIso() } satisfies TdBoot);
+  await discordLog("log-traffic", "Sabot posé", plate, { details: `${reason} · ${place}`, href: "/police/traffic/sabots" });
   return done(`Sabot posé sur ${plate}.`);
 }
 
@@ -135,6 +141,7 @@ export async function removeBoot(form: FormData) {
   const b = await get<TdBoot>("td-boot", text(form, "id"));
   if (!b || b.removed) return;
   await put("td-boot", { ...b, removed: { by: sign(me), at: nowIso(), paid: form.get("paid") === "on" } });
+  await discordLog("log-traffic", "Sabot retiré", b.plate, { details: form.get("paid") === "on" ? "Payé" : "Non payé", href: "/police/traffic/sabots" });
   done("");
 }
 
@@ -207,6 +214,7 @@ export async function seizeVehicle(_: ActionState, form: FormData): Promise<Acti
     createdAt: nowIso(),
   };
   await put("td-seizure", z);
+  await discordLog("log-traffic", "Véhicule saisi", `${plate} · ${model}`, { details: [reason, place, z.duration].filter(Boolean).join(" · "), href: "/police/traffic/saisies" });
   if (known && known.status !== "Fourrière") await put("vehicle", { ...known, status: "Fourrière" } satisfies Vehicle);
   return done(`Véhicule ${plate} saisi.`);
 }
@@ -220,6 +228,7 @@ export async function endSeizure(_: ActionState, form: FormData): Promise<Action
   const outcome = text(form, "outcome") as (typeof SEIZURE_ENDS)[number];
   if (!SEIZURE_ENDS.includes(outcome)) return { error: "Choisissez la sortie." };
   await put("td-seizure", { ...z, ended: { by: sign(me), at: nowIso(), outcome, paid: form.get("paid") === "on", note: text(form, "note") || undefined } });
+  await discordLog("log-traffic", "Sortie de fourrière", `${z.plate} · ${z.model}`, { details: `${outcome} · ${form.get("paid") === "on" ? "frais payés" : "frais non payés"}`, href: "/police/traffic/saisies" });
   const v = z.vehicleId ? await get<Vehicle>("vehicle", z.vehicleId) : await inRegistry(z.plate);
   if (v && v.status === "Fourrière") {
     const back = outcome === "Restitué" && z.previousStatus && z.previousStatus !== "Fourrière" ? (z.previousStatus as Vehicle["status"]) : "En règle";
