@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Palette, Plus, Send, Trash2 } from "lucide-react";
 import { Modal, ModalActions } from "@/components/Modal";
-import { Checkbox, FormMessage, Input, SubmitButton } from "@/components/form";
+import { Checkbox, FormMessage, Input, Select, SubmitButton } from "@/components/form";
 import { addWebhook, removeWebhook, saveHookFormat, testWebhook, type GestionState } from "../actions";
 
 type Fmt = { title?: string; color?: string; hide?: string[]; link?: boolean; footer?: string; author?: string };
@@ -20,7 +20,10 @@ export type HookView = {
   descName?: string;
   sample: Sample;
   format: Fmt;
-  entries: { name?: string; addedAt: string; addedBy: string }[];
+  /** Salons reliés : `hook` et `index` les retrouvent côté serveur, `only` nomme le seul document reçu. */
+  entries: { hook: string; index: number; only?: string; name?: string; addedAt: string; addedBy: string }[];
+  /** Documents de la catégorie, qui ont leur propre mise en forme. */
+  docs: HookView[];
 };
 
 /** Aperçu du message tel qu'il arrivera dans le salon. */
@@ -121,11 +124,31 @@ function FormatForm({ h, close }: { h: HookView; close: () => void }) {
   );
 }
 
+/** Une catégorie envoie des logs et parfois des documents complets : chacun a sa mise en forme. */
+function FormatPicker({ h, close }: { h: HookView; close: () => void }) {
+  const all = [h, ...h.docs];
+  const [id, setId] = useState(h.id);
+  return (
+    <>
+      {h.docs.length > 0 && (
+        <div className="mb-4">
+          <Select label="Message" value={id} onChange={(e) => setId(e.target.value)} options={all.map((x) => ({ value: x.id, label: x.id === h.id ? "Logs" : x.label }))} />
+        </div>
+      )}
+      <FormatForm key={id} h={all.find((x) => x.id === id) ?? h} close={close} />
+    </>
+  );
+}
+
 function AddForm({ h, close }: { h: HookView; close: () => void }) {
   const [state, action] = useActionState<GestionState, FormData>(addWebhook, {});
   return (
     <form action={action} className="space-y-3">
-      <input type="hidden" name="hook" value={h.id} />
+      {h.docs.length ? (
+        <Select label="Ce salon reçoit" name="hook" defaultValue={h.id} options={[{ value: h.id, label: "Toute la catégorie" }, ...h.docs.map((d) => ({ value: d.id, label: `Seulement : ${d.label}` }))]} />
+      ) : (
+        <input type="hidden" name="hook" value={h.id} />
+      )}
       <Input label="Nom du salon" name="name" placeholder="Ex. #rapports-arrestation" hint="Facultatif, pour s'y retrouver." />
       <Input label="Adresse du webhook" name="url" type="url" required autoComplete="off" spellCheck={false} placeholder="https://discord.com/api/webhooks/…" hint="Discord : Paramètres du salon › Intégrations › Webhooks › Copier l'URL du webhook." />
       <FormMessage state={state} />
@@ -145,12 +168,12 @@ export function HookRow({ h }: { h: HookView }) {
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium">{h.label}</p>
           <p className="text-[12.5px] text-text-3">
-            {n ? `${n} salon${n > 1 ? "s" : ""} relié${n > 1 ? "s" : ""}` : "Aucun webhook, rien n'est envoyé"} · {h.hint}
+            {n ? `${n} salon${n > 1 ? "s" : ""} relié${n > 1 ? "s" : ""}` : "Aucun salon relié"} · {h.hint}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Modal trigger={<><Palette size={15} aria-hidden /> Mise en forme</>} triggerClass="btn btn-ghost h-9" title={`Mise en forme · ${h.label}`} subtitle="Le message envoyé dans chaque salon relié." width={820}>
-            {(close) => <FormatForm h={h} close={close} />}
+            {(close) => <FormatPicker h={h} close={close} />}
           </Modal>
           <Modal trigger={<><Plus size={15} aria-hidden /> Ajouter un webhook</>} triggerClass="btn btn-ghost h-9" title={`Ajouter un webhook · ${h.label}`}>
             {(close) => <AddForm h={h} close={close} />}
@@ -163,18 +186,19 @@ export function HookRow({ h }: { h: HookView }) {
             <li key={i} className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-raised px-3 py-2 text-[13px]">
               <span className="min-w-0 flex-1 truncate">
                 <span className="font-medium">{e.name || `Webhook ${i + 1}`}</span>
+                {e.only && <span className="text-text-2"> · seulement : {e.only}</span>}
                 {e.addedBy && <span className="text-text-3"> · ajouté par {e.addedBy}</span>}
               </span>
               <form action={testWebhook}>
-                <input type="hidden" name="hook" value={h.id} />
-                <input type="hidden" name="index" value={i} />
+                <input type="hidden" name="hook" value={e.hook} />
+                <input type="hidden" name="index" value={e.index} />
                 <button type="submit" className="btn btn-ghost h-8 !px-3 text-[12.5px]" title="Envoie un message d'exemple dans ce salon">
                   <Send size={13} aria-hidden /> Envoyer un essai
                 </button>
               </form>
               <form action={removeWebhook}>
-                <input type="hidden" name="hook" value={h.id} />
-                <input type="hidden" name="index" value={i} />
+                <input type="hidden" name="hook" value={e.hook} />
+                <input type="hidden" name="index" value={e.index} />
                 <button type="submit" className="btn btn-ghost h-8 !px-3 text-[12.5px] text-danger" aria-label={`Retirer ${e.name || `le webhook ${i + 1}`}`}>
                   <Trash2 size={13} aria-hidden /> Retirer
                 </button>

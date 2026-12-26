@@ -34,6 +34,6 @@ export async function sendToDiscord(_: DiscordState, form: FormData): Promise<Di
     pages,
   );
   if (!sent) return { error: "Discord n'a pas accepté le message. Vérifiez les webhooks dans Command Staff." };
-  await logAction("Document envoyé sur Discord", `${title}${ref ? ` (${ref})` : ""}`, { href: path });
+  await logAction("Document envoyé sur Discord", `${title}${ref ? ` (${ref})` : ""}`, { href: path, discord: false });
   return { ok: sent > 1 ? `Envoyé dans ${sent} salons.` : "Envoyé sur Discord." };
 }

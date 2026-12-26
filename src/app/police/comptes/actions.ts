@@ -127,7 +127,9 @@ export async function saveAgent(_: FormState, form: FormData): Promise<FormState
 
   await updateAccount(username, id);
   await put("agent", next);
-  if (changes.length) await logAction("Agent modifié", `${id.matricule} | ${id.firstName} ${id.lastName} : ${changes.join(" ; ")}`, { href: `/police/comptes/${encodeURIComponent(username)}` });
+  // Le changement de grade part déjà sur Discord (promotion ou rétrogradation) : le log ne reprend que le reste
+  const others = changes.filter((c) => !c.startsWith("Grade : "));
+  if (changes.length) await logAction("Agent modifié", `${id.matricule} | ${id.firstName} ${id.lastName} : ${changes.join(" ; ")}`, { discord: others.length > 0 && `${id.matricule} | ${id.firstName} ${id.lastName} : ${others.join(" ; ")}`, href: `/police/comptes/${encodeURIComponent(username)}` });
   const identity = changed<{ firstName: string; lastName: string; matricule: string }>(acc, id, { firstName: "Prénom", lastName: "Nom", matricule: "Matricule" });
   if (identity) await discordLog("log-account", "Identité d'un agent modifiée", `${id.matricule} | ${id.firstName} ${id.lastName}`, { details: identity, href: `/police/comptes/${encodeURIComponent(username)}` });
 

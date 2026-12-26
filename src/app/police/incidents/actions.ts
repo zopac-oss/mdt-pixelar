@@ -36,10 +36,10 @@ async function load(form: FormData) {
   return { me, inc };
 }
 
-/** Enregistre l'incident et envoie le log Discord de ce qui vient de changer. */
-async function save(inc: Incident, action: string, details?: LogOptions["details"]) {
+/** Enregistre l'incident et envoie le log Discord de ce qui vient de changer (rien à la clôture : son résumé part à la place). */
+async function save(inc: Incident, action?: string, details?: LogOptions["details"]) {
   await put("incident", inc);
-  await discordLog("log-incident", `Incident : ${action}`, inc.title, { details, href: `/police/incidents/${inc.id}` });
+  if (action) await discordLog("log-incident", `Incident : ${action}`, inc.title, { details, href: `/police/incidents/${inc.id}` });
   revalidatePath("/police", "layout");
 }
 
@@ -401,7 +401,7 @@ export async function closeIncident(form: FormData) {
   const { inc } = await load(form);
   if (!inc || inc.closedAt) return;
   inc.closedAt = nowIso();
-  await save(inc, "clôture", inc.location);
+  await save(inc);
   const [dir, groups] = await Promise.all([directory(), listGroups()]);
   await sendHook("incident", {
     title: incidentTitle(inc, groups),

@@ -26,8 +26,8 @@ export type AuditEntry = {
   restoredBy?: string;
 };
 
-/** Le log Discord de l'action : sa catégorie (déduite de la fiche ou du lien sinon), et le texte à envoyer quand celui du journal est confidentiel. */
-export type AuditLog = { log?: LogId; discord?: string; removal?: "deleted" | "restored" };
+/** Le log Discord de l'action : sa catégorie (déduite de la fiche ou du lien sinon), et le texte à envoyer quand celui du journal est confidentiel (false : rien à envoyer, un document est déjà parti). */
+export type AuditLog = { log?: LogId; discord?: string | false; removal?: "deleted" | "restored" };
 
 export async function logAction(action: string, target: string, { log, discord, removal, ...extra }: Partial<AuditEntry> & AuditLog = {}) {
   const me = await getMe();
@@ -41,7 +41,7 @@ export async function logAction(action: string, target: string, { log, discord, 
     ...extra,
   };
   await put("audit", entry);
-  await discordLog(log ?? logOfKind(extra.kind) ?? logOfPage(extra.href) ?? "log-admin", action, discord ?? target, { href: extra.href, removal });
+  if (discord !== false) await discordLog(log ?? logOfKind(extra.kind) ?? logOfPage(extra.href) ?? "log-admin", action, discord ?? target, { href: extra.href, removal });
   return entry;
 }
 

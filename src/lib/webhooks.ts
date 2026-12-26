@@ -8,25 +8,27 @@ import { headers } from "next/headers";
 import { get } from "@/lib/store";
 import { isLog, LOGS, type LogId } from "@/lib/log-hooks";
 
-/** Documents : le rapport, la plainte ou la sanction part en entier. Les logs (une ligne par action) sont dans log-hooks.ts. */
+/** Documents : le rapport, la plainte ou la sanction part en entier. `log` : la catégorie de logs qui le reçoit aussi (log-hooks.ts). */
 const DOCS = [
-  { id: "arrest-report", group: "Rapports", label: "Rapports d'arrestation", hint: "Quand la DOJ Division valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
-  { id: "incident", group: "Rapports", label: "Rapports d'incident", hint: "Quand un incident est clôturé.", fields: ["Infos épinglées", "Lieu", "Lead terrain", "Agents", "Personnes", "Durée"], title: "Incident clôturé · {titre}" },
-  { id: "grade", group: "Rapports", label: "Rapports de grade", hint: "Promotion ou rétrogradation dans Gestion des agents.", fields: ["Ancien grade", "Nouveau grade", "Décidé par"], title: "{titre}" },
-  { id: "complaint", group: "Plaintes et dépositions", label: "Plaintes", hint: "À chaque plainte enregistrée.", fields: ["Résumé", "Rôle", "Recueillie par"], title: "{titre}" },
-  { id: "deposition", group: "Plaintes et dépositions", label: "Dépositions", hint: "À chaque déposition enregistrée.", fields: ["Résumé", "Rôle", "Recueillie par"], title: "{titre}" },
-  { id: "interrogation", group: "Plaintes et dépositions", label: "Interrogatoires", hint: "Avec le bouton « Envoyer sur Discord » du document.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
-  { id: "summons", group: "Convocations", label: "Convocations", hint: "À chaque convocation d'un citoyen.", fields: ["Motif", "Rendez-vous", "Lieu", "Par", "Note"], title: "{titre}" },
-  { id: "warrant", group: "Justice", label: "Mandats", hint: "Avec le bouton « Envoyer sur Discord » du mandat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
-  { id: "record", group: "Justice", label: "Casiers et dossiers d'arrestation", hint: "Avec le bouton « Envoyer sur Discord » du casier ou du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
-  { id: "registry", group: "Justice", label: "Contraventions, prison et bracelets", hint: "Avec le bouton « Envoyer sur Discord » du document.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
-  { id: "case", group: "Metropolitan Division", label: "Dossiers d'enquête", hint: "Avec le bouton « Envoyer sur Discord » du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
-  { id: "sanction", group: "Service", label: "Sanctions", hint: "À chaque sanction ou convocation d'un agent.", fields: ["Agent", "Motif", "Sanction", "Décideur", "Date"], title: "{titre}" },
-  { id: "contract", group: "Service", label: "Contrats de travail", hint: "Avec le bouton « Envoyer sur Discord » du contrat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "arrest-report", log: "log-report", label: "Rapports d'arrestation validés", hint: "Quand la DOJ Division valide un rapport.", fields: ["Suspect", "Rédigé par", "Validé par", "Suite", "Charges"], title: "{titre}" },
+  { id: "incident", log: "log-incident", label: "Incidents clôturés", hint: "Quand un incident est clôturé.", fields: ["Infos épinglées", "Lieu", "Lead terrain", "Agents", "Personnes", "Durée"], title: "Incident clôturé · {titre}" },
+  { id: "grade", log: "log-account", label: "Promotions et rétrogradations", hint: "Promotion ou rétrogradation dans Gestion des agents.", fields: ["Ancien grade", "Nouveau grade", "Décidé par"], title: "{titre}" },
+  { id: "complaint", log: "log-statement", label: "Plaintes", hint: "À chaque plainte enregistrée.", fields: ["Résumé", "Rôle", "Recueillie par"], title: "{titre}" },
+  { id: "deposition", log: "log-statement", label: "Dépositions", hint: "À chaque déposition enregistrée.", fields: ["Résumé", "Rôle", "Recueillie par"], title: "{titre}" },
+  { id: "interrogation", log: "log-statement", label: "Interrogatoires", hint: "Avec le bouton « Envoyer sur Discord » du document.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "summons", log: "log-procedure", label: "Convocations", hint: "À chaque convocation d'un citoyen.", fields: ["Motif", "Rendez-vous", "Lieu", "Par", "Note"], title: "{titre}" },
+  { id: "warrant", log: "log-justice", label: "Mandats", hint: "Avec le bouton « Envoyer sur Discord » du mandat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "record", log: "log-citizen", label: "Casiers et dossiers d'arrestation", hint: "Avec le bouton « Envoyer sur Discord » du casier ou du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "registry", log: "log-procedure", label: "Contraventions, prison et bracelets", hint: "Avec le bouton « Envoyer sur Discord » du document.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "case", log: "log-investigation", label: "Dossiers d'enquête", hint: "Avec le bouton « Envoyer sur Discord » du dossier.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
+  { id: "sanction", log: "log-supervision", label: "Sanctions", hint: "À chaque sanction ou convocation d'un agent.", fields: ["Agent", "Motif", "Sanction", "Décideur", "Date"], title: "{titre}" },
+  { id: "contract", log: "log-account", label: "Contrats de travail", hint: "Avec le bouton « Envoyer sur Discord » du contrat.", fields: ["Sujet", "Envoyé par", "Référence"], title: "{titre}" },
 ] as const;
 type DocId = (typeof DOCS)[number]["id"];
 export type HookId = DocId | LogId;
-export const HOOKS: readonly { id: HookId; group: string; label: string; hint: string; fields: readonly string[]; title: string }[] = [...DOCS, ...LOGS];
+export const HOOKS: readonly { id: HookId; label: string; hint: string; fields: readonly string[]; title: string }[] = [...DOCS, ...LOGS];
+/** Documents rangés dans une catégorie de logs : un salon peut n'en recevoir qu'un type. */
+export const docsOf = (log: LogId) => DOCS.filter((d) => d.log === log);
 export const hookOf = (id: string) => HOOKS.find((h) => h.id === id);
 
 export type HookEntry = { id: string; url: string; name?: string; addedAt: string; addedBy: string };
@@ -107,13 +109,20 @@ async function postTo(url: string, body: string) {
 const messageOf = (hook: HookId, post: Post, f: HookFormat, base?: string) =>
   JSON.stringify({ username: (f.author || DEFAULT_AUTHOR).slice(0, 80), embeds: [buildEmbed(hook, post, f, base)], allowed_mentions: { parse: [] } });
 
-/** Poste à chaque webhook du type, après la réponse. `only` : un seul webhook (essai). Ne lève jamais d'erreur. */
+/** Salons d'un document : ceux qui ne reçoivent que lui, ceux de sa catégorie de logs et « Tous les logs », chacun une seule fois. */
+function urlsOf(cfg: Webhooks | null, hook: HookId) {
+  const log = DOCS.find((d) => d.id === hook)?.log;
+  const hooks: HookId[] = log ? [hook, log, "log-all"] : [hook];
+  return [...new Set(hooks.flatMap((h) => entriesOf(cfg, h).map((e) => e.url)))].filter((u) => WEBHOOK_RE.test(u));
+}
+
+/** Poste un document à ses salons, après la réponse. Il tient lieu de log : l'action n'appelle pas discordLog en plus. `only` : un seul webhook (essai). */
 export async function sendHook(hook: HookId, post: Post, only?: string) {
   const cfg = await get<Webhooks>("service", "webhooks");
-  const targets = entriesOf(cfg, hook).filter((e) => WEBHOOK_RE.test(e.url) && (!only || e.id === only));
-  if (!targets.length) return;
+  const urls = only ? entriesOf(cfg, hook).filter((e) => e.id === only && WEBHOOK_RE.test(e.url)).map((e) => e.url) : urlsOf(cfg, hook);
+  if (!urls.length) return;
   const body = messageOf(hook, post, cfg?.formats?.[hook] ?? {}, await baseUrl());
-  after(() => Promise.all(targets.map((t) => postTo(t.url, body))));
+  after(() => Promise.all(urls.map((url) => postTo(url, body))));
 }
 
 /**
@@ -166,7 +175,7 @@ export function sampleOf(id: HookId): Post {
 
 /** Au moins un salon relié pour ce type (le bouton « Envoyer sur Discord » ne s'affiche qu'alors). */
 export async function hookReady(hook: HookId) {
-  return entriesOf(await get<Webhooks>("service", "webhooks"), hook).length > 0;
+  return urlsOf(await get<Webhooks>("service", "webhooks"), hook).length > 0;
 }
 
 /**
@@ -175,18 +184,18 @@ export async function hookReady(hook: HookId) {
  */
 export async function sendDocument(hook: HookId, post: Post, pages: Blob[]): Promise<number> {
   const cfg = await get<Webhooks>("service", "webhooks");
-  const targets = entriesOf(cfg, hook).filter((e) => WEBHOOK_RE.test(e.url));
-  if (!targets.length) return 0;
+  const urls = urlsOf(cfg, hook);
+  if (!urls.length) return 0;
   const f = cfg?.formats?.[hook] ?? {};
   const embed = { ...buildEmbed(hook, post, f, await baseUrl()), image: pages.length ? { url: "attachment://page-1.jpg" } : undefined };
   const payload = JSON.stringify({ username: (f.author || DEFAULT_AUTHOR).slice(0, 80), embeds: [embed], allowed_mentions: { parse: [] }, attachments: pages.map((_, i) => ({ id: i, filename: `page-${i + 1}.jpg` })) });
   const results = await Promise.all(
-    targets.map(async (t) => {
+    urls.map(async (url) => {
       const body = new FormData();
       body.append("payload_json", payload);
       pages.forEach((p, i) => body.append(`files[${i}]`, p, `page-${i + 1}.jpg`));
       try {
-        const r = await fetch(t.url, { method: "POST", body, signal: AbortSignal.timeout(15000) });
+        const r = await fetch(url, { method: "POST", body, signal: AbortSignal.timeout(15000) });
         return r.ok;
       } catch {
         return false;

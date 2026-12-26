@@ -6,7 +6,8 @@ import { logAction } from "@/lib/audit";
 import { isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { NAV } from "@/lib/nav";
 import { DOC_IMAGES, forgetPerms, LEVELS, LOCKED_PAGES, OPEN_GROUPS, serviceDocs, type DocImage, type Level, type PagePerms, type PermRules } from "@/lib/service";
-import { entriesOf, HOOKS, hookOf, sampleOf, sendHook, WEBHOOK_RE, type HookFormat, type Webhooks } from "@/lib/webhooks";
+import { isLog } from "@/lib/log-hooks";
+import { docsOf, entriesOf, HOOKS, hookOf, sampleOf, sendHook, WEBHOOK_RE, type HookFormat, type Webhooks } from "@/lib/webhooks";
 import { newId } from "@/lib/store";
 import { get, put } from "@/lib/store";
 
@@ -84,9 +85,12 @@ export async function addWebhook(_: GestionState, form: FormData): Promise<Gesti
   if (!WEBHOOK_RE.test(url)) return { error: "Collez l'adresse du webhook Discord (https://discord.com/api/webhooks/…)." };
   const cfg = await hooksCfg();
   const list = cfg.hooks![h.id] ?? [];
-  if (list.some((e) => e.url === url)) return { error: "Ce webhook est déjà ajouté." };
+  const parent = HOOKS.find((x) => isLog(x.id) && docsOf(x.id).some((d) => d.id === h.id));
+  if ([...list, ...(parent ? (cfg.hooks![parent.id] ?? []) : [])].some((e) => e.url === url)) return { error: "Ce webhook est déjà ajouté." };
   if (list.length >= 5) return { error: "Cinq salons au plus par type." };
   cfg.hooks![h.id] = [...list, { id: newId(), url, name: text(form, "name").slice(0, 60) || undefined, addedAt: nowIso(), addedBy: who(me) }];
+  // La catégorie envoie aussi ses documents : le même salon relié à un seul de ses documents ferait doublon
+  if (isLog(h.id)) for (const d of docsOf(h.id)) cfg.hooks![d.id] = (cfg.hooks![d.id] ?? []).filter((e) => e.url !== url);
   await saveHooks(cfg, me, `${h.label} : salon ajouté`);
   return { ok: "Webhook ajouté." };
 }

@@ -115,7 +115,8 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
       return { ok: shots.length > 1 ? `${shots.length} preuves enregistrées.` : "Enregistré." };
     }
     await put<SimpleEntry>(kind as SimpleKind, entry);
-    await logEntry(kind, "ajout", entry);
+    // Convocation et sanction : le document complet part juste après
+    if (kind !== "summons" && kind !== "sanction") await logEntry(kind, "ajout", entry);
     if (kind === "summons") {
       const dir = await directory();
       await sendHook("summons", {
@@ -206,7 +207,8 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     if (accused && accused === owner) return { error: "Le plaignant ne peut pas être aussi le mis en cause." };
     const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, accusedId: accused || undefined, summary, date: now, agentId: me.username, qa: qa.length ? qa : undefined, photos: photos.length ? photos : undefined };
     await put<Statement>("statement", st);
-    await discordLog("log-statement", `${k} : ajout`, async () => { const c = await get<Citizen>("citizen", owner); return c ? `${c.firstName} ${c.lastName}` : undefined; }, { details: [role, summary].filter(Boolean).join(" · "), href: page });
+    // Plainte et déposition : le document complet part juste après
+    if (k === "Interrogatoire") await discordLog("log-statement", `${k} : ajout`, async () => { const c = await get<Citizen>("citizen", owner); return c ? `${c.firstName} ${c.lastName}` : undefined; }, { details: [role, summary].filter(Boolean).join(" · "), href: page });
     if (k === "Plainte" || k === "Déposition") {
       const dir = await directory();
       await sendHook(k === "Plainte" ? "complaint" : "deposition", {
