@@ -15,6 +15,14 @@ import type { Shot } from "./guides";
 
 const isHtmlBody = (body?: string) => !!body && /<\/?[a-z][\s\S]*>/i.test(body);
 
+const plainToHtml = (text: string) =>
+  text
+    .trim()
+    .split(/\n{2,}/)
+    .filter(Boolean)
+    .map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</p>`)
+    .join("");
+
 const KINDS = {
   guide: { label: "Guide", Icon: BookOpenCheck },
   video: { label: "Vidéo", Icon: Play },
@@ -60,13 +68,6 @@ function Loading() {
 }
 
 export type Group = { cat: string; items: Resource[] };
-
-const isGuideResource = (x: Resource) =>
-  kindOf(x) === "guide" ||
-  kindOf(x) === "video" ||
-  !!x.sourceBuiltinId ||
-  x.id.startsWith("base-") ||
-  x.id.startsWith("override-base-");
 
 /** Liste des ressources à gauche, lecture à droite dans la page : rien ne s'ouvre hors du MDT. */
 export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDelete: boolean }) {
@@ -124,6 +125,10 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docIds]);
 
+  useEffect(() => {
+    setLogoBroken(false);
+  }, [r?.id]);
+
   // Les autres documents en aperçu Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
   const [kept, setKept] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<string[]>([]);
@@ -147,8 +152,10 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
       setDraftBody(item.body!);
     } else if (item.guide) {
       setDraftBody(guideToHtml(item.guide));
+    } else if (item.body) {
+      setDraftBody(plainToHtml(item.body));
     } else {
-      setDraftBody(item.body ?? "");
+      setDraftBody("");
     }
     setEditing(item);
   };
@@ -188,7 +195,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     </div>
   );
 
-  const { label, Icon } = KINDS[kind];
+  const { Icon } = KINDS[kind];
   const own = native(r);
   const frame = kind === "doc" && !own;
 
@@ -205,8 +212,6 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
-
-  const guideHeader = isGuideResource(r);
 
   return (
     <>
@@ -246,60 +251,37 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
 
         <article ref={reader} aria-label={r.title} className="card flex h-[78dvh] min-h-105 scroll-mt-4 flex-col overflow-hidden lg:h-[calc(100dvh-236px)]">
           {!(kind === "guide" && r.guide) && (
-            <header
-              className={cn(
-                "border-b border-line",
-                guideHeader
-                  ? "bg-[radial-gradient(120%_100%_at_0%_0%,rgba(91,156,255,0.12),transparent_60%)] px-5 pt-6 pb-5 sm:px-8"
-                  : "flex items-center gap-3 px-5 py-3",
-              )}
-            >
-              {guideHeader ? (
-                <div className="mx-auto flex w-full max-w-190 gap-4">
-                  {!logoBroken ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src="/pa/logo-pa/logo-pa.png"
-                      alt=""
-                      aria-hidden
-                      onError={() => setLogoBroken(true)}
-                      className="hidden size-14 shrink-0 rounded-full object-cover sm:block"
-                    />
-                  ) : (
-                    <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink sm:grid">
-                      <Icon className="size-6" />
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11.5px] font-semibold tracking-wide text-accent-ink uppercase">
-                      Police Academy · {r.category}
-                    </p>
-                    <h2 className="mt-0.5 text-[22px] leading-tight font-semibold tracking-tight text-text">
-                      {r.title}
-                    </h2>
-                    {r.note && (
-                      <p className="mt-2 text-[14.5px] leading-relaxed text-text-2">
-                        {r.note}
-                      </p>
-                    )}
-                  </div>
-                  <div className="shrink-0">{actions}</div>
-                </div>
-              ) : (
-                <>
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
-                    <Icon className="size-5" />
+            <header className="border-b border-line bg-[radial-gradient(120%_100%_at_0%_0%,rgba(91,156,255,0.12),transparent_60%)] px-5 pt-6 pb-5 sm:px-8">
+              <div className="mx-auto flex w-full max-w-190 gap-4">
+                {!logoBroken ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src="/pa/logo-pa/logo-pa.png"
+                    alt=""
+                    aria-hidden
+                    onError={() => setLogoBroken(true)}
+                    className="hidden size-14 shrink-0 rounded-full object-cover sm:block"
+                  />
+                ) : (
+                  <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink sm:grid">
+                    <Icon className="size-6" />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-[16px] font-semibold">{r.title}</h2>
-                    <p className="truncate text-[12.5px] text-text-3">
-                      {r.category} · {label}
-                      {r.note ? ` · ${r.note}` : ""}
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11.5px] font-semibold tracking-wide text-accent-ink uppercase">
+                    Police Academy · {r.category}
+                  </p>
+                  <h2 className="mt-0.5 text-[22px] leading-tight font-semibold tracking-tight text-text">
+                    {r.title}
+                  </h2>
+                  {r.note && (
+                    <p className="mt-2 text-[14.5px] leading-relaxed text-text-2">
+                      {r.note}
                     </p>
-                  </div>
-                  {actions}
-                </>
-              )}
+                  )}
+                </div>
+                <div className="shrink-0">{actions}</div>
+              </div>
             </header>
           )}
 
@@ -318,11 +300,11 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             </div>
           )}
 
-          {(kind === "text" || kind === "arme") && (
-            <div ref={body} className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-6", zoom && "hidden")}>
+          {kind === "text" && (
+            <div ref={body} className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8", zoom && "hidden")}>
               {isHtmlBody(r.body) ? (
                 <div
-                  className="rich mx-auto max-w-[75ch]"
+                  className="rich mx-auto max-w-190"
                   onClick={(e) => {
                     const t = e.target as HTMLElement;
                     if (t instanceof HTMLImageElement && !t.closest("a")) {

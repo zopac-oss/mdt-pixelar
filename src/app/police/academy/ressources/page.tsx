@@ -22,32 +22,43 @@ export default async function PaResourcesPage() {
     ...BUILTIN_RESOURCES.filter((r) => !gone.has(r.id)),
     ...docs
       .filter((d) => d.status !== "Archivé" && (d.url || d.body))
-      .map((d) => ({ id: d.id, title: d.title ?? "Document", category: d.category || "Autre", url: d.url, body: d.body, note: d.note })),
+      .map((d) => ({
+        id: d.id,
+        title: d.title ?? "Document",
+        category: d.category || "Autre",
+        url: d.url,
+        body: d.body,
+        note: d.note,
+        sourceBuiltinId: typeof d.sourceBuiltinId === "string" ? d.sourceBuiltinId : undefined,
+      })),
   ];
   // Un thème retiré de la liste garde ses documents visibles, à la suite.
   const cats = [...new Set([...PA_DOC_CATEGORIES, ...items.map((d) => d.category)])];
   const groups = cats.map((cat) => ({ cat, items: items.filter((d) => d.category === cat) })).filter((g) => g.items.length);
   return (
     <>
-      <PageHeader title="Ressources Police Academy" description="Documents de formation, rangés par thème. Choisissez-en un dans la liste pour le lire ici."
-        actions={pa && (
-        <EntryForm
-          kind="pa-doc"
-          button="Ajouter un document"
-          title="Nouveau document"
-          citizens={[]}
-          fields={[
-            { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Tenue réglementaire" },
-            { name: "category", label: "Thème", type: "select", options: PA_DOC_CATEGORIES, required: true },
-            { name: "url", label: "Lien (Google Doc ou YouTube)", type: "text", placeholder: "https://…", hint: "Ou laissez vide et écrivez le texte plus bas." },
-            { name: "note", label: "Description courte", type: "text", placeholder: "Facultatif" },
-            { name: "body", label: "Texte (si pas de lien)", type: "textarea", placeholder: "**gras**, *italique*, - liste, > citation" },
-          ]}
-        />
-        )}
-        />
+      <PageHeader
+        title="Ressources Police Academy"
+        description="Documents de formation, rangés par thème. Choisissez-en un dans la liste pour le lire ici."
+        actions={
+          pa && (
+            <EntryForm
+              kind="pa-doc"
+              button="Ajouter un document"
+              title="Nouveau document"
+              citizens={[]}
+              fields={[
+                { name: "title", label: "Titre", type: "text", required: true, placeholder: "Ex. Tenue réglementaire" },
+                { name: "category", label: "Thème", type: "select", options: PA_DOC_CATEGORIES, required: true },
+                { name: "url", label: "Lien (Google Doc ou YouTube)", type: "text", placeholder: "https://…", hint: "Ou laissez vide et écrivez le texte plus bas." },
+                { name: "note", label: "Description courte", type: "text", placeholder: "Facultatif" },
+                { name: "body", label: "Texte (si pas de lien)", type: "textarea", placeholder: "**gras**, *italique*, - liste, > citation" },
+              ]}
+            />
+          )
+        }
+      />
       <ResourceBrowser groups={groups} canDelete={lead} />
     </>
   );
 }
-

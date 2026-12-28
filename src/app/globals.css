@@ -534,12 +534,10 @@ main .grid > * {
 .rich font[size="2"] { font-size: 0.85em; }
 .rich font[size="5"] { font-size: 1.3em; }
 .rich font[size="6"] { font-size: 1.6em; }
-.rich table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; margin: 0.8em 0; }
-.rich th, .rich td { border: 1px solid var(--line-strong); padding: 0.5em 0.7em; vertical-align: top; word-break: break-word; }
+.rich table { width: 100%; border-collapse: collapse; table-layout: auto; margin: 0.8em 0; }
+.rich th, .rich td { border: 1px solid var(--line-strong); padding: 0.6em 0.85em; text-align: center; vertical-align: middle; word-break: break-word; }
 .rich th { font-weight: 600; color: var(--text); background: var(--raised); }
-.rich table { margin-inline: auto; width: auto; max-width: 100%; }
-.rich table th, .rich table td { text-align: center; vertical-align: middle; }
-.rich table img { margin-inline: auto; }
+.rich table img { display: block; margin-inline: auto; }
 
 /* Google Docs des ressources PA, affichés avec la mise en page du MDT */
 .gdoc { font-size: 14.5px; line-height: 1.65; color: var(--text-2); }
