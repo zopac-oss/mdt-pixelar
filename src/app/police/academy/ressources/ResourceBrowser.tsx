@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { preconnect } from "react-dom";
-import { ArrowLeft, BookOpenCheck, FileText, Link2, Pencil, Play, ScrollText, Trash2, X, Crosshair } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, Crosshair, FileText, Link2, Pencil, Play, ScrollText, Trash2, X } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { RichEditor } from "@/components/RichEditor";
 import { cn } from "@/lib/cn";
@@ -31,6 +31,11 @@ const KINDS = {
   link: { label: "Lien", Icon: Link2 },
   arme: { label: "Arme", Icon: Crosshair },
 };
+
+function kindMeta(r: Pick<Resource, "url" | "body" | "guide">) {
+  const kind = kindOf(r);
+  return { kind, ...(KINDS[kind as keyof typeof KINDS] ?? KINDS.text) };
+}
 
 function Body({ text }: { text: string }) {
   return (
@@ -86,7 +91,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const [sub, setSub] = useState<string | null>(null);
   // Photo agrandie dans le lecteur (guide ou capture d'un Google Doc) ; le texte reste à sa place dessous
   const [zoom, setZoom] = useState<Shot | null>(null);
-  const [logoBroken, setLogoBroken] = useState(false);
+  const [logoBrokenId, setLogoBrokenId] = useState<string | null>(null);
 
   // Édition riche (modale)
   const [editing, setEditing] = useState<Resource | null>(null);
@@ -125,17 +130,13 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docIds]);
 
-  useEffect(() => {
-    setLogoBroken(false);
-  }, [r?.id]);
-
   // Les autres documents en aperçu Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
   const [kept, setKept] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<string[]>([]);
 
   if (!r) return <div className="card p-8 text-center text-text-3">Aucune ressource pour l&apos;instant.</div>;
 
-  const kind = kindOf(r);
+  const { kind, Icon } = kindMeta(r);
   const remove = canDelete && (
     <ConfirmAction action={() => deletePaResource(r.id)} ask={`Retirer « ${r.title} » ?`} label="Retirer cette ressource" className="btn btn-ghost h-10 shrink-0 gap-2">
       <Trash2 aria-hidden className="size-4" />
@@ -195,7 +196,6 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     </div>
   );
 
-  const { Icon } = KINDS[kind];
   const own = native(r);
   const frame = kind === "doc" && !own;
 
@@ -206,7 +206,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     if (frame) setKept(docs.filter((d) => d !== id).slice(-4));
     setSub(null);
     setZoom(null);
-    setLogoBroken(false);
+    setLogoBrokenId(null);
     setSel(id);
     body.current?.scrollTo({ top: 0 });
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
@@ -225,7 +225,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
               </h2>
               <ul>
                 {g.items.map((x) => {
-                  const k = KINDS[kindOf(x)];
+                  const k = kindMeta(x);
                   const on = x.id === r.id;
                   return (
                     <li key={x.id}>
@@ -253,13 +253,13 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           {!(kind === "guide" && r.guide) && (
             <header className="border-b border-line bg-[radial-gradient(120%_100%_at_0%_0%,rgba(91,156,255,0.12),transparent_60%)] px-5 pt-6 pb-5 sm:px-8">
               <div className="mx-auto flex w-full max-w-190 gap-4">
-                {!logoBroken ? (
+                {logoBrokenId !== r.id ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src="/pa/logo-pa/logo-pa.png"
                     alt=""
                     aria-hidden
-                    onError={() => setLogoBroken(true)}
+                    onError={() => setLogoBrokenId(r.id)}
                     className="hidden size-14 shrink-0 rounded-full object-cover sm:block"
                   />
                 ) : (
