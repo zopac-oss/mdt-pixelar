@@ -16,7 +16,7 @@ export async function deletePaResource(id: string) {
   if (base) {
     const cur = await get<HiddenResources>("pa-settings", "resources");
     await put<HiddenResources>("pa-settings", { id: "resources", hidden: [...new Set([...(cur?.hidden ?? []), id])] });
-    await logAction("Ressource P.A retirée", base.title);
+    await logAction("Ressource P.A retirée", base.title, { log: "log-academy", removal: "deleted" });
   } else {
     await trash("pa-doc", id, "Ressource P.A supprimée", (d) => String(d.title ?? id));
   }

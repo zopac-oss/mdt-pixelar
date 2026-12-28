@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { listAgents } from "@/lib/data";
@@ -21,6 +22,16 @@ async function notifyRole(role: string, msg: string, link: string) {
 
 function step(w: WarrantRequest, me: Me, action: string, note?: string) {
   w.history = [...w.history, { at: nowIso(), by: me.username, action, note }];
+}
+
+/** Log Discord de la dernière étape d'une demande. */
+async function logStep(w: WarrantRequest) {
+  const last = w.history[w.history.length - 1];
+  const who = async () => {
+    const c = await get<Citizen>("citizen", w.citizenId);
+    return [c && `Visé : ${c.firstName} ${c.lastName}`, last.note ?? w.reason].filter(Boolean).join("\n");
+  };
+  await discordLog("log-justice", last.action, `${w.number} · ${w.kind}`, { details: who, href: href(w.id) });
 }
 
 async function load(form: FormData) {
@@ -58,6 +69,7 @@ export async function requestWarrant(_: MandateState, form: FormData): Promise<M
     history: [{ at: nowIso(), by: me.username, action: "Demande transmise au parquet" }],
   };
   await put("warrant-request", w);
+  await logStep(w);
   await notifyRole("Procureur", `Nouvelle demande de mandat ${label(w)} à instruire.`, href(w.id));
   revalidatePath("/police", "layout");
   redirect(href(w.id));
@@ -81,6 +93,7 @@ export async function prosecute(form: FormData) {
     await notify(w.requestedBy, `Ta demande de mandat ${w.number} est renvoyée : ${note}`, href(w.id));
   }
   await put("warrant-request", w);
+  await logStep(w);
   revalidatePath("/police", "layout");
 }
 
@@ -96,6 +109,7 @@ export async function resubmit(_: MandateState, form: FormData): Promise<Mandate
   w.status = "Au parquet";
   step(w, me, "Demande corrigée et retransmise au parquet");
   await put("warrant-request", w);
+  await logStep(w);
   await notifyRole("Procureur", `Demande de mandat ${label(w)} corrigée, à instruire.`, href(w.id));
   revalidatePath("/police", "layout");
   return {};
@@ -124,6 +138,7 @@ export async function decide(form: FormData) {
     await notify(w.requestedBy, `Ta demande de mandat ${w.number} est refusée : ${note}`, href(w.id));
   }
   await put("warrant-request", w);
+  await logStep(w);
   revalidatePath("/police", "layout");
 }
 
@@ -138,6 +153,7 @@ export async function execute(form: FormData) {
     if (reg && reg.status === "Actif") await put("warrant", { ...reg, status: "Exécuté" });
   }
   await put("warrant-request", w);
+  await logStep(w);
   revalidatePath("/police", "layout");
 }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/me";
 import { get, put } from "@/lib/store";
@@ -16,6 +17,7 @@ export async function setMyPhoto(photo: string): Promise<{ error?: string }> {
   }
   const p = (await get<AgentProfile>("agent", me.username)) ?? emptyProfile(me.username);
   await put("agent", { ...p, photo: photo || undefined });
+  await discordLog("log-account", photo ? "Photo de profil changée" : "Photo de profil retirée", `${me.matricule} | ${me.firstName} ${me.lastName}`);
   revalidatePath("/police", "layout");
   return {};
 }
@@ -26,6 +28,7 @@ export async function setMySignatureFont(font: string): Promise<{ error?: string
   if (!isSignatureFont(font)) return { error: "Police inconnue." };
   const p = (await get<AgentProfile>("agent", me.username)) ?? emptyProfile(me.username);
   await put("agent", { ...p, signatureFont: font });
+  await discordLog("log-account", "Signature changée", `${me.matricule} | ${me.firstName} ${me.lastName}`, { details: font });
   revalidatePath("/police", "layout");
   return {};
 }

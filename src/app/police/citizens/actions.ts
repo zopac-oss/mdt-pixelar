@@ -1,5 +1,6 @@
 "use server";
 
+import { changes, discordLog } from "@/lib/discord-log";
 import { trash } from "@/lib/audit";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -12,6 +13,13 @@ import { photoError } from "./photo";
 
 export type CitizenState = { error?: string; values?: Record<string, string> };
 
+
+const page = (id: string) => `/police/citizens/${id}`;
+const LABELS: Partial<Record<keyof Citizen, string>> = {
+  firstName: "Prénom", lastName: "Nom", birthDate: "Naissance", sex: "Sexe", phone: "Téléphone", job: "Emploi", address: "Adresse", height: "Taille", weight: "Poids",
+  ethnicity: "Ethnie", hairColor: "Cheveux", eyeColor: "Yeux", affiliation: "Affiliation", licenses: "Permis et licences", notes: "Notes", deceased: "Décédé", mostWanted: "Most Wanted",
+  fingerprintId: "Identifiant empreinte", homes: "Lieux d'habitation", photo: "Photo d'identité",
+};
 
 const cap = (s: string) => s.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase());
 
@@ -88,6 +96,7 @@ export async function saveCitizen(_: CitizenState, form: FormData): Promise<Citi
     createdBy: existing?.createdBy ?? me.username,
   };
   await put("citizen", citizen);
+  await discordLog("log-citizen", existing ? "Fiche citoyen modifiée" : "Citoyen recensé", `${firstName} ${lastName}`, { details: existing ? changes(existing, citizen, LABELS) : undefined, href: page(citizen.id) });
   revalidatePath("/police", "layout");
   redirect(`/police/citizens/${citizen.id}`);
 }
@@ -109,6 +118,7 @@ export async function setCitizenPhoto(id: string, photo: string | null): Promise
   const bad = photo === null ? undefined : photoError(photo);
   if (bad) return { error: bad };
   await put<Citizen>("citizen", { ...c, photo: photo ?? undefined });
+  await discordLog("log-citizen", photo ? "Photo d'identité changée" : "Photo d'identité retirée", `${c.firstName} ${c.lastName}`, { href: page(c.id) });
   revalidatePath("/police", "layout");
   return {};
 }
@@ -120,6 +130,7 @@ export async function setCitizenHeld(id: string, place: HeldPlace | null): Promi
   const c = await get<Citizen>("citizen", id);
   if (!c) return { error: "Ce citoyen n'existe plus." };
   await put<Citizen>("citizen", { ...c, held: place ? { place, at: nowIso(), by: me.username } : undefined });
+  await discordLog("log-citizen", place ? "Citoyen signalé en cellule ou à l'hôpital" : "Signalement cellule ou hôpital retiré", `${c.firstName} ${c.lastName}`, { details: place ?? c.held?.place, href: page(c.id) });
   revalidatePath("/police", "layout");
   return {};
 }
@@ -134,8 +145,10 @@ export async function setFingerprint(citizenId: string, src: string | null): Pro
   if (!c) return { error: "Ce citoyen n'existe plus." };
   const bad = src === null ? undefined : photoError(src, FINGERPRINT_LIMIT);
   if (bad) return { error: bad };
+  const had = src ? await get<Fingerprint>("fingerprint", c.id) : null;
   await trash("fingerprint", c.id, src ? "Empreintes remplacées" : "Empreintes retirées", () => `${c.firstName} ${c.lastName}`);
   if (src) await put<Fingerprint>("fingerprint", { id: c.id, src, by: me.username, at: nowIso() });
+  if (src && !had) await discordLog("log-citizen", "Empreintes ajoutées", `${c.firstName} ${c.lastName}`, { href: page(c.id) });
   revalidatePath(`/police/citizens/${c.id}`);
   return {};
 }
@@ -149,6 +162,7 @@ export async function setFingerprintId(citizenId: string, value: string): Promis
   if (!fingerprintId) return { error: "Indiquez l'identifiant de l'empreinte." };
   if (c.fingerprintId) return { error: "Un identifiant est déjà enregistré : passez par « Modifier la fiche »." };
   await put<Citizen>("citizen", { ...c, fingerprintId });
+  await discordLog("log-citizen", "Identifiant d'empreinte enregistré", `${c.firstName} ${c.lastName}`, { details: fingerprintId, href: page(c.id) });
   revalidatePath("/police", "layout");
   return {};
 }

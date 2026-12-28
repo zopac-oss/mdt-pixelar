@@ -1,7 +1,9 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
+import { findAccount } from "@/lib/accounts";
 import { getMe, isHighRank, nowIso, text } from "@/lib/me";
 import { list, newId, put } from "@/lib/store";
 
@@ -12,6 +14,12 @@ export type NoteState = { ok?: string; error?: string };
 async function allowed(agentId: string) {
   const me = await getMe();
   return me && isHighRank(me) && me.username !== agentId ? me : null;
+}
+
+/** Nom de l'agent pour le log Discord : le texte d'une note interne n'y est jamais envoyé. */
+async function agentLabel(agentId: string) {
+  const a = await findAccount(agentId);
+  return a ? `${a.matricule} | ${a.firstName} ${a.lastName}` : agentId;
 }
 
 export async function listAgentNotes(agentId: string): Promise<AgentNote[]> {
@@ -26,6 +34,7 @@ export async function addAgentNote(_: NoteState, form: FormData): Promise<NoteSt
   const body = text(form, "text");
   if (!body) return { error: "Écrivez la note." };
   await put("agent-note", { id: newId(), agentId, text: body.slice(0, 2000), by: me.username, at: await nowIso() });
+  await discordLog("log-supervision", "Note interne ajoutée", () => agentLabel(agentId), { href: `/police/organization/agents/${agentId}` });
   revalidatePath(`/police/organization/agents/${agentId}`);
   return { ok: "Note ajoutée." };
 }
@@ -33,6 +42,7 @@ export async function addAgentNote(_: NoteState, form: FormData): Promise<NoteSt
 export async function removeAgentNote(form: FormData) {
   const agentId = text(form, "agent");
   if (!(await allowed(agentId))) return;
-  await trash("agent-note", text(form, "id"), "Note d'agent supprimée", (n) => `Agent ${agentId} : ${String(n.text ?? "").slice(0, 80)}`);
+  const name = await agentLabel(agentId);
+  await trash("agent-note", text(form, "id"), "Note d'agent supprimée", (n) => `Agent ${agentId} : ${String(n.text ?? "").slice(0, 80)}`, () => name);
   revalidatePath(`/police/organization/agents/${agentId}`);
 }

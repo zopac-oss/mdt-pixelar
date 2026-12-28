@@ -1,5 +1,6 @@
 "use server";
 
+import { logOfKind } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { createAccount, findAccount, type Service } from "@/lib/accounts";
 import { logAction, type AuditEntry } from "@/lib/audit";
@@ -27,7 +28,9 @@ export async function restoreEntry(id: string, _: ActionState, form: FormData): 
     await put(entry.kind, data);
   }
   await put<AuditEntry>("audit", { ...entry, restoredAt: nowIso(), restoredBy: `${me.matricule} | ${me.firstName} ${me.lastName}` });
-  await logAction("Restauré depuis le journal", entry.target);
+  // Note interne ou fiche confidentielle : le log Discord ne reprend pas son texte
+  const confidential = entry.kind === "agent-note" || entry.kind === "metro-decision" || !!(entry.data as { confidential?: boolean; spvOnly?: boolean } | undefined)?.confidential || !!(entry.data as { spvOnly?: boolean } | undefined)?.spvOnly;
+  await logAction("Restauré depuis le journal", entry.target, { log: logOfKind(entry.kind), discord: confidential ? entry.action : undefined, removal: "restored" });
   revalidatePath("/police", "layout");
   return { ok: entry.account ? "Compte recréé. L'agent choisira un nouveau mot de passe à sa prochaine connexion." : "Fiche restaurée." };
 }

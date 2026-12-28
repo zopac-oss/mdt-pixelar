@@ -1,8 +1,10 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { get, newId, put } from "@/lib/store";
 import { commands, inDivision, isHighRank, nowIso, requireMe, text } from "@/lib/me";
+import { findAccount } from "@/lib/accounts";
 import { trash } from "@/lib/audit";
 import type { ActionState } from "@/components/ActionForm";
 import { EVAL_CRITERIA, type Mark, type RookieEval } from "./eval";
@@ -25,6 +27,7 @@ export async function addRookieEval(rookieId: string, _: ActionState, form: Form
     marks, comments, comment: text(form, "comment").slice(0, 1500) || undefined, ready: form.get("ready") === "on",
   };
   await put("rookie-eval", e);
+  await discordLog("log-academy", "Rookie : fiche d'évaluation ajoutée", async () => { const a = await findAccount(rookieId); return a ? `${a.matricule} | ${a.firstName} ${a.lastName}` : rookieId; }, { details: [e.ready ? "Prêt à passer Officer I" : "", e.comment].filter(Boolean).join(" · "), href: `/police/academy/rookies?id=${encodeURIComponent(rookieId)}` });
   revalidatePath("/police/academy/rookies");
   return { ok: "Fiche enregistrée." };
 }

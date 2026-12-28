@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { logAction, trash } from "@/lib/audit";
 import { nowIso, requireMe } from "@/lib/me";
@@ -86,6 +87,7 @@ export async function savePlan(input: { id?: string; title: string; status: Plan
   await put("op-plan", plan);
   if (!old) await logAction("Plan opérationnel créé", title, { href: `/police/plans/${plan.id}` });
   else if (old.status !== status) await logAction(status === "Public" ? "Plan opérationnel publié" : "Plan opérationnel repassé en brouillon", title, { href: `/police/plans/${plan.id}` });
+  else await discordLog("log-plan", "Plan opérationnel modifié", title, { details: `Version ${plan.version} · ${status}`, href: `/police/plans/${plan.id}` });
   revalidatePath("/police/plans", "layout");
   return { id: plan.id, version: plan.version, updatedAt: now };
 }

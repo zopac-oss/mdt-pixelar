@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { notify, notifyLabel } from "@/lib/notify";
 import { logAction } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
@@ -44,6 +45,10 @@ async function paLead() {
   const me = await requireMe();
   return commands(me, "Police Academy") ? me : null;
 }
+const rookieName = async (id: string) => {
+  const a = await findAccount(id);
+  return a ? `${a.matricule} | ${a.firstName} ${a.lastName}` : id;
+};
 const DENIED = { error: "Réservé aux membres de la Police Academy." };
 /** Suivi rookie : tous les Officers et plus. */
 async function officer() {
@@ -78,6 +83,7 @@ export async function createSession(_: ActionState, form: FormData): Promise<Act
     createdAt: nowIso(),
     createdBy: sign(me),
   });
+  await discordLog("log-academy", "Session P.A créée", start.split("-").reverse().join("/"), { details: type, href: "/police/academy" });
   return done("Session créée.");
 }
 
@@ -87,6 +93,7 @@ export async function setSessionStatus(form: FormData) {
   const status = text(form, "status") as SessionStep;
   if (!s || !SESSION_STEPS.includes(status)) return;
   await put("pa-session", { ...s, status });
+  await discordLog("log-academy", "Session P.A : étape", s.name, { details: `${s.status} → ${status}`, href: "/police/academy" });
   revalidatePath("/police", "layout");
 }
 
@@ -100,6 +107,7 @@ export async function setSessionTemplate(id: string, _: ActionState, form: FormD
   const scored = (await listCandidates()).some((c) => c.sessionId === id && Object.keys(c.scores).length);
   if (scored && templateId !== s.templateId) return { error: "Des candidats sont déjà notés : la grille ne peut plus changer." };
   await put("pa-session", { ...s, templateId });
+  await discordLog("log-academy", "Session P.A : grille choisie", s.name, { details: async () => (await listTemplates()).find((t) => t.id === templateId)?.name, href: "/police/academy" });
   return done("Grille enregistrée.");
 }
 
@@ -110,6 +118,7 @@ export async function setSessionTest(id: string, _: ActionState, form: FormData)
   const bank = new Set((await listQuestions()).filter((q) => q.kind === "Test final").map((q) => q.id));
   const testQuestions = form.getAll("q").map(String).filter((q) => bank.has(q));
   await put("pa-session", { ...s, testQuestions });
+  await discordLog("log-academy", "Session P.A : questionnaire final", s.name, { details: `${testQuestions.length} question${testQuestions.length > 1 ? "s" : ""}`, href: "/police/academy" });
   return done(`Questionnaire final : ${testQuestions.length} question${testQuestions.length > 1 ? "s" : ""}.`);
 }
 
@@ -140,6 +149,7 @@ export async function addCandidate(sessionId: string, _: ActionState, form: Form
     createdAt: nowIso(),
     createdBy: sign(me),
   });
+  await discordLog("log-academy", "Candidat P.A ajouté", fullName(citizen), { details: `Session du ${session.name}`, href: "/police/academy" });
   return done(`${fullName(citizen)} ajouté à la session.`);
 }
 
@@ -151,6 +161,7 @@ export async function editAnswers(id: string, _: ActionState, form: FormData): P
   if (c.decision) return { error: "La décision est prise : les réponses sont verrouillées." };
   const answers = c.answers.map((a, i) => ({ q: a.q, a: text(form, `a${i}`) }));
   await put("pa-candidate", { ...c, answers, answersEdited: { at: nowIso(), by: sign(me) } });
+  await discordLog("log-academy", "Candidat P.A : réponses modifiées", `${c.firstName} ${c.lastName}`, { href: "/police/academy" });
   return done("Réponses modifiées.");
 }
 
@@ -161,6 +172,7 @@ export async function stampCandidate(form: FormData) {
   const which = text(form, "which");
   if (!c || c.decision || (which !== "contacted" && which !== "interview")) return;
   await put("pa-candidate", { ...c, [which]: c[which] ? undefined : { at: nowIso(), by: sign(me) } });
+  await discordLog("log-academy", `Candidat P.A : ${which === "contacted" ? "contacté" : "entretien passé"}${c[which] ? " (annulé)" : ""}`, `${c.firstName} ${c.lastName}`, { href: "/police/academy" });
   revalidatePath("/police", "layout");
 }
 
@@ -170,6 +182,7 @@ export async function setCandidateGroup(form: FormData) {
   const group = text(form, "group");
   if (!c) return;
   await put("pa-candidate", { ...c, group: GROUPS.includes(group as (typeof GROUPS)[number]) ? group : undefined });
+  await discordLog("log-academy", "Candidat P.A : groupe", `${c.firstName} ${c.lastName}`, { details: group || "Sans groupe", href: "/police/academy" });
   revalidatePath("/police", "layout");
 }
 
@@ -183,6 +196,7 @@ export async function convokeCandidate(id: string, _: ActionState, form: FormDat
   if (!date) return { error: "Indiquez la date et l'heure." };
   if (!place) return { error: "Indiquez le lieu (ex. Mission Row, salle de briefing)." };
   await put("pa-candidate", { ...c, convocation: { date, place, by: sign(me) } });
+  await discordLog("log-academy", "Candidat P.A convoqué", `${c.firstName} ${c.lastName}`, { details: `${date.replace("T", " à ")} · ${place}`, href: "/police/academy" });
   return done("Convocation enregistrée.");
 }
 
@@ -206,6 +220,7 @@ export async function scoreCandidate(id: string, _: ActionState, form: FormData)
     scores[k.name] = { score, comment, at: nowIso(), by: sign(me) };
   }
   await put("pa-candidate", { ...c, scores });
+  await discordLog("log-academy", "Candidat P.A : notation", `${c.firstName} ${c.lastName}`, { details: Object.entries(scores).filter(([k, v]) => v !== c.scores[k]).map(([k, v]) => `${k} : ${v.score}`).join("\n"), href: "/police/academy" });
   return done("Notes enregistrées.");
 }
 
@@ -224,6 +239,7 @@ export async function markTest(id: string, _: ActionState, form: FormData): Prom
     test[q] = { ok: v === "ok", at: nowIso(), by: sign(me) };
   }
   await put("pa-candidate", { ...c, test });
+  await discordLog("log-academy", "Candidat P.A : test final", `${c.firstName} ${c.lastName}`, { details: `${Object.values(test).filter((x) => x?.ok).length} bonne(s) réponse(s) sur ${session.testQuestions?.length ?? 0}`, href: "/police/academy" });
   return done("Test final enregistré.");
 }
 
@@ -234,6 +250,7 @@ export async function commentCandidate(id: string, _: ActionState, form: FormDat
   if (!c) return { error: "Candidat introuvable." };
   const t = text(form, "comment");
   await put("pa-candidate", { ...c, comment: t ? { text: t, at: nowIso(), by: sign(me) } : undefined });
+  await discordLog("log-academy", t ? "Candidat P.A : commentaire" : "Candidat P.A : commentaire retiré", `${c.firstName} ${c.lastName}`, { details: t, href: "/police/academy" });
   return done("Commentaire enregistré.");
 }
 
@@ -253,6 +270,7 @@ export async function decideCandidate(id: string, _: ActionState, form: FormData
     if (s.verdict !== "Admissible") return { error: `Impossible de valider : ${s.verdict.toLowerCase()} (${s.pct} %).` };
   }
   await put("pa-candidate", { ...c, decision: { kind, reason, at: nowIso(), by: sign(me) } });
+  await discordLog("log-academy", `Candidat P.A : ${kind}`, `${c.firstName} ${c.lastName}`, { details: reason, href: "/police/academy" });
   return done(kind === "Admis" ? "P.A validée. Un gradé peut maintenant créer son compte Rookie." : "Candidat éliminé.");
 }
 
@@ -281,6 +299,7 @@ export async function saveTemplate(_: ActionState, form: FormData): Promise<Acti
   if (!Number.isInteger(threshold) || threshold < 0 || threshold > 100) return { error: "Le seuil est un pourcentage de 0 à 100." };
   const id = text(form, "id") || newId();
   await put<PaTemplate>("pa-template", { id, name, criteria, threshold });
+  await discordLog("log-academy", "Grille de critères P.A enregistrée", name, { details: `${criteria.length} critères · seuil ${threshold} %`, href: "/police/academy" });
   return done(`Template « ${name} » enregistré.`);
 }
 
@@ -288,7 +307,11 @@ export async function deleteTemplate(form: FormData) {
   if (!(await paLead())) return;
   const id = text(form, "id");
   const used = (await list<PaSession>("pa-session")).some((s) => s.templateId === id);
-  if (!used) await remove("pa-template", id);
+  if (!used) {
+    const t = await get<PaTemplate>("pa-template", id);
+    await remove("pa-template", id);
+    if (t) await discordLog("log-academy", "Grille de critères P.A supprimée", t.name, { href: "/police/academy", removal: "deleted" });
+  }
   revalidatePath("/police", "layout");
 }
 
@@ -297,6 +320,7 @@ export async function saveRookieChecks(_: ActionState, form: FormData): Promise<
   const rookieChecks = lines(text(form, "rookieChecks"));
   if (!rookieChecks.length) return { error: "Le suivi rookie doit contenir au moins un critère." };
   await put("pa-settings", { id: "main", rookieChecks });
+  await discordLog("log-academy", "Critères du suivi rookie modifiés", `${rookieChecks.length} critères`, { href: "/police/academy" });
   return done("Critères du suivi rookie enregistrés.");
 }
 
@@ -318,6 +342,7 @@ export async function addQuestion(_: ActionState, form: FormData): Promise<Actio
     answer: kind === "Test final" ? text(form, "answer") || undefined : undefined,
     order: all.length,
   });
+  await discordLog("log-academy", "Question P.A ajoutée", q, { details: kind, href: "/police/academy" });
   return done("Question ajoutée.");
 }
 
@@ -327,6 +352,8 @@ export async function deleteQuestion(form: FormData) {
   const all = await listQuestions();
   for (const d of all.filter((x) => x.id.startsWith("form-") && x.id !== id)) await put<PaQuestion>("pa-question", { ...d, id: newId() });
   if (!id.startsWith("form-")) await remove("pa-question", id);
+  const gone = all.find((x) => x.id === id);
+  if (gone) await discordLog("log-academy", "Question P.A supprimée", gone.text, { href: "/police/academy", removal: "deleted" });
   revalidatePath("/police", "layout");
 }
 
@@ -342,6 +369,7 @@ export async function toggleRookieCheck(form: FormData) {
   if (checks[check]) delete checks[check];
   else checks[check] = { at: nowIso(), by: sign(me) };
   await put("pa-rookie", { ...file, checks });
+  await discordLog("log-academy", checks[check] ? "Rookie : critère validé" : "Rookie : critère retiré", () => rookieName(file.id), { details: check, href: "/police/academy/rookies" });
   revalidatePath("/police", "layout");
 }
 
@@ -352,6 +380,7 @@ export async function setRookieFile(id: string, _: ActionState, form: FormData):
   if (sessionId && !(await get<PaSession>("pa-session", sessionId))) return { error: "Session introuvable." };
   const referent = text(form, "referent") || undefined;
   await put("pa-rookie", { ...file, referent, sessionId: sessionId || undefined });
+  await discordLog("log-academy", "Rookie : fiche modifiée", () => rookieName(id), { details: referent ? `Référent : ${referent}` : "Sans référent", href: "/police/academy/rookies" });
   if (referent && referent !== file.referent) {
     const rk = await findAccount(id);
     await notifyLabel(referent, `Tu es le formateur référent de ${rk ? `${rk.firstName} ${rk.lastName}` : "un rookie"}.`, `/police/academy/rookies?id=${encodeURIComponent(id)}`);
@@ -366,6 +395,7 @@ export async function addRookieNote(id: string, _: ActionState, form: FormData):
   if (!note) return { error: "Écrivez le retour." };
   const file = await getRookieFile(id);
   await put("pa-rookie", { ...file, notes: [...file.notes, { text: note, at: nowIso(), by: sign(me) }] });
+  await discordLog("log-academy", "Rookie : retour ajouté", () => rookieName(id), { details: note, href: "/police/academy/rookies" });
   await notify(id, `Nouveau retour de ${me.firstName} ${me.lastName} sur ton suivi rookie.`);
   return done("Retour ajouté.");
 }

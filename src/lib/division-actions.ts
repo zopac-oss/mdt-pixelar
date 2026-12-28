@@ -1,5 +1,6 @@
 "use server";
 
+import { fileLabel } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { commands, requireMe } from "@/lib/me";
@@ -26,7 +27,7 @@ export async function deleteDivisionItem(kind: Kind, id: string, stay = false) {
   const me = await requireMe();
   const item = ITEMS[kind];
   if (!item || !commands(me, item.division)) return { error: `Réservé au Commanding Officer de la ${item?.division ?? "division"}.` };
-  await trash(kind, id, item.label, (d) => String(d.name ?? d.title ?? d.number ?? id));
+  await trash(kind, id, item.label, (d) => String(d.name ?? d.title ?? d.number ?? id), kind === "metro-file" ? fileLabel : undefined);
   revalidatePath("/police", "layout");
   if (!stay) redirect(item.back);
   return {};

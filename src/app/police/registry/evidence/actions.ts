@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { nowIso, requireMe, text } from "@/lib/me";
 import { get, put } from "@/lib/store";
@@ -16,6 +17,7 @@ async function load(form: FormData) {
 
 async function saveWith(e: SimpleEntry, event: EvidenceEvent, patch: Partial<SimpleEntry>) {
   await put("evidence", { ...e, ...patch, log: JSON.stringify([...evidenceLog(e), event]) });
+  await discordLog("log-property", `Preuve : ${event.kind.toLowerCase()}`, String(patch.title ?? e.title ?? ""), { details: event.reason, href: "/police/registry/seizures" });
   revalidatePath("/police/registry/evidence");
 }
 

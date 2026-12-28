@@ -25,7 +25,7 @@ export async function signContract(_: ContractState, form: FormData): Promise<Co
     signedAt: nowIso(),
   });
   forgetContracts();
-  await logAction("Contrat de travail signé", `${me.matricule} | ${me.firstName} ${me.lastName}`);
+  await logAction("Contrat de travail signé", `${me.matricule} | ${me.firstName} ${me.lastName}`, { log: "log-account" });
   revalidatePath("/police/gestion/contrats");
   redirect("/police/dashboard");
 }

@@ -22,6 +22,7 @@ import { MemberPhoto } from "../MemberPhoto";
 import { unlinkFileItem } from "../actions";
 import { canOpenFile, fileGroup, filePhotos } from "../model";
 import { logView } from "../../journal";
+import { fileLabel } from "@/lib/discord-log";
 import { sanitizeHtml } from "@/lib/html";
 
 export const metadata: Metadata = { title: "Dossier d'enquête" };
@@ -70,7 +71,7 @@ export default async function FilePage({ params, searchParams }: PageProps<"/pol
     listVehicles(), listWeapons(), activeWarrants(), listReports(), listBracelets(), listMetroReports(), listTdReports(),
   ]);
   if (!file || !canOpenFile(me, file)) notFound();
-  await logView(me, "Dossier d'enquête", file.name, `/police/enquete/dossiers/${file.id}`);
+  await logView(me, "Dossier d'enquête", file.name, `/police/enquete/dossiers/${file.id}`, fileLabel(file));
   const group = fileGroup(file, groups);
   const photos = filePhotos(file, group, evidence);
   const owner = !!me && (file.createdBy === me.username || isHighRank(me));

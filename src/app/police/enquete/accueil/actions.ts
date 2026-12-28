@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { logAction, trash } from "@/lib/audit";
 import { nowIso, requireMe, text } from "@/lib/me";
@@ -76,6 +77,7 @@ export async function answerEvent(form: FormData) {
   if (!seesScope(await metroAccess(me), ev.pole) && !ev.invitees.includes(me.username)) return;
   ev.responses = { ...ev.responses, [me.username]: { answer, at: nowIso() } };
   await put("metro-event", ev);
+  await discordLog("log-metro", "Calendrier Metro : réponse d'un agent", `${ev.kind} : ${ev.title}`, { details: answer, href: `/police/enquete?m=${ev.start.slice(0, 7)}&e=${ev.id}` });
   done();
 }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { fileLabel } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { logAction } from "@/lib/audit";
 import { findAccount } from "@/lib/accounts";
@@ -85,7 +86,7 @@ export async function setClearance(_: CommandState, form: FormData): Promise<Com
   await put("metro-file", f);
   const what = `${grant ? "Accès donné au" : "Accès retiré du"} dossier confidentiel « ${f.name} »`;
   await decide({ kind: grant ? "Habilitation accordée" : "Habilitation retirée", agentId: username, pole: "c", text: what }, me.username);
-  await logAction("Habilitation Metro", `${acc.matricule} | ${acc.firstName} ${acc.lastName} : ${what}`, { href: "/police/enquete/commandement?tab=habilitations" });
+  await logAction("Habilitation Metro", `${acc.matricule} | ${acc.firstName} ${acc.lastName} : ${what}`, { discord: `${acc.matricule} | ${acc.firstName} ${acc.lastName} : ${grant ? "accès donné" : "accès retiré"} · ${fileLabel(f)}`, href: "/police/enquete/commandement?tab=habilitations" });
   done();
   return { ok: grant ? "Habilitation accordée." : "Habilitation retirée." };
 }
@@ -99,7 +100,7 @@ export async function setConfidential(fileId: string, on: boolean) {
   await put("metro-file", f);
   const what = `Dossier « ${f.name} » ${on ? "classé confidentiel" : "ouvert à tout le Platoon C"}`;
   await decide({ kind: on ? "Habilitation accordée" : "Habilitation retirée", pole: "c", text: what }, me.username);
-  await logAction("Habilitation Metro", what, { href: `/police/enquete/dossiers/${f.id}` });
+  await logAction("Habilitation Metro", what, { discord: on ? "Un dossier est classé confidentiel" : undefined, href: `/police/enquete/dossiers/${f.id}` });
   done();
 }
 
@@ -130,6 +131,6 @@ export async function revokeClearance(fileId: string, agent: string) {
 export async function deleteDecision(id: string) {
   await requireCommand();
   const { trash } = await import("@/lib/audit");
-  await trash("metro-decision", id, "Décision du commandement supprimée", (d) => `${d.kind} : ${d.text}`);
+  await trash("metro-decision", id, "Décision du commandement supprimée", (d) => `${d.kind} : ${d.text}`, (d) => String(d.kind));
   done();
 }

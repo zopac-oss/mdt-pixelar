@@ -1,5 +1,6 @@
 "use server";
 
+import { changes, discordLog } from "@/lib/discord-log";
 import { inPoleC, leadsPoleC, metroAccess } from "@/app/police/enquete/access";
 
 import { trash } from "@/lib/audit";
@@ -21,6 +22,11 @@ const metroLead = async (me: Awaited<ReturnType<typeof requireAgent>>) => leadsP
 export type GroupState = { error?: string; ok?: string };
 
 const done = () => revalidatePath("/police", "layout");
+const GROUPS = "/police/enquete/groupuscules";
+const citizenName = async (id: string) => {
+  const c = await get<Citizen>("citizen", id);
+  return c ? `${c.firstName} ${c.lastName}` : "Citoyen supprimé";
+};
 const hex = (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : "#ef4444");
 
 /* ---------- Groupuscules ---------- */
@@ -54,6 +60,7 @@ export async function saveGroup(_: GroupState, form: FormData): Promise<GroupSta
     description: text(form, "description") || undefined,
   };
   await put("group", group);
+  await discordLog("log-investigation", existing ? "Groupuscule modifié" : "Groupuscule créé", group.name, { details: existing ? changes(existing, group, { name: "Nom", type: "Type", status: "Statut", aka: "Alias", color: "Couleur", description: "Description" }) : group.type, href: GROUPS });
   // Démantelé : ses zones disparaissent de la carte de territoire (copie gardée dans le journal)
   if (group.status === "Démantelé" && existing?.status !== "Démantelé")
     for (const z of await list<GroupZone>("group-zone")) if (z.groupId === group.id) await trash("group-zone", z.id, "Zone supprimée (groupuscule démantelé)", (d) => String(d.name ?? group.name));
@@ -78,6 +85,7 @@ export async function addMember(_: GroupState, form: FormData): Promise<GroupSta
   if (!citizenId || !(await get<Citizen>("citizen", citizenId))) return { error: "Choisissez un citoyen recensé." };
   g.members = [...g.members.filter((m) => m.citizenId !== citizenId), { citizenId, rank: text(form, "rank") || "Membre" }];
   await put("group", g);
+  await discordLog("log-investigation", "Groupuscule : personne ajoutée", g.name, { details: async () => `${await citizenName(citizenId)} · ${text(form, "rank") || "Membre"}`, href: GROUPS });
   done();
   return { ok: "Personne ajoutée." };
 }
@@ -88,6 +96,7 @@ export async function removeMember(form: FormData) {
   if (!g) return;
   g.members = g.members.filter((m) => m.citizenId !== text(form, "citizen"));
   await put("group", g);
+  await discordLog("log-investigation", "Groupuscule : personne retirée", g.name, { details: () => citizenName(text(form, "citizen")), href: GROUPS });
   done();
 }
 
@@ -111,6 +120,7 @@ export async function saveZone(groupId: string, points: [number, number][], name
     by: me.username,
   };
   await put("group-zone", zone);
+  await discordLog("log-investigation", "Zone ajoutée à la carte", g.name, { details: zone.name, href: GROUPS });
   done();
   return { ok: "Zone ajoutée." };
 }
@@ -146,6 +156,7 @@ export async function saveDrug(_: GroupState, form: FormData): Promise<GroupStat
     createdBy: existing?.createdBy ?? me.username,
   };
   await put("drug", drug);
+  await discordLog("log-investigation", existing ? "Drogue modifiée" : "Drogue créée", drug.name, { details: existing ? changes(existing, drug, { name: "Nom", category: "Catégorie", groupId: "Groupuscule", seller: "Vendeur", territory: "Territoire", description: "Description", notes: "Notes" }) : drug.category, href: "/police/enquete/drogues" });
   done();
   return { ok: existing ? "Drogue modifiée." : `Drogue « ${drug.name} » créée.` };
 }

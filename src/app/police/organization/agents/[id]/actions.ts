@@ -1,5 +1,6 @@
 "use server";
 
+import { discordLog } from "@/lib/discord-log";
 import { revalidatePath } from "next/cache";
 import { findAccount } from "@/lib/accounts";
 import { getMe, nowIso } from "@/lib/me";
@@ -14,7 +15,7 @@ async function target(form: FormData) {
   const acc = username ? await findAccount(username) : null;
   if (!me || !acc) return null;
   const profile = normProfile((await get<AgentProfile>("agent", username)) ?? emptyProfile(username));
-  return { me, username, profile };
+  return { me, username, profile, name: `${acc.matricule} | ${acc.firstName} ${acc.lastName}` };
 }
 
 const by = (me: { username: string }) => me.username;
@@ -32,6 +33,7 @@ export async function saveTrainings(_: FormState, form: FormData): Promise<FormS
   if (!changes.length) return { ok: "Rien n'a changé." };
   const at = nowIso();
   await put<AgentProfile>("agent", { ...t.profile, trainings: next, history: [...(t.profile.history ?? []), ...changes.map((text) => ({ at, by: by(t.me), text }))] });
+  await discordLog("log-account", "Formations d'un agent modifiées", t.name, { details: changes.join("\n"), href: `/police/organization/agents/${encodeURIComponent(t.username)}` });
   revalidatePath("/police", "layout");
   return { ok: `Formations enregistrées (${changes.length} changement${changes.length > 1 ? "s" : ""}).` };
 }
@@ -67,6 +69,7 @@ export async function saveDivisions(_: FormState, form: FormData): Promise<FormS
     commands: t.profile.commands.filter((d) => divisions.includes(d)),
     history: [...(t.profile.history ?? []), ...changes.map((text) => ({ at, by: by(t.me), text }))],
   });
+  await discordLog("log-account", "Divisions d'un agent modifiées", t.name, { details: changes.join("\n"), href: `/police/organization/agents/${encodeURIComponent(t.username)}` });
   revalidatePath("/police", "layout");
   return { ok: `Divisions enregistrées (${changes.length} changement${changes.length > 1 ? "s" : ""}).` };
 }
