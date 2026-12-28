@@ -20,7 +20,7 @@ export function inline(line: string): ReactNode[] {
 export const shotUrl = (src: string) => `/pa/${src}`;
 
 const TONES: Record<Tone, { box: string; icon: string; Icon: typeof Info }> = {
-  info: { box: "border-accent/30 bg-accent/[0.07]", icon: "text-accent-ink", Icon: Info },
+  info: { box: "border-accent/30 bg-accent/7", icon: "text-accent-ink", Icon: Info },
   warn: { box: "border-warn/35 bg-warn-soft", icon: "text-warn", Icon: TriangleAlert },
   danger: { box: "border-danger/35 bg-danger-soft", icon: "text-danger", Icon: CircleAlert },
   ok: { box: "border-ok/35 bg-ok-soft", icon: "text-ok", Icon: CircleCheck },
@@ -36,7 +36,7 @@ function Photo({ shot, onZoom, className }: { shot: Shot; onZoom: (s: Shot) => v
         type="button"
         onClick={() => onZoom(shot)}
         aria-label={`Agrandir : ${shot.alt}`}
-        className="group relative block w-full overflow-hidden rounded-xl border border-line-strong bg-raised transition-[border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-accent/60 active:scale-[0.99]"
+        className="group relative block w-full overflow-hidden rounded-xl border border-line-strong bg-raised transition-[border-color,transform] duration-150 ease-out hover:border-accent/60 active:scale-[0.99]"
       >
         <Image src={shotUrl(shot.src)} alt={shot.alt} width={w} height={h} sizes="(min-width: 1024px) 760px, 100vw" className="h-auto w-full" />
         <span aria-hidden className="absolute top-2 right-2 grid size-8 place-items-center rounded-lg bg-black/55 text-white/90 opacity-80 transition-opacity duration-150 group-hover:opacity-100">
@@ -89,7 +89,7 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
           {b.items.map((s, i) => (
             <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
               {/* Fil qui relie les étapes */}
-              {i < b.items.length - 1 && <span aria-hidden className="absolute top-9 bottom-0 left-[15px] w-px bg-line-strong" />}
+              {i < b.items.length - 1 && <span aria-hidden className="absolute top-9 bottom-0 left-3.75 w-px bg-line-strong" />}
               <span className="tabular relative grid size-8 shrink-0 place-items-center rounded-full border border-accent/40 bg-accent/15 text-[13px] font-semibold text-accent-ink">
                 {(b.start ?? 1) + i}
               </span>
@@ -107,7 +107,7 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
       const t = TONES[b.tone];
       return (
         <aside className={cn("flex gap-3 rounded-xl border px-4 py-3.5", t.box)}>
-          <t.Icon aria-hidden className={cn("mt-0.5 size-[18px] shrink-0", t.icon)} />
+          <t.Icon aria-hidden className={cn("mt-0.5 size-4.5 shrink-0", t.icon)} />
           <div className="min-w-0 space-y-1.5">
             <p className="font-semibold text-text">{b.title}</p>
             <p>{inline(b.text)}</p>
@@ -155,7 +155,7 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
       );
     case "read":
       return (
-        <section className="rounded-xl border border-accent/30 bg-accent/[0.06] px-5 py-4">
+        <section className="rounded-xl border border-accent/30 bg-accent/6 px-5 py-4">
           <p className="mb-3 text-[11.5px] font-semibold tracking-wide text-accent-ink uppercase">{b.title}</p>
           <div className="space-y-2 border-l-2 border-accent/50 pl-4 text-[15px] leading-relaxed text-text">
             {b.text.split("\n").map((l, i) => (
@@ -179,23 +179,23 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
         <div className="grid items-start gap-3 sm:grid-cols-2">
           {b.groups.map((g) => (
             <div key={g.title} className="overflow-hidden rounded-xl border border-line">
-            <table className="w-full text-[13.5px]">
-              <caption className="border-b border-line bg-raised px-3 py-2.5 text-left text-[13px] font-semibold text-text">{g.title}</caption>
-              <thead className="text-left text-[11.5px] tracking-wide text-text-3 uppercase">
-                <tr>
-                  <th scope="col" className="w-[7.5rem] px-3 py-2 font-semibold">Code</th>
-                  <th scope="col" className="px-3 py-2 font-semibold">Signification</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {g.rows.map(([code, label]) => (
-                  <tr key={code}>
-                    <th scope="row" className="tabular px-3 py-2 text-left font-semibold whitespace-nowrap text-accent-ink">{code}</th>
-                    <td className="px-3 py-2 text-text">{label}</td>
+              <table className="w-full text-[13.5px]">
+                <caption className="border-b border-line bg-raised px-3 py-2.5 text-left text-[13px] font-semibold text-text">{g.title}</caption>
+                <thead className="text-left text-[11.5px] tracking-wide text-text-3 uppercase">
+                  <tr>
+                    <th scope="col" className="w-30 px-3 py-2 font-semibold">Code</th>
+                    <th scope="col" className="px-3 py-2 font-semibold">Signification</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {g.rows.map(([code, label]) => (
+                    <tr key={code}>
+                      <th scope="row" className="tabular px-3 py-2 text-left font-semibold whitespace-nowrap text-accent-ink">{code}</th>
+                      <td className="px-3 py-2 text-text">{label}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           ))}
         </div>
@@ -205,7 +205,7 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
         <button
           type="button"
           onClick={() => onOpen(b.id)}
-          className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-line bg-raised/50 px-4 text-left transition-[border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-accent/60 active:scale-[0.99]"
+          className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-line bg-raised/50 px-4 text-left transition-[border-color,transform] duration-150 ease-out hover:border-accent/60 active:scale-[0.99]"
         >
           <span className="flex-1 text-[14px]">
             <span className="text-text-3">Voir aussi · </span>
@@ -316,7 +316,7 @@ export function GuideView({ id, title, category, guide, actions, onZoom, onOpen 
   return (
     <div ref={root} className="fade-in">
       <header className="border-b border-line bg-[radial-gradient(120%_100%_at_0%_0%,rgba(91,156,255,0.12),transparent_60%)] px-5 pt-6 pb-5 sm:px-8">
-        <div className="mx-auto flex max-w-[760px] gap-4">
+        <div className="mx-auto flex max-w-190 gap-4">
           <Image src="/pa/logo-pa/logo-pa.png" alt="" width={56} height={56} className="hidden size-14 shrink-0 rounded-full sm:block" priority />
           <div className="min-w-0 flex-1">
             <p className="text-[11.5px] font-semibold tracking-wide text-accent-ink uppercase">Police Academy · {category}</p>
@@ -335,7 +335,7 @@ export function GuideView({ id, title, category, guide, actions, onZoom, onOpen 
 
       {sections.length > 1 && (
         <nav aria-label="Sommaire" className="sticky top-0 z-10 border-b border-line bg-panel/95 backdrop-blur">
-          <ul ref={tabs} className="relative mx-auto flex max-w-[808px] gap-1.5 overflow-x-auto px-5 py-2 [scrollbar-width:thin] sm:px-6">
+          <ul ref={tabs} className="relative mx-auto flex max-w-202 gap-1.5 overflow-x-auto px-5 py-2 scrollbar-thin sm:px-6">
             {sections.map((s) => (
               <li key={s.id} className="shrink-0">
                 <button
@@ -356,7 +356,7 @@ export function GuideView({ id, title, category, guide, actions, onZoom, onOpen 
         </nav>
       )}
 
-      <div className="mx-auto max-w-[760px] space-y-4 px-5 py-6 text-[14.5px] leading-relaxed text-text-2 sm:px-8">
+      <div className="mx-auto max-w-190 space-y-4 px-5 py-6 text-[14.5px] leading-relaxed text-text-2 sm:px-8">
         {guide.blocks.map((b, i) => (
           <BlockView key={i} b={b} onZoom={onZoom} onOpen={onOpen} />
         ))}

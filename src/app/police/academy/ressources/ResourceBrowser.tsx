@@ -253,43 +253,41 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
               className={cn(
                 "border-b border-line",
                 guideHeader
-                  ? "relative flex flex-col items-center justify-center bg-linear-to-b from-accent/10 via-panel/80 to-panel px-6 py-6 text-center sm:px-36"
+                  ? "bg-[radial-gradient(120%_100%_at_0%_0%,rgba(91,156,255,0.12),transparent_60%)] px-5 pt-6 pb-5 sm:px-8"
                   : "flex items-center gap-3 px-5 py-3",
               )}
             >
               {guideHeader ? (
-                <>
-                  <div className="flex flex-col items-center gap-2.5">
-                    {!logoBroken ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src="/pa/logo-pa/logo-pa.png"
-                        alt=""
-                        aria-hidden
-                        onError={() => setLogoBroken(true)}
-                        className="size-16 shrink-0 rounded-full object-cover shadow-sm"
-                      />
-                    ) : (
-                      <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink">
-                        <Icon className="size-7" />
-                      </span>
-                    )}
-                    <div className="space-y-1">
-                      <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
-                        Police Academy · {r.category}
+                <div className="mx-auto flex w-full max-w-190 gap-4">
+                  {!logoBroken ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src="/pa/logo-pa/logo-pa.png"
+                      alt=""
+                      aria-hidden
+                      onError={() => setLogoBroken(true)}
+                      className="hidden size-14 shrink-0 rounded-full object-cover sm:block"
+                    />
+                  ) : (
+                    <span aria-hidden className="hidden size-14 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink sm:grid">
+                      <Icon className="size-6" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11.5px] font-semibold tracking-wide text-accent-ink uppercase">
+                      Police Academy · {r.category}
+                    </p>
+                    <h2 className="mt-0.5 text-[22px] leading-tight font-semibold tracking-tight text-text">
+                      {r.title}
+                    </h2>
+                    {r.note && (
+                      <p className="mt-2 text-[14.5px] leading-relaxed text-text-2">
+                        {r.note}
                       </p>
-                      <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.015em] text-text">
-                        {r.title}
-                      </h2>
-                      {r.note && (
-                        <p className="mx-auto max-w-[62ch] text-[13.5px] leading-snug text-text-2">
-                          {r.note}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
-                  <div className="mt-3 sm:absolute sm:top-5 sm:right-6 sm:mt-0">{actions}</div>
-                </>
+                  <div className="shrink-0">{actions}</div>
+                </div>
               ) : (
                 <>
                   <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
