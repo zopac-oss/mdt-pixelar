@@ -214,35 +214,65 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
           <ArrowRight aria-hidden className="size-4 shrink-0 text-accent-ink" />
         </button>
       );
-    case "table":
+    case "table": {
+      const hasShot = b.rows.some((r) => r.shot);
       return (
         <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full border-collapse text-left text-[13.5px]">
             <thead className="border-b border-line bg-raised text-[11.5px] font-semibold tracking-wide text-text-3 uppercase">
               <tr>
-                <th scope="col" className="px-3.5 py-2.5">{b.headers[0]}</th>
-                <th scope="col" className="px-3.5 py-2.5">{b.headers[1]}</th>
-                <th scope="col" className="px-3.5 py-2.5">{b.headers[2]}</th>
+                {b.headers.map((h, i) => (
+                  <th key={i} scope="col" className="px-3.5 py-2.5">
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {b.rows.map(([weapon, category, caliber], i) => (
-                <tr key={i} className="transition-colors hover:bg-hover/50">
-                  <th scope="row" className="px-3.5 py-2.5 font-semibold whitespace-nowrap text-text">
-                    {inline(weapon)}
-                  </th>
-                  <td className="px-3.5 py-2.5 text-text-2">{inline(category)}</td>
-                  <td className="tabular px-3.5 py-2.5 whitespace-nowrap text-accent-ink">
-                    {inline(caliber)}
-                  </td>
-                </tr>
-              ))}
+              {b.rows.map((row, i) => {
+                const dims = row.shot ? PA_IMAGES[row.shot.src] ?? [160, 96] : null;
+                return (
+                  <tr key={i} className="transition-colors hover:bg-hover/50">
+                    {hasShot && (
+                      <td className="w-28 px-3 py-2">
+                        {row.shot && dims ? (
+                          <button
+                            type="button"
+                            onClick={() => onZoom(row.shot!)}
+                            aria-label={`Agrandir : ${row.shot.alt}`}
+                            className="group block w-24 overflow-hidden rounded-lg border border-line-strong bg-raised transition-[border-color,transform] duration-150 hover:border-accent/60 active:scale-[0.98]"
+                          >
+                            <Image
+                              src={shotUrl(row.shot.src)}
+                              alt={row.shot.alt}
+                              width={dims[0]}
+                              height={dims[1]}
+                              sizes="96px"
+                              className="h-14 w-full object-cover"
+                            />
+                          </button>
+                        ) : (
+                          <span className="text-text-3">—</span>
+                        )}
+                      </td>
+                    )}
+                    <th scope="row" className="px-3.5 py-2.5 font-semibold whitespace-nowrap text-text">
+                      {inline(row.weapon)}
+                    </th>
+                    <td className="px-3.5 py-2.5 text-text-2">{inline(row.category)}</td>
+                    <td className="tabular px-3.5 py-2.5 whitespace-nowrap text-accent-ink">
+                      {inline(row.caliber)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       );
     }
   }
+}
 
 /** Un guide de la Police Academy : en-tête, sommaire qui suit la lecture, puis le contenu. */
 export function GuideView({ id, title, category, guide, actions, onZoom, onOpen }: { id: string; title: string; category: string; guide: GuideData; actions?: ReactNode; onZoom: (s: Shot) => void; onOpen: (id: string) => void }) {

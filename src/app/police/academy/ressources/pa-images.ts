@@ -61,4 +61,6 @@ export const PA_IMAGES: Record<string, [number, number]> = {
   "vehicule/1-cliquez-sur-véhicules.png": [1917, 938],
   "vehicule/2-enregistrer-un-véhicule.png": [1915, 938],
   "vehicule/3-renseigner-le-véhicule.png": [701, 365],
+  "armes/arme-1.png": [640, 360],
+  "armes/arme-2.png": [640, 360],
 };

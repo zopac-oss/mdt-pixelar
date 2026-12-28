@@ -27,7 +27,7 @@ export type Block =
   | { t: "codes"; groups: { title: string; rows: [string, string][] }[] }
   /** Lien vers un autre guide, ouvert dans le lecteur. */
   | { t: "see"; id: string; text: string }
-  | { t: "table"; headers: [string, string, string]; rows: [string, string, string][] };
+  | {t: "table"; headers: [string, string, string, string?]; rows: { weapon: string; category: string; caliber: string; shot?: Shot }[]; };
 
 export type Guide = { intro: string; blocks: Block[] };
 
@@ -685,24 +685,25 @@ export const GUIDES: Record<string, Guide> = {
   },
 
   "base-inventaire-armes": {
-    intro: "Référentiel visuel de l'inventaire : identification de chaque arme, catégorie et calibre de munitions.",
+    intro: "Référentiel de l'inventaire : aperçu miniature, catégorie et calibre de munitions pour chaque arme.",
     blocks: [
-      { t: "h", id: "apercu", text: "Vue d'ensemble de l'inventaire" },
-      {
-        t: "shot",
-        shot: shot(
-          "armes/inventaire-armes.png",
-          "Inventaire des armes avec aperçu visuel",
-          "Cliquez pour agrandir l'inventaire"
-        ),
-      },
       { t: "h", id: "tableau", text: "Armes, catégories et calibres" },
       {
         t: "table",
-        headers: ["Arme", "Catégorie", "Calibre"],
+        headers: ["Photo", "Arme", "Catégorie", "Calibre"],
         rows: [
-          ["[Nom de l'arme 1]", "[Catégorie]", "[Calibre]"],
-          ["[Nom de l'arme 2]", "[Catégorie]", "[Calibre]"],
+          {
+            shot: shot("armes/arme-1.png", "Aperçu de [Nom de l'arme 1]"),
+            weapon: "[Nom de l'arme 1]",
+            category: "[Catégorie]",
+            caliber: "[Calibre]",
+          },
+          {
+            shot: shot("armes/arme-2.png", "Aperçu de [Nom de l'arme 2]"),
+            weapon: "[Nom de l'arme 2]",
+            category: "[Catégorie]",
+            caliber: "[Calibre]",
+          },
         ],
       },
     ],
