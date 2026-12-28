@@ -29,7 +29,7 @@ function Body({ text }: { text: string }) {
       {text.split(/\n{2,}/).map((block, i) => {
         const lines = block.split("\n");
         if (lines.every((l) => l.startsWith("> ")))
-          return <blockquote key={i} className="rounded-lg border border-accent/25 bg-accent/[0.06] px-4 py-3 italic">{inline(lines.map((l) => l.slice(2)).join(" "))}</blockquote>;
+          return <blockquote key={i} className="rounded-lg border border-accent/25 bg-accent/6 px-4 py-3 italic">{inline(lines.map((l) => l.slice(2)).join(" "))}</blockquote>;
         return (
           <div key={i} className="space-y-1.5">
             {lines.map((l, j) =>
@@ -59,6 +59,9 @@ function Loading() {
 }
 
 export type Group = { cat: string; items: Resource[] };
+
+const isGuideResource = (x: Resource) =>
+  kindOf(x) === "guide" || x.id.startsWith("base-") || x.id.startsWith("override-base-");
 
 /** Liste des ressources à gauche, lecture à droite dans la page : rien ne s'ouvre hors du MDT. */
 export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDelete: boolean }) {
@@ -196,10 +199,12 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
+  const guideHeader = isGuideResource(r);
+
   return (
     <>
       <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <nav aria-label="Ressources" className="card overflow-y-auto p-2 lg:h-[calc(100dvh-236px)] lg:min-h-[420px]">
+        <nav aria-label="Ressources" className="card overflow-y-auto p-2 lg:h-[calc(100dvh-236px)] lg:min-h-105">
           {groups.map((g) => (
             <section key={g.cat} className="mb-1 last:mb-0">
               <h2 className="flex items-center justify-between px-3 pt-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-text-3">
@@ -232,17 +237,41 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           ))}
         </nav>
 
-        <article ref={reader} aria-label={r.title} className="card flex h-[78dvh] min-h-[420px] scroll-mt-4 flex-col overflow-hidden lg:h-[calc(100dvh-236px)]">
-          {kind !== "guide" && (
-            <header className="flex items-center gap-3 border-b border-line px-5 py-3">
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
-                <Icon className="size-5" />
-              </span>
+        <article ref={reader} aria-label={r.title} className="card flex h-[78dvh] min-h-105 scroll-mt-4 flex-col overflow-hidden lg:h-[calc(100dvh-236px)]">
+          {!(kind === "guide" && r.guide) && (
+            <header
+              className={cn(
+                "flex items-center gap-3 border-b border-line px-5",
+                guideHeader ? "bg-panel/80 py-4" : "py-3",
+              )}
+            >
+              {guideHeader ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src="/pa/logo-pa.png"
+                  alt=""
+                  aria-hidden
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                  }}
+                  className="size-12 shrink-0 rounded-full border border-line-strong bg-raised object-cover"
+                />
+              ) : (
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
+                  <Icon className="size-5" />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-[16px] font-semibold">{r.title}</h2>
+                {guideHeader && (
+                  <p className="truncate text-[11px] font-semibold tracking-wider text-accent-ink uppercase">
+                    Police Academy · {r.category}
+                  </p>
+                )}
+                <h2 className={cn("truncate font-semibold", guideHeader ? "text-[18px]" : "text-[16px]")}>{r.title}</h2>
                 <p className="truncate text-[12.5px] text-text-3">
-                  {r.category} · {label}
-                  {r.note ? ` · ${r.note}` : ""}
+                  {guideHeader
+                    ? r.note ?? ""
+                    : `${r.category} · ${label}${r.note ? ` · ${r.note}` : ""}`}
                 </p>
               </div>
               {actions}
@@ -265,7 +294,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           )}
 
           {kind === "text" && (
-            <div className="flex-1 overflow-y-auto px-5 py-6">
+            <div ref={body} className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-6", zoom && "hidden")}>
               {isHtmlBody(r.body) ? (
                 <div
                   className="rich mx-auto max-w-[75ch]"
