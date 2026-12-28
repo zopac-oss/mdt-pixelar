@@ -83,6 +83,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   const [sub, setSub] = useState<string | null>(null);
   // Photo agrandie dans le lecteur (guide ou capture d'un Google Doc) ; le texte reste à sa place dessous
   const [zoom, setZoom] = useState<Shot | null>(null);
+  const [logoBroken, setLogoBroken] = useState(false);
 
   // Édition riche (modale)
   const [editing, setEditing] = useState<Resource | null>(null);
@@ -176,7 +177,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
   };
 
   const actions = (
-    <div className="flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       <button type="button" onClick={() => openEdit(r)} className="btn btn-ghost h-10 shrink-0 gap-2">
         <Pencil aria-hidden className="size-4" />
         Modifier
@@ -244,39 +245,56 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           {!(kind === "guide" && r.guide) && (
             <header
               className={cn(
-                "flex items-center gap-3 border-b border-line px-5",
-                guideHeader ? "bg-panel/80 py-4" : "py-3",
+                "border-b border-line",
+                guideHeader
+                  ? "flex items-start justify-between gap-4 bg-gradient-to-b from-accent/10 via-panel/80 to-panel px-6 py-5"
+                  : "flex items-center gap-3 px-5 py-3",
               )}
             >
               {guideHeader ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src="/pa/logo-pa/logo-pa.png"
-                  alt=""
-                  aria-hidden
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display = "none";
-                  }}
-                  className="size-12 shrink-0 rounded-full border border-line-strong bg-raised object-cover"
-                />
+                <div className="flex min-w-0 flex-1 items-start gap-4">
+                  {!logoBroken ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src="/pa/logo-pa/logo-pa.png"
+                        alt=""
+                        aria-hidden
+                        onError={() => setLogoBroken(true)}
+                        className="mt-0.5 size-14 shrink-0 rounded-full object-cover shadow-sm"
+                      />
+                  ) : (
+                    <span aria-hidden className="mt-0.5 grid size-14 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink">
+                      <Icon className="size-6" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="truncate text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
+                      Police Academy · {r.category}
+                    </p>
+                    <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.015em] text-text">
+                      {r.title}
+                    </h2>
+                    {r.note && (
+                      <p className="max-w-[62ch] text-[13.5px] leading-snug text-text-2">
+                        {r.note}
+                      </p>
+                    )}
+                  </div>
+                </div>
               ) : (
-                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
-                  <Icon className="size-5" />
-                </span>
+                <>
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
+                    <Icon className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-[16px] font-semibold">{r.title}</h2>
+                    <p className="truncate text-[12.5px] text-text-3">
+                      {r.category} · {label}
+                      {r.note ? ` · ${r.note}` : ""}
+                    </p>
+                  </div>
+                </>
               )}
-              <div className="min-w-0 flex-1">
-                {guideHeader && (
-                  <p className="truncate text-[11px] font-semibold tracking-wider text-accent-ink uppercase">
-                    Police Academy · {r.category}
-                  </p>
-                )}
-                <h2 className={cn("truncate font-semibold", guideHeader ? "text-[18px]" : "text-[16px]")}>{r.title}</h2>
-                <p className="truncate text-[12.5px] text-text-3">
-                  {guideHeader
-                    ? r.note ?? ""
-                    : `${r.category} · ${label}${r.note ? ` · ${r.note}` : ""}`}
-                </p>
-              </div>
               {actions}
             </header>
           )}
