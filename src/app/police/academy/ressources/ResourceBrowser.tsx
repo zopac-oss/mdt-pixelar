@@ -318,7 +318,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             </div>
           )}
 
-          {kind === "text" && (
+          {(kind === "text" || kind === "arme") && (
             <div ref={body} className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-6", zoom && "hidden")}>
               {isHtmlBody(r.body) ? (
                 <div
