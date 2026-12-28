@@ -537,6 +537,7 @@ main .grid > * {
 .rich table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; margin: 0.8em 0; }
 .rich th, .rich td { border: 1px solid var(--line-strong); padding: 0.5em 0.7em; vertical-align: top; word-break: break-word; }
 .rich th { font-weight: 600; color: var(--text); background: var(--raised); }
+.rich table {margin-inline: auto; width: auto; max-width: 100%; }
 
 /* Google Docs des ressources PA, affichés avec la mise en page du MDT */
 .gdoc { font-size: 14.5px; line-height: 1.65; color: var(--text-2); }
