@@ -3,9 +3,6 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { formatDateTime, listAgents, listReports } from "@/lib/data";
 import { commands, inDivision, isHighRank, requireMe } from "@/lib/me";
-import { UserPlus } from "lucide-react";
-import { Modal } from "@/components/Modal";
-import { AccountForm } from "@/app/police/comptes/AccountForm";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui";
 import { ActionForm } from "@/components/ActionForm";
 import { Select, Textarea } from "@/components/form";
@@ -119,7 +116,7 @@ export default async function RookiesPage({ searchParams }: PageProps<"/police/a
                             <tr key={k} className={s ? "bg-ok-soft/40" : undefined}>
                               <td className="py-2.5 pr-3 pl-5"><Badge tone={s ? "ok" : "warn"}>{s ? "Validé" : "Non validé"}</Badge></td>
                               <td className="ident py-2.5 pr-3 text-text-3 max-sm:hidden">{i + 1}</td>
-                              <td className="py-2.5 font-medium [overflow-wrap:anywhere]">{k}</td>
+                              <td className="py-2.5 font-medium wrap-anywhere">{k}</td>
                               <td className="hidden py-2.5 text-[12px] text-text-3 md:table-cell">{s ? `${s.by} · ${formatDateTime(s.at)}` : "—"}</td>
                               <td className="px-5 py-2.5 text-right">
                                 <form action={toggleRookieCheck}>

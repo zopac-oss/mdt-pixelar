@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BadgeCheck, Briefcase, Contact, House, IdCard, NotebookPen, Phone, type LucideIcon } from "lucide-react";
-import { useActionState, type FormEvent } from "react";
+import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import type { Citizen } from "@/lib/data/types";
 import { Checkbox, FormMessage, Input, Select, SubmitButton, Textarea } from "@/components/form";
@@ -13,19 +13,10 @@ import { HomesField } from "./HomesField";
 
 type Props = { citizen?: Citizen; licenses: string[]; companies?: string[]; /** Supervisor team (SPV) et Lieutenants et plus. */ canFlag?: boolean };
 
-/** Téléphone 555-XXXXXX : préfixe et tiret posés tout seuls, tout chiffre au-delà du sixième est ignoré. */
-function limitPhone(e: FormEvent<HTMLInputElement>) {
-  const input = e.currentTarget;
-  const digits = input.value.replace(/\D/g, "");
-  // Préfixe en cours de frappe ou d'effacement : on laisse faire
-  const next = digits.length < 3 && "555".startsWith(digits) ? digits : `555-${digits.replace(/^555/, "").slice(0, 6)}`;
-  if (input.value !== next) input.value = next;
-}
-
 /**
- * Next.js garde les pages déjà visitées en mémoire (cacheComponents) : sans clé, revenir sur « Modifier »
- * réaffichait l'ancien formulaire, avec les cases Décédé / Most Wanted d'avant l'enregistrement,
- * et un nouvel enregistrement les effaçait. La clé repart d'un formulaire neuf à chaque ouverture.
+- Next.js garde les pages déjà visitées en mémoire (cacheComponents) : sans clé, revenir sur « Modifier »
+- réaffichait l'ancien formulaire, avec les cases Décédé / Most Wanted d'avant l'enregistrement,
+- et un nouvel enregistrement les effaçait. La clé repart d'un formulaire neuf à chaque ouverture.
  */
 export function CitizenForm(props: Props) {
   const { bfcacheId } = useRouter();

@@ -123,10 +123,6 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docIds]);
 
-  useEffect(() => {
-    setLogoBroken(false);
-  }, [r?.id]);
-
   // Les autres documents en aperçu Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
   const [kept, setKept] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<string[]>([]);
