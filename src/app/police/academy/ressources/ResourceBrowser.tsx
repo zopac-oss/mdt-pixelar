@@ -61,10 +61,11 @@ function Loading() {
 export type Group = { cat: string; items: Resource[] };
 
 const isGuideResource = (x: Resource) =>
-  kindOf(x) === "guide" ||
-  !!x.sourceBuiltinId ||
-  x.id.startsWith("base-") ||
-  x.id.startsWith("override-base-");
+  kindOf(x) !== "video" &&
+  (kindOf(x) === "guide" ||
+    !!x.sourceBuiltinId ||
+    x.id.startsWith("base-") ||
+    x.id.startsWith("override-base-"));
 
 /** Liste des ressources à gauche, lecture à droite dans la page : rien ne s'ouvre hors du MDT. */
 export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDelete: boolean }) {
@@ -121,6 +122,10 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     // Une seule fois par liste de documents : le choix d'un document ne relance pas le chargement
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docIds]);
+
+  useEffect(() => {
+    setLogoBroken(false);
+  }, [r?.id]);
 
   // Les autres documents en aperçu Google déjà ouverts restent chargés (cachés) : y revenir est immédiat.
   const [kept, setKept] = useState<string[]>([]);
@@ -197,6 +202,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     if (frame) setKept(docs.filter((d) => d !== id).slice(-4));
     setSub(null);
     setZoom(null);
+    setLogoBroken(false);
     setSel(id);
     body.current?.scrollTo({ top: 0 });
     // Sur un écran étroit, la lecture est sous la liste : on y descend.
@@ -247,40 +253,43 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
               className={cn(
                 "border-b border-line",
                 guideHeader
-                  ? "flex items-start justify-between gap-4 bg-gradient-to-b from-accent/10 via-panel/80 to-panel px-6 py-5"
+                  ? "relative flex flex-col items-center justify-center bg-linear-to-b from-accent/10 via-panel/80 to-panel px-6 py-6 text-center sm:px-36"
                   : "flex items-center gap-3 px-5 py-3",
               )}
             >
               {guideHeader ? (
-                <div className="flex min-w-0 flex-1 items-start gap-4">
-                  {!logoBroken ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
+                <>
+                  <div className="flex flex-col items-center gap-2.5">
+                    {!logoBroken ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src="/pa/logo-pa/logo-pa.png"
                         alt=""
                         aria-hidden
                         onError={() => setLogoBroken(true)}
-                        className="mt-0.5 size-14 shrink-0 rounded-full object-cover shadow-sm"
+                        className="size-16 shrink-0 rounded-full object-cover shadow-sm"
                       />
-                  ) : (
-                    <span aria-hidden className="mt-0.5 grid size-14 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink">
-                      <Icon className="size-6" />
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="truncate text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
-                      Police Academy · {r.category}
-                    </p>
-                    <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.015em] text-text">
-                      {r.title}
-                    </h2>
-                    {r.note && (
-                      <p className="max-w-[62ch] text-[13.5px] leading-snug text-text-2">
-                        {r.note}
-                      </p>
+                    ) : (
+                      <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-ink">
+                        <Icon className="size-7" />
+                      </span>
                     )}
+                    <div className="space-y-1">
+                      <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
+                        Police Academy · {r.category}
+                      </p>
+                      <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.015em] text-text">
+                        {r.title}
+                      </h2>
+                      {r.note && (
+                        <p className="mx-auto max-w-[62ch] text-[13.5px] leading-snug text-text-2">
+                          {r.note}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
+                  <div className="mt-3 sm:absolute sm:top-5 sm:right-6 sm:mt-0">{actions}</div>
+                </>
               ) : (
                 <>
                   <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/10 text-accent-ink">
@@ -293,9 +302,9 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
                       {r.note ? ` · ${r.note}` : ""}
                     </p>
                   </div>
+                  {actions}
                 </>
               )}
-              {actions}
             </header>
           )}
 
