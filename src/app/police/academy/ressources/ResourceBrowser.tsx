@@ -61,11 +61,11 @@ function Loading() {
 export type Group = { cat: string; items: Resource[] };
 
 const isGuideResource = (x: Resource) =>
-  kindOf(x) !== "video" &&
-  (kindOf(x) === "guide" ||
-    !!x.sourceBuiltinId ||
-    x.id.startsWith("base-") ||
-    x.id.startsWith("override-base-"));
+  kindOf(x) === "guide" ||
+  kindOf(x) === "video" ||
+  !!x.sourceBuiltinId ||
+  x.id.startsWith("base-") ||
+  x.id.startsWith("override-base-");
 
 /** Liste des ressources à gauche, lecture à droite dans la page : rien ne s'ouvre hors du MDT. */
 export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDelete: boolean }) {
@@ -341,14 +341,14 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
           )}
 
           {kind === "video" && (
-            <div className="relative flex flex-1 flex-col items-center justify-center bg-black">
+            <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
               {!loaded.includes(r.id) && <Loading />}
               <iframe
                 key={r.id}
                 src={embedUrl(r.url)}
                 title={r.title}
                 onLoad={() => setLoaded((l) => [...l, r.id])}
-                className="aspect-video max-h-full w-full"
+                className="size-full"
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
               />
