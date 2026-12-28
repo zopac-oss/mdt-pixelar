@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { preconnect } from "react-dom";
-import { ArrowLeft, BookOpenCheck, FileText, Link2, Pencil, Play, ScrollText, Trash2, X } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, FileText, Link2, Pencil, Play, ScrollText, Trash2, X, Crosshair } from "lucide-react";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { RichEditor } from "@/components/RichEditor";
 import { cn } from "@/lib/cn";
@@ -21,6 +21,7 @@ const KINDS = {
   doc: { label: "Document", Icon: FileText },
   text: { label: "Texte", Icon: ScrollText },
   link: { label: "Lien", Icon: Link2 },
+  arme: { label: "Arme", Icon: Crosshair },
 };
 
 function Body({ text }: { text: string }) {

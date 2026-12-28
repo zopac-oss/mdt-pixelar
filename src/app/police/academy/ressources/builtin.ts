@@ -47,8 +47,13 @@ export function embedUrl(url = "") {
   return url;
 }
 
-export function kindOf(r: Pick<Resource, "url" | "body" | "guide">): "guide" | "video" | "doc" | "text" | "link" {
+export function kindOf(
+  r: Pick<Resource, "url" | "body" | "guide"> & { category?: string; title?: string },
+): "guide" | "video" | "doc" | "text" | "link" | "arme" {
   if (r.guide) return "guide";
+  if (r.category?.toLowerCase() === "armement" || /inventaire des armes/i.test(r.title ?? "")) {
+    return "arme";
+  }
   if (!r.url) return "text";
   if (/youtu\.?be/i.test(r.url)) return "video";
   if (/docs\.google|drive\.google/i.test(r.url)) return "doc";
