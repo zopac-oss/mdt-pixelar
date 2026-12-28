@@ -115,7 +115,7 @@ export const getCitizen = (id: string) => get<Citizen>("citizen", id);
 /* ---------- Rapports ---------- */
 
 export async function listReports() {
-  return (await list<ArrestReport>("report")).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return (await list<ArrestReport>("report")).sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
 }
 export const getReport = (id: string) => get<ArrestReport>("report", id);
 
@@ -133,7 +133,7 @@ function autoClose(i: Incident): Incident {
 }
 
 export async function listIncidents() {
-  return (await list<Incident>("incident")).map(autoClose).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
+  return (await list<Incident>("incident")).map(autoClose).sort((a, b) => (b.openedAt ?? "").localeCompare(a.openedAt ?? ""));
 }
 export async function activeIncidents() {
   return (await listIncidents()).filter((i) => !i.closedAt);
@@ -146,22 +146,22 @@ export async function getIncident(id: string) {
 /* ---------- Registres ---------- */
 
 export async function listVehicles() {
-  return (await list<Vehicle>("vehicle")).sort((a, b) => a.plate.localeCompare(b.plate));
+  return (await list<Vehicle>("vehicle")).sort((a, b) => (a.plate ?? "").localeCompare(b.plate ?? ""));
 }
 export async function listWeapons() {
-  return (await list<Weapon>("weapon")).sort((a, b) => a.serial.localeCompare(b.serial));
+  return (await list<Weapon>("weapon")).sort((a, b) => (a.serial ?? "").localeCompare(b.serial ?? ""));
 }
 export async function listWarrants() {
-  return (await list<Warrant>("warrant")).sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+  return (await list<Warrant>("warrant")).sort((a, b) => (b.issuedAt ?? "").localeCompare(a.issuedAt ?? ""));
 }
 export async function activeWarrants() {
   return (await listWarrants()).filter((w) => w.status === "Actif");
 }
 export async function listBracelets() {
-  return (await list<Bracelet>("bracelet")).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+  return (await list<Bracelet>("bracelet")).sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""));
 }
 export async function listStatements() {
-  return (await list<Statement>("statement")).sort((a, b) => b.date.localeCompare(a.date));
+  return (await list<Statement>("statement")).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
 /* ---------- Index pour afficher les noms sans requête par ligne ---------- */
@@ -259,14 +259,14 @@ export async function listFiles() {
     await put("metro-file", f);
     files.push(f);
   }
-  return files.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return files.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
 }
 export const getFile = (id: string) => get<MetroFile>("metro-file", id);
 
 /** Groupuscules, du A au Z. */
 export async function listGroups() {
   const rows = await list<GroupRecord>("group");
-  return rows.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  return rows.sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "fr"));
 }
 
 /** Drogues de la Metro (anciennes fiches du registre comprises), du A au Z. */
@@ -281,20 +281,20 @@ export async function listDrugs(): Promise<import("./types").MetroDrug[]> {
       groupId: r.groupId ?? groups.find((g) => g.name === r.group)?.id,
       notes: r.notes ?? r.note,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "fr"));
 }
 
 export const listZones = async () => list<import("./types").GroupZone>("group-zone");
-export const listGroupPlaces = async () => (await list<GroupPlace>("group-place")).sort((a, b) => b.at.localeCompare(a.at));
+export const listGroupPlaces = async () => (await list<GroupPlace>("group-place")).sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
 
 /** Registres simples (entreprises, preuves, drogues…), du plus récent au plus ancien. */
 export async function listSimple(kind: import("@/app/police/registry/simple").SimpleKind) {
   const rows = await list<import("@/app/police/registry/simple").SimpleEntry>(kind);
-  return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return rows.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
 }
 
 /** Photos jointes à un rapport, de la plus ancienne à la plus récente. */
 export async function listReportPhotos(reportId: string) {
   const rows = await list<import("./types").ReportPhoto>("ra-photo");
-  return rows.filter((p) => p.reportId === reportId).sort((a, b) => a.at.localeCompare(b.at));
+  return rows.filter((p) => p.reportId === reportId).sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""));
 }

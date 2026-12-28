@@ -17,6 +17,7 @@ export type PaDocRecord = {
   url?: string;
   status?: string;
   sourceBuiltinId?: string;
+  createdAt?: string;
 };
 
 /** Seul le Commanding Officer de la Police Academy retire une ressource : celles de base sont masquées, les autres vont au journal. */
@@ -65,6 +66,7 @@ export async function savePaResource(input: {
     url: base ? undefined : existing?.url ?? input.url,
     status: "Actif",
     sourceBuiltinId: base ? base.id : existing?.sourceBuiltinId,
+    createdAt: existing?.createdAt ?? new Date().toISOString(),
   };
 
   await put<PaDocRecord>("pa-doc", record);

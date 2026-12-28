@@ -21,14 +21,14 @@ export default async function PaResourcesPage() {
   const items: Resource[] = [
     ...BUILTIN_RESOURCES.filter((r) => !gone.has(r.id)),
     ...docs
-      .filter((d) => d.status !== "Archivé" && (d.url || d.body))
+      .filter((d) => d && d.status !== "Archivé" && (d.url || d.body))
       .map((d) => ({
-        id: d.id,
-        title: d.title ?? "Document",
-        category: d.category || "Autre",
-        url: d.url,
-        body: d.body,
-        note: d.note,
+        id: String(d.id),
+        title: typeof d.title === "string" && d.title.trim() ? d.title : "Document",
+        category: typeof d.category === "string" && d.category.trim() ? d.category : "Autre",
+        url: typeof d.url === "string" ? d.url : undefined,
+        body: typeof d.body === "string" ? d.body : undefined,
+        note: typeof d.note === "string" ? d.note : undefined,
         sourceBuiltinId: typeof d.sourceBuiltinId === "string" ? d.sourceBuiltinId : undefined,
       })),
   ];
