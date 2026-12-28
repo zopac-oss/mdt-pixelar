@@ -54,6 +54,17 @@ import { Badge, CategoryBadge, Empty, Field, Panel, StatusBadge, BackLink } from
 import Loading from "../../loading";
 import { cn } from "@/lib/cn";
 
+const plainText = (v: string) =>
+  v
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
 const TABS = [
   { id: "identite", label: "Identité" },
   { id: "judiciaire", label: "Judiciaire" },
@@ -566,7 +577,7 @@ function Judicial({ d }: { d: CitizenData }) {
                   <li key={s.id}>
                     <Link href={`/police/registry/statements/${s.id}/imprimer?retour=${encodeURIComponent(`/police/citizens/${d.self}?tab=judiciaire`)}`} className="row-link flex items-center gap-3 px-5 py-3">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13.5px]">{s.summary}</span>
+                        <span className="block truncate text-[13.5px]">{plainText(s.summary)}</span>
                         <span className="block truncate text-[12.5px] text-text-3">
                           {formatDate(s.date)} · {filed ? (other ? `Contre ${d.dir.citizenName(other)}` : "Mis en cause non désigné") : `Par ${d.dir.citizenName(s.citizenId)}`}
                         </span>
@@ -685,7 +696,7 @@ function StatementPanel({ d, kind }: { d: CitizenData; kind: "Plainte" | "Dépos
                     {formatDateTime(s.date)} · {d.dir.agentName(s.agentId)}
                   </span>
                 </div>
-                <p className="mt-2 line-clamp-4 max-w-[75ch] text-[13.5px] whitespace-pre-line text-text-2">{s.summary}</p>
+                <p className="mt-2 line-clamp-4 max-w-[75ch] text-[13.5px] whitespace-pre-line text-text-2">{plainText(s.summary)}</p>
                 {!!s.photos?.length && (
                   <ZoomArea className="mt-3 max-w-xl">
                     <ul className="grid max-w-md grid-cols-4 gap-2">
@@ -708,4 +719,3 @@ function StatementPanel({ d, kind }: { d: CitizenData; kind: "Plainte" | "Dépos
     </Panel>
   );
 }
-

@@ -54,7 +54,7 @@ export const statementFields = (kind: "Plainte" | "Déposition" | "Interrogatoir
   ...(kind === "Interrogatoire"
     ? [{ name: "summary", type: "qa" as const }]
     : [
-        { name: "summary", label: "Résumé", type: "textarea" as const, required: true },
+        { name: "summary", label: "Résumé", type: "richtext" as const, required: true, placeholder: "Rédigez le récit complet (date, heure, lieu, faits, dires)…" },
         { name: "photos", label: "Photos", type: "photos" as const, max: 4 },
       ]),
 ];
@@ -71,6 +71,6 @@ export const complaintAgainstFields = (accusedId: string): FieldSpec[] => [
   { name: "statementKind", type: "hidden", value: "Plainte" },
   { name: "citizen", label: "Plaignant", type: "citizen", required: true },
   { name: "accused", type: "hidden", value: accusedId },
-  { name: "summary", label: "Résumé", type: "textarea", required: true },
+  { name: "summary", label: "Résumé", type: "richtext", required: true, placeholder: "Rédigez le récit complet (date, heure, lieu, faits, dires)…" },
   { name: "photos", label: "Photos", type: "photos", max: 4 },
 ];

@@ -7,6 +7,7 @@ import { addEntry, setEntryStatus, type EntryState, type RegisterKind } from "./
 import { PhotoInput } from "@/components/PhotoInput";
 import { Modal } from "@/components/Modal";
 import { CitizenCombo } from "@/components/CitizenCombo";
+import { RichEditor } from "@/components/RichEditor";
 import { QaField } from "./QaField";
 import { ReportPick, type ReportOpt } from "./ReportPick";
 
@@ -14,6 +15,7 @@ export type FieldSpec =
   | { name: string; label: string; type: "text" | "number" | "datetime-local"; required?: boolean; placeholder?: string; hint?: string; defaultValue?: string }
   | { name: string; label: string; type: "select"; options: string[]; required?: boolean; defaultValue?: string }
   | { name: string; label: string; type: "textarea"; required?: boolean; placeholder?: string }
+  | { name: string; label: string; type: "richtext"; required?: boolean; placeholder?: string; minHeight?: number }
   | { name: string; label: string; type: "citizen"; required?: boolean }
   | { name: string; label: string; type: "photos"; required?: boolean; max?: number }
   | { name: string; type: "qa" }
@@ -84,6 +86,16 @@ export function EntryFormBody({
             return (
               <div key={f.name} className="col-span-full">
                 <Textarea label={f.label} name={f.name} required={f.required} placeholder={f.placeholder} defaultValue={dv} className="min-h-20" />
+              </div>
+            );
+          if (f.type === "richtext")
+            return (
+              <div key={`${f.name}-${values?.id ?? "new"}`} className="col-span-full space-y-1.5">
+                <span className="text-[13px] font-medium text-text">
+                  {f.label}
+                  {f.required && <span className="ml-1 text-danger">*</span>}
+                </span>
+                <RichEditor name={f.name} initial={dv ?? ""} minHeight={f.minHeight ?? 200} placeholder={f.placeholder} />
               </div>
             );
           if (f.type === "select")

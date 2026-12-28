@@ -20,6 +20,8 @@ const BACK: Record<Statement["kind"], string> = {
   Plainte: "/police/registry/complaints",
 };
 
+const isHtml = (v?: string) => !!v && /<\/?[a-z][\s\S]*>/i.test(v);
+
 async function load(id: string) {
   const [all, dir] = await Promise.all([listStatements(), directory()]);
   const s = all.find((x) => x.id === id);
@@ -83,6 +85,8 @@ export default async function PrintStatementPage({ params, searchParams }: PageP
                     </li>
                   ))}
                 </ol>
+              ) : isHtml(s.summary) ? (
+                <div className="rich text-[11px] leading-relaxed" dangerouslySetInnerHTML={{ __html: s.summary }} />
               ) : (
                 <p className="text-[11px] leading-relaxed whitespace-pre-line">{s.summary}</p>
               )}

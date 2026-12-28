@@ -8,6 +8,9 @@ import { logAction, trash } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 import { canFlagCitizen, inDivision, isHighRank, nowIso, requireMe, text, type Me } from "@/lib/me";
 import { can, gradeDefault, type Level, DIVISION_WRITE } from "@/lib/service";
+import { get, list, newId, put } from "@/lib/store";
+import { prisonEnd, SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
+import type { ArrestReport, Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
 /** Page du menu de chaque registre (pour les réglages de Permissions). */
 const PAGE: Partial<Record<RegisterKind, string>> = {
@@ -17,6 +20,20 @@ const PAGE: Partial<Record<RegisterKind, string>> = {
   case: "/police/enquete/dossiers", "ems-message": "/police/liaison-ems", "pa-doc": "/police/academy/ressources", plan: "/police/plans",
 };
 const STATEMENT_PAGE: Record<string, string> = { Plainte: "/police/registry/complaints", "Déposition": "/police/registry/depositions", Interrogatoire: "/police/registry/interrogations" };
+
+/** Retire les balises HTML pour les logs et webhooks Discord (le stockage garde le HTML). */
+function stripHtml(html: string) {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Droit d'un niveau sur un registre : le réglage du commandement, sinon la règle du MDT. */
 async function may(me: Me, kind: RegisterKind, level: Level, fallback: boolean, page = PAGE[kind]) {
   // Ressources : seule la division décide, les réglages par grade ne comptent pas
@@ -33,9 +50,6 @@ function allowed(me: Me, kind: RegisterKind) {
   if (kind === "agent-incident") return canFlagCitizen(me);
   return true;
 }
-import { get, list, newId, put } from "@/lib/store";
-import { prisonEnd, SIMPLE, type SimpleEntry, type SimpleKind } from "./simple";
-import type { ArrestReport, Bracelet, Citizen, Statement, Vehicle, Warrant, Weapon } from "@/lib/data/types";
 
 export type EntryState = { error?: string; ok?: string };
 export type RegisterKind = "vehicle" | "weapon" | "warrant" | "bracelet" | "statement" | SimpleKind;
@@ -61,7 +75,7 @@ async function logEntry(kind: RegisterKind, what: string, entry: object, details
     const c = await get<Citizen>("citizen", e.citizen ?? e.citizenId ?? "");
     return [e.plate, e.serial, e.name, e.title, e.agent, e.model, c && `${c.firstName} ${c.lastName}`].filter(Boolean).join(" · ") || undefined;
   };
-  const text = details ?? ([e.type, e.category, e.sector, e.charge, e.days && `${e.days} jour${Number(e.days) > 1 ? "s" : ""}`, e.reason, e.message, e.summary, e.at, e.place, e.note].filter(Boolean).join(" · ") || undefined);
+  const text = details ?? ([e.type, e.category, e.sector, e.charge, e.days && `${e.days} jour${Number(e.days) > 1 ? "s" : ""}`, e.reason, e.message, e.summary && stripHtml(e.summary), e.at, e.place, e.note].filter(Boolean).join(" · ") || undefined);
   await discordLog(logOfKind(kind) ?? "log-admin", `${LABEL[kind]} : ${what}`, target, { details: text, href });
 }
 
@@ -198,7 +212,7 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     const qa = text(form, "mode") === "qa" ? qs.map((q, i) => ({ q: q.trim().slice(0, 500), a: (as[i] ?? "").trim().slice(0, 2000) })).filter((p) => p.q) : [];
     if (text(form, "mode") === "qa" && !qa.length) return { error: "Écrivez au moins une question." };
     const summary = qa.length ? qa.map((p) => `Q : ${p.q}\nR : ${p.a || "(pas de réponse)"}`).join("\n\n") : text(form, "summary");
-    if (!summary) return { error: k === "Interrogatoire" ? "Écrivez la retranscription." : "Écrivez le résumé." };
+    if (!summary || !stripHtml(summary)) return { error: k === "Interrogatoire" ? "Écrivez la retranscription." : "Écrivez le résumé." };
     const photos = form.getAll("photos").filter((v): v is string => typeof v === "string" && v.startsWith("data:image/")).slice(0, 4);
     if (photos.some((p) => p.length > 900_000)) return { error: "Une photo est trop lourde." };
     const role = text(form, "role") as Statement["role"] | "";
@@ -208,13 +222,13 @@ export async function addEntry(kind: RegisterKind, _: EntryState, form: FormData
     const st: Statement = { id: newId(), citizenId: owner, kind: k, role: role || undefined, accusedId: accused || undefined, summary, date: now, agentId: me.username, qa: qa.length ? qa : undefined, photos: photos.length ? photos : undefined };
     await put<Statement>("statement", st);
     // Plainte et déposition : le document complet part juste après
-    if (k === "Interrogatoire") await discordLog("log-statement", `${k} : ajout`, async () => { const c = await get<Citizen>("citizen", owner); return c ? `${c.firstName} ${c.lastName}` : undefined; }, { details: [role, summary].filter(Boolean).join(" · "), href: page });
+    if (k === "Interrogatoire") await discordLog("log-statement", `${k} : ajout`, async () => { const c = await get<Citizen>("citizen", owner); return c ? `${c.firstName} ${c.lastName}` : undefined; }, { details: [role, stripHtml(summary)].filter(Boolean).join(" · "), href: page });
     if (k === "Plainte" || k === "Déposition") {
       const dir = await directory();
       await sendHook(k === "Plainte" ? "complaint" : "deposition", {
         title: `${k} · ${dir.citizenName(owner)}`,
         path: `/police/registry/${k === "Plainte" ? "complaints" : "depositions"}`,
-        description: summary,
+        description: stripHtml(summary),
         fields: [{ name: "Rôle", value: role || undefined }, { name: "Recueillie par", value: `${me.matricule} | ${me.firstName} ${me.lastName}` }],
       });
     }
@@ -238,11 +252,11 @@ export async function updateStatement(id: string, _: EntryState, form: FormData)
   const qa = text(form, "mode") === "qa" ? qs.map((q, i) => ({ q: q.trim().slice(0, 500), a: (as[i] ?? "").trim().slice(0, 2000) })).filter((p) => p.q) : [];
   if (text(form, "mode") === "qa" && !qa.length) return { error: "Écrivez au moins une question." };
   const summary = qa.length ? qa.map((p) => `Q : ${p.q}\nR : ${p.a || "(pas de réponse)"}`).join("\n\n") : text(form, "summary");
-  if (!summary) return { error: s.kind === "Interrogatoire" ? "Écrivez la retranscription." : "Écrivez le résumé." };
+  if (!summary || !stripHtml(summary)) return { error: s.kind === "Interrogatoire" ? "Écrivez la retranscription." : "Écrivez le résumé." };
   const role = text(form, "role") as Statement["role"] | "";
   if (role && !["Victime", "Témoin", "Suspect"].includes(role)) return { error: "Rôle inconnu." };
   await put<Statement>("statement", { ...s, role: role || undefined, summary, qa: qa.length ? qa : undefined, editedAt: nowIso() });
-  await logAction(`${s.kind} modifiée`, summary.slice(0, 120), { log: "log-statement" });
+  await logAction(`${s.kind} modifiée`, stripHtml(summary).slice(0, 120), { log: "log-statement" });
   revalidatePath("/police", "layout");
   return { ok: "Modifications enregistrées." };
 }
@@ -287,7 +301,7 @@ export async function removeEntry(kind: RegisterKind, id: string) {
   if (kind === "statement") {
     const s = await get<Statement>("statement", id);
     if (!s || !(await may(me, kind, "admin", isHighRank(me), STATEMENT_PAGE[s.kind]))) return;
-    await trash("statement", s.id, `${s.kind} supprimée`, (e) => [e.kind, e.summary].filter(Boolean).map(String).join(" · ").slice(0, 120));
+    await trash("statement", s.id, `${s.kind} supprimée`, (e) => [e.kind, e.summary && stripHtml(String(e.summary))].filter(Boolean).map(String).join(" · ").slice(0, 120));
   } else {
     if (!(kind in STATUSES)) return;
     // Photos preuves : page « Saisies & preuves »
