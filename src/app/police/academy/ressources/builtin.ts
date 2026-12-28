@@ -1,7 +1,16 @@
 /** Ressources de base de la Police Academy, toujours affichées (gérées dans le code, pas dans la base). */
 import { GUIDES, type Guide } from "./guides";
 
-export type Resource = { id: string; title: string; category: string; url?: string; body?: string; note?: string; guide?: Guide };
+export type Resource = {
+  id: string;
+  title: string;
+  category: string;
+  url?: string;
+  body?: string;
+  note?: string;
+  guide?: Guide;
+  sourceBuiltinId?: string;
+};
 
 /** Ressources de base : des guides écrits dans le MDT (guides.ts), avec les photos de public/pa. */
 const guide = (id: string, title: string, category: string, note?: string): Resource => ({ id, title, category, note, guide: GUIDES[id] });

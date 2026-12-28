@@ -61,7 +61,10 @@ function Loading() {
 export type Group = { cat: string; items: Resource[] };
 
 const isGuideResource = (x: Resource) =>
-  kindOf(x) === "guide" || x.id.startsWith("base-") || x.id.startsWith("override-base-");
+  kindOf(x) === "guide" ||
+  !!x.sourceBuiltinId ||
+  x.id.startsWith("base-") ||
+  x.id.startsWith("override-base-");
 
 /** Liste des ressources à gauche, lecture à droite dans la page : rien ne s'ouvre hors du MDT. */
 export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDelete: boolean }) {
@@ -248,7 +251,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
               {guideHeader ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
-                  src="/pa/logo-pa.png"
+                  src="/pa/logo-pa/logo-pa.png"
                   alt=""
                   aria-hidden
                   onError={(e) => {
