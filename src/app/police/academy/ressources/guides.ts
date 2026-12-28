@@ -26,7 +26,8 @@ export type Block =
   /** Tableaux de codes (code, signification), par groupe. */
   | { t: "codes"; groups: { title: string; rows: [string, string][] }[] }
   /** Lien vers un autre guide, ouvert dans le lecteur. */
-  | { t: "see"; id: string; text: string };
+  | { t: "see"; id: string; text: string }
+  | { t: "table"; headers: [string, string, string]; rows: [string, string, string][] };
 
 export type Guide = { intro: string; blocks: Block[] };
 
@@ -680,6 +681,30 @@ export const GUIDES: Record<string, Guide> = {
         ],
       },
       { t: "see", id: "base-procedure-penale", text: "Suivre la procédure d'arrestation" },
+    ],
+  },
+
+  "base-inventaire-armes": {
+    intro: "Référentiel visuel de l'inventaire : identification de chaque arme, catégorie et calibre de munitions.",
+    blocks: [
+      { t: "h", id: "apercu", text: "Vue d'ensemble de l'inventaire" },
+      {
+        t: "shot",
+        shot: shot(
+          "armes/inventaire-armes.png",
+          "Inventaire des armes avec aperçu visuel",
+          "Cliquez pour agrandir l'inventaire"
+        ),
+      },
+      { t: "h", id: "tableau", text: "Armes, catégories et calibres" },
+      {
+        t: "table",
+        headers: ["Arme", "Catégorie", "Calibre"],
+        rows: [
+          ["[Nom de l'arme 1]", "[Catégorie]", "[Calibre]"],
+          ["[Nom de l'arme 2]", "[Catégorie]", "[Calibre]"],
+        ],
+      },
     ],
   },
 

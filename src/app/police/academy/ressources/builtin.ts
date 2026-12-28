@@ -24,6 +24,7 @@ export const BUILTIN_RESOURCES: Resource[] = [
   guide("base-arme", "Enregistrement d'une arme", "MDT", "Déclarer l'arme d'un citoyen"),
   guide("base-cqb", "CQB", "CQB", "Colonne d'assaut, angles et armes"),
   guide("base-controle-routier", "Contrôle routier", "Contrôle routier", "Étapes, positionnement et précautions"),
+  guide("base-inventaire-armes", "Inventaire des armes", "Armement", "Photo d'inventaire, catégories et calibres"),
 ];
 
 /** Adresse à afficher dans le MDT : aperçu Google, lecteur YouTube, ou le lien tel quel. */

@@ -214,8 +214,35 @@ function BlockView({ b, onZoom, onOpen }: { b: Block; onZoom: (s: Shot) => void;
           <ArrowRight aria-hidden className="size-4 shrink-0 text-accent-ink" />
         </button>
       );
+    case "table":
+      return (
+        <div className="overflow-x-auto rounded-xl border border-line">
+          <table className="w-full border-collapse text-left text-[13.5px]">
+            <thead className="border-b border-line bg-raised text-[11.5px] font-semibold tracking-wide text-text-3 uppercase">
+              <tr>
+                <th scope="col" className="px-3.5 py-2.5">{b.headers[0]}</th>
+                <th scope="col" className="px-3.5 py-2.5">{b.headers[1]}</th>
+                <th scope="col" className="px-3.5 py-2.5">{b.headers[2]}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {b.rows.map(([weapon, category, caliber], i) => (
+                <tr key={i} className="transition-colors hover:bg-hover/50">
+                  <th scope="row" className="px-3.5 py-2.5 font-semibold whitespace-nowrap text-text">
+                    {inline(weapon)}
+                  </th>
+                  <td className="px-3.5 py-2.5 text-text-2">{inline(category)}</td>
+                  <td className="tabular px-3.5 py-2.5 whitespace-nowrap text-accent-ink">
+                    {inline(caliber)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
   }
-}
 
 /** Un guide de la Police Academy : en-tête, sommaire qui suit la lecture, puis le contenu. */
 export function GuideView({ id, title, category, guide, actions, onZoom, onOpen }: { id: string; title: string; category: string; guide: GuideData; actions?: ReactNode; onZoom: (s: Shot) => void; onOpen: (id: string) => void }) {
