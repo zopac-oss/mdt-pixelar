@@ -7,6 +7,8 @@ const esc = (s: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+const cell = (v?: string) => (v && v.trim() ? v : "&nbsp;");
+
 function inlineToHtml(line: string): string {
   return esc(line)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
@@ -47,8 +49,7 @@ function blockToHtml(b: Block): string {
       return b.items
         .map(
           (c) =>
-            `<div><strong>${esc(c.title)}</strong>${c.text ? `<p>${inlineToHtml(c.text)}</p>` : ""}${
-              c.points?.length ? `<ul>${c.points.map((p) => `<li>${inlineToHtml(p)}</li>`).join("")}</ul>` : ""
+            `<div><strong>${esc(c.title)}</strong>${c.text ? `<p>${inlineToHtml(c.text)}</p>` : ""}${ c.points?.length ? `<ul>${c.points.map((p) => `<li>${inlineToHtml(p)}</li>`).join("")}</ul>` : ""
             }</div>`,
         )
         .join("");
@@ -63,7 +64,7 @@ function blockToHtml(b: Block): string {
         .join("")}</tr></thead><tbody>${b.rows
         .map(
           (r) =>
-            `<tr>${r.shot ? `<td><img src="/pa/${esc(r.shot.src)}" alt="${esc(r.shot.alt)}" /></td>` : ""}<th>${inlineToHtml(r.weapon)}</th><td>${inlineToHtml(r.category)}</td><td>${inlineToHtml(r.caliber)}</td></tr>`,
+            `<tr>${ r.shot ? `<td><img src="/pa/${esc(r.shot.src)}" alt="${esc(r.shot.alt)}" /></td>` : "" }<td><strong>${inlineToHtml(cell(r.weapon))}</strong></td><td>${inlineToHtml(cell(r.category))}</td><td>${inlineToHtml(cell(r.caliber))}</td></tr>`,
         )
         .join("")}</tbody></table>`;
     case "read":

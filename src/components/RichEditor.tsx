@@ -18,9 +18,12 @@ import {
   Minus,
   Outdent,
   Palette,
+  Plus,
   Redo2,
   RemoveFormatting,
   Strikethrough,
+  Table2,
+  Trash2,
   Underline,
   Undo2,
 } from "lucide-react";
@@ -73,6 +76,19 @@ function Tool({ label, onClick, children, active }: { label: string; onClick: ()
 const Sep = () => <span aria-hidden className="mx-0.5 h-5 w-px bg-line" />;
 const ico = "size-4";
 
+/** Empêche les cellules vidées au clavier de s'effondrer et de casser la grille. */
+function stabilizeTables(root: HTMLElement | null) {
+  if (!root) return;
+  root.querySelectorAll("td, th").forEach((cell) => {
+    const el = cell as HTMLElement;
+    if (!el.textContent?.replace(/\u200b/g, "").trim() && !el.querySelector("img, input, select, textarea")) {
+      if (!el.innerHTML.includes("&nbsp;") && !el.innerHTML.includes("<br")) {
+        el.innerHTML = "<br>";
+      }
+    }
+  });
+}
+
 /**
  * Éditeur de texte riche : le HTML part dans un champ caché `name`.
  * Le serveur le nettoie avant de l'enregistrer.
@@ -89,15 +105,17 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
   const saved = useRef<Range | null>(null);
 
   const sync = () => {
+    if (!code) stabilizeTables(area.current);
     const html = code ? source : (area.current?.innerHTML ?? "");
     if (hidden.current) hidden.current.value = html;
-    setEmpty(!code && !area.current?.textContent?.trim() && !area.current?.querySelector("img,hr"));
+    setEmpty(!code && !area.current?.textContent?.replace(/\u200b/g, "").trim() && !area.current?.querySelector("img,hr,table"));
   };
 
   // Contenu de départ (modification d'un document existant)
   useEffect(() => {
     if (!initial || !area.current) return;
     area.current.innerHTML = strip(initial);
+    stabilizeTables(area.current);
     if (hidden.current) hidden.current.value = area.current.innerHTML;
     setEmpty(false);
   }, [initial]);
@@ -122,9 +140,56 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
     sync();
   };
 
+  const currentRow = (): HTMLTableRowElement | null => {
+    const sel = window.getSelection();
+    const node = sel?.anchorNode instanceof Element ? sel.anchorNode : sel?.anchorNode?.parentElement;
+    return node?.closest("tr") ?? null;
+  };
+
+  const insertTable = () => {
+    const tpl =
+      "<table><thead><tr><th>Colonne 1</th><th>Colonne 2</th><th>Colonne 3</th></tr></thead><tbody><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table><p><br></p>";
+    act("insertHTML", tpl);
+  };
+
+  const addTableRow = () => {
+    const tr = currentRow();
+    const table = tr?.closest("table") ?? area.current?.querySelector("table");
+    if (!table) return insertTable();
+    const tbody = table.querySelector("tbody") ?? table;
+    const colCount = Math.max(1, (tr ?? table.querySelector("tr"))?.children.length ?? 3);
+    const next = document.createElement("tr");
+    for (let i = 0; i < colCount; i++) {
+      const td = document.createElement("td");
+      td.innerHTML = "<br>";
+      next.appendChild(td);
+    }
+    if (tr && tr.parentElement === tbody) tr.after(next);
+    else tbody.appendChild(next);
+    sync();
+  };
+
+  const removeTableRow = () => {
+    const tr = currentRow();
+    if (!tr || tr.closest("thead")) return;
+    const tbody = tr.parentElement;
+    tr.remove();
+    if (tbody && tbody.children.length === 0) {
+      const td = document.createElement("td");
+      td.innerHTML = "<br>";
+      const fallback = document.createElement("tr");
+      fallback.appendChild(td);
+      tbody.appendChild(fallback);
+    }
+    sync();
+  };
+
   const toggleCode = () => {
     if (code) {
-      if (area.current) area.current.innerHTML = strip(source);
+      if (area.current) {
+        area.current.innerHTML = strip(source);
+        stabilizeTables(area.current);
+      }
       setCode(false);
       setTimeout(sync);
     } else {
@@ -134,7 +199,6 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
   };
 
   const openLink = () => {
-    // Garde la sélection du texte : le clic dans le champ du lien la ferait perdre
     const sel = window.getSelection();
     const r = sel?.rangeCount ? sel.getRangeAt(0) : null;
     saved.current = r && area.current?.contains(r.commonAncestorContainer) ? r.cloneRange() : null;
@@ -153,7 +217,6 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
     }
     if (sel && !sel.isCollapsed) run("createLink", url);
     else {
-      // Rien de sélectionné : l'adresse devient le texte du lien
       const safe = url.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
       run("insertHTML", `<a href="${safe}">${safe}</a>`);
     }
@@ -228,6 +291,9 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
         </Tool>
         <Tool label="Image" onClick={() => file.current?.click()}><ImagePlus className={ico} /></Tool>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { addImage(e.target.files?.[0]); e.target.value = ""; }} />
+        <Tool label="Insérer un tableau" onClick={insertTable}><Table2 className={ico} /></Tool>
+        <Tool label="Ajouter une ligne" onClick={addTableRow}><Plus className={ico} /></Tool>
+        <Tool label="Supprimer la ligne" onClick={removeTableRow}><Trash2 className={ico} /></Tool>
         <Tool label="Ligne de séparation" onClick={() => act("insertHorizontalRule")}><Minus className={ico} /></Tool>
         <Tool label="Effacer la mise en forme" onClick={() => act("removeFormat")}><RemoveFormatting className={ico} /></Tool>
         <Tool label="Code HTML" onClick={toggleCode} active={code}><Code2 className={ico} /></Tool>
@@ -241,7 +307,6 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
             value={link}
             onChange={(e) => setLink(e.target.value)}
             onKeyDown={(e) => {
-              // Entrée ajoute le lien sans envoyer le formulaire du document
               if (e.key === "Enter") {
                 e.preventDefault();
                 addLink();
@@ -285,7 +350,6 @@ export function RichEditor({ name, placeholder, minHeight = 260, initial }: { na
                   e.preventDefault();
                   addImage(img);
                 } else if (html) {
-                  // Texte collé (Discord, site…) : émojis en texte, et les couleurs du site d'origine retirées pour garder le thème du MDT
                   e.preventDefault();
                   const clean = emojiImages(strip(html))
                     .replace(/<\/?(html|body|head|meta)[^>]*>/gi, "")

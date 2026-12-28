@@ -519,7 +519,7 @@ main .grid > * {
   scrollbar-color: var(--line-strong) transparent;
 }
 
-/* Documents mis en forme (éditeur des dossiers d'enquête) */
+/* Documents mis en forme (éditeur des dossiers d'enquête, ressources PA, déclarations) */
 .rich h1 { font-size: 1.5em; font-weight: 650; margin: 0.6em 0 0.3em; }
 .rich h2 { font-size: 1.3em; font-weight: 650; margin: 0.6em 0 0.3em; }
 .rich h3 { font-size: 1.12em; font-weight: 650; margin: 0.5em 0 0.25em; }
@@ -534,6 +534,9 @@ main .grid > * {
 .rich font[size="2"] { font-size: 0.85em; }
 .rich font[size="5"] { font-size: 1.3em; }
 .rich font[size="6"] { font-size: 1.6em; }
+.rich table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; margin: 0.8em 0; }
+.rich th, .rich td { border: 1px solid var(--line-strong); padding: 0.5em 0.7em; vertical-align: top; word-break: break-word; }
+.rich th { font-weight: 600; color: var(--text); background: var(--raised); }
 
 /* Google Docs des ressources PA, affichés avec la mise en page du MDT */
 .gdoc { font-size: 14.5px; line-height: 1.65; color: var(--text-2); }
