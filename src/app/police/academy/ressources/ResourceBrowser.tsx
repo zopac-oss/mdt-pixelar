@@ -213,6 +213,8 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
     if (window.matchMedia("(max-width: 1023px)").matches) requestAnimationFrame(() => reader.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
+  const isTextLike = kind === "text" || kind === "arme";
+
   return (
     <>
       <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
@@ -300,7 +302,7 @@ export function ResourceBrowser({ groups, canDelete }: { groups: Group[]; canDel
             </div>
           )}
 
-          {kind === "text" && (
+          {isTextLike && (
             <div ref={body} className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8", zoom && "hidden")}>
               {isHtmlBody(r.body) ? (
                 <div
