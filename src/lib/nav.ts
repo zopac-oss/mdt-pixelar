@@ -32,7 +32,9 @@ import {
   Warehouse,
   Flag,
   Gauge,
-  Shield, Search, Bomb, Dog, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench, Medal, NotebookPen, FileSpreadsheet } from "lucide-react";
+  Shield, Search, Bomb, Dog, CalendarClock, Receipt, Landmark, History, ChartColumn, Briefcase, Stamp, LockKeyhole, Printer, Wrench, Medal, NotebookPen, FileSpreadsheet, 
+  GraduationCap,
+  ClipboardCheck} from "lucide-react";
 
 export type NavAccess = "doj" | "all" | "officer" | "academy" | "pa-lead" | "traffic" | "metro" | "review" | "spv" | "high" | "prosecutor" | "judge" | "lawyer" | "pole-b" | "pole-c" | "pole-d" | "pole-k9" | "pole-h" | "metro-command";
 export type NavBadge = "incidents" | "review" | "candidates";
@@ -125,6 +127,8 @@ export const NAV: NavGroup[] = [
     access: "academy",
     items: [
       { label: "Gestion", href: "/police/academy/gestion", icon: FileSpreadsheet, ready: true },
+      { label: "Sessions", href: "/police/academy/sessions", icon: GraduationCap, ready: true },
+      { label: "Suivi Rookie", href: "/police/academy/rookies", icon: ClipboardCheck, ready: true },
     ],
   },
   {
